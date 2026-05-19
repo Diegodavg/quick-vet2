@@ -186,3 +186,16 @@ Objetivo: preparar contratos, tela de status, seguranca e testes de ingestao Wha
 | F3-D | Security/Compliance Reviewer | Revisar LGPD, assinatura, retries, rate limit, logs, midia sensivel e risco Evolution/Baileys. | `docs/reviews/f3-whatsapp-security-review.md`, `docs/architecture/phase-3-whatsapp-security.md`, `tests/security/phase-3-whatsapp-security.test-plan.md`, `tests/clinical-safety/phase-3-whatsapp-clinical-boundaries.md` |
 | F3-E | Frontend Status Builder | Atualizar tela estatica de WhatsApp com readiness provider-free. | `src/app/whatsapp/page.tsx` |
 | Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+## Rodada 14 - Fase 4 AI Coordinator e Agentes Basicos
+
+Objetivo: criar o skeleton provider-free do Coordenador AI e dos agentes basicos de triagem, diagnostico-suporte e compliance, ainda sem LLM real, RAG, OpenAI, banco, filas reais, WhatsApp real ou Mercado Pago.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F4-A | Architect/Planner | Planejar lifecycle, contratos, specs, acceptance, ADR e handoff da Fase 4. | `docs/operations/phase-4-execution.md`, `docs/operations/phase-4-report.md`, `specs/features/phase-4-ai-coordinator-basic-agents.md`, `specs/acceptance/phase-4-acceptance.md`, `docs/architecture/decisions.md` |
+| F4-B | AI Coordinator Contracts Builder | Criar contratos, classificador de risco deterministico e policy skeleton do coordenador. | `src/modules/ai-coordinator/**` |
+| F4-C | Basic Agents Builder | Criar agentes deterministico/skeleton de triagem, diagnostico-suporte e compliance. | `src/modules/agents/triage/**`, `src/modules/agents/diagnosis/**`, `src/modules/agents/compliance/**` |
+| F4-D | Tester | Criar cenarios e checker no-dependency para coordenador e agentes basicos. | `scripts/check-phase-4.mjs`, `tests/static/phase-4-ai-coordinator-scenarios.json`, planos de teste selecionados |
+| F4-E | Clinical/Security Reviewer | Revisar emergencia, diagnostico, prescricao, perfis, LGPD/logs, tenant e ausencia de LLM real. | `docs/reviews/f4-ai-clinical-safety-review.md`, `docs/architecture/phase-4-ai-safety-and-compliance.md`, `tests/security/phase-4-ai-security.test-plan.md` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |

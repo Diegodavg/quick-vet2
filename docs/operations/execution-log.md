@@ -260,3 +260,24 @@ Escopo desta rodada:
 - Manter WhatsApp Business Platform API oficial como recomendacao de producao.
 - Bloquear Evolution/Baileys como source provider de producao sem ADR e aceite formal de risco.
 - Manter o projeto sem credenciais reais, webhooks reais, banco, storage, filas reais, IA/RAG ou Mercado Pago.
+
+## 2026-05-19 - Fase 4
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F4-A Architect/Planner: lifecycle, contratos, specs, acceptance, relatorio e ADR.
+- F4-B AI Coordinator Contracts Builder: contratos, classificador deterministico de risco e policy skeleton.
+- F4-C Basic Agents Builder: triagem, diagnostico-suporte e compliance em modo skeleton.
+- F4-D Tester: cenarios e checker no-dependency para coordenador e agentes.
+- F4-E Clinical/Security Reviewer: emergencia, diagnostico, prescricao, perfis, LGPD/logs e ausencia de LLM real.
+
+Escopo desta rodada:
+
+- Criar Coordenador AI provider-free a partir de evento normalizado, sem executar LLM.
+- Classificar intencao, risco, sinais criticos, fonte de resposta e plano de agentes.
+- Criar agentes basicos de triagem, diagnostico-suporte e compliance como contratos deterministicos.
+- Garantir que emergencia encaminha presencialmente antes de resposta clinica normal.
+- Bloquear diagnostico definitivo, prescricao autonoma e conduta avancada fora do perfil autorizado.
+- Manter o projeto sem OpenAI, RAG, FarmacoVet, banco real, fila real, WhatsApp real, storage, Mercado Pago ou resposta clinica final.

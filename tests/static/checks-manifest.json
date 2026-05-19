@@ -1,6 +1,6 @@
 {
   "version": "2026-05-19",
-  "phase": "F3",
+  "phase": "F4",
   "checks": [
     {
       "id": "STATIC-FOUNDATION",
@@ -88,6 +88,27 @@
       ]
     },
     {
+      "id": "STATIC-PHASE-4",
+      "script": "scripts/check-phase-4.mjs",
+      "scenarioFile": "tests/static/phase-4-ai-coordinator-scenarios.json",
+      "purpose": "Validate Phase 4 no-dependency scenarios for AI Coordinator and basic triage, diagnosis-support and compliance skeletons, including emergencies, missing context, diagnosis and prescription blocks, profile limits, trial/profile gates and model-inference source declaration.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "ai-coordinator",
+        "triage-agent",
+        "diagnosis-agent",
+        "compliance-agent",
+        "clinical-safety",
+        "source-policy",
+        "profile-boundaries"
+      ],
+      "mustNot": [
+        "call OpenAI, LLM providers, RAG, embeddings, vector DBs, WhatsApp, Mercado Pago, Prisma, PostgreSQL, Redis, S3 or Supabase Storage",
+        "use real tutor data, animal data, clinical payloads, media, provider tokens, prompts, deliberation logs or payment data",
+        "treat static scenario coverage as runtime unit, integration, e2e, security or clinical safety execution"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",
@@ -171,7 +192,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [
@@ -184,6 +205,7 @@
     "Scenario JSON checks can confirm coverage shape and required expectations, but they cannot prove business logic correctness.",
     "Phase 2 scenario checks validate local/static contracts and plans, but they do not prove runtime provider behavior, payment behavior, official CRMV/RA verification or real WhatsApp ingestion.",
     "Phase 3 scenario checks validate WhatsApp ingestion contracts and plans, but they do not prove live webhook signature validation, real media download, provider delivery, database idempotency, queue behavior or production WhatsApp behavior.",
+    "Phase 4 scenario checks validate AI Coordinator and basic-agent contracts and plans, but they do not prove LLM quality, clinical correctness, real RAG citations, medication safety, queue behavior, tenant persistence or production response generation.",
     "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
     "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
     "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",

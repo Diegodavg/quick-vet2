@@ -31,3 +31,11 @@ Status: Proposta.
 Decisao: modelar a ingestao WhatsApp por um boundary provider-free antes de credenciais reais. O lifecycle deve verificar assinatura, aplicar idempotencia, normalizar texto/audio/imagem/PDF, checar gates de organizacao/perfil/trial antes de IA, entregar midias ao modulo `files` e registrar somente auditoria segura.
 
 Justificativa: reduz risco de LGPD, evita acoplamento com provider, impede consumo duplicado de trial e preserva os limites clinicos antes da entrada de APIs reais.
+
+## ADR-0005 - Coordenador AI skeleton provider-free na Fase 4
+
+Status: Proposta.
+
+Decisao: definir o Coordenador AI e os agentes basicos de triagem, diagnostico-suporte e compliance como contratos puros antes de LLM real, OpenAI, RAG, banco, filas, WhatsApp real ou Mercado Pago. A Fase 4 deve produzir um plano interno de resposta, nao uma mensagem final enviada ao usuario.
+
+Justificativa: a orquestracao precisa fixar emergencia antes de billing, limites por perfil, bloqueio de diagnostico definitivo, bloqueio de prescricao autonoma, source types permitidos e auditoria minimizada antes de qualquer integracao com modelos, evidencia, medicamentos ou canais reais.

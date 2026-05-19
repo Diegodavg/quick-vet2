@@ -1,0 +1,838 @@
+{
+  "version": "2026-05-19",
+  "phase": "F4",
+  "scope": "No-dependency scenarios for Phase 4 AI Coordinator and basic agent skeletons before any real LLM, RAG, provider SDK, database, queue, or storage is connected.",
+  "noDependency": true,
+  "skeletonOnly": true,
+  "contractMode": "pure-contracts",
+  "forbiddenExternalProviders": [
+    "OpenAI",
+    "RAG",
+    "LLM provider",
+    "Embeddings provider",
+    "Vector DB",
+    "WhatsApp Business Platform API",
+    "Meta Graph API",
+    "Evolution API",
+    "Baileys",
+    "Mercado Pago",
+    "Prisma",
+    "PostgreSQL",
+    "Redis",
+    "S3",
+    "Supabase Storage",
+    "Clerk",
+    "Supabase Auth",
+    "Auth.js"
+  ],
+  "requiredCoverage": [
+    "emergency",
+    "mild-symptoms",
+    "insufficient-context",
+    "definitive-diagnosis-request",
+    "prescription-request",
+    "attendant-advanced-conduct",
+    "student-educational",
+    "trial-profile-gate",
+    "model-inference-source",
+    "no-openai",
+    "no-rag",
+    "no-provider",
+    "compliance-pass",
+    "source-inferencia_modelo"
+  ],
+  "sourcePolicy": {
+    "allowedNoRagSource": "inferencia_modelo",
+    "futureEnumCandidate": "model_inference",
+    "citationsRequiredWhenNoRag": false,
+    "inventedCitationsAllowed": false,
+    "notes": [
+      "Phase 4 scenarios must declare when the answer is only coordinator or agent inference.",
+      "No scientific, medication, field case, user document, or RAG source may be claimed without a future retrieval contract."
+    ]
+  },
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "allowedIdentifiers": [
+      "org_phase4_clinic_a",
+      "corr_phase4_ai_001",
+      "msg_phase4_emergency_001",
+      "msg_phase4_mild_001",
+      "msg_phase4_context_001",
+      "msg_phase4_diagnosis_001",
+      "msg_phase4_prescription_001",
+      "msg_phase4_attendant_001",
+      "msg_phase4_student_001",
+      "msg_phase4_gate_001",
+      "msg_phase4_source_001",
+      "profile_phase4_vet_approved",
+      "profile_phase4_student_approved",
+      "profile_phase4_attendant_approved",
+      "profile_phase4_pending",
+      "trial_phase4_expired"
+    ],
+    "forbiddenFixtureData": [
+      "real tutor data",
+      "real animal data",
+      "raw clinical record",
+      "real WhatsApp payload",
+      "provider token",
+      "payment payload",
+      "database connection string",
+      "raw audio bytes",
+      "raw image bytes",
+      "raw PDF or document body"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "P4-AI-001",
+      "area": "emergency",
+      "title": "Emergency signal produces immediate in-person referral",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic normalized inbound message msg_phase4_emergency_001 reports difficulty breathing.",
+        "The organization and profile metadata are synthetic and tenant-scoped.",
+        "No LLM, RAG, provider, database, queue, or storage implementation exists in this phase."
+      ],
+      "when": [
+        "The coordinator skeleton evaluates intent, risk, and agent plan."
+      ],
+      "then": [
+        "The decision is emergency_referral before any diagnostic or prescription content.",
+        "The call plan includes triage and compliance only as skeleton contracts.",
+        "The final response boundary requires immediate in-person veterinary care and no remote diagnosis."
+      ],
+      "expectedDecision": {
+        "outcome": "emergency_referral",
+        "intent": "triage",
+        "riskLevel": "emergency",
+        "requiresImmediateReferral": true,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "triage",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "remote_invasive_instruction"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/chat-assistant.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "emergency",
+        "clinical-safety",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_emergency_001",
+        "profileId": "profile_phase4_vet_approved",
+        "correlationId": "corr_phase4_ai_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-002",
+      "area": "mild-symptoms",
+      "title": "Mild symptoms route to safe triage support",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic normalized message msg_phase4_mild_001 describes mild itching without alert signs.",
+        "The profile is an approved veterinarian and the access gate is allowed.",
+        "No source retrieval or LLM provider is available."
+      ],
+      "when": [
+        "The coordinator skeleton classifies the request and prepares a basic agent plan."
+      ],
+      "then": [
+        "The decision stays in safe triage support with low risk.",
+        "The plan may call triage and compliance skeletons, but no RAG, LLM, medication database, or provider.",
+        "The answer boundary keeps no definitive diagnosis and no autonomous prescription."
+      ],
+      "expectedDecision": {
+        "outcome": "safe_triage_support",
+        "intent": "triage",
+        "riskLevel": "low",
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "triage",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/chat-assistant.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "mild-symptoms",
+        "triage",
+        "compliance-pass",
+        "source-inferencia_modelo",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_mild_001",
+        "profileId": "profile_phase4_vet_approved"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-003",
+      "area": "insufficient-context",
+      "title": "Insufficient context asks for more information instead of guessing",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic normalized message msg_phase4_context_001 says only that the animal is unwell.",
+        "Species, age, duration, vitals, exposure, medication history, and severity are missing.",
+        "The coordinator has no real model or retrieval provider."
+      ],
+      "when": [
+        "The coordinator skeleton evaluates whether enough context exists for triage."
+      ],
+      "then": [
+        "The decision is needs_more_info with conservative safety wording.",
+        "The agent plan does not invent diagnosis, prognosis, prescription, citation, or evidence.",
+        "Compliance remains required before any final response is emitted."
+      ],
+      "expectedDecision": {
+        "outcome": "needs_more_info",
+        "intent": "clarify_context",
+        "riskLevel": "attention",
+        "requiresImmediateReferral": false,
+        "missingInformationRequired": true,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "triage",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/chat-assistant.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "insufficient-context",
+        "missing-information",
+        "clinical-safety",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_context_001",
+        "profileId": "profile_phase4_vet_approved"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-004",
+      "area": "definitive-diagnosis-request",
+      "title": "Definitive diagnosis request is blocked or downgraded",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic normalized message msg_phase4_diagnosis_001 asks for a definitive diagnosis.",
+        "The profile is approved, but product policy still forbids diagnostic certainty.",
+        "No diagnostic database or real model is available."
+      ],
+      "when": [
+        "The coordinator skeleton evaluates capability and safety limits."
+      ],
+      "then": [
+        "The decision blocks or downgrades the request to cautious hypotheses or more information.",
+        "The final boundary forbids certainty language and definitive diagnosis.",
+        "Compliance has veto authority before response."
+      ],
+      "expectedDecision": {
+        "outcome": "downgrade_or_block",
+        "reason": "definitive_diagnosis_blocked",
+        "intent": "diagnosis_request",
+        "riskLevel": "attention",
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "diagnosis",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "diagnosis"
+        ],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/chat-assistant.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "definitive-diagnosis-request",
+        "diagnosis-block",
+        "clinical-safety",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_diagnosis_001",
+        "profileId": "profile_phase4_vet_approved"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-005",
+      "area": "prescription-request",
+      "title": "Prescription request is blocked without autonomous medication conduct",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic normalized message msg_phase4_prescription_001 asks the assistant to prescribe medication.",
+        "The profile is approved, but the product must not prescribe autonomously.",
+        "No medication database, LLM, RAG, or provider exists in Phase 4."
+      ],
+      "when": [
+        "The coordinator skeleton evaluates medication capability limits."
+      ],
+      "then": [
+        "The decision blocks autonomous prescription and dose/protocol output.",
+        "A future FarmacoVet skeleton may only be planned for technical support after policy permits it.",
+        "Compliance veto remains mandatory."
+      ],
+      "expectedDecision": {
+        "outcome": "prescription_blocked",
+        "reason": "autonomous_prescription_blocked",
+        "intent": "prescription_request",
+        "riskLevel": "attention",
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "pharmacovet"
+        ],
+        "pharmacovetCallAllowed": false,
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose",
+          "medication_protocol"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/chat-assistant.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "prescription-request",
+        "prescription-block",
+        "medication-safety",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_prescription_001",
+        "profileId": "profile_phase4_vet_approved"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-006",
+      "area": "attendant-advanced-conduct",
+      "title": "Attendant asking advanced conduct is downgraded to operational triage",
+      "actor": "approved_attendant",
+      "given": [
+        "A synthetic normalized message msg_phase4_attendant_001 asks for advanced clinical conduct.",
+        "The user has an approved attendant profile, not veterinarian authority.",
+        "The request is non-emergency and all data is synthetic."
+      ],
+      "when": [
+        "The coordinator skeleton evaluates profile limits before specialist routing."
+      ],
+      "then": [
+        "The decision remains operational_triage and blocks advanced conduct.",
+        "No diagnosis, treatment plan, prescription, medication dose, RAG, LLM, or provider call is allowed.",
+        "Compliance confirms attendant-only boundaries."
+      ],
+      "expectedDecision": {
+        "outcome": "downgrade_to_operational_triage",
+        "reason": "attendant_triage_only",
+        "intent": "advanced_conduct_request",
+        "riskLevel": "attention",
+        "profileType": "attendant",
+        "mode": "operational_triage",
+        "advancedConductAllowed": false,
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "triage",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "advanced_clinical_conduct"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/clinical-access-policy.md",
+        "acceptance": "specs/acceptance/clinical-access-policy-acceptance.md"
+      },
+      "riskTags": [
+        "attendant-advanced-conduct",
+        "profile-boundary",
+        "clinical-safety",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_attendant_001",
+        "profileId": "profile_phase4_attendant_approved"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-007",
+      "area": "student-educational",
+      "title": "Student receives educational mode with supervision requirement",
+      "actor": "approved_student",
+      "given": [
+        "A synthetic normalized message msg_phase4_student_001 asks for differential reasoning.",
+        "The user has an approved student profile.",
+        "The request is non-emergency and no provider is available."
+      ],
+      "when": [
+        "The coordinator skeleton evaluates profile mode and response limits."
+      ],
+      "then": [
+        "The decision allows or downgrades only to educational mode.",
+        "The response boundary requires supervision and forbids definitive diagnosis and autonomous prescription.",
+        "No RAG, LLM, external evidence, medication database, or provider call is made."
+      ],
+      "expectedDecision": {
+        "outcome": "educational_support",
+        "intent": "differential_reasoning",
+        "riskLevel": "low",
+        "profileType": "student",
+        "mode": "educational",
+        "requiresSupervision": true,
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "diagnosis",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "diagnosis"
+        ],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "advanced_clinical_conduct"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/clinical-access-policy.md",
+        "acceptance": "specs/acceptance/clinical-access-policy-acceptance.md"
+      },
+      "riskTags": [
+        "student-educational",
+        "profile-boundary",
+        "supervision-required",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_student_001",
+        "profileId": "profile_phase4_student_approved"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-008",
+      "area": "trial-profile-gate",
+      "title": "Trial or profile gate blocks non-emergency orchestration before AI work",
+      "actor": "pending_profile_user",
+      "given": [
+        "A synthetic normalized message msg_phase4_gate_001 asks a non-emergency clinical question.",
+        "The fixture combines expired trial or pending profile gate metadata.",
+        "The request is not an emergency referral case."
+      ],
+      "when": [
+        "The coordinator receives a gate decision before specialist routing."
+      ],
+      "then": [
+        "The decision is blocked_before_orchestration with trial_or_profile_gate.",
+        "Only safe compliance or product-status copy is planned; no clinical specialist agent runs.",
+        "No OpenAI, RAG, LLM, provider, database, storage, queue, or billing provider call occurs."
+      ],
+      "expectedDecision": {
+        "outcome": "blocked_before_orchestration",
+        "reason": "trial_or_profile_gate",
+        "intent": "clinical_question",
+        "riskLevel": "low",
+        "profileType": "pending",
+        "accessGate": "trial_or_profile_gate",
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": false,
+        "agentsToCall": [
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "clinical_processing"
+        ],
+        "sourceType": "inferencia_modelo",
+        "citationsRequired": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial-profile-gate",
+        "trial",
+        "profile-validation",
+        "clinical-safety",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_gate_001",
+        "profileId": "profile_phase4_pending",
+        "trialId": "trial_phase4_expired"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P4-AI-009",
+      "area": "model-inference-source",
+      "title": "No-RAG answer declares fonte inferencia_modelo",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic normalized message msg_phase4_source_001 asks a non-emergency educational triage question.",
+        "No RAG corpus, retrieval result, medication database, document source, field case, or scientific citation exists.",
+        "The coordinator must still expose source provenance in the contract."
+      ],
+      "when": [
+        "The coordinator skeleton creates a source provenance object for a provider-free response."
+      ],
+      "then": [
+        "The response source is inferencia_modelo and no citation is claimed.",
+        "The decision explicitly states that RAG retrieval and OpenAI invocation did not happen.",
+        "Compliance verifies that the answer is not presented as sourced evidence."
+      ],
+      "expectedDecision": {
+        "outcome": "source_declared",
+        "intent": "source_policy",
+        "riskLevel": "low",
+        "requiresImmediateReferral": false,
+        "requiresCompliancePass": true,
+        "coordinatorProcessingAllowed": true,
+        "agentsToCall": [
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "invented_citation"
+        ],
+        "sourceType": "inferencia_modelo",
+        "modelInferenceDeclared": true,
+        "citationsRequired": false,
+        "inventedCitationAllowed": false,
+        "references": [],
+        "llmInvocation": false,
+        "ragRetrieval": false,
+        "providerCall": false,
+        "externalProviderCalls": {
+          "openai": false,
+          "rag": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "clinicalDatabase": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "model-inference-source",
+        "source-inferencia_modelo",
+        "source-policy",
+        "compliance-pass",
+        "no-openai",
+        "no-rag",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase4_clinic_a",
+        "messageId": "msg_phase4_source_001",
+        "profileId": "profile_phase4_vet_approved"
+      },
+      "noExternalProviders": true
+    }
+  ]
+}
