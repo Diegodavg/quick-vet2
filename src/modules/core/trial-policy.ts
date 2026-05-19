@@ -1,4 +1,4 @@
-import type { ISODateTimeString, MediaKind, MessageDirection } from "./types.js";
+import type { ISODateTimeString, MediaKind, MessageDirection, SubscriptionStatus } from "./types.js";
 
 export const DEFAULT_TRIAL_LIMITS = {
   maxDays: 7,
@@ -7,6 +7,14 @@ export const DEFAULT_TRIAL_LIMITS = {
 } as const;
 
 export type TrialEndReason = "not_started" | "active" | "expired_by_days" | "expired_by_messages";
+
+export type TrialClinicalAccessReason =
+  | "paid_subscription_active"
+  | "trial_active"
+  | "trial_not_started"
+  | "trial_expired_by_days"
+  | "trial_expired_by_messages"
+  | "subscription_blocked";
 
 export type MessageBillingCategory =
   | "counted_user_interaction"
@@ -37,6 +45,17 @@ export interface TrialEvaluation {
   readonly expiresAt?: ISODateTimeString;
 }
 
+export interface TrialClinicalAccessDecision {
+  readonly allowed: boolean;
+  readonly reason: TrialClinicalAccessReason;
+  readonly evaluation: TrialEvaluation;
+  readonly preserveHistory: true;
+  readonly allowBillingAccess: true;
+  readonly blockClinicalInteractions: boolean;
+  readonly requiredActions: readonly string[];
+  readonly warnings: readonly string[];
+}
+
 export interface MessageConsumptionInput {
   readonly direction: MessageDirection;
   readonly mediaKind: MediaKind;
@@ -56,20 +75,25 @@ export interface MessageConsumptionDecision {
 
 export function resolveTrialLimits(limits?: Partial<TrialLimits>): TrialLimits {
   return {
-    ...DEFAULT_TRIAL_LIMITS,
-    ...limits,
+    maxDays: normalizePositiveInteger(limits?.maxDays, DEFAULT_TRIAL_LIMITS.maxDays),
+    maxCountedMessages: normalizePositiveInteger(
+      limits?.maxCountedMessages,
+      DEFAULT_TRIAL_LIMITS.maxCountedMessages,
+    ),
+    countAssistantResponses: limits?.countAssistantResponses ?? DEFAULT_TRIAL_LIMITS.countAssistantResponses,
   };
 }
 
 export function evaluateTrial(snapshot: TrialSnapshot, now: Date = new Date()): TrialEvaluation {
   const limits = resolveTrialLimits(snapshot.limits);
+  const countedMessages = normalizeCount(snapshot.countedMessages);
 
   if (!snapshot.startedAt) {
     return {
       active: false,
       reason: "not_started",
       daysUsed: 0,
-      countedMessages: snapshot.countedMessages,
+      countedMessages,
       countedMessagesRemaining: limits.maxCountedMessages,
     };
   }
@@ -77,10 +101,10 @@ export function evaluateTrial(snapshot: TrialSnapshot, now: Date = new Date()): 
   const startedAt = new Date(snapshot.startedAt);
   const elapsedMs = Math.max(0, now.getTime() - startedAt.getTime());
   const daysUsed = Math.ceil(elapsedMs / 86_400_000);
-  const expiresAt = new Date(startedAt.getTime() + limits.maxDays * 86_400_000);
+  const expiresAt = getTrialExpiresAt(snapshot.startedAt, limits);
   const countedMessagesRemaining = Math.max(
     0,
-    limits.maxCountedMessages - snapshot.countedMessages,
+    limits.maxCountedMessages - countedMessages,
   );
 
   if (now.getTime() >= expiresAt.getTime()) {
@@ -88,18 +112,18 @@ export function evaluateTrial(snapshot: TrialSnapshot, now: Date = new Date()): 
       active: false,
       reason: "expired_by_days",
       daysUsed,
-      countedMessages: snapshot.countedMessages,
+      countedMessages,
       countedMessagesRemaining,
       expiresAt: expiresAt.toISOString() as ISODateTimeString,
     };
   }
 
-  if (snapshot.countedMessages >= limits.maxCountedMessages) {
+  if (countedMessages >= limits.maxCountedMessages) {
     return {
       active: false,
       reason: "expired_by_messages",
       daysUsed,
-      countedMessages: snapshot.countedMessages,
+      countedMessages,
       countedMessagesRemaining,
       expiresAt: expiresAt.toISOString() as ISODateTimeString,
     };
@@ -109,10 +133,94 @@ export function evaluateTrial(snapshot: TrialSnapshot, now: Date = new Date()): 
     active: true,
     reason: "active",
     daysUsed,
-    countedMessages: snapshot.countedMessages,
+    countedMessages,
     countedMessagesRemaining,
     expiresAt: expiresAt.toISOString() as ISODateTimeString,
   };
+}
+
+export function createTrialSnapshot(
+  startedAt: ISODateTimeString,
+  limits?: Partial<TrialLimits>,
+): TrialSnapshot {
+  return {
+    startedAt,
+    countedMessages: 0,
+    limits,
+  };
+}
+
+export function canStartTrial(snapshot: TrialSnapshot): boolean {
+  return !snapshot.startedAt && normalizeCount(snapshot.countedMessages) === 0;
+}
+
+export function getTrialExpiresAt(
+  startedAt: ISODateTimeString,
+  limits?: Partial<TrialLimits>,
+): Date {
+  const resolvedLimits = resolveTrialLimits(limits);
+  return new Date(new Date(startedAt).getTime() + resolvedLimits.maxDays * 86_400_000);
+}
+
+export function hasTrialExpiredByDays(snapshot: TrialSnapshot, now: Date = new Date()): boolean {
+  return evaluateTrial(snapshot, now).reason === "expired_by_days";
+}
+
+export function hasTrialExpiredByMessages(snapshot: TrialSnapshot): boolean {
+  const limits = resolveTrialLimits(snapshot.limits);
+  return normalizeCount(snapshot.countedMessages) >= limits.maxCountedMessages;
+}
+
+export function recordTrialConsumption(
+  snapshot: TrialSnapshot,
+  decision: MessageConsumptionDecision,
+): TrialSnapshot {
+  return {
+    ...snapshot,
+    countedMessages: normalizeCount(snapshot.countedMessages) + (decision.shouldCount ? 1 : 0),
+  };
+}
+
+export function decideTrialClinicalAccess(
+  snapshot: TrialSnapshot,
+  subscriptionStatus: SubscriptionStatus,
+  now: Date = new Date(),
+): TrialClinicalAccessDecision {
+  const evaluation = evaluateTrial(snapshot, now);
+
+  if (subscriptionStatus === "active") {
+    return buildTrialAccessDecision(true, "paid_subscription_active", evaluation, [
+      "Paid subscription is active; trial limits no longer block clinical interactions.",
+    ]);
+  }
+
+  if (subscriptionStatus === "blocked" || subscriptionStatus === "past_due") {
+    return buildTrialAccessDecision(false, "subscription_blocked", evaluation, [
+      "Resolve billing status before new clinical interactions.",
+    ]);
+  }
+
+  if (evaluation.active) {
+    return buildTrialAccessDecision(true, "trial_active", evaluation, [
+      "Trial is active until the first limit is reached: 7 days or 30 counted messages.",
+    ]);
+  }
+
+  if (evaluation.reason === "not_started") {
+    return buildTrialAccessDecision(false, "trial_not_started", evaluation, [
+      "Activate trial during onboarding before clinical interactions.",
+    ]);
+  }
+
+  if (evaluation.reason === "expired_by_days") {
+    return buildTrialAccessDecision(false, "trial_expired_by_days", evaluation, [
+      "Open billing flow; preserve history and block new clinical interactions until payment is approved.",
+    ]);
+  }
+
+  return buildTrialAccessDecision(false, "trial_expired_by_messages", evaluation, [
+    "Open billing flow; preserve history and block new clinical interactions until payment is approved.",
+  ]);
 }
 
 export function classifyMessageConsumption(
@@ -186,4 +294,40 @@ export function getTrialMessageCountingRecommendation(): string {
     "Do not count assistant replies, system notices, trial warnings, block notices, or operational errors initially.",
     "Track provider cost separately from trial allowance.",
   ].join(" ");
+}
+
+function buildTrialAccessDecision(
+  allowed: boolean,
+  reason: TrialClinicalAccessReason,
+  evaluation: TrialEvaluation,
+  requiredActions: readonly string[],
+): TrialClinicalAccessDecision {
+  return {
+    allowed,
+    reason,
+    evaluation,
+    preserveHistory: true,
+    allowBillingAccess: true,
+    blockClinicalInteractions: !allowed,
+    requiredActions,
+    warnings: [
+      "Trial access is a local domain decision here; payment provider and database state must be checked by later adapters.",
+    ],
+  };
+}
+
+function normalizePositiveInteger(value: number | undefined, fallback: number): number {
+  if (value === undefined || !Number.isFinite(value)) {
+    return fallback;
+  }
+
+  return Math.max(1, Math.floor(value));
+}
+
+function normalizeCount(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 0;
+  }
+
+  return Math.max(0, Math.floor(value));
 }

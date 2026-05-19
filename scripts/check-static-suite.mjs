@@ -12,6 +12,7 @@ const checks = [
   ["auth-guard", "scripts/check-auth-guard.mjs"],
   ["clinical-access", "scripts/check-clinical-access.mjs"],
   ["domain-scenarios", "scripts/check-domain-scenarios.mjs"],
+  ["phase-2", "scripts/check-phase-2.mjs"],
   ["traceability", "scripts/check-traceability.mjs"],
   ["tooling-readiness", "scripts/check-tooling-readiness.mjs"],
   ["first-commit-readiness", "scripts/check-first-commit-readiness.mjs"],

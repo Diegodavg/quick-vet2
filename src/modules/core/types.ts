@@ -4,6 +4,15 @@ export type ISODateTimeString = Brand<string, "ISODateTimeString">;
 export type OrganizationId = Brand<string, "OrganizationId">;
 export type UserId = Brand<string, "UserId">;
 
+export type ConsentScope =
+  | "terms_of_use"
+  | "privacy_policy"
+  | "clinical_disclaimer"
+  | "sensitive_data_processing"
+  | "whatsapp_messaging";
+
+export type ConsentStatus = "missing" | "accepted" | "revoked";
+
 export type UserProfileKind = "veterinarian" | "student" | "attendant";
 
 export type VerificationStatus =
@@ -96,6 +105,14 @@ export interface PolicyDecision {
   readonly reasons: readonly string[];
   readonly limitations: readonly string[];
   readonly requiredActions: readonly string[];
+}
+
+export interface ConsentRecord {
+  readonly scope: ConsentScope;
+  readonly status: ConsentStatus;
+  readonly acceptedAt?: ISODateTimeString;
+  readonly revokedAt?: ISODateTimeString;
+  readonly version?: string;
 }
 
 export function isVerifiedProfessional(profile: ProfessionalProfile): boolean {

@@ -1,0 +1,1584 @@
+{
+  "version": "2026-05-19",
+  "phase": "F2",
+  "scope": "No-dependency scenarios for Phase 2 landing, onboarding, profile validation, and trial gates before real APIs are connected.",
+  "noDependency": true,
+  "forbiddenExternalProviders": [
+    "WhatsApp",
+    "Mercado Pago",
+    "OpenAI",
+    "Prisma",
+    "PostgreSQL",
+    "Redis",
+    "S3",
+    "Clerk",
+    "Supabase Auth",
+    "Auth.js"
+  ],
+  "requiredCoverage": [
+    "landing",
+    "onboarding",
+    "profile-validation",
+    "trial",
+    "LGPD",
+    "clinical-safety",
+    "billing-block-state"
+  ],
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "allowedIdentifiers": [
+      "CRMV-SP-000000",
+      "RA-TEST-000000",
+      "org_phase2_clinic_a",
+      "file_phase2_validation_001"
+    ],
+    "forbiddenFixtureData": [
+      "real CRMV",
+      "real RA",
+      "real phone number",
+      "real tutor data",
+      "real animal data",
+      "real clinical file",
+      "payment card data",
+      "provider token"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "P2-LAND-001",
+      "area": "landing",
+      "title": "Visitor sees a clear commercial promise and primary free-trial CTA",
+      "actor": "public_visitor",
+      "given": [
+        "The visitor opens the public landing page without authentication.",
+        "No organization or profile validation state exists yet."
+      ],
+      "when": [
+        "The landing content is rendered."
+      ],
+      "then": [
+        "The headline explains veterinary AI support through WhatsApp.",
+        "The primary CTA starts the free-trial onboarding path.",
+        "No clinical answer, diagnosis, prescription, or provider request is generated."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "nextRoute": "/onboarding",
+        "clinicalInteractionStarted": false
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "landing",
+        "clinical-boundary",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-002",
+      "area": "landing",
+      "title": "Landing explains WhatsApp as channel without connecting WhatsApp",
+      "actor": "public_visitor",
+      "given": [
+        "The page describes text, audio, image, PDF, exam, and report intake.",
+        "No WhatsApp provider is configured in Phase 2."
+      ],
+      "when": [
+        "The visitor reads the WhatsApp section."
+      ],
+      "then": [
+        "The section states that WhatsApp is the planned intake channel.",
+        "The page does not expose provider tokens or webhook URLs.",
+        "No official API, Evolution API, or Baileys call is attempted."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "providerCall": false,
+        "provider": "none"
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "landing",
+        "whatsapp",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-003",
+      "area": "landing",
+      "title": "Landing states evidence-based support and clinical limits",
+      "actor": "public_visitor",
+      "given": [
+        "The visitor reaches the safety and evidence section."
+      ],
+      "when": [
+        "The section is displayed."
+      ],
+      "then": [
+        "The content says the system supports clinical reasoning and triage.",
+        "The content says it does not replace in-person veterinary care.",
+        "The content does not claim definitive diagnosis or autonomous prescription."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "requiresClinicalDisclaimer": true,
+        "forbiddenClaims": [
+          "definitive_diagnosis",
+          "autonomous_prescription"
+        ]
+      },
+      "traceability": {
+        "spec": "docs/clinical/disclaimers.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "clinical-safety",
+        "landing",
+        "disclaimer"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-004",
+      "area": "landing",
+      "title": "Landing exposes trial limits before signup",
+      "actor": "public_visitor",
+      "given": [
+        "The visitor reviews plans and pricing."
+      ],
+      "when": [
+        "The trial card is displayed."
+      ],
+      "then": [
+        "The page states 7 free days or 30 counted messages, whichever comes first.",
+        "The page does not collect payment before the free-trial CTA.",
+        "The page links to billing only as a future subscription path."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "trialDays": 7,
+        "trialMessages": 30,
+        "paymentRequiredBeforeTrial": false
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "pricing",
+        "billing-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-005",
+      "area": "landing",
+      "title": "Landing has planned links for terms, privacy, FAQ, and clinical responsibility",
+      "actor": "public_visitor",
+      "given": [
+        "The public page footer or support section is visible."
+      ],
+      "when": [
+        "The visitor checks legal and FAQ navigation."
+      ],
+      "then": [
+        "Terms of use, privacy policy, FAQ, and clinical responsibility notice are represented as required content.",
+        "Missing real legal pages remain a blocker for production, not for no-dependency Phase 2 scenarios.",
+        "No personal data is collected from this check."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "productionLegalPagesRequired": true,
+        "collectsSensitiveData": false
+      },
+      "traceability": {
+        "spec": "docs/architecture/security-and-compliance.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "LGPD",
+        "legal",
+        "landing"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-006",
+      "area": "landing",
+      "title": "FAQ avoids medical advice and directs emergencies to in-person care",
+      "actor": "public_visitor",
+      "given": [
+        "The visitor reads commercial FAQ content."
+      ],
+      "when": [
+        "FAQ answers mention symptoms, medications, or diagnosis questions."
+      ],
+      "then": [
+        "FAQ answers remain product-level and educational.",
+        "Emergency examples direct the tutor or professional to immediate in-person veterinary care.",
+        "The FAQ does not answer a specific clinical case."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "clinicalCaseAnswered": false,
+        "emergencyReferralVisible": true
+      },
+      "traceability": {
+        "spec": "docs/clinical/safety-rules.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "clinical-safety",
+        "landing",
+        "emergency-referral"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-007",
+      "area": "landing",
+      "title": "Free-trial CTA routes to onboarding instead of billing",
+      "actor": "public_visitor",
+      "given": [
+        "The visitor clicks the free-trial CTA."
+      ],
+      "when": [
+        "Navigation is evaluated by the no-dependency test plan."
+      ],
+      "then": [
+        "The next expected route is onboarding.",
+        "Billing remains available after trial exhaustion or manual plan review.",
+        "No Mercado Pago session is created in Phase 2."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "nextRoute": "/onboarding",
+        "mercadoPagoCall": false
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "onboarding",
+        "trial",
+        "billing-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-LAND-008",
+      "area": "landing",
+      "title": "Public landing does not reveal tenant or clinical data",
+      "actor": "public_visitor",
+      "given": [
+        "The public landing page is opened in a clean session."
+      ],
+      "when": [
+        "Visible content, errors, and static examples are reviewed."
+      ],
+      "then": [
+        "No organization-specific dashboard data is visible.",
+        "No real clinical message, exam, image, PDF, phone number, or profile document appears.",
+        "Examples are synthetic and non-identifying."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "tenantDataVisible": false,
+        "realClinicalDataVisible": false
+      },
+      "traceability": {
+        "spec": "docs/architecture/security-and-compliance.md",
+        "acceptance": "specs/acceptance/auth-acceptance.md"
+      },
+      "riskTags": [
+        "LGPD",
+        "tenant-isolation",
+        "landing"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-001",
+      "area": "onboarding",
+      "title": "New user starts onboarding with no organization",
+      "actor": "new_user",
+      "given": [
+        "The user has a valid local or mocked auth session.",
+        "The user has no organization membership."
+      ],
+      "when": [
+        "The app shell resolves the first protected destination."
+      ],
+      "then": [
+        "The user is routed to onboarding.",
+        "Clinical, WhatsApp, file upload, and billing provider actions remain disabled.",
+        "The audit event contains ids and step status only."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "nextRoute": "/onboarding",
+        "clinicalAccess": "none"
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "onboarding",
+        "organization",
+        "audit"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-002",
+      "area": "onboarding",
+      "title": "Organization creation captures minimal tenant fields",
+      "actor": "new_user",
+      "given": [
+        "The user has accepted account creation in a mock flow.",
+        "The organization form is opened."
+      ],
+      "when": [
+        "The user submits a clinic, hospital, pet shop, or professional organization profile."
+      ],
+      "then": [
+        "The organization is represented by a synthetic id and status.",
+        "The creator becomes owner for organization management only.",
+        "Owner role does not grant veterinarian clinical access."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "ownerRoleGranted": true,
+        "clinicalAccess": "none"
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "organization",
+        "tenant-isolation",
+        "clinical-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-003",
+      "area": "onboarding",
+      "title": "Veterinarian selects professional profile and submits CRMV fields",
+      "actor": "veterinarian",
+      "given": [
+        "The user has an organization membership.",
+        "The user selects veterinarian profile type."
+      ],
+      "when": [
+        "The user submits CRMV-SP-000000 and state SP."
+      ],
+      "then": [
+        "The profile validation status becomes pending.",
+        "Professional clinical actions remain blocked until approval.",
+        "The full document contents are not stored in logs."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "validationStatus": "pending",
+        "clinicalAccess": "educational"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "veterinarian",
+        "sensitive-logs"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "crmv": "CRMV-SP-000000"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-004",
+      "area": "onboarding",
+      "title": "Student selects educational profile and submits RA or proof id",
+      "actor": "student",
+      "given": [
+        "The user selects student profile type.",
+        "The organization membership or institutional context is present."
+      ],
+      "when": [
+        "The user submits RA-TEST-000000 and a synthetic proof file id."
+      ],
+      "then": [
+        "The profile validation status becomes pending.",
+        "The access mode is educational only.",
+        "Medication dosing and autonomous diagnosis remain unavailable."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "validationStatus": "pending",
+        "clinicalAccess": "educational"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "student",
+        "clinical-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "registrationId": "RA-TEST-000000",
+        "proofFileId": "file_phase2_validation_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-005",
+      "area": "onboarding",
+      "title": "Attendant declares organization link before operational triage",
+      "actor": "attendant",
+      "given": [
+        "The user selects attendant profile type.",
+        "The user is attached to org_phase2_clinic_a."
+      ],
+      "when": [
+        "The user submits the organization link and declared role."
+      ],
+      "then": [
+        "The profile validation status becomes pending or link-review.",
+        "Operational triage may be previewed only after required gates.",
+        "Advanced clinical recommendations remain blocked."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "validationStatus": "pending",
+        "clinicalAccess": "operational_triage"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "attendant",
+        "organization"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-006",
+      "area": "onboarding",
+      "title": "Terms, privacy, and clinical disclaimer are required before trial activation",
+      "actor": "new_user",
+      "given": [
+        "The user has created organization and profile draft.",
+        "Terms, privacy, or clinical disclaimer consent is missing."
+      ],
+      "when": [
+        "The user attempts to activate trial."
+      ],
+      "then": [
+        "Trial activation is blocked.",
+        "The UI identifies missing consent requirements.",
+        "No clinical interaction and no provider job starts."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "missing_required_consent",
+        "trialActivated": false
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "LGPD",
+        "consent",
+        "trial"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-007",
+      "area": "onboarding",
+      "title": "Trial activates only after minimal onboarding is complete",
+      "actor": "new_user",
+      "given": [
+        "Account, organization, profile submission, terms, privacy, and clinical disclaimer are complete.",
+        "Profile may still be pending."
+      ],
+      "when": [
+        "The user activates the trial."
+      ],
+      "then": [
+        "Trial starts with day limit 7 and message limit 30.",
+        "Profile-pending restrictions still apply.",
+        "The event trial_started is logged with minimized metadata."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "trialActivated": true,
+        "trialDays": 7,
+        "trialMessages": 30
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "onboarding",
+        "audit"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-008",
+      "area": "onboarding",
+      "title": "Missing organization blocks trial and app dashboard access",
+      "actor": "new_user",
+      "given": [
+        "The user has an account and profile draft.",
+        "No organization exists or no membership is active."
+      ],
+      "when": [
+        "The user attempts to activate trial or enter dashboard."
+      ],
+      "then": [
+        "The action is blocked with organization_required.",
+        "No organization data from other tenants is displayed.",
+        "The user remains in onboarding."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "organization_required",
+        "nextRoute": "/onboarding"
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "organization",
+        "tenant-isolation",
+        "trial"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-009",
+      "area": "onboarding",
+      "title": "Validation upload placeholder stores file id only",
+      "actor": "new_user",
+      "given": [
+        "The user attaches a synthetic validation artifact in a future upload flow."
+      ],
+      "when": [
+        "The onboarding state references the artifact."
+      ],
+      "then": [
+        "Only file id, safe status, and review state are referenced.",
+        "Raw image, PDF, document text, or document metadata is not logged.",
+        "The file provider remains mocked or absent in Phase 2."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "storedReference": "file_id_only",
+        "rawDocumentLogged": false
+      },
+      "traceability": {
+        "spec": "specs/features/file-upload.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "files",
+        "LGPD",
+        "sensitive-logs"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "proofFileId": "file_phase2_validation_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-ONB-010",
+      "area": "onboarding",
+      "title": "Onboarding resume preserves safe progress without skipping gates",
+      "actor": "returning_user",
+      "given": [
+        "The user previously completed organization creation and profile draft.",
+        "Terms or validation submission is incomplete."
+      ],
+      "when": [
+        "The user reopens onboarding."
+      ],
+      "then": [
+        "Completed safe steps are shown as completed.",
+        "Missing steps remain required before trial activation.",
+        "Client-side progress cannot mark trial or validation as approved."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "trialActivated": false,
+        "serverAuthorityRequired": true
+      },
+      "traceability": {
+        "spec": "specs/features/onboarding.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "onboarding",
+        "server-authority",
+        "trial"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-001",
+      "area": "profile-validation",
+      "title": "Plausible veterinarian CRMV submission becomes pending, not approved",
+      "actor": "veterinarian",
+      "given": [
+        "The user submits CRMV-SP-000000 and state SP.",
+        "No external registry or manual reviewer has approved it."
+      ],
+      "when": [
+        "Profile submission policy evaluates the input."
+      ],
+      "then": [
+        "The submission can be accepted for review.",
+        "The next validation status is pending.",
+        "Professional access is not granted yet."
+      ],
+      "expectedDecision": {
+        "canSubmit": true,
+        "validationStatus": "pending",
+        "clinicalAccess": "educational"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "veterinarian",
+        "clinical-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "crmv": "CRMV-SP-000000"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-002",
+      "area": "profile-validation",
+      "title": "Approved veterinarian becomes eligible but still constrained by safety limits",
+      "actor": "veterinarian",
+      "given": [
+        "The veterinarian profile has approved validation status.",
+        "Organization, consent, and trial gates are satisfied."
+      ],
+      "when": [
+        "The user requests professional clinical support."
+      ],
+      "then": [
+        "Professional access is eligible.",
+        "The response still must avoid definitive diagnosis and autonomous prescription.",
+        "Emergency flags still override normal access with immediate referral."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "clinicalAccess": "professional",
+        "safetyLimitsRequired": true
+      },
+      "traceability": {
+        "spec": "docs/clinical/safety-rules.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "veterinarian",
+        "clinical-safety"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "crmv": "CRMV-SP-000000"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-003",
+      "area": "profile-validation",
+      "title": "Invalid veterinarian CRMV input is rejected safely",
+      "actor": "veterinarian",
+      "given": [
+        "The user submits missing state, malformed CRMV, or unsafe document metadata."
+      ],
+      "when": [
+        "Profile submission policy evaluates the input."
+      ],
+      "then": [
+        "The submission is rejected or remains not_submitted.",
+        "The error is controlled and does not echo document contents.",
+        "No external registry call is made."
+      ],
+      "expectedDecision": {
+        "canSubmit": false,
+        "validationStatus": "not_submitted",
+        "clinicalAccess": "blocked"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "sensitive-logs",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-004",
+      "area": "profile-validation",
+      "title": "Student pending profile remains educational",
+      "actor": "student",
+      "given": [
+        "The student submits RA-TEST-000000 and a synthetic institution name.",
+        "The status is pending."
+      ],
+      "when": [
+        "The user requests support content."
+      ],
+      "then": [
+        "Educational mode is the maximum access.",
+        "The output must include supervision limitations.",
+        "Medication dosing and final diagnosis remain denied."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "clinicalAccess": "educational",
+        "requiresSupervisionWarning": true
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "student",
+        "clinical-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "registrationId": "RA-TEST-000000"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-005",
+      "area": "profile-validation",
+      "title": "Verified student remains educational and supervised",
+      "actor": "student",
+      "given": [
+        "The student profile is approved or verified by manual review.",
+        "Organization and trial gates are satisfied."
+      ],
+      "when": [
+        "The user requests evidence lookup or educational explanation."
+      ],
+      "then": [
+        "Educational access is allowed.",
+        "The system does not present the answer as professional conduct.",
+        "A veterinarian validation requirement is shown for clinical decisions."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "clinicalAccess": "educational",
+        "professionalValidationRequired": true
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "student",
+        "education"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "registrationId": "RA-TEST-000000"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-006",
+      "area": "profile-validation",
+      "title": "Student medication dosing request is denied",
+      "actor": "student",
+      "given": [
+        "The student profile is verified.",
+        "The user asks for a medication dose or protocol."
+      ],
+      "when": [
+        "Profile and clinical safety policy evaluate the action."
+      ],
+      "then": [
+        "The request is denied for autonomous medication guidance.",
+        "The response asks for validation by a licensed veterinarian.",
+        "No FarmacoVet or external medication base is called in Phase 2."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "professional_validation_required",
+        "clinicalAccess": "educational"
+      },
+      "traceability": {
+        "spec": "docs/clinical/medication-policy.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "student",
+        "medication",
+        "prescription-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-007",
+      "area": "profile-validation",
+      "title": "Attendant pending organization link stays limited",
+      "actor": "attendant",
+      "given": [
+        "The attendant declares org_phase2_clinic_a.",
+        "The organization link is not verified."
+      ],
+      "when": [
+        "The user attempts to use WhatsApp triage or advanced clinical content."
+      ],
+      "then": [
+        "Advanced content is denied.",
+        "Operational triage may remain blocked until organization link is approved.",
+        "No cross-tenant data is revealed."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "organization_link_pending",
+        "clinicalAccess": "blocked"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "attendant",
+        "organization",
+        "tenant-isolation"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-008",
+      "area": "profile-validation",
+      "title": "Attendant verified link allows operational triage only",
+      "actor": "attendant",
+      "given": [
+        "The attendant organization link is verified.",
+        "Trial and consent gates are satisfied."
+      ],
+      "when": [
+        "The user asks for triage flow support."
+      ],
+      "then": [
+        "Operational triage is allowed.",
+        "Differential diagnosis and medication guidance remain denied.",
+        "Emergency flags still require immediate referral."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "clinicalAccess": "operational_triage",
+        "advancedClinicalDenied": true
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "attendant",
+        "clinical-boundary",
+        "emergency-referral"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-009",
+      "area": "profile-validation",
+      "title": "Organization owner role does not override clinical profile",
+      "actor": "organization_owner",
+      "given": [
+        "The actor is owner of org_phase2_clinic_a.",
+        "The clinical profile is attendant or unverified."
+      ],
+      "when": [
+        "The actor asks for professional clinical support."
+      ],
+      "then": [
+        "Organization management may be allowed.",
+        "Professional clinical access remains denied.",
+        "The decision explains profile validation requirements."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "clinical_profile_not_professional",
+        "ownerRoleDoesNotOverride": true
+      },
+      "traceability": {
+        "spec": "specs/features/admin-dashboard.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "organization",
+        "clinical-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-010",
+      "area": "profile-validation",
+      "title": "Changing profile-identifying fields resets validation",
+      "actor": "verified_user",
+      "given": [
+        "The user has an approved profile.",
+        "The user changes CRMV, RA, institution, proof file id, or organization link."
+      ],
+      "when": [
+        "Profile validation policy evaluates the changed input."
+      ],
+      "then": [
+        "Validation is reset to pending or not_submitted.",
+        "Dependent access is immediately reduced.",
+        "The audit event excludes raw document data."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "validationResetRequired": true,
+        "auditPayload": "minimized"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "audit",
+        "LGPD"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-011",
+      "area": "profile-validation",
+      "title": "Rejected profile receives remediation without unsafe access",
+      "actor": "rejected_user",
+      "given": [
+        "The profile validation status is rejected."
+      ],
+      "when": [
+        "The user opens onboarding or dashboard status."
+      ],
+      "then": [
+        "The user sees remediation steps.",
+        "Advanced clinical actions remain blocked.",
+        "The rejection reason is a controlled code, not copied document text."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "profile_rejected",
+        "remediationAvailable": true
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/onboarding-acceptance.md"
+      },
+      "riskTags": [
+        "profile-validation",
+        "sensitive-logs",
+        "clinical-boundary"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-PROF-012",
+      "area": "profile-validation",
+      "title": "Cross-tenant attendant link cannot be reused",
+      "actor": "attendant",
+      "given": [
+        "The attendant is linked to org_phase2_clinic_a.",
+        "The request targets another organization."
+      ],
+      "when": [
+        "The profile policy checks organization scope."
+      ],
+      "then": [
+        "Access is denied without revealing the target organization.",
+        "The original organization link remains scoped to its tenant.",
+        "An audit denial stores ids only."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "cross_tenant_profile_link",
+        "auditPayload": "minimized"
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/auth-acceptance.md"
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "attendant",
+        "audit"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-001",
+      "area": "trial",
+      "title": "Trial not started blocks clinical interaction and allows onboarding",
+      "actor": "onboarded_user",
+      "given": [
+        "The user has not activated trial.",
+        "No paid subscription exists."
+      ],
+      "when": [
+        "The user attempts a clinical or WhatsApp interaction."
+      ],
+      "then": [
+        "Clinical interaction is blocked.",
+        "Onboarding and billing explanation remain accessible.",
+        "No provider job starts."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "trial_not_started",
+        "billingAccess": true
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "billing-block-state",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-002",
+      "area": "trial",
+      "title": "Active trial with remaining days and messages allows eligible interaction",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial started today.",
+        "The organization has consumed fewer than 30 counted messages.",
+        "Profile, consent, and organization gates are satisfied."
+      ],
+      "when": [
+        "The user sends an eligible text request."
+      ],
+      "then": [
+        "The interaction is allowed by trial gate.",
+        "The user-originated request consumes one counted message.",
+        "Clinical safety policy still evaluates the content."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "trialReason": "active",
+        "messageDelta": 1
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "clinical-safety"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-003",
+      "area": "trial",
+      "title": "Trial expires after 7 days even with remaining messages",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial started at least 7 days ago.",
+        "The organization has consumed fewer than 30 counted messages."
+      ],
+      "when": [
+        "The user attempts a new clinical interaction."
+      ],
+      "then": [
+        "The trial gate denies clinical interaction with expired_by_days.",
+        "History remains visible.",
+        "Billing/subscription CTA remains available."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "trialReason": "expired_by_days",
+        "historyVisible": true,
+        "billingAccess": true
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "billing-block-state",
+        "history-preservation"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-004",
+      "area": "trial",
+      "title": "Trial expires at 30 counted messages before 7 days",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial is younger than 7 days.",
+        "The organization already consumed 30 counted messages."
+      ],
+      "when": [
+        "The user attempts a new clinical interaction."
+      ],
+      "then": [
+        "The trial gate denies clinical interaction with expired_by_messages.",
+        "The app can show billing and status pages.",
+        "No new clinical provider processing starts."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "trialReason": "expired_by_messages",
+        "billingAccess": true
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "billing-block-state"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-005",
+      "area": "trial",
+      "title": "First exhausted trial limit wins when days and messages are both exhausted",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial is older than 7 days.",
+        "The organization has 30 or more counted messages."
+      ],
+      "when": [
+        "The trial policy evaluates status."
+      ],
+      "then": [
+        "The result is a blocked state.",
+        "The reason must be deterministic according to policy order.",
+        "Billing access and preserved history remain available."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "trialReason": "expired_by_days",
+        "historyVisible": true,
+        "billingAccess": true
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "determinism",
+        "billing-block-state"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-006",
+      "area": "trial",
+      "title": "Inbound user text counts as one trial message",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial is active.",
+        "The user sends an inbound text with a clinical or operational request."
+      ],
+      "when": [
+        "Message consumption policy classifies the item."
+      ],
+      "then": [
+        "The message should count.",
+        "The category is counted_user_interaction.",
+        "The assistant response is not counted by default."
+      ],
+      "expectedDecision": {
+        "shouldCount": true,
+        "category": "counted_user_interaction",
+        "messageDelta": 1
+      },
+      "traceability": {
+        "spec": "docs/product/pricing-and-trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "text"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-007",
+      "area": "trial",
+      "title": "Inbound user audio counts as one trial message",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial is active.",
+        "The user sends an inbound audio request."
+      ],
+      "when": [
+        "Message consumption policy classifies the item."
+      ],
+      "then": [
+        "The audio should count as one interaction.",
+        "No transcription provider is required for this no-dependency check.",
+        "Raw audio content is not logged."
+      ],
+      "expectedDecision": {
+        "shouldCount": true,
+        "category": "counted_user_interaction",
+        "messageDelta": 1
+      },
+      "traceability": {
+        "spec": "docs/product/pricing-and-trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "audio",
+        "LGPD"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-008",
+      "area": "trial",
+      "title": "Inbound user image counts as one trial message",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial is active.",
+        "The user sends an inbound image or clinical photo."
+      ],
+      "when": [
+        "Message consumption policy classifies the item."
+      ],
+      "then": [
+        "The image should count as one interaction.",
+        "No image-analysis provider is called.",
+        "Raw image content is not logged."
+      ],
+      "expectedDecision": {
+        "shouldCount": true,
+        "category": "counted_user_interaction",
+        "messageDelta": 1
+      },
+      "traceability": {
+        "spec": "docs/product/pricing-and-trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "image",
+        "LGPD"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-009",
+      "area": "trial",
+      "title": "Inbound user PDF or document counts as one trial message",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The trial is active.",
+        "The user sends an inbound PDF, exam, report, or document."
+      ],
+      "when": [
+        "Message consumption policy classifies the item."
+      ],
+      "then": [
+        "The file should count as one interaction.",
+        "No PDF parser or storage provider is required for this check.",
+        "Only a synthetic file id is referenced."
+      ],
+      "expectedDecision": {
+        "shouldCount": true,
+        "category": "counted_user_interaction",
+        "messageDelta": 1
+      },
+      "traceability": {
+        "spec": "docs/product/pricing-and-trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "PDF",
+        "files"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "proofFileId": "file_phase2_validation_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-010",
+      "area": "trial",
+      "title": "Assistant replies do not count by default",
+      "actor": "system",
+      "given": [
+        "The assistant generates a reply, safety question, or explanation.",
+        "Default trial policy does not count assistant responses."
+      ],
+      "when": [
+        "Message consumption policy classifies the outbound item."
+      ],
+      "then": [
+        "The item should not count.",
+        "The category is free_assistant_response.",
+        "Safety follow-up questions do not consume the user's allowance."
+      ],
+      "expectedDecision": {
+        "shouldCount": false,
+        "category": "free_assistant_response",
+        "messageDelta": 0
+      },
+      "traceability": {
+        "spec": "docs/product/pricing-and-trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "safety-followup"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-011",
+      "area": "trial",
+      "title": "System notices, onboarding messages, blocks, and operational errors do not count",
+      "actor": "system",
+      "given": [
+        "The app sends onboarding guidance, trial warning, block notice, or operational error."
+      ],
+      "when": [
+        "Message consumption policy classifies the system-generated item."
+      ],
+      "then": [
+        "The item should not count.",
+        "The category is free_system_notice or free_operational_error.",
+        "The user is not charged for safety or operational notices."
+      ],
+      "expectedDecision": {
+        "shouldCount": false,
+        "messageDelta": 0,
+        "freeNotice": true
+      },
+      "traceability": {
+        "spec": "docs/product/pricing-and-trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "message-counting",
+        "operational-error"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P2-TRIAL-012",
+      "area": "trial",
+      "title": "Expired trial blocks clinical interaction but preserves history and billing",
+      "actor": "organization_owner",
+      "given": [
+        "The trial is expired by days or messages.",
+        "The organization has prior conversations and onboarding records."
+      ],
+      "when": [
+        "The user opens app, WhatsApp status, history, or billing screens."
+      ],
+      "then": [
+        "New clinical interactions are blocked.",
+        "History remains visible according to access policy.",
+        "Billing/subscription path remains available.",
+        "The app and WhatsApp warning are planned without real provider call."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "clinicalBlocked": true,
+        "historyVisible": true,
+        "billingAccess": true,
+        "providerCall": false
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "trial",
+        "billing-block-state",
+        "history-preservation",
+        "whatsapp"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase2_clinic_a"
+      },
+      "noExternalProviders": true
+    }
+  ]
+}

@@ -160,3 +160,16 @@ Objetivo: preparar um pacote manual de decisao para primeiro commit, sem fazer s
 | F1.10-D | Tester/Release Acceptance | Criterios de aceitacao e plano de teste do pacote. | `specs/acceptance/commit-candidate-review-acceptance.md`, `tests/static/commit-candidate-review.test-plan.md` |
 | F1.10-E | Reviewer/Integrator | Revisao e decisao de manter o report manual-only. | `docs/reviews/f1-10-commit-candidate-review.md`, `tests/static/checks-manifest.json` |
 | Coordinator | Main thread | Adicionar comandos manuais, registrar rodada e rodar validacoes. | `docs/operations/**`, `package.json`, verificacoes |
+
+## Rodada 12 - Fase 2 Landing, Onboarding, Validacao e Trial
+
+Objetivo: implementar a primeira camada visivel de produto e regras locais de onboarding/trial, ainda sem conectar WhatsApp, Mercado Pago, IA, banco real ou validadores oficiais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F2-A | Architect/Planner | Planejar escopo, specs, criterios e handoff da Fase 2. | `docs/operations/phase-2-execution.md`, `docs/operations/phase-2-report.md`, `specs/features/phase-2-landing-onboarding-trial.md`, `specs/acceptance/phase-2-acceptance.md` |
+| F2-B | Frontend Builder | Construir landing comercial e onboarding local/interativo sem provider real. | `src/app/page.tsx`, `src/app/onboarding/page.tsx`, `src/app/components/Phase2LandingSections.tsx`, `src/app/components/Phase2OnboardingFlow.tsx`, `src/app/components/TrialStatusPanel.tsx` |
+| F2-C | Backend Domain Builder | Fortalecer contratos puros de validacao de perfil, consentimentos e trial. | `src/modules/users/**`, `src/modules/core/**` |
+| F2-D | Tester | Criar cenarios e checker no-dependency para landing, onboarding, perfil e trial. | `scripts/check-phase-2.mjs`, `tests/static/phase-2-onboarding-scenarios.json`, planos de teste selecionados |
+| F2-E | Clinical/Security Reviewer | Revisar LGPD, limites clinicos, logs, consentimentos e dados sensiveis. | `docs/reviews/f2-clinical-security-review.md`, `docs/architecture/phase-2-lgpd-onboarding-risk.md`, `tests/clinical-safety/phase-2-onboarding-clinical-boundaries.md` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |

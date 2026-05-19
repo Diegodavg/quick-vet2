@@ -1,6 +1,6 @@
 {
   "version": "2026-05-19",
-  "phase": "F1.10",
+  "phase": "F2",
   "checks": [
     {
       "id": "STATIC-FOUNDATION",
@@ -44,6 +44,26 @@
         "import TypeScript modules",
         "connect to Prisma, PostgreSQL, Redis, WhatsApp, Mercado Pago, OpenAI, Clerk, Supabase Auth, or Auth.js",
         "treat marker checks as equivalent to unit, integration, e2e, or clinical safety tests"
+      ]
+    },
+    {
+      "id": "STATIC-PHASE-2",
+      "script": "scripts/check-phase-2.mjs",
+      "scenarioFile": "tests/static/phase-2-onboarding-scenarios.json",
+      "purpose": "Validate Phase 2 no-dependency scenarios for landing, onboarding, profile validation, trial gates, LGPD, clinical safety boundaries and provider-free constraints.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "landing",
+        "onboarding",
+        "profile-validation",
+        "trial",
+        "clinical-boundary",
+        "billing-block-state"
+      ],
+      "mustNot": [
+        "connect to WhatsApp, Mercado Pago, OpenAI, Prisma, PostgreSQL, Redis, Clerk, Supabase Auth, Auth.js or storage providers",
+        "use real CRMV, RA, tutor, animal, document, image or clinical payload fixtures",
+        "treat static scenario coverage as runtime unit, integration, e2e or clinical safety execution"
       ]
     },
     {
@@ -130,7 +150,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [
@@ -141,6 +161,7 @@
     "No runtime unit tests.",
     "The domain scenario runner validates JSON contracts and expected outcomes, but it does not execute the real TypeScript application behavior.",
     "Scenario JSON checks can confirm coverage shape and required expectations, but they cannot prove business logic correctness.",
+    "Phase 2 scenario checks validate local/static contracts and plans, but they do not prove runtime provider behavior, payment behavior, official CRMV/RA verification or real WhatsApp ingestion.",
     "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
     "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
     "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",

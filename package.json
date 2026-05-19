@@ -19,6 +19,7 @@
     "check:auth-guard": "node scripts/check-auth-guard.mjs",
     "check:clinical-access": "node scripts/check-clinical-access.mjs",
     "check:domain-scenarios": "node scripts/check-domain-scenarios.mjs",
+    "check:phase-2": "node scripts/check-phase-2.mjs",
     "check:traceability": "node scripts/check-traceability.mjs",
     "check:tooling": "node scripts/check-tooling-readiness.mjs",
     "check:tooling:strict": "node scripts/check-tooling-readiness.mjs --strict",

@@ -3,17 +3,23 @@ import type {
   BrazilianState,
   ClinicalAccessMode,
   ClinicalProfile,
+  ClinicalProfileCapability,
   ClinicalProfileType,
+  ConsentSubmissionInput,
+  ConsentValidationResult,
   CrmvCredential,
   ProfileValidationField,
   ProfileValidationInput,
+  ProfileReadinessInput,
+  ProfileReadinessResult,
   ProfileValidationResult,
+  ProfileValidationOutcome,
   ProfileValidationStatus,
   StudentCredential,
   StudentProfileValidationInput,
   VeterinarianProfileValidationInput,
 } from "./types.js";
-import type { ISODateTimeString, UserId } from "../core/types.js";
+import type { ConsentScope, ISODateTimeString, OrganizationId, UserId } from "../core/types.js";
 
 export const BRAZILIAN_STATES = [
   "AC",
@@ -44,6 +50,35 @@ export const BRAZILIAN_STATES = [
   "SE",
   "TO",
 ] as const satisfies readonly BrazilianState[];
+
+export const REQUIRED_ONBOARDING_CONSENT_SCOPES = [
+  "terms_of_use",
+  "privacy_policy",
+  "clinical_disclaimer",
+  "sensitive_data_processing",
+  "whatsapp_messaging",
+] as const satisfies readonly ConsentScope[];
+
+export const VETERINARIAN_APPROVED_CAPABILITIES = [
+  "clinical_triage",
+  "educational_support",
+  "operational_referral",
+  "clinical_reasoning",
+  "diagnostic_differentials",
+  "medication_information",
+  "medication_dosing_review",
+] as const satisfies readonly ClinicalProfileCapability[];
+
+export const STUDENT_CAPABILITIES = [
+  "clinical_triage",
+  "educational_support",
+  "medication_information",
+] as const satisfies readonly ClinicalProfileCapability[];
+
+export const ATTENDANT_CAPABILITIES = [
+  "clinical_triage",
+  "operational_referral",
+] as const satisfies readonly ClinicalProfileCapability[];
 
 export function validateProfileSubmission(input: ProfileValidationInput): ProfileValidationResult {
   if (input.type === "veterinarian") {
@@ -109,7 +144,86 @@ export function validateAttendantProfileSubmission(input: AttendantProfileValida
     missingFields.push("organizationId");
   }
 
+  if (input.declaredRole && input.declaredRole !== "attendant") {
+    reasons.push("Attendant profile must be linked with an attendant organization role.");
+  }
+
+  if (input.organizationStatus && input.organizationStatus !== "active") {
+    reasons.push("Attendant organization must be active before clinical triage access is granted.");
+  }
+
+  if (input.membershipStatus && input.membershipStatus !== "active") {
+    reasons.push("Attendant membership must be active before clinical triage access is granted.");
+  }
+
   return buildResult(missingFields, reasons, "attendant", warnings);
+}
+
+export function validateProfileReadiness(input: ProfileReadinessInput): ProfileReadinessResult {
+  const profile = validateProfileSubmission(input.profile);
+  const consent = validateRequiredConsents(input.consent);
+  const missingFields: ProfileValidationField[] = [...profile.missingFields];
+  const reasons = [...profile.reasons];
+
+  if (!consent.accepted) {
+    missingFields.push("consent");
+    reasons.push("Required onboarding consent is missing or revoked.");
+  }
+
+  const canSubmit = profile.canSubmit && consent.accepted;
+  const nextStatus: ProfileValidationStatus = canSubmit ? profile.nextStatus : "not_submitted";
+  const accessMode = getAccessModeForValidation(input.profile.type, nextStatus);
+
+  return {
+    ...profile,
+    canSubmit,
+    nextStatus,
+    accessMode,
+    outcome: getValidationOutcome(canSubmit, reasons, true),
+    capabilities: getCapabilitiesForValidation(input.profile.type, nextStatus),
+    missingFields,
+    reasons,
+    warnings: [...profile.warnings, ...consent.warnings],
+    requiresHumanReview: canSubmit,
+    consent,
+  };
+}
+
+export function validateRequiredConsents(input: ConsentSubmissionInput): ConsentValidationResult {
+  const requiredScopes = input.requiredScopes ?? REQUIRED_ONBOARDING_CONSENT_SCOPES;
+  const missingScopes: ConsentScope[] = [];
+  const revokedScopes: ConsentScope[] = [];
+
+  for (const scope of requiredScopes) {
+    const record = input.records.find((candidate) => candidate.scope === scope);
+
+    if (!record) {
+      missingScopes.push(scope);
+      continue;
+    }
+
+    if (record.status === "revoked") {
+      revokedScopes.push(scope);
+      continue;
+    }
+
+    if (record.status !== "accepted" || !record.acceptedAt) {
+      missingScopes.push(scope);
+    }
+  }
+
+  return {
+    accepted: missingScopes.length === 0 && revokedScopes.length === 0,
+    missingScopes,
+    revokedScopes,
+    warnings: [
+      "Consent gates onboarding only; clinical safety rules and profile limits still apply after consent.",
+    ],
+  };
+}
+
+export function hasAcceptedRequiredConsents(input: ConsentSubmissionInput): boolean {
+  return validateRequiredConsents(input).accepted;
 }
 
 export function getAccessModeForValidation(
@@ -133,6 +247,69 @@ export function getAccessModeForValidation(
   }
 
   return "blocked";
+}
+
+export function getCapabilitiesForValidation(
+  type: ClinicalProfileType,
+  status: ProfileValidationStatus,
+): readonly ClinicalProfileCapability[] {
+  if (status === "rejected" || status === "expired" || status === "not_submitted") {
+    return [];
+  }
+
+  if (type === "veterinarian") {
+    return status === "approved" ? VETERINARIAN_APPROVED_CAPABILITIES : STUDENT_CAPABILITIES;
+  }
+
+  if (type === "student") {
+    return STUDENT_CAPABILITIES;
+  }
+
+  return ATTENDANT_CAPABILITIES;
+}
+
+export function isApprovedVeterinarianProfile(profile: ClinicalProfile): boolean {
+  return (
+    profile.type === "veterinarian" &&
+    profile.validationStatus === "approved" &&
+    profile.accessMode === "professional" &&
+    Boolean(profile.crmv?.number && profile.crmv.state)
+  );
+}
+
+export function isEducationalStudentProfile(profile: ClinicalProfile): boolean {
+  return (
+    profile.type === "student" &&
+    (profile.validationStatus === "pending" || profile.validationStatus === "approved") &&
+    profile.accessMode === "educational"
+  );
+}
+
+export function isAttendantLinkedToOrganization(
+  profile: ClinicalProfile,
+  organizationId?: OrganizationId,
+): boolean {
+  if (profile.type !== "attendant" || !profile.attendantLink?.organizationId) {
+    return false;
+  }
+
+  if (organizationId && profile.attendantLink.organizationId !== organizationId) {
+    return false;
+  }
+
+  return profile.validationStatus === "approved" && profile.accessMode === "operational_triage";
+}
+
+export function hasValidatedClinicalProfile(profile: ClinicalProfile): boolean {
+  if (isApprovedVeterinarianProfile(profile)) {
+    return true;
+  }
+
+  if (profile.type === "student") {
+    return isEducationalStudentProfile(profile) && Boolean(profile.student?.registrationId || profile.student?.proofFileId);
+  }
+
+  return isAttendantLinkedToOrganization(profile);
 }
 
 export function normalizeCrmvNumber(value?: string): string {
@@ -230,11 +407,29 @@ function buildResult(
     canSubmit,
     nextStatus,
     accessMode: getAccessModeForValidation(type, nextStatus),
+    outcome: getValidationOutcome(canSubmit, reasons, true),
+    capabilities: getCapabilitiesForValidation(type, nextStatus),
     missingFields,
     reasons,
     warnings,
     requiresHumanReview: canSubmit,
   };
+}
+
+function getValidationOutcome(
+  canSubmit: boolean,
+  reasons: readonly string[],
+  requiresHumanReview: boolean,
+): ProfileValidationOutcome {
+  if (canSubmit && requiresHumanReview) {
+    return "requires_human_review";
+  }
+
+  if (canSubmit) {
+    return "submittable";
+  }
+
+  return reasons.length > 0 ? "blocked" : "needs_more_information";
 }
 
 function buildCrmvCredential(input: VeterinarianProfileValidationInput): CrmvCredential | undefined {

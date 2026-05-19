@@ -219,3 +219,23 @@ Escopo desta rodada:
 - Criar comando manual para resumir candidato a commit.
 - Manter o report fora da suite automatica.
 - Continuar sem commit real, sem `git add`, sem configurar Git identity, sem instalar dependencias, sem produto real, providers, banco, migrations, IA, WhatsApp ou Mercado Pago.
+
+## 2026-05-19 - Fase 2
+
+Rodada criada a partir do pedido: fase 2, criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F2-A Architect/Planner: plano, spec, acceptance e relatorio da Fase 2.
+- F2-B Frontend Builder: landing comercial e onboarding local/interativo.
+- F2-C Backend Domain Builder: validacao de perfil, consentimentos e trial como regras puras.
+- F2-D Tester: cenarios e checker no-dependency para landing, onboarding, perfil e trial.
+- F2-E Clinical/Security Reviewer: revisao de LGPD, limites clinicos e seguranca de onboarding.
+
+Escopo desta rodada:
+
+- Criar primeira experiencia visivel de landing e onboarding.
+- Modelar validacao de CRMV, RA/matricula/comprovante e vinculo institucional sem fonte oficial externa.
+- Reforcar regra de trial: 7 dias ou 30 interacoes consumidas, o que vencer primeiro.
+- Bloquear interacao clinica quando perfil/trial/consentimentos nao permitem.
+- Manter o projeto sem WhatsApp real, Mercado Pago, IA, RAG, banco real, migrations ou validacao oficial.
