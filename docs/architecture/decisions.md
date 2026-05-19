@@ -23,3 +23,11 @@ Status: Proposta.
 Decisao: iniciar com pgvector/Supabase Vector para RAG.
 
 Justificativa: reduz complexidade operacional, fica proximo do PostgreSQL e atende o MVP. Qdrant/Pinecone podem ser avaliados em escala.
+
+## ADR-0004 - Boundary provider-free para ingestao WhatsApp na Fase 3
+
+Status: Proposta.
+
+Decisao: modelar a ingestao WhatsApp por um boundary provider-free antes de credenciais reais. O lifecycle deve verificar assinatura, aplicar idempotencia, normalizar texto/audio/imagem/PDF, checar gates de organizacao/perfil/trial antes de IA, entregar midias ao modulo `files` e registrar somente auditoria segura.
+
+Justificativa: reduz risco de LGPD, evita acoplamento com provider, impede consumo duplicado de trial e preserva os limites clinicos antes da entrada de APIs reais.

@@ -1,6 +1,6 @@
 {
   "version": "2026-05-19",
-  "phase": "F2",
+  "phase": "F3",
   "checks": [
     {
       "id": "STATIC-FOUNDATION",
@@ -64,6 +64,27 @@
         "connect to WhatsApp, Mercado Pago, OpenAI, Prisma, PostgreSQL, Redis, Clerk, Supabase Auth, Auth.js or storage providers",
         "use real CRMV, RA, tutor, animal, document, image or clinical payload fixtures",
         "treat static scenario coverage as runtime unit, integration, e2e or clinical safety execution"
+      ]
+    },
+    {
+      "id": "STATIC-PHASE-3",
+      "script": "scripts/check-phase-3.mjs",
+      "scenarioFile": "tests/static/phase-3-whatsapp-scenarios.json",
+      "purpose": "Validate Phase 3 no-dependency scenarios for WhatsApp text, audio, image, document/PDF, status events, invalid webhooks, idempotency, trial/profile gates, media log hygiene, provider policy and official-provider recommendation.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "whatsapp-ingestion",
+        "provider-boundary",
+        "webhook-validation",
+        "idempotency",
+        "media-metadata",
+        "clinical-boundary",
+        "provider-policy"
+      ],
+      "mustNot": [
+        "connect to Meta, WhatsApp Business Platform API, Evolution API, Baileys, Mercado Pago, OpenAI, Prisma, PostgreSQL, Redis, S3 or Supabase Storage",
+        "use real phone numbers, tutor data, animal data, clinical payloads, media bytes, provider tokens or payment data",
+        "treat static scenario coverage as runtime unit, integration, e2e, security or clinical safety execution"
       ]
     },
     {
@@ -150,7 +171,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [
@@ -162,6 +183,7 @@
     "The domain scenario runner validates JSON contracts and expected outcomes, but it does not execute the real TypeScript application behavior.",
     "Scenario JSON checks can confirm coverage shape and required expectations, but they cannot prove business logic correctness.",
     "Phase 2 scenario checks validate local/static contracts and plans, but they do not prove runtime provider behavior, payment behavior, official CRMV/RA verification or real WhatsApp ingestion.",
+    "Phase 3 scenario checks validate WhatsApp ingestion contracts and plans, but they do not prove live webhook signature validation, real media download, provider delivery, database idempotency, queue behavior or production WhatsApp behavior.",
     "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
     "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
     "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",

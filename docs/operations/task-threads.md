@@ -173,3 +173,16 @@ Objetivo: implementar a primeira camada visivel de produto e regras locais de on
 | F2-D | Tester | Criar cenarios e checker no-dependency para landing, onboarding, perfil e trial. | `scripts/check-phase-2.mjs`, `tests/static/phase-2-onboarding-scenarios.json`, planos de teste selecionados |
 | F2-E | Clinical/Security Reviewer | Revisar LGPD, limites clinicos, logs, consentimentos e dados sensiveis. | `docs/reviews/f2-clinical-security-review.md`, `docs/architecture/phase-2-lgpd-onboarding-risk.md`, `tests/clinical-safety/phase-2-onboarding-clinical-boundaries.md` |
 | Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+## Rodada 13 - Fase 3 WhatsApp Ingestion Provider-Free
+
+Objetivo: preparar contratos, tela de status, seguranca e testes de ingestao WhatsApp para texto, audio, imagem, PDF/documento e status, ainda sem API real, credenciais, banco, storage, IA/RAG ou Mercado Pago.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F3-A | Architect/Planner | Planejar lifecycle, specs, acceptance, ADR e handoff da Fase 3. | `docs/operations/phase-3-execution.md`, `docs/operations/phase-3-report.md`, `specs/features/phase-3-whatsapp-ingestion.md`, `specs/acceptance/phase-3-acceptance.md`, `docs/architecture/decisions.md` |
+| F3-B | WhatsApp Backend Contracts Builder | Criar contratos provider-free de provider, normalizacao, seguranca de webhook, gates e idempotencia. | `src/modules/whatsapp/**` |
+| F3-C | Tester | Criar cenarios e checker no-dependency para ingestion WhatsApp. | `scripts/check-phase-3.mjs`, `tests/static/phase-3-whatsapp-scenarios.json`, planos de teste selecionados |
+| F3-D | Security/Compliance Reviewer | Revisar LGPD, assinatura, retries, rate limit, logs, midia sensivel e risco Evolution/Baileys. | `docs/reviews/f3-whatsapp-security-review.md`, `docs/architecture/phase-3-whatsapp-security.md`, `tests/security/phase-3-whatsapp-security.test-plan.md`, `tests/clinical-safety/phase-3-whatsapp-clinical-boundaries.md` |
+| F3-E | Frontend Status Builder | Atualizar tela estatica de WhatsApp com readiness provider-free. | `src/app/whatsapp/page.tsx` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |

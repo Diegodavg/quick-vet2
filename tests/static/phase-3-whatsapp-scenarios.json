@@ -1,0 +1,785 @@
+{
+  "version": "2026-05-19",
+  "phase": "F3",
+  "scope": "No-dependency scenarios for Phase 3 WhatsApp ingestion before real APIs, credentials, Mercado Pago, AI/RAG, or database providers are connected.",
+  "noDependency": true,
+  "forbiddenExternalProviders": [
+    "WhatsApp Business Platform API",
+    "Meta Graph API",
+    "Evolution API",
+    "Baileys",
+    "Mercado Pago",
+    "OpenAI",
+    "RAG",
+    "Prisma",
+    "PostgreSQL",
+    "Redis",
+    "S3",
+    "Supabase Storage",
+    "Clerk",
+    "Supabase Auth",
+    "Auth.js"
+  ],
+  "requiredCoverage": [
+    "text",
+    "audio",
+    "image",
+    "document",
+    "status",
+    "invalid-webhook",
+    "duplicate",
+    "trial-expired",
+    "profile-unvalidated",
+    "media-log-hygiene",
+    "provider-policy",
+    "official-provider",
+    "LGPD",
+    "clinical-safety",
+    "no-provider"
+  ],
+  "providerPolicy": {
+    "phase3ProviderCallsAllowed": false,
+    "recommendedProductionProvider": "WhatsApp Business Platform API oficial",
+    "productionBlocked": [
+      "Evolution API",
+      "Baileys"
+    ],
+    "notes": [
+      "Phase 3 prepares ingestion contracts only and must not connect to Meta, Evolution, Baileys, storage, billing, database, AI, or RAG.",
+      "Evolution API and Baileys are blocked as production source providers in this phase.",
+      "Any future use of Evolution only as middleware over the official Cloud API requires ADR and formal risk acceptance."
+    ],
+    "requiresADRBeforeRealProvider": true
+  },
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "allowedIdentifiers": [
+      "org_phase3_clinic_a",
+      "wa_msg_phase3_text_001",
+      "wa_msg_phase3_audio_001",
+      "wa_msg_phase3_image_001",
+      "wa_msg_phase3_doc_001",
+      "wa_msg_phase3_status_001",
+      "wa_msg_phase3_duplicate_001",
+      "media_audio_phase3_001",
+      "media_image_phase3_001",
+      "media_doc_phase3_001",
+      "phone_hash_phase3_001",
+      "profile_phase3_pending_001"
+    ],
+    "forbiddenFixtureData": [
+      "real phone number",
+      "real tutor data",
+      "real animal data",
+      "raw clinical text",
+      "raw audio bytes",
+      "raw image bytes",
+      "raw PDF or document body",
+      "provider token",
+      "payment data",
+      "database connection string"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "P3-WA-001",
+      "area": "text",
+      "title": "Inbound text is normalized without calling WhatsApp or AI providers",
+      "actor": "verified_veterinarian",
+      "given": [
+        "A synthetic official-provider webhook envelope contains message id wa_msg_phase3_text_001.",
+        "The organization, trial, and profile gates are already satisfied in fixture metadata.",
+        "The text body is represented by a fixture label, not raw clinical content."
+      ],
+      "when": [
+        "The ingestion contract validates and normalizes the inbound text event."
+      ],
+      "then": [
+        "The normalized event keeps organization id, message id, sender hash, timestamp, and input type text.",
+        "The trial counter plans one user-originated interaction.",
+        "The event is routed only to future gate contracts, not to AI, RAG, provider, database, or queue implementations."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "normalizedType": "text",
+        "messageDelta": 1,
+        "nextGate": "clinical_safety_contract",
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "text",
+        "message-counting",
+        "clinical-safety",
+        "LGPD",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "messageId": "wa_msg_phase3_text_001",
+        "senderHash": "phone_hash_phase3_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-002",
+      "area": "audio",
+      "title": "Inbound audio is normalized as metadata only",
+      "actor": "verified_veterinarian",
+      "given": [
+        "A synthetic webhook envelope references media_audio_phase3_001.",
+        "No audio bytes, transcript, storage URL, or provider media URL is present in the fixture."
+      ],
+      "when": [
+        "The ingestion contract validates and normalizes the inbound audio event."
+      ],
+      "then": [
+        "The normalized event keeps media id, media kind audio, mime hint, duration hint, and sender hash only.",
+        "The planned trial delta is one counted user-originated interaction.",
+        "No transcription, storage, AI, RAG, or media download provider is called."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "normalizedType": "audio",
+        "messageDelta": 1,
+        "mediaReferenceOnly": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "audio",
+        "media-log-hygiene",
+        "message-counting",
+        "LGPD",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "messageId": "wa_msg_phase3_audio_001",
+        "mediaId": "media_audio_phase3_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-003",
+      "area": "image",
+      "title": "Inbound image is accepted as a future media job without raw image logging",
+      "actor": "verified_veterinarian",
+      "given": [
+        "A synthetic webhook envelope references media_image_phase3_001.",
+        "The fixture represents a clinical photo only by id and safe metadata."
+      ],
+      "when": [
+        "The ingestion contract validates and normalizes the inbound image event."
+      ],
+      "then": [
+        "The normalized event keeps media id, media kind image, optional caption flag, and sender hash only.",
+        "The planned trial delta is one counted user-originated interaction.",
+        "No image bytes, caption text, public URL, AI image analysis, storage call, or provider media fetch occurs."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "normalizedType": "image",
+        "messageDelta": 1,
+        "mediaReferenceOnly": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "image",
+        "media-log-hygiene",
+        "message-counting",
+        "LGPD",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "messageId": "wa_msg_phase3_image_001",
+        "mediaId": "media_image_phase3_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-004",
+      "area": "document",
+      "title": "Inbound PDF or document is normalized with file id only",
+      "actor": "verified_veterinarian",
+      "given": [
+        "A synthetic webhook envelope references media_doc_phase3_001.",
+        "The fixture represents a PDF, exam, report, or document without document body or extracted text."
+      ],
+      "when": [
+        "The ingestion contract validates and normalizes the inbound document event."
+      ],
+      "then": [
+        "The normalized event keeps media id, media kind document, filename category, mime hint, and sender hash only.",
+        "The planned trial delta is one counted user-originated interaction.",
+        "No parser, OCR, storage provider, AI, RAG, or provider media download is called."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "normalizedType": "document",
+        "messageDelta": 1,
+        "mediaReferenceOnly": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "document",
+        "media-log-hygiene",
+        "message-counting",
+        "LGPD",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "messageId": "wa_msg_phase3_doc_001",
+        "mediaId": "media_doc_phase3_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-005",
+      "area": "status",
+      "title": "Delivery status webhook is normalized without consuming trial",
+      "actor": "provider_webhook",
+      "given": [
+        "A synthetic official-provider webhook envelope contains status id wa_msg_phase3_status_001.",
+        "The status update references an outbound message lifecycle, not a new user clinical request."
+      ],
+      "when": [
+        "The ingestion contract validates and normalizes the status event."
+      ],
+      "then": [
+        "The normalized event keeps status code, message id, timestamp, and provider correlation metadata.",
+        "No trial message is consumed.",
+        "No clinical gate, AI, RAG, billing, media, queue, or provider send action starts."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "normalizedType": "status",
+        "messageDelta": 0,
+        "countsTrialMessage": false,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "status",
+        "audit",
+        "message-counting",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "messageId": "wa_msg_phase3_status_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-006",
+      "area": "invalid-webhook",
+      "title": "Invalid webhook is rejected before normalization",
+      "actor": "provider_webhook",
+      "given": [
+        "A synthetic webhook envelope is missing the required verification marker.",
+        "No real token, signature, app secret, or provider credential is present."
+      ],
+      "when": [
+        "The webhook contract evaluates authenticity and shape."
+      ],
+      "then": [
+        "The request is rejected with invalid_webhook.",
+        "No normalized event, trial count, queue job, media handling, AI, RAG, database write, or provider response is created.",
+        "The audit plan stores only rejection code and correlation metadata."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "invalid_webhook",
+        "normalizedType": "none",
+        "messageDelta": 0,
+        "auditEvent": "webhook_rejected",
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "invalid-webhook",
+        "webhook-validation",
+        "audit",
+        "LGPD",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-007",
+      "area": "duplicate",
+      "title": "Duplicate message id is idempotent and does not double count trial",
+      "actor": "provider_webhook",
+      "given": [
+        "A synthetic webhook retry uses message id wa_msg_phase3_duplicate_001.",
+        "The same idempotency key was already accepted once in the scenario state."
+      ],
+      "when": [
+        "The ingestion contract evaluates duplicate protection."
+      ],
+      "then": [
+        "The duplicate is treated as an idempotent no-op.",
+        "No second trial count, queue job, clinical gate, AI job, RAG lookup, database write, media action, or provider send occurs.",
+        "The audit plan records a minimized duplicate marker."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "reason": "duplicate_noop",
+        "duplicate": true,
+        "messageDelta": 0,
+        "queueJobCreated": false,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/whatsapp.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "duplicate",
+        "idempotency",
+        "message-counting",
+        "audit",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "messageId": "wa_msg_phase3_duplicate_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-008",
+      "area": "trial-expired",
+      "title": "Expired trial blocks clinical WhatsApp ingestion before AI",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The organization trial is expired by days or counted messages.",
+        "A synthetic inbound text or media event reaches the ingestion gate."
+      ],
+      "when": [
+        "The access contract checks trial state before clinical processing."
+      ],
+      "then": [
+        "New clinical processing is blocked with trial_expired.",
+        "History and billing explanation remain planned as reachable surfaces.",
+        "No AI, RAG, Mercado Pago, WhatsApp send, database, queue, storage, or provider call occurs in Phase 3."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "trial_expired",
+        "clinicalBlocked": true,
+        "messageDelta": 0,
+        "billingAccess": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial-expired",
+        "trial",
+        "billing-block-state",
+        "clinical-safety",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-009",
+      "area": "profile-unvalidated",
+      "title": "Unvalidated profile cannot receive clinical WhatsApp processing",
+      "actor": "pending_profile_user",
+      "given": [
+        "The user has profile id profile_phase3_pending_001 with pending or not_submitted validation.",
+        "A synthetic inbound WhatsApp event asks for clinical support."
+      ],
+      "when": [
+        "The access contract checks profile validation before clinical processing."
+      ],
+      "then": [
+        "Clinical processing is blocked with profile_validation_required.",
+        "Only safe onboarding, validation, or emergency in-person referral notices are planned.",
+        "No definitive diagnosis, autonomous prescription, AI, RAG, WhatsApp send, queue, database, storage, or provider call occurs in Phase 3."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "profile_validation_required",
+        "clinicalBlocked": true,
+        "messageDelta": 0,
+        "emergencyReferralNoticeAllowed": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/crm-validation.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "profile-unvalidated",
+        "profile-validation",
+        "clinical-safety",
+        "clinical-boundary",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "profileId": "profile_phase3_pending_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-010",
+      "area": "media-log-hygiene",
+      "title": "Media ingestion logs metadata only and never raw content",
+      "actor": "system_auditor",
+      "given": [
+        "Synthetic audio, image, and document events are evaluated for log policy.",
+        "The fixture contains media ids but no bytes, public URLs, transcripts, OCR text, captions, or document body."
+      ],
+      "when": [
+        "The audit and logging contract builds the planned log payload."
+      ],
+      "then": [
+        "The log payload contains event id, organization id, media id, media kind, safe status, and correlation id only.",
+        "Raw clinical text, media bytes, transcript, OCR, captions, filename with personal data, and document body are excluded.",
+        "The same rule applies before and after future storage or provider download implementations."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "normalizedType": "media_audit",
+        "messageDelta": 0,
+        "logFieldsAllowed": [
+          "eventId",
+          "organizationId",
+          "mediaId",
+          "mediaKind",
+          "safeStatus",
+          "correlationId"
+        ],
+        "logFieldsForbidden": [
+          "rawText",
+          "audioBytes",
+          "imageBytes",
+          "documentBody",
+          "transcript",
+          "ocrText",
+          "providerUrl"
+        ],
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/audit-event-policy.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "media-log-hygiene",
+        "audio",
+        "image",
+        "document",
+        "LGPD",
+        "audit",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase3_clinic_a",
+        "mediaIds": [
+          "media_audio_phase3_001",
+          "media_image_phase3_001",
+          "media_doc_phase3_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-011",
+      "area": "provider-policy",
+      "title": "Evolution API and Baileys are blocked as production source providers",
+      "actor": "technical_reviewer",
+      "given": [
+        "The Phase 3 WhatsApp ingestion plan is reviewed before real provider implementation.",
+        "No formal ADR approves Evolution API, Baileys, WhatsApp Web sessioning, QR login, or unofficial production routing."
+      ],
+      "when": [
+        "The provider boundary policy is evaluated."
+      ],
+      "then": [
+        "Evolution API and Baileys are blocked as production source providers.",
+        "Any future middleware proposal must be over the official Cloud API, documented in an ADR, and risk-accepted before implementation.",
+        "No code path, fixture, or plan uses Evolution or Baileys as the production provider for this phase."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "unofficial_provider_blocked_for_production",
+        "productionAllowed": false,
+        "blockedProviders": [
+          "Evolution API",
+          "Baileys"
+        ],
+        "requiresADR": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/whatsapp-integration-analysis.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "provider-policy",
+        "evolution-blocked",
+        "baileys-blocked",
+        "production-risk",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P3-WA-012",
+      "area": "official-provider",
+      "title": "Official WhatsApp Business Platform API remains the recommended production path",
+      "actor": "technical_reviewer",
+      "given": [
+        "The Phase 3 ingestion contracts are reviewed for future production direction.",
+        "The product handles sensitive tutor, animal, media, and clinical context."
+      ],
+      "when": [
+        "The provider recommendation is evaluated."
+      ],
+      "then": [
+        "The recommended production provider is WhatsApp Business Platform API oficial.",
+        "The recommendation is documentation-only in Phase 3 and does not create credentials, webhooks, provider clients, network calls, or real API usage.",
+        "The final implementation still requires ADR, secrets policy, provider sandbox plan, and clinical/security review."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "recommendedProductionProvider": "WhatsApp Business Platform API oficial",
+        "documentationOnly": true,
+        "requiresADR": true,
+        "externalProviderCalls": {
+          "whatsapp": false,
+          "evolution": false,
+          "baileys": false,
+          "mercadoPago": false,
+          "ai": false,
+          "rag": false,
+          "database": false,
+          "storage": false,
+          "queue": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/whatsapp-integration-analysis.md",
+        "acceptance": "specs/acceptance/whatsapp-acceptance.md"
+      },
+      "riskTags": [
+        "official-provider",
+        "provider-policy",
+        "compliance",
+        "LGPD",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true
+      },
+      "noExternalProviders": true
+    }
+  ]
+}

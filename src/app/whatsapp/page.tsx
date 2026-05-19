@@ -1,57 +1,161 @@
 import { AppShell } from "../components/AppShell";
+import { ProgressList, type ProgressItem } from "../components/ProgressList";
 import { StatusCard } from "../components/StatusCard";
 
-const mediaTypes = ["Texto", "Audio", "Imagem", "PDF", "Status de entrega"];
+const inboundTypes = [
+  {
+    title: "Texto",
+    detail: "Mensagem livre recebida e normalizada antes de qualquer regra clinica.",
+  },
+  {
+    title: "Audio",
+    detail: "Evento reservado com metadados de midia; sem transcricao ou IA nesta fase.",
+  },
+  {
+    title: "Imagem",
+    detail: "Entrada prevista para foto clinica ou documento visual, sem upload real ainda.",
+  },
+  {
+    title: "PDF",
+    detail: "Contrato preparado para exames e documentos, sem storage ou parsing real.",
+  },
+  {
+    title: "Status",
+    detail: "Estados de entrega/leitura tratados como evento operacional, nao como conversa.",
+  },
+];
+
+const ingestionChecklist: ProgressItem[] = [
+  {
+    title: "Idempotencia",
+    detail: "Deduplicar eventos por identificador externo antes de fila, custo ou contagem de trial.",
+    status: "ready",
+    meta: "Contrato de readiness, sem persistencia real.",
+  },
+  {
+    title: "Verificacao",
+    detail: "Validar origem, assinatura e formato do payload antes de aceitar mensagens de entrada.",
+    status: "ready",
+    meta: "Sem token, secret ou chamada externa nesta tela.",
+  },
+  {
+    title: "Trial",
+    detail: "Separar eventos que consomem limite de uso de statuses tecnicos e duplicatas.",
+    status: "pending",
+    meta: "Depende dos contadores reais de produto.",
+  },
+  {
+    title: "Profile",
+    detail: "Aplicar limites por perfil: veterinario, estudante e atendente antes de respostas clinicas.",
+    status: "pending",
+    meta: "Sem auth real nesta fase.",
+  },
+  {
+    title: "Media",
+    detail: "Registrar somente referencias seguras para audio, imagem e PDF, sem expor dado clinico bruto em log.",
+    status: "pending",
+    meta: "Depende de storage segregado por organizacao.",
+  },
+  {
+    title: "Audit",
+    detail: "Criar trilha minima para evento aceito, rejeitado, duplicado ou bloqueado por politica.",
+    status: "pending",
+    meta: "Auditoria preparada em contrato, sem banco real.",
+  },
+];
 
 export default function WhatsAppPage() {
   return (
-    <AppShell active="whatsapp" eyebrow="Canal principal" title="WhatsApp">
+    <AppShell active="whatsapp" eyebrow="Fase 3" title="WhatsApp ingestion status">
       <div className="grid gap-4 md:grid-cols-3">
         <StatusCard
-          detail="Recomendacao atual para SaaS comercial."
+          detail="Caminho alvo para producao comercial, ainda sem API real ou credenciais."
           title="Provider alvo"
           tone="good"
           value="API oficial"
         />
         <StatusCard
-          detail="Evolution so como middleware ou prototipo controlado."
-          title="Alternativa"
+          detail="Pode servir como lab/middleware controlado, com risco operacional maior."
+          title="Evolution"
           tone="warn"
-          value="Evolution"
+          value="Lab"
         />
         <StatusCard
-          detail="Nenhum webhook configurado nesta thread."
-          title="Integracao"
-          tone="neutral"
-          value="Futura"
+          detail="Tela estatica para preparar contratos; nao envia, recebe ou valida WhatsApp."
+          title="Estado atual"
+          tone="info"
+          value="provider-free"
         />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <section className="surface rounded-lg p-5">
-          <p className="text-sm font-medium text-river">Entrada prevista</p>
-          <h2 className="mt-1 text-xl font-semibold text-slate-950">Tipos de mensagem</h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {mediaTypes.map((type) => (
-              <div className="rounded-lg border border-slate-200 bg-white p-4" key={type}>
-                <p className="font-semibold text-slate-950">{type}</p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">Normalizado antes da fila clinica.</p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-sm font-medium text-river">Entrada prevista</p>
+              <h2 className="mt-1 text-xl font-semibold text-slate-950">Tipos recebidos</h2>
+            </div>
+            <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+              Sem webhook real
+            </span>
+          </div>
+          <div className="mt-5 grid gap-3">
+            {inboundTypes.map((type) => (
+              <div className="rounded-lg border border-slate-200 bg-white p-4" key={type.title}>
+                <p className="font-semibold text-slate-950">{type.title}</p>
+                <p className="mt-1 text-sm leading-6 text-slate-600">{type.detail}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section className="surface rounded-lg p-5">
-          <p className="text-sm font-medium text-river">Fluxo seguro</p>
-          <h2 className="mt-1 text-xl font-semibold text-slate-950">Ordem de processamento</h2>
-          <ol className="mt-5 space-y-3 text-sm leading-6 text-slate-700">
-            <li>1. Validar origem e idempotencia do evento.</li>
-            <li>2. Checar trial, assinatura e perfil antes de custo clinico.</li>
-            <li>3. Armazenar midias com segregacao por organizacao.</li>
-            <li>4. Publicar tarefa para coordenador AI e compliance.</li>
-          </ol>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-sm font-medium text-river">Readiness</p>
+              <h2 className="mt-1 text-xl font-semibold text-slate-950">Checklist de ingestion</h2>
+            </div>
+            <span className="w-fit rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-800 ring-1 ring-inset ring-cyan-200">
+              Provider-free
+            </span>
+          </div>
+          <div className="mt-5">
+            <ProgressList items={ingestionChecklist} />
+          </div>
         </section>
       </div>
+
+      <section className="surface mt-6 rounded-lg p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <div>
+            <p className="text-sm font-medium text-river">Proximo passo</p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-950">Webhook skeleton</h2>
+          </div>
+          <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
+            Sem credenciais
+          </span>
+        </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-4">
+            <p className="font-semibold text-slate-950">Contrato de payload</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Definir entrada unica para API oficial e adaptador Evolution sem amarrar provider real.
+            </p>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-white p-4">
+            <p className="font-semibold text-slate-950">Estados recuperaveis</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Separar aceito, rejeitado, duplicado, bloqueado por trial e pendente de midia.
+            </p>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-white p-4">
+            <p className="font-semibold text-slate-950">Limite clinico</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Encaminhar emergencias para atendimento presencial e bloquear diagnostico ou prescricao autonoma.
+            </p>
+          </div>
+        </div>
+      </section>
     </AppShell>
   );
 }

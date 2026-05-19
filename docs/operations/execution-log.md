@@ -239,3 +239,24 @@ Escopo desta rodada:
 - Reforcar regra de trial: 7 dias ou 30 interacoes consumidas, o que vencer primeiro.
 - Bloquear interacao clinica quando perfil/trial/consentimentos nao permitem.
 - Manter o projeto sem WhatsApp real, Mercado Pago, IA, RAG, banco real, migrations ou validacao oficial.
+
+## 2026-05-19 - Fase 3
+
+Rodada criada a partir do pedido: fase 3, criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F3-A Architect/Planner: lifecycle, provider boundary, specs, acceptance, relatorio e ADR.
+- F3-B WhatsApp Backend Contracts Builder: contratos TypeScript provider-free para normalizacao, webhook, gates e idempotencia.
+- F3-C Tester: cenarios e checker no-dependency para ingestao WhatsApp.
+- F3-D Security/Compliance Reviewer: LGPD, assinatura, retries, rate limit, logs, midia e risco Evolution/Baileys.
+- F3-E Frontend Status Builder: tela estatica de readiness WhatsApp.
+
+Escopo desta rodada:
+
+- Preparar ingestao de texto, audio, imagem, PDF/documento e status.
+- Modelar boundary para API oficial, Evolution sobre Cloud API e Baileys lab sem conectar nenhum provider.
+- Validar idempotencia, webhook, trial, profile, midia e audit como contratos.
+- Manter WhatsApp Business Platform API oficial como recomendacao de producao.
+- Bloquear Evolution/Baileys como source provider de producao sem ADR e aceite formal de risco.
+- Manter o projeto sem credenciais reais, webhooks reais, banco, storage, filas reais, IA/RAG ou Mercado Pago.
