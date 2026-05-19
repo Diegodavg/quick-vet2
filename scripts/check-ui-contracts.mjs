@@ -1,0 +1,147 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
+const failures = [];
+let assertions = 0;
+
+const requiredFiles = [
+  "src/app/layout.tsx",
+  "src/app/page.tsx",
+  "src/app/dashboard/page.tsx",
+  "src/app/onboarding/page.tsx",
+  "src/app/billing/page.tsx",
+  "src/app/whatsapp/page.tsx",
+  "src/app/admin/page.tsx",
+  "src/app/components/AppShell.tsx",
+  "src/app/components/StatusCard.tsx",
+  "src/app/components/ProgressList.tsx",
+  "src/app/components/DataTable.tsx",
+  "src/app/components/AuthReadinessPanel.tsx",
+  "src/app/globals.css",
+];
+
+for (const file of requiredFiles) {
+  assertions += 1;
+  if (!existsRel(file)) {
+    fail(`${file}: missing required UI file`);
+  }
+}
+
+requireMarkers("src/app/page.tsx", [
+  "Iniciar teste gratuito",
+  "Seguranca",
+  "Planos",
+  "Casos graves",
+]);
+
+requireMarkers("src/app/components/AppShell.tsx", [
+  "Dashboard",
+  "Onboarding",
+  "Billing",
+  "WhatsApp",
+  "Admin",
+  "Modo scaffold",
+]);
+
+requireMarkers("src/app/components/AuthReadinessPanel.tsx", [
+  "Auth local/mock",
+  "adapter local",
+  "Sem auth real",
+  "cookies reais",
+]);
+
+requireMarkers("src/app/dashboard/page.tsx", [
+  "AuthReadinessPanel",
+  "Trial",
+  "Validacao",
+  "Scaffold",
+]);
+
+requireMarkers("src/app/onboarding/page.tsx", [
+  "CRMV",
+  "RA",
+  "Atendente",
+  "Consentimento",
+]);
+
+requireMarkers("src/app/admin/page.tsx", [
+  "AuthReadinessPanel",
+  "Membros",
+  "Sem auth real",
+  "Auditoria",
+]);
+
+requireMarkers("src/app/globals.css", [
+  ".focus-ring:focus-visible",
+  "--moss",
+  "--river",
+  "box-sizing",
+]);
+
+forbidMarkers(requiredFiles, [
+  "fetch(",
+  "ClerkProvider",
+  "createClient(",
+  "MercadoPago",
+  "OPENAI_API_KEY",
+  "WHATSAPP_ACCESS",
+  "sk-proj-",
+]);
+
+if (failures.length > 0) {
+  console.error("UI contract check failed.");
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exit(1);
+}
+
+console.log(`UI contract check passed (${assertions} assertions).`);
+
+function requireMarkers(file, markers) {
+  const content = readRequired(file);
+  for (const marker of markers) {
+    assertions += 1;
+    if (!content.includes(marker)) {
+      fail(`${file}: missing marker "${marker}"`);
+    }
+  }
+}
+
+function forbidMarkers(files, markers) {
+  for (const file of files) {
+    if (!existsRel(file)) {
+      continue;
+    }
+    const content = readFileSync(abs(file), "utf8");
+    for (const marker of markers) {
+      assertions += 1;
+      if (content.includes(marker)) {
+        fail(`${file}: forbidden runtime marker "${marker}"`);
+      }
+    }
+  }
+}
+
+function readRequired(file) {
+  assertions += 1;
+  if (!existsRel(file)) {
+    fail(`${file}: missing required file`);
+    return "";
+  }
+  return readFileSync(abs(file), "utf8");
+}
+
+function existsRel(file) {
+  return existsSync(abs(file));
+}
+
+function abs(file) {
+  return join(rootDir, file);
+}
+
+function fail(message) {
+  failures.push(message);
+}

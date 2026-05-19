@@ -1,0 +1,53 @@
+{
+  "name": "quick-vet-2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fundacao de um SaaS de assistencia veterinaria com IA, WhatsApp, RAG e governanca clinica.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check-static-suite.mjs",
+    "check:all-static": "node scripts/check-static-suite.mjs",
+    "check:foundation": "node scripts/check-foundation.mjs",
+    "check:contracts": "node scripts/check-source-contracts.mjs",
+    "check:prisma": "node scripts/check-prisma-schema.mjs",
+    "check:ui": "node scripts/check-ui-contracts.mjs",
+    "check:auth-guard": "node scripts/check-auth-guard.mjs",
+    "check:clinical-access": "node scripts/check-clinical-access.mjs",
+    "check:domain-scenarios": "node scripts/check-domain-scenarios.mjs",
+    "check:traceability": "node scripts/check-traceability.mjs",
+    "check:tooling": "node scripts/check-tooling-readiness.mjs",
+    "check:tooling:strict": "node scripts/check-tooling-readiness.mjs --strict",
+    "check:first-commit": "node scripts/check-first-commit-readiness.mjs",
+    "check:first-commit:strict": "node scripts/check-first-commit-readiness.mjs --strict",
+    "report:commit-candidate": "node scripts/report-commit-candidate.mjs",
+    "report:commit-candidate:json": "node scripts/report-commit-candidate.mjs --json",
+    "scenarios": "node scripts/run-domain-scenarios.mjs",
+    "check:bash": "bash scripts/check.sh",
+    "docs:tree": "git ls-files || find . -maxdepth 4 -type f"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^15.0.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.0"
+  }
+}

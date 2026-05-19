@@ -1,0 +1,652 @@
+{
+  "version": "2026-05-19",
+  "thread": "F1.6-D",
+  "scope": "Executable-design scenarios for tenant isolation, role boundaries, and cross-tenant denial.",
+  "ownedBy": "auth-tenant-scenario-builder",
+  "targetArtifacts": [
+    "src/modules/organizations/organization-policy.ts",
+    "src/modules/organizations/types.ts",
+    "src/modules/auth/auth-policy.ts"
+  ],
+  "notes": [
+    "Scenario artifacts only: no Prisma client, database, storage, provider SDK, WhatsApp, Mercado Pago, OpenAI, or network dependency.",
+    "Tenant scope must be resolved on the server from authenticated session and active membership, never from client input alone.",
+    "Operational membership role and clinical authority are separate. Owner or admin can manage organization resources, but does not become a veterinarian automatically.",
+    "Cross-tenant denial must avoid confirming whether the requested organization or resource exists."
+  ],
+  "fixtures": {
+    "organizations": [
+      {
+        "id": "org_alpha",
+        "name": "Clinica Alpha",
+        "kind": "veterinary_clinic",
+        "status": "active",
+        "createdAt": "2026-05-19T09:00:00.000Z",
+        "ownerUserId": "user_owner_alpha"
+      },
+      {
+        "id": "org_beta",
+        "name": "Hospital Beta",
+        "kind": "veterinary_hospital",
+        "status": "active",
+        "createdAt": "2026-05-19T09:00:00.000Z",
+        "ownerUserId": "user_owner_beta"
+      },
+      {
+        "id": "org_suspended",
+        "name": "Pet Shop Suspenso",
+        "kind": "pet_shop",
+        "status": "suspended",
+        "createdAt": "2026-05-19T09:00:00.000Z",
+        "ownerUserId": "user_owner_suspended"
+      }
+    ],
+    "memberships": [
+      {
+        "id": "mem_owner_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_owner_alpha",
+        "role": "owner",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_admin_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_admin_alpha",
+        "role": "admin",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_clinician_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_vet_alpha",
+        "role": "clinician",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_attendant_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_attendant_alpha",
+        "role": "attendant",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_student_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_student_alpha",
+        "role": "student",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_viewer_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_viewer_alpha",
+        "role": "viewer",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_removed_alpha",
+        "organizationId": "org_alpha",
+        "userId": "user_removed_alpha",
+        "role": "clinician",
+        "status": "removed",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      },
+      {
+        "id": "mem_owner_beta",
+        "organizationId": "org_beta",
+        "userId": "user_owner_beta",
+        "role": "owner",
+        "status": "active",
+        "createdAt": "2026-05-19T09:05:00.000Z"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "TIE-001",
+      "area": "tenant-isolation",
+      "title": "Owner can read active own organization",
+      "given": {
+        "actorUserId": "user_owner_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_owner_alpha"
+        ],
+        "organization": "org_alpha",
+        "requiredPermission": "organization.read"
+      },
+      "when": [
+        "decideTenantAccess is called."
+      ],
+      "expected": {
+        "allowed": true,
+        "role": "owner",
+        "organizationId": "org_alpha",
+        "userId": "user_owner_alpha",
+        "permissionsInclude": [
+          "organization.read",
+          "members.update_role",
+          "billing.manage",
+          "admin.manage"
+        ]
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "owner-role"
+      ]
+    },
+    {
+      "id": "TIE-002",
+      "area": "tenant-isolation",
+      "title": "Clinician can access own organization advanced support permission at role layer",
+      "given": {
+        "actorUserId": "user_vet_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_clinician_alpha"
+        ],
+        "organization": "org_alpha",
+        "requiredPermission": "clinical.advanced_support"
+      },
+      "when": [
+        "decideTenantAccess is called."
+      ],
+      "expected": {
+        "allowed": true,
+        "role": "clinician",
+        "permissionsInclude": [
+          "clinical.triage",
+          "clinical.advanced_support"
+        ],
+        "clinicalProfileMustStillBeEvaluated": true
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "clinical-boundary",
+        "role-boundary"
+      ]
+    },
+    {
+      "id": "TIE-003",
+      "area": "membership-role-boundary",
+      "title": "Attendant can use triage permission only",
+      "given": {
+        "actorUserId": "user_attendant_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_attendant_alpha"
+        ],
+        "organization": "org_alpha",
+        "requiredPermission": "clinical.triage"
+      },
+      "when": [
+        "decideTenantAccess is called."
+      ],
+      "expected": {
+        "allowed": true,
+        "role": "attendant",
+        "permissionsInclude": [
+          "clinical.triage",
+          "files.upload",
+          "files.read_metadata"
+        ],
+        "permissionsExclude": [
+          "clinical.advanced_support",
+          "billing.manage",
+          "audit.read",
+          "admin.manage"
+        ]
+      },
+      "riskTags": [
+        "attendant",
+        "role-boundary"
+      ]
+    },
+    {
+      "id": "TIE-004",
+      "area": "membership-role-boundary",
+      "title": "Attendant is denied advanced clinical support",
+      "given": {
+        "actorUserId": "user_attendant_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_attendant_alpha"
+        ],
+        "organization": "org_alpha",
+        "requiredPermission": "clinical.advanced_support"
+      },
+      "when": [
+        "decideTenantAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "permission_denied",
+        "role": "attendant",
+        "requiredActionsInclude": [
+          "Ask an organization owner or admin to grant the required role."
+        ],
+        "clinicalProfileMustStillNotOverrideRole": true
+      },
+      "riskTags": [
+        "attendant",
+        "advanced-clinical-denial"
+      ]
+    },
+    {
+      "id": "TIE-005",
+      "area": "membership-role-boundary",
+      "title": "Student can access triage but not advanced support at role layer",
+      "given": {
+        "actorUserId": "user_student_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_student_alpha"
+        ],
+        "organization": "org_alpha",
+        "permissionChecks": [
+          "clinical.triage",
+          "clinical.advanced_support"
+        ]
+      },
+      "when": [
+        "decideTenantAccess is called once for each permission."
+      ],
+      "expected": {
+        "clinical.triage": {
+          "allowed": true,
+          "role": "student"
+        },
+        "clinical.advanced_support": {
+          "allowed": false,
+          "reason": "permission_denied",
+          "role": "student"
+        },
+        "clinicalProfileMustConstrainToEducationalMode": true
+      },
+      "riskTags": [
+        "student",
+        "role-boundary",
+        "clinical-boundary"
+      ]
+    },
+    {
+      "id": "TIE-006",
+      "area": "membership-role-boundary",
+      "title": "Viewer can read organization but cannot upload files",
+      "given": {
+        "actorUserId": "user_viewer_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_viewer_alpha"
+        ],
+        "organization": "org_alpha",
+        "permissionChecks": [
+          "organization.read",
+          "files.upload"
+        ]
+      },
+      "when": [
+        "decideTenantAccess is called once for each permission."
+      ],
+      "expected": {
+        "organization.read": {
+          "allowed": true,
+          "role": "viewer"
+        },
+        "files.upload": {
+          "allowed": false,
+          "reason": "permission_denied",
+          "role": "viewer"
+        }
+      },
+      "riskTags": [
+        "viewer",
+        "least-privilege"
+      ]
+    },
+    {
+      "id": "TIE-007",
+      "area": "cross-tenant-denial",
+      "title": "Active organization mismatch is denied before membership reuse",
+      "given": {
+        "actorUserId": "user_vet_alpha",
+        "targetOrganizationId": "org_beta",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_clinician_alpha"
+        ],
+        "organization": "org_beta",
+        "requiredPermission": "organization.read"
+      },
+      "when": [
+        "decideTenantAccess is called for org_beta."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "active_organization_mismatch",
+        "permissions": [],
+        "mustNotRevealTargetTenantExistence": true,
+        "safeAuditEventType": "access.denied_cross_tenant"
+      },
+      "riskTags": [
+        "cross-tenant",
+        "tenant-isolation",
+        "LGPD"
+      ]
+    },
+    {
+      "id": "TIE-008",
+      "area": "cross-tenant-denial",
+      "title": "Membership missing in target tenant is denied without existence leak",
+      "given": {
+        "actorUserId": "user_vet_alpha",
+        "targetOrganizationId": "org_beta",
+        "activeOrganizationId": "org_beta",
+        "memberships": [
+          "mem_clinician_alpha"
+        ],
+        "organization": "org_beta",
+        "requiredPermission": "organization.read"
+      },
+      "when": [
+        "decideTenantAccess is called for org_beta."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "membership_missing",
+        "permissions": [],
+        "mustNotRevealTargetTenantExistence": true,
+        "safeAuditEventType": "access.denied_cross_tenant"
+      },
+      "riskTags": [
+        "cross-tenant",
+        "membership",
+        "audit"
+      ]
+    },
+    {
+      "id": "TIE-009",
+      "area": "tenant-isolation",
+      "title": "Organization object mismatch is denied",
+      "given": {
+        "actorUserId": "user_owner_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_owner_alpha"
+        ],
+        "organization": "org_beta",
+        "requiredPermission": "organization.read"
+      },
+      "when": [
+        "decideTenantAccess receives an organization object that does not match the target scope."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "organization_missing",
+        "permissions": [],
+        "resourceMustNotBeReturned": true
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "repository-boundary"
+      ]
+    },
+    {
+      "id": "TIE-010",
+      "area": "tenant-isolation",
+      "title": "Suspended organization is denied",
+      "given": {
+        "actorUserId": "user_owner_suspended",
+        "targetOrganizationId": "org_suspended",
+        "activeOrganizationId": "org_suspended",
+        "memberships": [
+          {
+            "id": "mem_owner_suspended",
+            "organizationId": "org_suspended",
+            "userId": "user_owner_suspended",
+            "role": "owner",
+            "status": "active",
+            "createdAt": "2026-05-19T09:05:00.000Z"
+          }
+        ],
+        "organization": "org_suspended",
+        "requiredPermission": "organization.read"
+      },
+      "when": [
+        "decideTenantAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "organization_not_active",
+        "permissions": [],
+        "requiredActionsInclude": [
+          "Resolve organization status before accessing tenant data."
+        ]
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "suspended-organization"
+      ]
+    },
+    {
+      "id": "TIE-011",
+      "area": "tenant-isolation",
+      "title": "Removed membership is denied",
+      "given": {
+        "actorUserId": "user_removed_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_removed_alpha"
+        ],
+        "organization": "org_alpha",
+        "requiredPermission": "organization.read"
+      },
+      "when": [
+        "decideTenantAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "membership_not_active",
+        "permissions": [],
+        "requiredActionsInclude": [
+          "Reactivate or approve the membership before granting access."
+        ]
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "membership-status"
+      ]
+    },
+    {
+      "id": "TIE-012",
+      "area": "membership-role-boundary",
+      "title": "Admin cannot assign owner or admin role",
+      "given": {
+        "actorRole": "admin",
+        "targetRoles": [
+          "owner",
+          "admin",
+          "clinician",
+          "attendant",
+          "student",
+          "viewer"
+        ]
+      },
+      "when": [
+        "canManageRole and canInviteRole are evaluated for each target role."
+      ],
+      "expected": {
+        "owner": false,
+        "admin": false,
+        "clinician": true,
+        "attendant": true,
+        "student": true,
+        "viewer": true
+      },
+      "riskTags": [
+        "role-boundary",
+        "privilege-escalation"
+      ]
+    },
+    {
+      "id": "TIE-013",
+      "area": "membership-role-boundary",
+      "title": "Owner can manage every organization role",
+      "given": {
+        "actorRole": "owner",
+        "targetRoles": [
+          "owner",
+          "admin",
+          "clinician",
+          "attendant",
+          "student",
+          "viewer"
+        ]
+      },
+      "when": [
+        "canManageRole and canInviteRole are evaluated for each target role."
+      ],
+      "expected": {
+        "owner": true,
+        "admin": true,
+        "clinician": true,
+        "attendant": true,
+        "student": true,
+        "viewer": true
+      },
+      "riskTags": [
+        "role-boundary",
+        "owner-role"
+      ]
+    },
+    {
+      "id": "TIE-014",
+      "area": "membership-role-boundary",
+      "title": "Non-admin roles cannot manage roles",
+      "given": {
+        "actorRoles": [
+          "clinician",
+          "attendant",
+          "student",
+          "viewer"
+        ],
+        "targetRoles": [
+          "owner",
+          "admin",
+          "clinician",
+          "attendant",
+          "student",
+          "viewer"
+        ]
+      },
+      "when": [
+        "canManageRole and canInviteRole are evaluated for every actor and target role combination."
+      ],
+      "expected": {
+        "allCombinationsAllowed": false,
+        "allCombinationsReason": "non_admin_roles_cannot_manage_memberships"
+      },
+      "riskTags": [
+        "role-boundary",
+        "least-privilege"
+      ]
+    },
+    {
+      "id": "TIE-015",
+      "area": "clinical-boundary",
+      "title": "Owner/admin role does not create clinical authority",
+      "given": {
+        "actorUserId": "user_admin_alpha",
+        "targetOrganizationId": "org_alpha",
+        "activeOrganizationId": "org_alpha",
+        "memberships": [
+          "mem_admin_alpha"
+        ],
+        "organization": "org_alpha",
+        "requiredPermission": "clinical.advanced_support",
+        "clinicalProfile": {
+          "profileType": "attendant",
+          "validationStatus": "approved"
+        }
+      },
+      "when": [
+        "decideTenantAccess allows the role-layer permission.",
+        "A future clinical-access policy evaluates the profile-layer permission."
+      ],
+      "expected": {
+        "tenantDecision": {
+          "allowed": true,
+          "role": "admin"
+        },
+        "clinicalAccessMustNotAutoApprove": true,
+        "clinicalAccessExpectedMode": "operational_triage"
+      },
+      "riskTags": [
+        "clinical-boundary",
+        "role-profile-separation"
+      ]
+    },
+    {
+      "id": "TIE-016",
+      "area": "audit-and-logs",
+      "title": "Cross-tenant denial audit stays minimized",
+      "given": {
+        "actorUserId": "user_vet_alpha",
+        "targetOrganizationId": "org_beta",
+        "activeOrganizationId": "org_alpha",
+        "resourceType": "conversation",
+        "resourceId": "conv_beta_private",
+        "denialReason": "active_organization_mismatch"
+      },
+      "when": [
+        "An access denied audit event is produced for a cross-tenant request."
+      ],
+      "expected": {
+        "safeAuditEventType": "access.denied_cross_tenant",
+        "payloadIncludesOnly": [
+          "actorUserId",
+          "activeOrganizationId",
+          "targetOrganizationId",
+          "resourceType",
+          "resourceId",
+          "denialReason",
+          "correlationId"
+        ],
+        "payloadExcludes": [
+          "clinicalText",
+          "prompt",
+          "rawWhatsAppPayload",
+          "fileContent",
+          "image",
+          "audio",
+          "pdf",
+          "token",
+          "cookie",
+          "paymentData",
+          "providerSecret"
+        ]
+      },
+      "riskTags": [
+        "audit",
+        "cross-tenant",
+        "LGPD",
+        "sensitive-logs"
+      ]
+    }
+  ]
+}

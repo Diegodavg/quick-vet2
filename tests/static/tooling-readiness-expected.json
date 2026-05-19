@@ -1,0 +1,85 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.8",
+  "purpose": "Define no-dependency environment readiness checks for local Quick Vet 2 development.",
+  "minimumNodeMajor": 20,
+  "gitIdentity": {
+    "requiredFields": [
+      "user.name",
+      "user.email"
+    ],
+    "missingStatus": "BLOCKED"
+  },
+  "pathTools": [
+    {
+      "name": "npm",
+      "versionArgs": [
+        "--version"
+      ],
+      "required": true,
+      "missingStatus": "BLOCKED",
+      "purpose": "Install dependencies and run package scripts."
+    },
+    {
+      "name": "pnpm",
+      "versionArgs": [
+        "--version"
+      ],
+      "required": false,
+      "missingStatus": "WARN",
+      "purpose": "Alternative package manager if adopted by ADR."
+    },
+    {
+      "name": "yarn",
+      "versionArgs": [
+        "--version"
+      ],
+      "required": false,
+      "missingStatus": "WARN",
+      "purpose": "Alternative package manager if adopted by ADR."
+    },
+    {
+      "name": "tsc",
+      "versionArgs": [
+        "--version"
+      ],
+      "required": true,
+      "missingStatus": "BLOCKED",
+      "purpose": "Run TypeScript checks for the Next.js and backend contracts."
+    }
+  ],
+  "packageJson": {
+    "path": "package.json",
+    "requireTypeModule": true,
+    "expectedScripts": [
+      "dev",
+      "build",
+      "start",
+      "lint",
+      "typecheck",
+      "check",
+      "check:all-static",
+      "check:foundation",
+      "check:contracts",
+      "check:prisma",
+      "check:ui",
+      "check:auth-guard",
+      "check:clinical-access",
+      "check:domain-scenarios",
+      "check:traceability",
+      "check:tooling",
+      "check:tooling:strict",
+      "check:first-commit",
+      "check:first-commit:strict",
+      "report:commit-candidate",
+      "report:commit-candidate:json",
+      "scenarios"
+    ]
+  },
+  "strictMode": {
+    "description": "Default mode exits 0 and reports WARN/BLOCKED. With --strict, any BLOCKED check exits 1.",
+    "blockedStatuses": [
+      "BLOCKED"
+    ]
+  }
+}

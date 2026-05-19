@@ -1,0 +1,5 @@
+name = "builder"
+description = "Implementa features de forma controlada conforme specs aprovadas."
+instructions = """
+Antes de editar, leia a spec da feature, o AGENTS.md raiz e o AGENTS.md do modulo. Mantenha escopo pequeno, adicione testes e atualize docs quando necessario.
+"""

@@ -1,0 +1,151 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.10",
+  "checks": [
+    {
+      "id": "STATIC-FOUNDATION",
+      "script": "scripts/check-foundation.mjs",
+      "purpose": "Validate foundation files and obvious secret markers."
+    },
+    {
+      "id": "STATIC-CONTRACTS",
+      "script": "scripts/check-source-contracts.mjs",
+      "purpose": "Validate source/domain contract markers and scenario coverage."
+    },
+    {
+      "id": "STATIC-PRISMA",
+      "script": "scripts/check-prisma-schema.mjs",
+      "purpose": "Validate preliminary Prisma schema shape without running Prisma CLI."
+    },
+    {
+      "id": "STATIC-UI",
+      "script": "scripts/check-ui-contracts.mjs",
+      "purpose": "Validate static Next app shell markers without rendering the app."
+    },
+    {
+      "id": "STATIC-AUTH-GUARD",
+      "script": "scripts/check-auth-guard.mjs",
+      "purpose": "Validate local_dev auth production guard markers and scenarios."
+    },
+    {
+      "id": "STATIC-CLINICAL-ACCESS",
+      "script": "scripts/check-clinical-access.mjs",
+      "purpose": "Validate clinical-access policy markers, profile boundary scenarios, medication restrictions, emergency referral, and no external provider coupling.",
+      "status": "wired into scripts/check-static-suite.mjs"
+    },
+    {
+      "id": "STATIC-DOMAIN-SCENARIOS",
+      "script": "scripts/check-domain-scenarios.mjs",
+      "runner": "scripts/run-domain-scenarios.mjs",
+      "scenarioDirectory": "tests/domain-scenarios",
+      "purpose": "Validate executable-design domain scenario JSON for auth, organizations, profile validation, tenant isolation, clinical access, emergency referral, trial/billing gates, and provider boundaries without external dependencies.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "mustNot": [
+        "import TypeScript modules",
+        "connect to Prisma, PostgreSQL, Redis, WhatsApp, Mercado Pago, OpenAI, Clerk, Supabase Auth, or Auth.js",
+        "treat marker checks as equivalent to unit, integration, e2e, or clinical safety tests"
+      ]
+    },
+    {
+      "id": "STATIC-TRACEABILITY",
+      "script": "scripts/check-traceability.mjs",
+      "matrix": "tests/traceability/feature-traceability.json",
+      "purpose": "Verify that critical feature specs, acceptance specs, scenario suites, test plans, owner modules, risk categories, readiness status, and risk controls are linked with explicit governance coverage.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "inputs": [
+        "specs/features",
+        "specs/acceptance",
+        "docs/architecture/decisions.md",
+        "docs/operations/task-threads.md",
+        "docs/operations/test-readiness-scorecard.md",
+        "docs/reviews",
+        "tests/static/checks-manifest.json",
+        "tests/domain-scenarios",
+        "tests/clinical-safety"
+      ],
+      "mustNot": [
+        "claim runtime coverage",
+        "require external providers",
+        "log or embed sensitive clinical examples",
+        "replace unit, integration, e2e, security, or clinical safety tests"
+      ]
+    },
+    {
+      "id": "STATIC-TOOLING-READINESS",
+      "script": "scripts/check-tooling-readiness.mjs",
+      "expected": "tests/static/tooling-readiness-expected.json",
+      "purpose": "Read-only local environment diagnostic for Node, package manager visibility, TypeScript CLI visibility, package scripts and Git identity readiness.",
+      "status": "wired into scripts/check-static-suite.mjs in non-strict mode; strict mode is manual/pre-commit only",
+      "recommendedPosition": "after STATIC-TRACEABILITY and before STATIC-SUITE once implemented",
+      "failurePolicyRecommendation": "default mode exits 0 and reports WARN/BLOCKED; --strict exits non-zero when BLOCKED items exist",
+      "mustNot": [
+        "install dependencies",
+        "modify package.json or lockfiles",
+        "connect to Prisma, PostgreSQL, Redis, WhatsApp, Mercado Pago, OpenAI, Clerk, Supabase Auth, Auth.js or storage providers",
+        "run migrations",
+        "claim runtime product coverage",
+        "replace typecheck, lint, build, unit, integration, e2e, security, or clinical safety tests"
+      ]
+    },
+    {
+      "id": "STATIC-FIRST-COMMIT-READINESS",
+      "script": "scripts/check-first-commit-readiness.mjs",
+      "expected": "tests/static/first-commit-readiness-expected.json",
+      "sourceChecklist": "docs/operations/first-commit-checklist.md",
+      "review": "docs/reviews/f1-9-first-commit-readiness-review.md",
+      "purpose": "Read-only first-commit hygiene diagnostic for Git identity, repository state, forbidden paths, package lock status, secret patterns and explicit review before the initial commit.",
+      "status": "wired into scripts/check-static-suite.mjs in non-strict mode; strict mode is manual/pre-commit only",
+      "failurePolicyRecommendation": "default mode exits 0 and reports WARN/BLOCKED; --strict exits non-zero when BLOCKED items exist",
+      "mustNot": [
+        "run git add, git commit, git reset, git checkout or destructive cleanup",
+        "install dependencies or require npm",
+        "modify package.json, lockfiles, scripts or source files",
+        "connect to Prisma, PostgreSQL, Redis, WhatsApp, Mercado Pago, OpenAI, Clerk, Supabase Auth, Auth.js or storage providers",
+        "call scripts/check-static-suite.mjs recursively after being wired into that suite",
+        "claim runtime product coverage or production readiness"
+      ]
+    },
+    {
+      "id": "MANUAL-COMMIT-CANDIDATE-REPORT",
+      "report": "docs/reviews/f1-10-commit-candidate-review.md",
+      "sourceChecks": [
+        "STATIC-SUITE",
+        "STATIC-TOOLING-READINESS --strict",
+        "STATIC-FIRST-COMMIT-READINESS --strict"
+      ],
+      "purpose": "Manual pre-commit handoff that summarizes commit intent, readiness evidence, pending files, secret review, accepted warnings and remaining blockers before any git add or git commit.",
+      "status": "manual-only governance artifact; not wired into scripts/check-static-suite.mjs",
+      "failurePolicyRecommendation": "manual report should recommend do-not-commit while strict readiness checks are blocked; the aggregate static suite must not generate or require this report",
+      "mustNot": [
+        "run git add, git commit, git reset, git checkout or destructive cleanup",
+        "modify files as a side effect of the aggregate static suite",
+        "install dependencies or require npm",
+        "modify package.json, lockfiles, scripts or source files",
+        "connect to Prisma, PostgreSQL, Redis, WhatsApp, Mercado Pago, OpenAI, Clerk, Supabase Auth, Auth.js or storage providers",
+        "claim that a commit is approved without explicit user instruction",
+        "claim runtime product coverage or production readiness"
+      ]
+    },
+    {
+      "id": "STATIC-SUITE",
+      "script": "scripts/check-static-suite.mjs",
+      "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+    }
+  ],
+  "knownLimitations": [
+    "No TypeScript type checking.",
+    "No Next.js build.",
+    "No Prisma schema parser.",
+    "No browser rendering or visual QA.",
+    "No runtime unit tests.",
+    "The domain scenario runner validates JSON contracts and expected outcomes, but it does not execute the real TypeScript application behavior.",
+    "Scenario JSON checks can confirm coverage shape and required expectations, but they cannot prove business logic correctness.",
+    "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
+    "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
+    "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",
+    "First-commit readiness is wired in non-strict mode and can report BLOCKED while Git identity is missing.",
+    "Strict first-commit readiness is intentionally manual until the user configures Git identity and reviews pending files.",
+    "The commit-candidate report is manual-only and must not be generated by the aggregate static suite."
+  ]
+}

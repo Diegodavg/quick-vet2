@@ -1,0 +1,144 @@
+# Audit Event Policy
+
+Date: 2026-05-19
+Owner: F1.4-D Persistence Risk Builder
+Status: policy draft for future implementation
+
+## Scope
+
+This document defines the audit invariants for Quick Vet 2 persistence and service layers. It is documentation-only and does not create migrations, code, providers or runnable tests.
+
+The current Prisma planning schema names the persisted audit table `AuditLog`. Product and service contracts may use `AuditEvent` as a DTO name, but persisted records must map to `AuditLog` until a future ADR changes the naming.
+
+## Core rule
+
+`AuditLog.organizationId` is nullable only because some security or auth events happen before an organization can be resolved. Null `organizationId` is an exception, not a general permission.
+
+Any event that touches tenant data, tenant configuration, tenant billing, tenant files, tenant clinical workflow, tenant WhatsApp routing, tenant AI/RAG workflow or tenant administration must include `organizationId`.
+
+## Allowed global audit events
+
+An audit event may omit `organizationId` only when all of these are true:
+
+- no organization has been selected or resolved yet;
+- the action does not read, write, infer, expose or mutate tenant data;
+- the target is not a tenant-scoped resource;
+- the event metadata cannot reveal tenant existence;
+- the action is one of the approved global categories below.
+
+Approved global examples:
+
+| Category | Example action | Required notes |
+| --- | --- | --- |
+| `AUTH` | failed login before tenant resolution | Store actor if known, never token, cookie or password. |
+| `AUTH` | provider callback rejected before user mapping | Store provider name and reason code only. |
+| `SECURITY` | invalid webhook signature before tenant mapping | Store provider and correlation id, no raw payload. |
+| `SECURITY` | rate limit at public endpoint | Store route family and hashed network metadata only. |
+| `ADMIN` | system job started with no tenant target | Only for jobs that do not process tenant data. |
+
+If an event has both a global actor and a tenant target, it is tenant-scoped and must include `organizationId`.
+
+## Tenant-scoped audit events
+
+The following actions must be tenant-scoped:
+
+| Area | Required audit examples |
+| --- | --- |
+| Organization | organization created, updated, suspended, reactivated, deleted or export requested |
+| Membership | invite created, invite accepted, role changed, member suspended, member removed |
+| Clinical profile | profile submitted, evidence uploaded, profile approved, rejected, expired or revalidated |
+| Trial | trial started, usage counted, usage ignored as duplicate, expired by days, expired by messages, manual adjustment |
+| Billing | subscription created, activated, past due, canceled, provider webhook accepted, duplicate or rejected |
+| Files | file upload accepted, rejected, scanned, quarantined, downloaded, deleted or retention expired |
+| WhatsApp | inbound event accepted, duplicate ignored, invalid signature, outbound send attempted, send failed |
+| AI and clinical safety | clinical gate denied, emergency escalation detected, compliance block, prompt injection block, unsafe answer blocked |
+| RAG | retrieval attempted, retrieval denied, source policy violation, cross-tenant source blocked |
+| Admin/support | tenant data viewed, sensitive setting changed, support access opened or closed |
+
+Tenant-scoped audit writes must fail closed when `organizationId` is missing.
+
+## Same-tenant invariants
+
+For tenant-scoped events:
+
+- `AuditLog.organizationId` must match the tenant of the target resource.
+- `actorUserId`, when present, must have an active or historically valid relationship to the tenant according to the action context.
+- `targetType` and `targetId`, when present, must identify a resource in the same organization.
+- denied cross-tenant attempts must be recorded under the actor's resolved organization when available, not under the attempted foreign organization.
+- if the actor has no tenant context and attempts to access a tenant resource, audit a global security denial without exposing the foreign tenant id, then stop.
+
+The audit layer must not accept client-provided `organizationId` as the source of truth. Server-side policy must derive it from session, membership, route context, provider mapping or the persisted target resource.
+
+## Required fields by event class
+
+| Event class | `organizationId` | `actorUserId` | `targetType` / `targetId` | `correlationId` | `metadataRedacted` |
+| --- | --- | --- | --- | --- | --- |
+| Global pre-tenant auth | optional | optional | optional | recommended | reason code only |
+| Tenant user action | required | required when authenticated | required for resource mutation | required for sensitive actions | redacted allowed keys |
+| Provider webhook | required after tenant mapping | usually null | provider event or subscription target | required | provider id/status only |
+| System job on tenant data | required | null | required when target exists | required | job id/status only |
+| Security denial | required when actor tenant known | optional | safe target family only | required | denial reason only |
+| Clinical safety event | required | optional | conversation/message/file id only when safe | required | trigger code, no raw content |
+
+## Metadata minimization
+
+`metadataRedacted` may contain stable, low-sensitivity keys that help investigation without exposing clinical, payment or identity secrets.
+
+Allowed examples:
+
+- `reasonCode`;
+- `outcome`;
+- `duplicate`;
+- `provider`;
+- `providerEventId`;
+- `providerMessageId`;
+- `resourceStatus`;
+- `oldRole` and `newRole`;
+- `profileType`;
+- `validationStatus`;
+- `trialStatus`;
+- `messagesConsumedBefore`;
+- `messagesConsumedAfter`;
+- `usageKind`;
+- `counted`;
+- `quantity`;
+- `riskTriggerCode`;
+- `filePurpose`;
+- `fileSensitivity`;
+- `storageProvider`;
+- `routeFamily`.
+
+Prohibited examples:
+
+- tokens, cookies, API keys, JWTs or secrets;
+- passwords or one-time codes;
+- raw clinical text;
+- prompts, tool traces or full model output;
+- raw WhatsApp, Mercado Pago, storage or auth provider payloads;
+- full phone, email, CRMV, RA or document number when not masked;
+- image, audio, PDF, exam, laudo or validation document contents;
+- card, payer document, payer address or full payment details;
+- foreign tenant names, ids or counts in cross-tenant denial messages.
+
+## Read policy
+
+Audit reads are tenant-scoped by default:
+
+- tenant admins can read only their own organization audit events;
+- support/admin views must require explicit permission, justification and tenant scope;
+- global security audit views are internal-only and must not be exposed to tenant users;
+- cross-tenant audit queries must return denial or empty results without confirming that another tenant exists.
+
+## Failure policy
+
+Audit writes for sensitive actions should be part of the same transaction when practical. If a sensitive action succeeds but audit write fails, the system must either roll back the action or create a durable retry record that does not expose sensitive data.
+
+Clinical safety blocks, trial expirations, billing state changes, role changes, profile validation decisions and file access decisions must not silently proceed without an audit path.
+
+## Implementation notes for future builders
+
+- Keep a registry of allowed `AuditLog.action` values before provider integrations.
+- Keep a registry of allowed `targetType` values before admin UI reads are implemented.
+- Add service-level validation because nullable `organizationId` cannot express this policy by schema alone.
+- Add tests for tenant-scoped audit without `organizationId`, cross-tenant target mismatch and redacted metadata allow-listing.
+- Treat audit records as append-only unless a future retention/anonymization ADR defines a controlled exception.

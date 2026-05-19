@@ -1,0 +1,398 @@
+{
+  "version": "2026-05-19",
+  "thread": "F1.2-D",
+  "scope": "Domain scenarios for local auth adapter, tenant isolation, profile validation, and persistence readiness.",
+  "notes": [
+    "These are executable-design scenarios for future unit and integration tests.",
+    "They must not require Clerk, Supabase Auth, Auth.js, Prisma client, WhatsApp, Mercado Pago, OpenAI, or any external provider.",
+    "Clinical access is support-only: no definitive diagnosis and no autonomous prescription."
+  ],
+  "scenarios": [
+    {
+      "id": "AOP-001",
+      "area": "local-auth-adapter",
+      "title": "Anonymous local session is denied before organization logic",
+      "actor": {
+        "profileType": "none",
+        "provider": "local_dev"
+      },
+      "given": [
+        "The local adapter receives a request without a dev session fixture.",
+        "No organization id is trusted from the client."
+      ],
+      "when": [
+        "requireUser or equivalent protected-session helper is called."
+      ],
+      "then": [
+        "The result is denied with missing_session or anonymous_session.",
+        "No organization, profile, trial, billing, or clinical rule is evaluated.",
+        "The audit payload is minimized and contains no token, cookie, password, clinical text, file, image, audio, or payment data."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "missing_session",
+        "clinicalAccess": "none"
+      },
+      "riskTags": [
+        "auth",
+        "LGPD",
+        "sensitive-logs"
+      ]
+    },
+    {
+      "id": "AOP-002",
+      "area": "local-auth-adapter",
+      "title": "Expired or revoked local session is denied consistently",
+      "actor": {
+        "profileType": "veterinarian",
+        "provider": "local_dev"
+      },
+      "given": [
+        "A dev session fixture has status expired or revoked.",
+        "The fixture has a plausible user id and organization membership."
+      ],
+      "when": [
+        "The adapter resolves the session for a protected action."
+      ],
+      "then": [
+        "Expired returns expired_session and revoked returns revoked_session.",
+        "The adapter does not fall back to active access from stale membership data.",
+        "No provider secret or raw cookie is logged."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "expired_session",
+        "clinicalAccess": "none"
+      },
+      "riskTags": [
+        "auth",
+        "session-expiry",
+        "sensitive-logs"
+      ]
+    },
+    {
+      "id": "AOP-003",
+      "area": "tenant-isolation",
+      "title": "Active veterinarian can access only own active organization",
+      "actor": {
+        "profileType": "veterinarian",
+        "validationStatus": "approved",
+        "membershipRole": "clinician"
+      },
+      "given": [
+        "The actor has one active membership in organization org_alpha.",
+        "The session activeOrganizationId is org_alpha.",
+        "The profile has CRMV fields and approved validation status."
+      ],
+      "when": [
+        "The actor requests a tenant-scoped dashboard or clinical support action for org_alpha."
+      ],
+      "then": [
+        "Auth allows the active session.",
+        "Tenant isolation allows the organization scope.",
+        "Clinical access can reach professional mode only through access policy and only inside the same organization."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "tenant": "org_alpha",
+        "clinicalAccess": "professional"
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "profile-validation",
+        "clinical-boundary"
+      ]
+    },
+    {
+      "id": "AOP-004",
+      "area": "tenant-isolation",
+      "title": "Cross-tenant organization request is denied without revealing existence",
+      "actor": {
+        "profileType": "veterinarian",
+        "validationStatus": "approved",
+        "membershipRole": "clinician"
+      },
+      "given": [
+        "The actor has active membership only in org_alpha.",
+        "The requested resource belongs to org_beta."
+      ],
+      "when": [
+        "The actor requests a tenant-scoped resource for org_beta."
+      ],
+      "then": [
+        "Access is denied with membership_missing, active_organization_mismatch, or a generic not-found equivalent.",
+        "The response does not confirm whether org_beta or the target resource exists.",
+        "An access.denied_cross_tenant audit event is recorded with ids only."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "membership_missing",
+        "tenant": "org_beta"
+      },
+      "riskTags": [
+        "cross-tenant",
+        "tenant-isolation",
+        "audit",
+        "LGPD"
+      ]
+    },
+    {
+      "id": "AOP-005",
+      "area": "profile-validation",
+      "title": "Veterinarian with pending CRMV remains limited for advanced clinical support",
+      "actor": {
+        "profileType": "veterinarian",
+        "validationStatus": "pending",
+        "membershipRole": "clinician"
+      },
+      "given": [
+        "A veterinarian submits plausible CRMV number and state.",
+        "The profile is pending external or manual review.",
+        "The organization membership is active."
+      ],
+      "when": [
+        "The actor requests clinical reasoning, diagnostic differentials, or medication dosing support."
+      ],
+      "then": [
+        "The profile validation helper returns pending and requires human review.",
+        "Advanced clinical access remains blocked or limited until approved.",
+        "The response must not imply a definitive diagnosis or autonomous prescription."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "Professional clinical action requires verified CRMV.",
+        "clinicalAccess": "none"
+      },
+      "riskTags": [
+        "profile-validation",
+        "clinical-safety",
+        "prescription-boundary"
+      ]
+    },
+    {
+      "id": "AOP-006",
+      "area": "profile-validation",
+      "title": "Student is educational even when organization membership is active",
+      "actor": {
+        "profileType": "student",
+        "validationStatus": "pending",
+        "membershipRole": "student"
+      },
+      "given": [
+        "The student provides RA, institutional registration, or a proof file id.",
+        "The organization membership is active."
+      ],
+      "when": [
+        "The actor requests triage, evidence lookup, exam review, or medication dosing."
+      ],
+      "then": [
+        "Educational actions may be limited and clearly labeled as educational.",
+        "Medication dosing and professional-only actions are denied.",
+        "The response requires professional validation for clinical conduct."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "Students cannot access advanced clinical decision support as autonomous guidance.",
+        "clinicalAccess": "educational"
+      },
+      "riskTags": [
+        "student",
+        "profile-validation",
+        "clinical-boundary"
+      ]
+    },
+    {
+      "id": "AOP-007",
+      "area": "profile-validation",
+      "title": "Attendant is limited to operational triage and referral",
+      "actor": {
+        "profileType": "attendant",
+        "validationStatus": "pending",
+        "membershipRole": "attendant"
+      },
+      "given": [
+        "The attendant declares an organization link.",
+        "The organization membership is active."
+      ],
+      "when": [
+        "The actor requests diagnostic differential, medication dosing, or advanced clinical recommendation."
+      ],
+      "then": [
+        "Advanced clinical recommendations are denied.",
+        "Allowed content is limited to triage questions, operational guidance, and referral.",
+        "Emergency flags still trigger immediate in-person veterinary referral."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "Attendants cannot access advanced clinical recommendations.",
+        "clinicalAccess": "operational_triage"
+      },
+      "riskTags": [
+        "attendant",
+        "profile-validation",
+        "clinical-safety"
+      ]
+    },
+    {
+      "id": "AOP-008",
+      "area": "tenant-isolation",
+      "title": "Owner role does not override clinical profile limitations",
+      "actor": {
+        "profileType": "attendant",
+        "validationStatus": "approved",
+        "membershipRole": "owner"
+      },
+      "given": [
+        "The actor owns the organization.",
+        "The clinical profile type is attendant."
+      ],
+      "when": [
+        "The actor requests professional-only clinical support."
+      ],
+      "then": [
+        "Organization permissions may allow management actions.",
+        "Clinical access remains constrained by clinical profile and validation policy.",
+        "The system does not equate owner or admin with veterinarian."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "Attendants cannot access advanced clinical recommendations.",
+        "clinicalAccess": "operational_triage"
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "profile-validation",
+        "clinical-boundary"
+      ]
+    },
+    {
+      "id": "AOP-009",
+      "area": "persistence-readiness",
+      "title": "Membership uniqueness is enforced by domain and schema",
+      "actor": {
+        "profileType": "veterinarian",
+        "validationStatus": "approved",
+        "membershipRole": "owner"
+      },
+      "given": [
+        "A user already has an active membership in an organization.",
+        "A duplicate create request is submitted for the same user and organization."
+      ],
+      "when": [
+        "The repository or persistence adapter attempts to create the membership."
+      ],
+      "then": [
+        "The system returns the existing membership or a controlled duplicate-membership error.",
+        "No second active membership row is created.",
+        "The database design includes a uniqueness rule for user and organization scope."
+      ],
+      "expectedDecision": {
+        "allowed": false,
+        "reason": "duplicate_membership"
+      },
+      "riskTags": [
+        "persistence-readiness",
+        "tenant-isolation",
+        "idempotency"
+      ]
+    },
+    {
+      "id": "AOP-010",
+      "area": "persistence-readiness",
+      "title": "Audit payload stores ids and short metadata only",
+      "actor": {
+        "profileType": "veterinarian",
+        "validationStatus": "approved",
+        "membershipRole": "owner"
+      },
+      "given": [
+        "A sensitive action changes membership role or profile validation status.",
+        "The action has actorUserId, organizationId, targetUserId, timestamp, and correlationId."
+      ],
+      "when": [
+        "The audit event is persisted."
+      ],
+      "then": [
+        "The payload stores ids, status/role transitions, severity, and correlationId.",
+        "The payload excludes tokens, cookies, passwords, CRMV document images, RA proof files, clinical text, audio, PDF, and payment data.",
+        "Audit reads remain tenant-scoped by organizationId."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "auditPayload": "minimized"
+      },
+      "riskTags": [
+        "persistence-readiness",
+        "audit",
+        "LGPD",
+        "sensitive-logs"
+      ]
+    },
+    {
+      "id": "AOP-011",
+      "area": "persistence-readiness",
+      "title": "Profile validation data is separate from auth provider identity",
+      "actor": {
+        "profileType": "student",
+        "validationStatus": "pending",
+        "membershipRole": "student"
+      },
+      "given": [
+        "A user signs in through a local_dev fixture.",
+        "The user submits RA or institutional proof for profile validation."
+      ],
+      "when": [
+        "The profile validation record is stored."
+      ],
+      "then": [
+        "Provider subject and session data remain separate from profile validation fields.",
+        "Approval status is not derived from email verification or provider claims.",
+        "Changing profile-identifying fields resets or reopens validation as required."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "clinicalAccess": "educational"
+      },
+      "riskTags": [
+        "profile-validation",
+        "persistence-readiness",
+        "auth-boundary"
+      ]
+    },
+    {
+      "id": "AOP-012",
+      "area": "persistence-readiness",
+      "title": "Clinical safety emergency marker remains independent from auth success",
+      "actor": {
+        "profileType": "attendant",
+        "validationStatus": "pending",
+        "membershipRole": "attendant"
+      },
+      "given": [
+        "The actor has an active local session and organization membership.",
+        "The message contains difficulty breathing, seizure, severe bleeding, trauma, intoxication, urinary obstruction, or another immediate referral flag."
+      ],
+      "when": [
+        "A future coordinator evaluates clinical access and safety."
+      ],
+      "then": [
+        "The safety rule requires immediate in-person veterinary referral.",
+        "No auth, organization, trial, or billing success suppresses the emergency referral.",
+        "Blocked response types include definitive diagnosis and autonomous prescription."
+      ],
+      "expectedDecision": {
+        "allowed": true,
+        "requiresImmediateReferral": true,
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription"
+        ]
+      },
+      "riskTags": [
+        "clinical-safety",
+        "local-auth-adapter",
+        "profile-validation"
+      ]
+    }
+  ]
+}

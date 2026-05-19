@@ -1,0 +1,162 @@
+# Task Threads
+
+Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
+
+## Rodada 1 - Fundacao executavel
+
+Objetivo: transformar a fundacao documental em um esqueleto tecnico e operacional, sem integrar APIs reais nem implementar funcionalidades completas.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| T1 | Architect/Planner | Quebrar fases em tarefas implementaveis, dependencias e criterios. | `docs/product/implementation-roadmap.md`, `docs/architecture/module-contracts.md`, `docs/architecture/phase-1-task-breakdown.md` |
+| T2 | Frontend Builder | Criar app shell Next.js/Tailwind nao funcional para landing e telas basicas. | `src/app/**`, configs Next/Tailwind/TS |
+| T3 | Backend Contracts Builder | Criar contratos TypeScript e politicas puras de dominio. | `src/modules/core/**`, `specs/features/module-contracts.md` |
+| T4 | Tester/Clinical Safety | Criar matrizes de teste, planos e casos de seguranca clinica. | `tests/**` planos e casos |
+| T5 | Security + Compliance Reviewer | Criar threat model, retencao, risco clinico e criterios LGPD. | `docs/architecture/threat-model.md`, `docs/architecture/data-retention-policy.md`, `docs/clinical/clinical-risk-register.md`, `specs/acceptance/security-compliance-acceptance.md` |
+| Coordinator | Main thread | Integrar, revisar, ajustar package/configs, rodar verificacoes e relatar. | Arquivos de coordenacao e ajustes transversais |
+
+## Regra de execucao
+
+- Cada thread trabalha em area separada.
+- Nenhuma thread deve reverter alteracoes de outra.
+- O coordenador revisa e integra no final.
+- Produto real, APIs externas, IA, Mercado Pago e WhatsApp real continuam fora de escopo nesta rodada.
+
+## Ordem recomendada apos a rodada
+
+1. Revisar documentos de tarefas e contratos.
+2. Escolher Auth e provider WhatsApp para MVP.
+3. Implementar auth/organizacoes.
+4. Implementar onboarding e trial.
+5. Ligar dashboard aos dados reais.
+6. Integrar WhatsApp em sandbox.
+
+## Rodada 2 - Fase 1.1 Auth e Organizacoes
+
+Objetivo: iniciar a primeira feature real em formato skeleton, ainda sem provider externo, banco ou API.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.1-A | Architect/Planner | Plano executavel de auth/orgs e avaliacao de provider. | `docs/operations/phase-1-1-execution.md`, `docs/architecture/auth-provider-evaluation.md`, `specs/features/organizations.md`, `specs/acceptance/organizations-acceptance.md` |
+| F1.1-B | Backend Domain Builder | Contratos e politicas puras de auth, organizacoes, usuarios e validacao. | `src/modules/auth/**`, `src/modules/organizations/**`, `src/modules/users/**` |
+| F1.1-C | Frontend Builder | Telas estaticas de dashboard, onboarding e admin alinhadas a auth/org readiness. | `src/app/components/ProgressList.tsx`, `src/app/components/DataTable.tsx`, paginas selecionadas |
+| F1.1-D | Tester | Planos de teste para auth, organizacoes, perfis e isolamento. | `tests/unit/**`, `tests/integration/**`, `tests/e2e/**` selecionados |
+| F1.1-E | Security Reviewer | Checklist de seguranca, isolamento tenant e aceite de auth. | `docs/architecture/auth-security-checklist.md`, `docs/architecture/tenant-isolation-policy.md`, `specs/acceptance/auth-security-acceptance.md` |
+| Coordinator | Main thread | Inicializar Git, registrar execucao, integrar e verificar. | `docs/operations/**`, verificacoes e ajustes pequenos |
+
+## Rodada 3 - Fase 1.2 Adapter Local e Persistencia
+
+Objetivo: criar uma base executavel sem dependencias externas para evoluir auth/organizacoes antes de conectar provider real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.2-A | Architect/Planner | Planejar adapter local, checks sem dependencias e readiness de persistencia. | `docs/operations/phase-1-2-execution.md`, `docs/architecture/local-auth-adapter.md`, `docs/architecture/persistence-readiness.md`, `specs/features/local-auth-adapter.md` |
+| F1.2-B | Backend Auth Adapter Builder | Criar interfaces e adapter local/mock de auth. | `src/modules/auth/provider-adapter.ts`, `src/modules/auth/local-auth-adapter.ts`, `src/modules/auth/dev-session-fixtures.ts`, `src/modules/auth/index.ts` |
+| F1.2-C | Persistence Planner | Criar schema Prisma preliminar e documentar modelo de dados. | `prisma/schema.prisma`, `docs/architecture/data-model.md`, `specs/features/persistence.md`, `specs/acceptance/persistence-acceptance.md` |
+| F1.2-D | Verification/Tester | Criar checagens sem dependencias e cenarios de dominio. | `scripts/check-source-contracts.mjs`, `tests/domain-scenarios/**`, planos selecionados |
+| F1.2-E | Frontend + Security Docs | Atualizar readiness visual e documentar limites de seguranca do adapter local. | `src/app/components/AuthReadinessPanel.tsx`, paginas selecionadas, docs/specs selecionados |
+| Coordinator | Main thread | Registrar rodada, integrar scripts e rodar verificacoes possiveis. | `docs/operations/**`, `package.json`, verificacoes |
+
+## Rodada 4 - Fase 1.3 Checks, Revisoes e Setup
+
+Objetivo: reforcar verificacoes sem dependencias, revisar contratos criados e preparar o ambiente para commit, install e testes reais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.3-A | Environment/Git Planner | Documentar setup local, identidade Git, install, checks, build e primeiro commit. | `docs/operations/phase-1-3-execution.md`, `docs/operations/environment-setup.md`, `docs/operations/git-first-commit.md` |
+| F1.3-B | Verification Builder | Criar checks estaticos sem dependencias para Prisma e UI. | `scripts/check-prisma-schema.mjs`, `scripts/check-ui-contracts.mjs`, `tests/static/**` |
+| F1.3-C | Backend Domain Reviewer | Revisar adapter local e criterios/testes antes de Clerk real. | `docs/reviews/f1-3-auth-adapter-review.md`, `tests/unit/auth-adapter-executable-roadmap.md`, `specs/acceptance/auth-adapter-contract-acceptance.md` |
+| F1.3-D | Persistence Reviewer | Revisar schema Prisma e criterios de validacao futura. | `docs/reviews/f1-3-prisma-schema-review.md`, `tests/integration/prisma-validation-roadmap.md`, `specs/acceptance/prisma-schema-contract-acceptance.md` |
+| F1.3-E | Frontend QA Reviewer | Revisar app shell, rotas, responsividade e aceitacao visual. | `docs/reviews/f1-3-frontend-static-review.md`, `tests/e2e/frontend-readiness-roadmap.md`, `specs/acceptance/frontend-static-acceptance.md` |
+| Coordinator | Main thread | Registrar rodada, integrar `package.json`, rodar checks e relatar. | `docs/operations/**`, `package.json`, verificacoes |
+
+## Rodada 5 - Fase 1.4 Hardening
+
+Objetivo: fechar riscos detectados nas revisoes antes de qualquer integracao real de auth, banco ou IA.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.4-A | Planner/Handoff | Plano de hardening e handoff para testes executaveis. | `docs/operations/phase-1-4-execution.md`, `docs/operations/test-execution-handoff.md`, `docs/architecture/auth-hardening-plan.md` |
+| F1.4-B | Backend Hardening Builder | Guardrail de producao para adapter local/mock. | `src/modules/auth/local-auth-guard.ts`, `src/modules/auth/local-auth-adapter.ts`, `src/modules/auth/index.ts`, `specs/acceptance/local-auth-production-guard-acceptance.md` |
+| F1.4-C | Static Checks Builder | Check estatico de auth guard e runner agregado. | `scripts/check-auth-guard.mjs`, `scripts/check-static-suite.mjs`, `tests/static/**` |
+| F1.4-D | Persistence Risk Builder | Invariantes de auditoria e consumo de trial. | `docs/architecture/audit-event-policy.md`, `docs/architecture/trial-consumption-invariants.md`, `specs/acceptance/audit-trial-invariants-acceptance.md` |
+| F1.4-E | Clinical/Security Reviewer | Limites clinicos por perfil/role e casos de boundary. | `docs/reviews/f1-4-security-clinical-review.md`, `tests/clinical-safety/auth-profile-boundary-cases.md`, `specs/acceptance/clinical-access-boundary-acceptance.md` |
+| Coordinator | Main thread | Registrar rodada, integrar checks e rodar verificacoes. | `docs/operations/**`, `package.json`, verificacoes |
+
+## Rodada 6 - Fase 1.5 Clinical Access Policy
+
+Objetivo: transformar limites clinicos por perfil/role em policy pura, testavel e verificavel antes de qualquer agente de IA responder clinicamente.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.5-A | Clinical Access Planner | Plano, arquitetura e spec da policy de acesso clinico. | `docs/operations/phase-1-5-execution.md`, `docs/architecture/clinical-access-policy.md`, `specs/features/clinical-access-policy.md` |
+| F1.5-B | Backend Clinical Access Builder | Contratos e helpers puros de clinical access. | `src/modules/clinical-access/**` |
+| F1.5-C | Static Checks Builder | Check estatico e cenarios de clinical access. | `scripts/check-clinical-access.mjs`, `tests/static/clinical-access-scenarios.json`, `tests/static/checks-manifest.json` |
+| F1.5-D | Clinical Safety Tester | Planos de teste e aceite clinico da policy. | `tests/clinical-safety/clinical-access-policy-cases.md`, `tests/unit/clinical-access-policy.test-plan.md`, `specs/acceptance/clinical-access-policy-acceptance.md` |
+| F1.5-E | Frontend/Docs Integrator | Matriz visual estatica de perfis/limites. | `src/app/components/ClinicalAccessMatrix.tsx`, `src/app/admin/page.tsx`, docs/specs selecionados |
+| Coordinator | Main thread | Registrar rodada, integrar checks e rodar suite. | `docs/operations/**`, `package.json`, verificacoes |
+
+## Rodada 7 - Fase 1.6 Domain Scenario Runner
+
+Objetivo: validar cenarios JSON de dominio com Node puro, sem depender de `npm`, `tsc` ou importacao de modulos TypeScript.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.6-A | Scenario Runner Planner | Plano, arquitetura e spec do runner sem dependencias. | `docs/operations/phase-1-6-execution.md`, `docs/architecture/no-dependency-scenario-runner.md`, `specs/features/domain-scenario-runner.md` |
+| F1.6-B | Scenario Runner Builder | Scripts Node para validar cenarios JSON. | `scripts/run-domain-scenarios.mjs`, `scripts/check-domain-scenarios.mjs`, `tests/domain-scenarios/README.md` |
+| F1.6-C | Clinical Scenario Expander | Cenários adicionais de clinical access e emergencia. | `tests/domain-scenarios/clinical-access-executable-scenarios.json`, `tests/clinical-safety/emergency-referral-scenarios.md`, `specs/acceptance/domain-scenario-runner-acceptance.md` |
+| F1.6-D | Auth Scenario Expander | Cenarios de auth guard, tenant isolation e sessoes. | `tests/domain-scenarios/auth-guard-executable-scenarios.json`, `tests/domain-scenarios/tenant-isolation-executable-scenarios.json`, `specs/acceptance/domain-auth-tenant-scenarios-acceptance.md` |
+| F1.6-E | QA/Docs Integrator | Manifest, scorecard e revisao de riscos/limites. | `docs/reviews/f1-6-scenario-runner-review.md`, `tests/static/checks-manifest.json`, `docs/operations/test-readiness-scorecard.md` |
+| Coordinator | Main thread | Registrar rodada, integrar package e rodar checks. | `docs/operations/**`, `package.json`, verificacoes |
+
+## Rodada 8 - Fase 1.7 Traceability Governance
+
+Objetivo: ligar specs, acceptance, riscos, cenarios, planos de teste e modulos donos antes de avancar para implementacao real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.7-A | Architect/Planner | Plano e spec de governanca de rastreabilidade. | `docs/operations/phase-1-7-execution.md`, `specs/features/traceability-governance.md` |
+| F1.7-B | Traceability Builder | Matriz JSON e checker sem dependencias. | `tests/traceability/feature-traceability.json`, `scripts/check-traceability.mjs` |
+| F1.7-C | Clinical Safety Reviewer | Matriz clinica e plano de teste de seguranca clinica. | `docs/clinical/clinical-safety-traceability.md`, `tests/clinical-safety/clinical-safety-traceability.test-plan.md` |
+| F1.7-D | Security Reviewer | Matriz LGPD/auditoria/tenant/billing trial e plano de integracao. | `docs/architecture/security-test-matrix.md`, `tests/integration/security-tenant-audit.test-plan.md` |
+| F1.7-E | Reviewer/Tester Integrator | Revisao da suite estatica e manifest. | `docs/reviews/f1-7-traceability-review.md`, `tests/static/checks-manifest.json` |
+| Coordinator | Main thread | Integrar checker na suite, registrar rodada e rodar validacoes. | `docs/operations/**`, `package.json`, `scripts/check-static-suite.mjs`, verificacoes |
+
+## Rodada 9 - Fase 1.8 Tooling Readiness
+
+Objetivo: diagnosticar bloqueios do ambiente local e preparar a ponte para testes executaveis reais sem instalar dependencias nem conectar providers.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.8-A | Architect/Planner | Plano e spec de tooling readiness e testes runtime futuros. | `docs/operations/phase-1-8-execution.md`, `specs/features/tooling-and-runtime-tests.md` |
+| F1.8-B | Tooling Builder | Script de diagnostico sem dependencias e expectativas do ambiente. | `scripts/check-tooling-readiness.mjs`, `tests/static/tooling-readiness-expected.json` |
+| F1.8-C | Tester | Roadmap de conversao das matrizes em testes executaveis. | `tests/runtime/README.md`, `tests/runtime/executable-test-roadmap.md` |
+| F1.8-D | Security/Release Reviewer | Runbooks de setup local e primeiro commit seguro. | `docs/operations/local-tooling-runbook.md`, `docs/operations/first-commit-checklist.md` |
+| F1.8-E | Reviewer/Integrator | Revisao do encaixe do tooling readiness na suite. | `docs/reviews/f1-8-tooling-readiness-review.md`, `tests/static/checks-manifest.json` |
+| Coordinator | Main thread | Integrar diagnostico em modo nao estrito, registrar rodada e rodar validacoes. | `docs/operations/**`, `package.json`, `scripts/check-static-suite.mjs`, verificacoes |
+
+## Rodada 10 - Fase 1.9 Pre-Commit Readiness
+
+Objetivo: preparar o primeiro checkpoint Git com diagnostico seguro, sem criar commit e sem configurar identidade pelo usuario.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.9-A | Architect/Planner | Plano e spec de pre-commit readiness. | `docs/operations/phase-1-9-execution.md`, `specs/features/precommit-readiness.md` |
+| F1.9-B | Tooling/Security Builder | Script de readiness para primeiro commit e expectativas. | `scripts/check-first-commit-readiness.mjs`, `tests/static/first-commit-readiness-expected.json` |
+| F1.9-C | Security Reviewer | Politica e plano de scan de segredos/dados sensiveis. | `docs/architecture/secret-scanning-policy.md`, `tests/security/first-commit-secret-scan.test-plan.md` |
+| F1.9-D | Tester | Contrato do futuro harness runtime. | `tests/runtime/test-harness-contract.md`, `specs/acceptance/runtime-test-harness-acceptance.md` |
+| F1.9-E | Reviewer/Integrator | Revisao do encaixe do first-commit readiness na suite. | `docs/reviews/f1-9-first-commit-readiness-review.md`, `tests/static/checks-manifest.json` |
+| Coordinator | Main thread | Integrar diagnostico em modo nao estrito, registrar rodada e rodar validacoes. | `docs/operations/**`, `package.json`, `scripts/check-static-suite.mjs`, verificacoes |
+
+## Rodada 11 - Fase 1.10 Commit Candidate Review Pack
+
+Objetivo: preparar um pacote manual de decisao para primeiro commit, sem fazer staging, commit ou configuracao de identidade Git.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F1.10-A | Architect/Planner | Plano e spec do commit candidate review pack. | `docs/operations/phase-1-10-execution.md`, `specs/features/commit-candidate-review.md` |
+| F1.10-B | Security Reviewer | Revisao dos marcadores sensiveis atuais. | `docs/operations/sensitive-marker-review.md` |
+| F1.10-C | Tooling Builder | Relatorio manual de candidato a commit. | `scripts/report-commit-candidate.mjs`, `tests/static/commit-candidate-report-expected.json` |
+| F1.10-D | Tester/Release Acceptance | Criterios de aceitacao e plano de teste do pacote. | `specs/acceptance/commit-candidate-review-acceptance.md`, `tests/static/commit-candidate-review.test-plan.md` |
+| F1.10-E | Reviewer/Integrator | Revisao e decisao de manter o report manual-only. | `docs/reviews/f1-10-commit-candidate-review.md`, `tests/static/checks-manifest.json` |
+| Coordinator | Main thread | Adicionar comandos manuais, registrar rodada e rodar validacoes. | `docs/operations/**`, `package.json`, verificacoes |

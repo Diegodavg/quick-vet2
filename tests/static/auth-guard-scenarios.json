@@ -1,0 +1,55 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.4",
+  "scenarios": [
+    {
+      "id": "LAG-001",
+      "runtimeEnvironment": "",
+      "allowLocalAuth": true,
+      "expectedAllowed": false,
+      "expectedCode": "local_auth_environment_required"
+    },
+    {
+      "id": "LAG-002",
+      "runtimeEnvironment": "development",
+      "allowLocalAuth": false,
+      "expectedAllowed": false,
+      "expectedCode": "local_auth_explicit_enable_required"
+    },
+    {
+      "id": "LAG-003",
+      "runtimeEnvironment": "development",
+      "allowLocalAuth": true,
+      "expectedAllowed": true,
+      "expectedCode": "allowed"
+    },
+    {
+      "id": "LAG-004",
+      "runtimeEnvironment": "test",
+      "allowLocalAuth": true,
+      "expectedAllowed": true,
+      "expectedCode": "allowed"
+    },
+    {
+      "id": "LAG-005",
+      "runtimeEnvironment": "production",
+      "allowLocalAuth": true,
+      "expectedAllowed": false,
+      "expectedCode": "local_auth_blocked_in_production_like_environment"
+    },
+    {
+      "id": "LAG-006",
+      "runtimeEnvironment": "preview",
+      "allowLocalAuth": true,
+      "expectedAllowed": false,
+      "expectedCode": "local_auth_blocked_in_production_like_environment"
+    },
+    {
+      "id": "LAG-007",
+      "runtimeEnvironment": "custom-host",
+      "allowLocalAuth": true,
+      "expectedAllowed": false,
+      "expectedCode": "local_auth_environment_unknown"
+    }
+  ]
+}

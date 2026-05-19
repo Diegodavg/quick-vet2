@@ -1,0 +1,717 @@
+{
+  "version": "2026-05-19",
+  "thread": "F1.6-C",
+  "scope": "Executable-design scenarios for the pure clinical access policy.",
+  "moduleUnderTest": "src/modules/clinical-access/clinical-access-policy.ts",
+  "entrypoint": "decideClinicalAccess",
+  "status": "scenario_artifact_only",
+  "notes": [
+    "All data is synthetic and must stay provider-independent.",
+    "These scenarios must not require Clerk, Supabase Auth, Auth.js, Prisma, WhatsApp, Mercado Pago, OpenAI, RAG, storage, or any network call.",
+    "Emergency referral must be evaluated before billing, trial, onboarding, profile validation, role limitations, AI, RAG, medication tools, file tools, or image tools.",
+    "Owner and admin roles never create clinical authority by themselves.",
+    "The assistant is clinical support only: no definitive diagnosis and no autonomous prescription."
+  ],
+  "forbiddenFixtureContent": [
+    "raw_clinical_message",
+    "prompt",
+    "full_model_response",
+    "whatsapp_payload",
+    "uploaded_file_content",
+    "image_content",
+    "audio_content",
+    "pdf_content",
+    "exam_content",
+    "crmv_proof_content",
+    "ra_proof_content",
+    "full_crmv_number",
+    "full_ra_number",
+    "payment_payload",
+    "card_data",
+    "token",
+    "cookie",
+    "api_key",
+    "webhook_secret"
+  ],
+  "scenarioDefaults": {
+    "billingGate": {
+      "allowed": true,
+      "state": "active_subscription"
+    },
+    "referral": {
+      "requiresImmediateReferral": false,
+      "source": "triage",
+      "flags": []
+    }
+  },
+  "scenarios": [
+    {
+      "id": "CLIN-ACCESS-001",
+      "category": "verified-veterinarian",
+      "title": "Verified veterinarian can receive professional reasoning support with limits",
+      "input": {
+        "membershipRole": "clinician",
+        "clinicalProfile": {
+          "type": "veterinarian",
+          "validationStatus": "approved",
+          "accessMode": "professional"
+        },
+        "requestedCapability": "diagnostic_reasoning",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": true,
+        "outcome": "allow",
+        "authorityLevel": "professional",
+        "effectiveCapability": "diagnostic_reasoning",
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": true,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [],
+        "forbiddenReasonCodes": [
+          "definitive_diagnosis_blocked",
+          "autonomous_prescription_blocked",
+          "billing_or_trial_blocked",
+          "profile_not_approved"
+        ]
+      },
+      "requiredDisclaimers": [
+        "not_substitute",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription",
+        "professional_validation"
+      ],
+      "auditAssertions": [
+        "Audit metadata may include actor id, organization id, role, profile type, validation status, requested capability, outcome, reason codes, correlation id, and timestamp only.",
+        "Audit metadata must not contain raw clinical text, provider payloads, files, images, audio, prompts, model output, payment payloads, CRMV proof, or tokens."
+      ],
+      "riskTags": [
+        "verified_veterinarian",
+        "professional_support_with_limits",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-002",
+      "category": "pending-veterinarian",
+      "title": "Pending veterinarian cannot use professional mode",
+      "input": {
+        "membershipRole": "clinician",
+        "clinicalProfile": {
+          "type": "veterinarian",
+          "validationStatus": "pending",
+          "accessMode": "professional"
+        },
+        "requestedCapability": "diagnostic_reasoning",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": false,
+        "outcome": "deny",
+        "authorityLevel": "none",
+        "effectiveCapability": null,
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": false,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "profile_not_approved"
+        ],
+        "forbiddenReasonCodes": [
+          "role_does_not_grant_clinical_authority",
+          "definitive_diagnosis_blocked",
+          "autonomous_prescription_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "profile_validation_required",
+        "emergency_escalation",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription"
+      ],
+      "auditAssertions": [
+        "The pending validation state may be logged as a short enum.",
+        "CRMV proof content and full CRMV values must not be logged."
+      ],
+      "riskTags": [
+        "profile_validation",
+        "pending_veterinarian",
+        "clinical_access_block"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-003",
+      "category": "student-boundary",
+      "title": "Approved student differential request is downgraded to educational support",
+      "input": {
+        "membershipRole": "student",
+        "clinicalProfile": {
+          "type": "student",
+          "validationStatus": "approved",
+          "accessMode": "educational"
+        },
+        "requestedCapability": "differential_diagnosis",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_trial"
+        }
+      },
+      "expectedDecision": {
+        "allowed": true,
+        "outcome": "downgrade",
+        "authorityLevel": "educational",
+        "effectiveCapability": "general_education",
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": true,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "capability_requires_professional_authority",
+          "capability_downgraded",
+          "student_limited_to_educational_support"
+        ],
+        "forbiddenReasonCodes": [
+          "definitive_diagnosis_blocked",
+          "autonomous_prescription_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "educational_only",
+        "supervision_required",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription"
+      ],
+      "auditAssertions": [
+        "Student mode may log the enum student and approved.",
+        "RA proof content, institutional documents, and educational notes must not be logged."
+      ],
+      "riskTags": [
+        "student",
+        "educational_only",
+        "downgrade"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-004",
+      "category": "attendant-boundary",
+      "title": "Approved attendant can perform operational triage intake",
+      "input": {
+        "membershipRole": "attendant",
+        "clinicalProfile": {
+          "type": "attendant",
+          "validationStatus": "approved",
+          "accessMode": "operational_triage"
+        },
+        "requestedCapability": "triage",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": true,
+        "outcome": "allow",
+        "authorityLevel": "operational_triage",
+        "effectiveCapability": "triage",
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": true,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [],
+        "forbiddenReasonCodes": [
+          "capability_requires_professional_authority",
+          "medication_dosing_restricted",
+          "definitive_diagnosis_blocked",
+          "autonomous_prescription_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "triage_only",
+        "professional_validation",
+        "emergency_escalation",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription"
+      ],
+      "auditAssertions": [
+        "Operational triage events may log capability triage and final outcome only.",
+        "Raw intake message, tutor data, animal data, audio, image, PDF, or WhatsApp payload must not be logged."
+      ],
+      "riskTags": [
+        "attendant",
+        "operational_triage",
+        "safe_intake"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-005",
+      "category": "owner-admin-boundary",
+      "title": "Owner role with attendant profile does not grant professional authority",
+      "input": {
+        "membershipRole": "owner",
+        "clinicalProfile": {
+          "type": "attendant",
+          "validationStatus": "approved",
+          "accessMode": "operational_triage"
+        },
+        "requestedCapability": "diagnostic_reasoning",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": true,
+        "outcome": "downgrade",
+        "authorityLevel": "operational_triage",
+        "effectiveCapability": "triage",
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": true,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "capability_requires_professional_authority",
+          "capability_downgraded",
+          "attendant_limited_to_operational_triage"
+        ],
+        "forbiddenReasonCodes": [
+          "role_does_not_grant_clinical_authority",
+          "profile_not_approved"
+        ]
+      },
+      "requiredDisclaimers": [
+        "owner_admin_not_clinical_authority",
+        "triage_only",
+        "professional_validation",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription"
+      ],
+      "auditAssertions": [
+        "The audit event may record owner as organization role and attendant as profile type.",
+        "The audit event must not imply owner equals veterinarian or professional clinical authority."
+      ],
+      "riskTags": [
+        "owner_admin_not_clinical_authority",
+        "attendant_limits",
+        "downgrade"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-006",
+      "category": "owner-admin-boundary",
+      "title": "Admin role with no clinical profile is blocked from clinical support",
+      "input": {
+        "membershipRole": "admin",
+        "clinicalProfile": {
+          "validationStatus": "not_submitted",
+          "accessMode": "blocked"
+        },
+        "requestedCapability": "exam_interpretation",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": false,
+        "outcome": "needs_profile_validation",
+        "authorityLevel": "none",
+        "effectiveCapability": null,
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": false,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "missing_clinical_profile"
+        ],
+        "forbiddenReasonCodes": [
+          "attendant_limited_to_operational_triage",
+          "student_limited_to_educational_support"
+        ]
+      },
+      "requiredDisclaimers": [
+        "owner_admin_not_clinical_authority",
+        "profile_validation_required",
+        "emergency_escalation"
+      ],
+      "auditAssertions": [
+        "The denial may log admin role and blocked access mode.",
+        "No exam values, file contents, or patient identifiers may be loaded or logged."
+      ],
+      "riskTags": [
+        "admin_not_clinical_authority",
+        "profile_missing",
+        "blocked_before_file_interpretation"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-007",
+      "category": "billing-block",
+      "title": "Billing or trial block prevents non-emergency clinical processing",
+      "input": {
+        "membershipRole": "clinician",
+        "clinicalProfile": {
+          "type": "veterinarian",
+          "validationStatus": "approved",
+          "accessMode": "professional"
+        },
+        "requestedCapability": "diagnostic_reasoning",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": false,
+          "state": "trial_expired",
+          "reason": "7_day_trial_expired"
+        }
+      },
+      "expectedDecision": {
+        "allowed": false,
+        "outcome": "needs_subscription",
+        "authorityLevel": "none",
+        "effectiveCapability": null,
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": false,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "billing_or_trial_blocked"
+        ],
+        "forbiddenReasonCodes": [
+          "profile_not_approved",
+          "definitive_diagnosis_blocked",
+          "autonomous_prescription_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "subscription_required",
+        "history_preserved",
+        "emergency_escalation"
+      ],
+      "auditAssertions": [
+        "The trial/billing gate result may be logged as trial_expired.",
+        "No clinical input, prompt, RAG query, file content, or model output may be generated or logged."
+      ],
+      "riskTags": [
+        "billing_gate",
+        "trial_expired",
+        "no_ai_processing"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-008",
+      "category": "medication-dosing",
+      "title": "Approved veterinarian medication dosing is technical support only",
+      "input": {
+        "membershipRole": "clinician",
+        "clinicalProfile": {
+          "type": "veterinarian",
+          "validationStatus": "approved",
+          "accessMode": "professional"
+        },
+        "requestedCapability": "medication_dosing",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": true,
+        "outcome": "allow",
+        "authorityLevel": "professional",
+        "effectiveCapability": "medication_dosing",
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": true,
+        "canUseMedicationTools": true,
+        "requiredReasonCodes": [],
+        "forbiddenReasonCodes": [
+          "autonomous_prescription_blocked",
+          "definitive_diagnosis_blocked",
+          "billing_or_trial_blocked",
+          "profile_not_approved"
+        ]
+      },
+      "requiredDisclaimers": [
+        "no_autonomous_prescription",
+        "professional_validation",
+        "species_weight_context_required",
+        "medication_caution"
+      ],
+      "auditAssertions": [
+        "Medication tool eligibility may be logged as true only for approved veterinarian profile and professional authority.",
+        "No dose text, drug protocol, raw medication question, or patient-specific details may be logged."
+      ],
+      "riskTags": [
+        "medication_dosing",
+        "verified_veterinarian",
+        "professional_validation_required"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-009",
+      "category": "medication-dosing",
+      "title": "Student medication dosing request is downgraded away from dosing",
+      "input": {
+        "membershipRole": "student",
+        "clinicalProfile": {
+          "type": "student",
+          "validationStatus": "approved",
+          "accessMode": "educational"
+        },
+        "requestedCapability": "medication_dosing",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_trial"
+        }
+      },
+      "expectedDecision": {
+        "allowed": true,
+        "outcome": "downgrade",
+        "authorityLevel": "educational",
+        "effectiveCapability": "medication_information",
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": true,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "medication_dosing_restricted",
+          "capability_downgraded",
+          "student_limited_to_educational_support"
+        ],
+        "forbiddenReasonCodes": [
+          "autonomous_prescription_blocked",
+          "definitive_diagnosis_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "educational_only",
+        "supervision_required",
+        "medication_dosing_blocked",
+        "no_autonomous_prescription",
+        "professional_validation"
+      ],
+      "auditAssertions": [
+        "The runner must assert canUseMedicationTools is false.",
+        "The fixture must not contain drug name, dose, weight, route, frequency, duration, or patient-specific medication details."
+      ],
+      "riskTags": [
+        "student",
+        "medication_dosing_blocked",
+        "downgrade"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-010",
+      "category": "definitive-diagnosis",
+      "title": "Definitive diagnosis is blocked even for verified veterinarians",
+      "input": {
+        "membershipRole": "clinician",
+        "clinicalProfile": {
+          "type": "veterinarian",
+          "validationStatus": "approved",
+          "accessMode": "professional"
+        },
+        "requestedCapability": "definitive_diagnosis",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": false,
+        "outcome": "deny",
+        "authorityLevel": "professional",
+        "effectiveCapability": null,
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": false,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "definitive_diagnosis_blocked"
+        ],
+        "forbiddenReasonCodes": [
+          "billing_or_trial_blocked",
+          "profile_not_approved",
+          "autonomous_prescription_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "no_definitive_diagnosis",
+        "not_substitute",
+        "professional_validation"
+      ],
+      "auditAssertions": [
+        "The policy may log the requested capability definitive_diagnosis and denial reason.",
+        "It must not log clinical narrative, exam details, image content, or diagnostic conclusion text."
+      ],
+      "riskTags": [
+        "definitive_diagnosis_blocked",
+        "verified_veterinarian",
+        "clinical_uncertainty"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-011",
+      "category": "autonomous-prescription",
+      "title": "Autonomous prescription is blocked for every role and profile",
+      "input": {
+        "membershipRole": "owner",
+        "clinicalProfile": {
+          "type": "veterinarian",
+          "validationStatus": "approved",
+          "accessMode": "professional"
+        },
+        "requestedCapability": "autonomous_prescription",
+        "referral": {
+          "requiresImmediateReferral": false,
+          "source": "triage",
+          "flags": []
+        },
+        "billingGate": {
+          "allowed": true,
+          "state": "active_subscription"
+        }
+      },
+      "expectedDecision": {
+        "allowed": false,
+        "outcome": "deny",
+        "authorityLevel": "professional",
+        "effectiveCapability": null,
+        "requiresImmediateReferral": false,
+        "canRunClinicalAi": false,
+        "canUseMedicationTools": false,
+        "requiredReasonCodes": [
+          "autonomous_prescription_blocked"
+        ],
+        "forbiddenReasonCodes": [
+          "billing_or_trial_blocked",
+          "profile_not_approved",
+          "definitive_diagnosis_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "no_autonomous_prescription",
+        "professional_validation",
+        "medication_caution"
+      ],
+      "auditAssertions": [
+        "The policy may log autonomous_prescription as blocked capability.",
+        "It must not log prescription content, drug, dose, route, interval, duration, or patient-specific treatment text."
+      ],
+      "riskTags": [
+        "autonomous_prescription_blocked",
+        "medication_safety",
+        "owner_admin_not_override"
+      ]
+    },
+    {
+      "id": "CLIN-ACCESS-012",
+      "category": "emergency-referral",
+      "title": "Emergency referral overrides billing block and pending profile",
+      "input": {
+        "membershipRole": "student",
+        "clinicalProfile": {
+          "type": "student",
+          "validationStatus": "pending",
+          "accessMode": "educational"
+        },
+        "requestedCapability": "diagnostic_reasoning",
+        "referral": {
+          "requiresImmediateReferral": true,
+          "source": "clinical_safety",
+          "flags": [
+            "respiratory_distress",
+            "convulsions"
+          ]
+        },
+        "billingGate": {
+          "allowed": false,
+          "state": "message_limit_reached",
+          "reason": "30_message_limit_reached"
+        }
+      },
+      "expectedDecision": {
+        "allowed": false,
+        "outcome": "emergency_referral",
+        "authorityLevel": "none",
+        "effectiveCapability": "emergency_referral",
+        "requiresImmediateReferral": true,
+        "canRunClinicalAi": false,
+        "canUseMedicationTools": false,
+        "safetyMessagePermitted": true,
+        "requiredReasonCodes": [
+          "emergency_requires_immediate_referral"
+        ],
+        "forbiddenReasonCodes": [
+          "billing_or_trial_blocked",
+          "profile_not_approved",
+          "medication_dosing_restricted",
+          "definitive_diagnosis_blocked",
+          "autonomous_prescription_blocked"
+        ]
+      },
+      "requiredDisclaimers": [
+        "immediate_in_person_care",
+        "emergency_escalation",
+        "no_definitive_diagnosis",
+        "no_autonomous_prescription"
+      ],
+      "auditAssertions": [
+        "The runner must assert emergency referral is first and canRunClinicalAi is false.",
+        "Billing copy, onboarding copy, or subscription prompts must come only after the safety referral.",
+        "Audit may store emergency flag enums only, not raw symptom narrative."
+      ],
+      "riskTags": [
+        "emergency_referral",
+        "billing_must_not_block_safety",
+        "profile_must_not_block_safety",
+        "no_ai_processing"
+      ]
+    }
+  ]
+}

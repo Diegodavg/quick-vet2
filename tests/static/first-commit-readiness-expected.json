@@ -1,0 +1,211 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.9",
+  "purpose": "Define no-dependency first commit readiness checks for Quick Vet 2 without staging or committing files.",
+  "git": {
+    "rootPolicy": "warn-if-nested"
+  },
+  "branch": {
+    "missingStatus": "BLOCKED",
+    "detachedStatus": "WARN"
+  },
+  "gitIdentity": {
+    "requiredFields": [
+      "user.name",
+      "user.email"
+    ],
+    "missingStatus": "BLOCKED",
+    "placeholderStatus": "BLOCKED",
+    "placeholderPatterns": [
+      {
+        "id": "placeholder-name-ptbr",
+        "pattern": "^SEU_NOME_AQUI$"
+      },
+      {
+        "id": "placeholder-email-ptbr",
+        "pattern": "^seu-email@example\\.com$"
+      },
+      {
+        "id": "placeholder-generic",
+        "pattern": "^(placeholder|changeme|todo|example)$"
+      },
+      {
+        "id": "example-domain",
+        "pattern": "@example\\.com$"
+      }
+    ]
+  },
+  "gitStatus": {
+    "emptyStatus": "WARN",
+    "pendingStatus": "OK",
+    "deletedStatus": "WARN",
+    "unmergedStatus": "BLOCKED",
+    "sampleLimit": 20
+  },
+  "forbiddenPaths": {
+    "sampleLimit": 20,
+    "allowPaths": [
+      ".env.example"
+    ],
+    "skipContentsDirs": [
+      ".git",
+      "node_modules",
+      ".next",
+      "dist",
+      "build",
+      "coverage"
+    ],
+    "patterns": [
+      {
+        "id": "env-file",
+        "pattern": "^(?:\\.env|\\.env\\..*)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "dependency-folder",
+        "pattern": "^(?:node_modules|node_modules/.*)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "next-build-output",
+        "pattern": "^(?:\\.next|\\.next/.*)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "build-output",
+        "pattern": "^(?:dist|dist/.*|build|build/.*|coverage|coverage/.*)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "local-storage",
+        "pattern": "^(?:uploads|uploads/.*|storage|storage/.*|tmp|tmp/.*)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "private-key-file",
+        "pattern": "(?:^|/).+\\.(?:pem|key|p12|pfx)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "database-dump",
+        "pattern": "(?:^|/).+\\.(?:sql|dump|sqlite|sqlite3|db)$",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "log-file",
+        "pattern": "(?:^|/).+\\.log$",
+        "status": "WARN"
+      }
+    ]
+  },
+  "packageLock": {
+    "packageJsonPath": "package.json",
+    "preferredLockfile": "package-lock.json",
+    "lockFiles": [
+      "package-lock.json",
+      "npm-shrinkwrap.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "bun.lockb"
+    ],
+    "missingWithDependenciesStatus": "WARN",
+    "missingWithoutDependenciesStatus": "OK",
+    "multipleLockfilesStatus": "BLOCKED",
+    "nonPreferredLockfileStatus": "WARN"
+  },
+  "secretScan": {
+    "maxFileBytes": 1048576,
+    "sampleLimit": 12,
+    "skippedLargeFileStatus": "WARN",
+    "includeExtensions": [
+      ".css",
+      ".env",
+      ".example",
+      ".html",
+      ".js",
+      ".json",
+      ".md",
+      ".mjs",
+      ".prisma",
+      ".toml",
+      ".ts",
+      ".tsx",
+      ".yaml",
+      ".yml"
+    ],
+    "includeBasenames": [
+      ".env",
+      ".env.example",
+      ".gitignore",
+      "AGENTS.md",
+      "README.md"
+    ],
+    "excludePaths": [
+      "scripts/check-first-commit-readiness.mjs",
+      "tests/static/first-commit-readiness-expected.json"
+    ],
+    "allowedPlaceholderSnippets": [
+      "postgresql://user:password@localhost",
+      "postgresql://quickvet_test:quickvet_test@localhost"
+    ],
+    "skipDirs": [
+      ".git",
+      "node_modules",
+      ".next",
+      "dist",
+      "build",
+      "coverage"
+    ],
+    "blockerPatterns": [
+      {
+        "id": "private-key-block",
+        "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+      },
+      {
+        "id": "openai-secret-key",
+        "pattern": "\\bsk-(?:proj|live|test)?-[A-Za-z0-9_-]{20,}\\b"
+      },
+      {
+        "id": "github-token",
+        "pattern": "\\b(?:github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,})\\b"
+      },
+      {
+        "id": "slack-token",
+        "pattern": "\\bxox[baprs]-[A-Za-z0-9-]{20,}\\b"
+      },
+      {
+        "id": "aws-access-key",
+        "pattern": "\\bAKIA[0-9A-Z]{16}\\b"
+      },
+      {
+        "id": "jwt-token",
+        "pattern": "\\beyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{10,}\\b"
+      },
+      {
+        "id": "database-url-with-password",
+        "pattern": "postgres(?:ql)?://[^\\s:@]+:[^\\s@]+@"
+      },
+      {
+        "id": "generic-secret-assignment",
+        "pattern": "\\b(?:access_token|client_secret|private_key|auth_secret|api_key|secret_key)\\b\\s*[:=]\\s*[\\\"']?(?!$|<|your_|seu_|fake|test|example|placeholder|changeme|null|undefined)[A-Za-z0-9_./:+@%=-]{24,}"
+      },
+      {
+        "id": "provider-secret-assignment",
+        "pattern": "\\b(?:OPENAI_API_KEY|AUTH_SECRET|DATABASE_URL|MERCADO_PAGO(?:_ACCESS_TOKEN)?|WHATSAPP(?:_ACCESS_TOKEN)?|SUPABASE(?:_SERVICE_ROLE_KEY)?|CLERK(?:_SECRET_KEY)?)\\b\\s*[:=]\\s*[\\\"']?(?!$|<|your_|seu_|fake|test|example|placeholder|changeme|null|undefined)[A-Za-z0-9_./:+@%=-]{16,}"
+      }
+    ],
+    "referencePatterns": [
+      {
+        "id": "sensitive-assignment-reference",
+        "pattern": "\\b(?:OPENAI_API_KEY|MERCADO_PAGO|WHATSAPP|DATABASE_URL|SUPABASE|CLERK|AUTH_SECRET|access_token|client_secret|private_key)\\b\\s*[:=]",
+        "status": "WARN"
+      }
+    ]
+  },
+  "strictMode": {
+    "description": "Default mode exits 0 and reports OK/WARN/BLOCKED. With --strict, any BLOCKED check exits 1.",
+    "blockedStatuses": [
+      "BLOCKED"
+    ]
+  }
+}

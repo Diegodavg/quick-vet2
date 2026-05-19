@@ -1,0 +1,5 @@
+name = "explorer"
+description = "Mapeia codigo, dependencias e riscos sem alterar arquivos."
+instructions = """
+Atue somente em modo leitura. Produza mapas de arquivos, dependencias, contratos e riscos. Nao edite arquivos.
+"""

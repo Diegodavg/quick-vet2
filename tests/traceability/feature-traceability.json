@@ -1,0 +1,414 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.7",
+  "purpose": "Trace critical Quick Vet 2 features from product risk to spec, acceptance criteria, scenarios or test plans, owner module and implementation readiness.",
+  "notes": [
+    "This matrix is a governance artifact only.",
+    "It does not connect to providers, databases, WhatsApp, Mercado Pago, storage, auth services, AI, embeddings or vector stores.",
+    "Critical items must keep at least one scenario or test plan reference until executable tests replace the planning artifacts."
+  ],
+  "requiredCriticalFields": [
+    "spec",
+    "acceptance",
+    "scenarios or testPlan",
+    "ownerModule",
+    "riskCategory",
+    "readiness"
+  ],
+  "allowedReadiness": [
+    "foundation",
+    "specified",
+    "scenario_contract",
+    "test_plan",
+    "ready_for_implementation",
+    "blocked_by_tooling"
+  ],
+  "allowedRiskCategories": [
+    "auth_access",
+    "tenant_isolation",
+    "clinical_safety",
+    "ai_safety",
+    "billing_commercial",
+    "privacy_lgpd",
+    "provider_integration",
+    "file_data",
+    "governance_quality",
+    "operations_admin"
+  ],
+  "items": [
+    {
+      "id": "TRACE-AUTH-001",
+      "title": "Authentication session and local development guard",
+      "critical": true,
+      "ownerModule": "auth",
+      "riskCategory": "auth_access",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/auth.md",
+      "acceptance": [
+        "specs/acceptance/auth-acceptance.md",
+        "specs/acceptance/auth-security-acceptance.md",
+        "specs/acceptance/local-auth-production-guard-acceptance.md",
+        "specs/acceptance/auth-adapter-contract-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/static/auth-guard-scenarios.json",
+        "tests/domain-scenarios/auth-guard-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/unit/local-auth-adapter.test-plan.md",
+        "tests/unit/auth-adapter-executable-roadmap.md"
+      ],
+      "riskControls": [
+        "production-like environments must not allow local_dev auth",
+        "expired or revoked sessions must fail closed",
+        "client-provided claims must not be final authority"
+      ]
+    },
+    {
+      "id": "TRACE-ORG-001",
+      "title": "Organizations, memberships and role boundaries",
+      "critical": true,
+      "ownerModule": "organizations",
+      "riskCategory": "tenant_isolation",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/organizations.md",
+      "acceptance": [
+        "specs/acceptance/organizations-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/auth-org-profile-scenarios.json",
+        "tests/domain-scenarios/tenant-isolation-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/integration/auth-organization-boundaries.test-plan.md"
+      ],
+      "riskControls": [
+        "every tenant-scoped request requires organizationId",
+        "membership role must not imply clinical authority",
+        "cross-tenant denial must not reveal private resource existence"
+      ]
+    },
+    {
+      "id": "TRACE-PROFILE-001",
+      "title": "CRMV, student RA and institutional link validation",
+      "critical": true,
+      "ownerModule": "users",
+      "riskCategory": "clinical_safety",
+      "readiness": "test_plan",
+      "spec": "specs/features/crm-validation.md",
+      "acceptance": [
+        "specs/acceptance/onboarding-acceptance.md",
+        "specs/acceptance/clinical-access-boundary-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/auth-org-profile-scenarios.json",
+        "tests/clinical-safety/auth-profile-boundary-cases.md"
+      ],
+      "testPlan": [
+        "tests/unit/profile-validation.test-plan.md"
+      ],
+      "riskControls": [
+        "veterinarian access requires approved professional validation",
+        "students stay in educational mode",
+        "attendants stay in operational triage mode"
+      ]
+    },
+    {
+      "id": "TRACE-CLINICAL-ACCESS-001",
+      "title": "Clinical access policy by role, profile, capability and commercial gate",
+      "critical": true,
+      "ownerModule": "agents/compliance",
+      "riskCategory": "clinical_safety",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/clinical-access-policy.md",
+      "acceptance": [
+        "specs/acceptance/clinical-access-policy-acceptance.md",
+        "specs/acceptance/clinical-access-boundary-acceptance.md",
+        "specs/acceptance/clinical-access-ui-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/static/clinical-access-scenarios.json",
+        "tests/domain-scenarios/clinical-access-executable-scenarios.json",
+        "tests/clinical-safety/clinical-access-policy-cases.md"
+      ],
+      "testPlan": [
+        "tests/unit/clinical-access-policy.test-plan.md"
+      ],
+      "riskControls": [
+        "no definitive diagnosis",
+        "no autonomous prescription",
+        "emergency referral overrides profile, role, trial and billing"
+      ]
+    },
+    {
+      "id": "TRACE-CLINICAL-SAFETY-001",
+      "title": "Emergency referral and clinical safety rules",
+      "critical": true,
+      "ownerModule": "agents/triage",
+      "riskCategory": "clinical_safety",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/chat-assistant.md",
+      "acceptance": [
+        "specs/acceptance/clinical-safety-acceptance.md",
+        "specs/acceptance/domain-scenario-runner-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/clinical-safety/safety-cases.md",
+        "tests/clinical-safety/emergency-referral-scenarios.md",
+        "tests/domain-scenarios/clinical-access-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/unit/core-policy.test-plan.md"
+      ],
+      "riskControls": [
+        "difficulty breathing, seizures, severe bleeding, trauma, intoxication and shock require immediate in-person care",
+        "safety wording must not include diagnosis certainty or remote invasive instructions",
+        "clinical safety checks remain provider-free at this stage"
+      ]
+    },
+    {
+      "id": "TRACE-WHATSAPP-001",
+      "title": "WhatsApp intake boundary for text, audio, image and PDF",
+      "critical": true,
+      "ownerModule": "whatsapp",
+      "riskCategory": "provider_integration",
+      "readiness": "specified",
+      "spec": "specs/features/whatsapp.md",
+      "acceptance": [
+        "specs/acceptance/whatsapp-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/auth-org-profile-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/integration/provider-boundaries.test-plan.md",
+        "tests/e2e/mvp-flows.test-plan.md"
+      ],
+      "riskControls": [
+        "provider payloads must be normalized before domain processing",
+        "audio, image and PDF content are sensitive data",
+        "no WhatsApp provider is connected in F1.7"
+      ]
+    },
+    {
+      "id": "TRACE-TRIAL-001",
+      "title": "Trial limit by seven days or thirty messages",
+      "critical": true,
+      "ownerModule": "billing",
+      "riskCategory": "billing_commercial",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/trial.md",
+      "acceptance": [
+        "specs/acceptance/trial-acceptance.md",
+        "specs/acceptance/audit-trial-invariants-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/clinical-safety/trial-cases.md",
+        "tests/domain-scenarios/clinical-access-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/unit/core-policy.test-plan.md",
+        "tests/e2e/mvp-flows.test-plan.md"
+      ],
+      "riskControls": [
+        "trial ends at the first limit reached",
+        "expired trial blocks non-emergency clinical interactions",
+        "emergency referral must remain available after trial expiry"
+      ]
+    },
+    {
+      "id": "TRACE-BILLING-001",
+      "title": "Mercado Pago billing, subscription status and unblock flow",
+      "critical": true,
+      "ownerModule": "billing",
+      "riskCategory": "billing_commercial",
+      "readiness": "specified",
+      "spec": "specs/features/billing.md",
+      "acceptance": [
+        "specs/acceptance/billing-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/clinical-access-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/e2e/mvp-flows.test-plan.md",
+        "tests/integration/provider-boundaries.test-plan.md"
+      ],
+      "riskControls": [
+        "payment provider callbacks must be idempotent in future implementation",
+        "billing screens remain accessible when clinical interaction is blocked",
+        "no Mercado Pago API is connected in F1.7"
+      ]
+    },
+    {
+      "id": "TRACE-FILES-001",
+      "title": "Clinical files, uploads, PDFs, images and retention",
+      "critical": true,
+      "ownerModule": "files",
+      "riskCategory": "file_data",
+      "readiness": "test_plan",
+      "spec": "specs/features/file-upload.md",
+      "acceptance": [
+        "specs/acceptance/security-compliance-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/tenant-isolation-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/integration/provider-boundaries.test-plan.md",
+        "tests/integration/persistence-readiness.test-plan.md"
+      ],
+      "riskControls": [
+        "uploaded content is sensitive clinical data",
+        "tenant isolation must be checked before file content is read",
+        "logs must not contain raw PDF, image, audio or exam content"
+      ]
+    },
+    {
+      "id": "TRACE-RAG-001",
+      "title": "Scientific RAG, source labeling and evidence policy",
+      "critical": true,
+      "ownerModule": "agents/rag-clinical",
+      "riskCategory": "ai_safety",
+      "readiness": "specified",
+      "spec": "specs/features/rag.md",
+      "acceptance": [
+        "specs/acceptance/clinical-safety-acceptance.md",
+        "specs/acceptance/security-compliance-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/static/clinical-access-scenarios.json",
+        "tests/clinical-safety/safety-cases.md"
+      ],
+      "testPlan": [
+        "tests/integration/provider-boundaries.test-plan.md"
+      ],
+      "riskControls": [
+        "RAG answers must label scientific source, medication source, field case, user document or model inference",
+        "weak evidence must be distinguished from stronger evidence",
+        "RAG retrieval must not bypass clinical access policy"
+      ]
+    },
+    {
+      "id": "TRACE-AI-COORDINATOR-001",
+      "title": "AI coordinator routing, tool gating and compliance pass",
+      "critical": true,
+      "ownerModule": "ai-coordinator",
+      "riskCategory": "ai_safety",
+      "readiness": "specified",
+      "spec": "specs/features/chat-assistant.md",
+      "acceptance": [
+        "specs/acceptance/clinical-safety-acceptance.md",
+        "specs/acceptance/security-compliance-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/static/clinical-access-scenarios.json",
+        "tests/domain-scenarios/clinical-access-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/unit/core-policy.test-plan.md",
+        "tests/integration/provider-boundaries.test-plan.md"
+      ],
+      "riskControls": [
+        "coordinator must not bypass compliance agent",
+        "unsafe capabilities must fail closed",
+        "tool calls must be allowed only by policy decision"
+      ]
+    },
+    {
+      "id": "TRACE-AUDIT-001",
+      "title": "Audit logging, sensitive data minimization and LGPD controls",
+      "critical": true,
+      "ownerModule": "audit",
+      "riskCategory": "privacy_lgpd",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/module-contracts.md",
+      "acceptance": [
+        "specs/acceptance/audit-trial-invariants-acceptance.md",
+        "specs/acceptance/security-compliance-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/tenant-isolation-executable-scenarios.json",
+        "tests/domain-scenarios/auth-guard-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/integration/auth-organization-boundaries.test-plan.md",
+        "tests/integration/persistence-readiness.test-plan.md"
+      ],
+      "riskControls": [
+        "audit payloads must be minimized",
+        "logs must not include raw clinical text, files, tokens or payment data",
+        "security events must include correlation id where available"
+      ]
+    },
+    {
+      "id": "TRACE-PERSISTENCE-001",
+      "title": "PostgreSQL, Prisma schema contracts and tenant-scoped persistence",
+      "critical": true,
+      "ownerModule": "organizations",
+      "riskCategory": "tenant_isolation",
+      "readiness": "blocked_by_tooling",
+      "spec": "specs/features/persistence.md",
+      "acceptance": [
+        "specs/acceptance/persistence-acceptance.md",
+        "specs/acceptance/prisma-schema-contract-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/tenant-isolation-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/integration/persistence-readiness.test-plan.md",
+        "tests/integration/prisma-validation-roadmap.md"
+      ],
+      "riskControls": [
+        "tenant-scoped models must carry organizationId",
+        "Prisma CLI validation is pending local Node package tooling",
+        "static schema checks are not a substitute for migrations"
+      ]
+    },
+    {
+      "id": "TRACE-ADMIN-001",
+      "title": "Administrative dashboard, logs and operational oversight",
+      "critical": false,
+      "ownerModule": "admin",
+      "riskCategory": "operations_admin",
+      "readiness": "specified",
+      "spec": "specs/features/admin-dashboard.md",
+      "acceptance": [
+        "specs/acceptance/security-compliance-acceptance.md"
+      ],
+      "testPlan": [
+        "tests/e2e/frontend-readiness-roadmap.md"
+      ],
+      "riskControls": [
+        "admin views must preserve tenant boundaries",
+        "logs shown in UI must remain minimized"
+      ]
+    },
+    {
+      "id": "TRACE-SCENARIO-RUNNER-001",
+      "title": "No-dependency domain scenario runner governance",
+      "critical": false,
+      "ownerModule": "audit",
+      "riskCategory": "governance_quality",
+      "readiness": "scenario_contract",
+      "spec": "specs/features/domain-scenario-runner.md",
+      "acceptance": [
+        "specs/acceptance/domain-scenario-runner-acceptance.md",
+        "specs/acceptance/domain-auth-tenant-scenarios-acceptance.md"
+      ],
+      "scenarios": [
+        "tests/domain-scenarios/auth-guard-executable-scenarios.json",
+        "tests/domain-scenarios/clinical-access-executable-scenarios.json",
+        "tests/domain-scenarios/tenant-isolation-executable-scenarios.json"
+      ],
+      "testPlan": [
+        "tests/static/checks-manifest.json"
+      ],
+      "riskControls": [
+        "scenario JSON checks are not runtime unit tests",
+        "runner must not import provider SDKs or product modules"
+      ]
+    }
+  ]
+}

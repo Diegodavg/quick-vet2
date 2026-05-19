@@ -1,0 +1,33 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.10",
+  "purpose": "Configure the no-dependency commit candidate report without staging, committing, installing dependencies, or running the full static suite.",
+  "report": {
+    "skipDirs": [
+      ".git",
+      "node_modules",
+      ".next",
+      "dist",
+      "build",
+      "coverage"
+    ],
+    "maxTopLevelEntries": 40,
+    "maxDirectoryEntries": 80,
+    "gitStatusSampleLimit": 30
+  },
+  "firstCommitReadiness": {
+    "scriptPath": "scripts/check-first-commit-readiness.mjs",
+    "args": [
+      "--json"
+    ],
+    "timeoutMs": 10000,
+    "expectedBehavior": "The report may show OK, WARN, or BLOCKED, but this wrapper always exits 0 because it is an informational candidate summary."
+  },
+  "readOnlyGuarantees": [
+    "Do not run git add.",
+    "Do not run git commit.",
+    "Do not install dependencies.",
+    "Do not call external APIs.",
+    "Do not run scripts/check-static-suite.mjs from this report."
+  ]
+}

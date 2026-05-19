@@ -1,0 +1,221 @@
+# Execution Log
+
+## 2026-05-19
+
+Rodada criada a partir do pedido: dividir em tarefas, criar uma thread para cada tarefa, designar agentes corretos e executar.
+
+Threads abertas:
+
+- T1 Architect/Planner.
+- T2 Frontend Builder.
+- T3 Backend Contracts Builder.
+- T4 Tester/Clinical Safety.
+- T5 Security + Compliance Reviewer.
+
+Escopo desta rodada:
+
+- Fundacao executavel e documentada.
+- App shell nao funcional.
+- Contratos e politicas puras.
+- Planos de teste e seguranca.
+- Sem integracoes reais.
+
+## 2026-05-19 - Fase 1.1
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar os proximos passos.
+
+Threads abertas:
+
+- F1.1-A Architect/Planner: execucao de auth + organizacoes e avaliacao de provider.
+- F1.1-B Backend Domain Builder: contratos e helpers puros de auth, organizacoes e validacao de perfil.
+- F1.1-C Frontend Builder: telas estaticas aprimoradas para readiness de auth/org/onboarding.
+- F1.1-D Tester: planos de teste para auth, organizacoes, perfis e isolamento.
+- F1.1-E Security Reviewer: checklist de seguranca de auth e politica de isolamento multi-tenant.
+
+Escopo desta rodada:
+
+- Inicializar Git local.
+- Criar skeleton de dominio para auth/organizacoes/perfil.
+- Melhorar telas estaticas sem ligar provider real.
+- Criar criterios e planos de teste.
+- Continuar sem banco, API real, WhatsApp real, Mercado Pago ou IA em producao.
+
+Resultado de coordenacao:
+
+- Git local inicializado com `git init`.
+- Commit nao criado porque `user.name` e `user.email` nao estao configurados no Git local.
+- Checagem de fundacao executada com `scripts/check-foundation.mjs`.
+- Varredura rapida nao encontrou chamadas reais de API ou segredos; apenas referencias documentais a providers.
+
+## 2026-05-19 - Fase 1.2
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.2-A Architect/Planner: plano de adapter local, checks sem dependencias e persistencia.
+- F1.2-B Backend Auth Adapter Builder: adapter local/mock de auth e fixtures.
+- F1.2-C Persistence Planner: schema Prisma preliminar e modelo de dados.
+- F1.2-D Verification/Tester: script sem dependencias e cenarios de teste.
+- F1.2-E Frontend + Security Docs: painel de readiness e aceite de seguranca do adapter local.
+
+Escopo desta rodada:
+
+- Preparar adapter local sem Clerk/Supabase/Auth.js real.
+- Preparar data model sem migracoes ou conexao com banco.
+- Adicionar checagens executaveis sem pacotes externos.
+- Atualizar UI estatica para refletir readiness.
+- Continuar sem APIs reais, banco real, WhatsApp, Mercado Pago ou IA.
+
+## 2026-05-19 - Fase 1.3
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.3-A Environment/Git Planner: setup local, Git, install e primeiro commit.
+- F1.3-B No-Dependency Test Runner Builder: checks estaticos de Prisma e UI.
+- F1.3-C Backend Domain Reviewer: revisao do adapter local e roteiro de testes executaveis.
+- F1.3-D Persistence Reviewer: revisao do schema Prisma e contrato de validacao.
+- F1.3-E Frontend QA Reviewer: revisao estatica do app shell e criterios de QA.
+
+Escopo desta rodada:
+
+- Fortalecer verificacoes sem dependencias externas.
+- Documentar caminho para resolver ambiente Node/npm e Git.
+- Revisar adapter local, schema Prisma e frontend antes de integrar provider real.
+- Continuar sem APIs reais, migrations, Prisma client, WhatsApp, Mercado Pago ou IA.
+
+## 2026-05-19 - Fase 1.4
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.4-A Planner/Handoff: plano de hardening e handoff para testes executaveis.
+- F1.4-B Backend Hardening Builder: guardrail para `local_dev` nao operar em producao.
+- F1.4-C Static Checks Builder: checks estaticos adicionais e runner agregado.
+- F1.4-D Persistence Risk Builder: invariantes de auditoria e consumo de trial.
+- F1.4-E Clinical/Security Reviewer: limites clinicos por perfil e role.
+
+Escopo desta rodada:
+
+- Endurecer adapter local antes de qualquer Clerk real.
+- Criar checks sem dependencias para guardrails.
+- Documentar invariantes de auditoria/trial e limites clinicos de acesso.
+- Continuar sem provider real, banco real, migrations, Prisma client, WhatsApp, Mercado Pago ou IA.
+
+## 2026-05-19 - Fase 1.5
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.5-A Clinical Access Planner: plano e arquitetura da policy de acesso clinico.
+- F1.5-B Backend Clinical Access Builder: contratos e helpers puros de clinical access.
+- F1.5-C Static Checks Builder: check estatico e cenarios de clinical access.
+- F1.5-D Clinical Safety Tester: planos de teste e aceite clinico.
+- F1.5-E Frontend/Docs Integrator: matriz visual estatica de acesso clinico.
+
+Escopo desta rodada:
+
+- Criar policy pura de acesso clinico antes de qualquer resposta de IA.
+- Garantir que role operacional nao concede autoridade clinica.
+- Documentar e verificar limites de veterinario, estudante e atendente.
+- Continuar sem API real, banco real, IA, WhatsApp, Mercado Pago ou provider de auth real.
+
+## 2026-05-19 - Fase 1.6
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.6-A Scenario Runner Planner: plano do runner de cenarios sem dependencias.
+- F1.6-B Scenario Runner Builder: scripts para validar cenarios JSON.
+- F1.6-C Clinical Scenario Expander: cenarios adicionais de clinical access.
+- F1.6-D Auth Scenario Expander: cenarios de auth guard e tenant isolation.
+- F1.6-E QA/Docs Integrator: manifest, scorecard e revisao de riscos.
+
+Escopo desta rodada:
+
+- Criar validacao executavel de cenarios JSON com Node puro.
+- Nao importar TypeScript nem fingir que substitui testes unitarios reais.
+- Preparar handoff para testes executaveis quando `npm/tsc` estiverem disponiveis.
+- Continuar sem provider real, banco, migrations, IA, WhatsApp ou Mercado Pago.
+
+## 2026-05-19 - Fase 1.7
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.7-A Architect/Planner: coordenacao de rastreabilidade entre specs, riscos, cenarios e testes.
+- F1.7-B Traceability Builder: matriz JSON e checker sem dependencias.
+- F1.7-C Clinical Safety Reviewer: matriz clinica de rastreabilidade e plano de teste.
+- F1.7-D Security Reviewer: matriz LGPD/auditoria/tenant/billing trial e plano de integracao.
+- F1.7-E Reviewer/Tester Integrator: revisao da suite estatica e manifest.
+
+Escopo desta rodada:
+
+- Criar governanca auditavel de rastreabilidade.
+- Ligar requisitos criticos a specs, acceptance, cenarios, planos de teste, modulo dono e risco.
+- Integrar a checagem `scripts/check-traceability.mjs` na suite estatica.
+- Continuar sem produto real, providers, banco, migrations, IA, WhatsApp ou Mercado Pago.
+
+## 2026-05-19 - Fase 1.8
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.8-A Architect/Planner: coordenacao de tooling readiness e ponte para testes executaveis.
+- F1.8-B Tooling Builder: diagnostico de ambiente sem dependencias.
+- F1.8-C Tester: roadmap de testes runtime executaveis.
+- F1.8-D Security/Release Reviewer: runbooks de setup local e primeiro commit seguro.
+- F1.8-E Reviewer/Integrator: revisao do encaixe do tooling readiness na suite estatica.
+
+Escopo desta rodada:
+
+- Diagnosticar bloqueios reais do ambiente local.
+- Expor Git identity, npm e tsc ausentes sem quebrar a suite estatica.
+- Preparar a conversao futura de cenarios em testes TypeScript reais.
+- Continuar sem produto real, providers, banco, migrations, IA, WhatsApp ou Mercado Pago.
+
+## 2026-05-19 - Fase 1.9
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.9-A Architect/Planner: coordenacao de pre-commit readiness e primeiro checkpoint.
+- F1.9-B Tooling/Security Builder: diagnostico de primeiro commit sem dependencias.
+- F1.9-C Security Reviewer: politica de varredura de segredos e dados sensiveis.
+- F1.9-D Tester: contrato do futuro harness de testes runtime.
+- F1.9-E Reviewer/Integrator: revisao do encaixe do first-commit readiness na suite.
+
+Escopo desta rodada:
+
+- Criar check de primeiro commit em modo somente leitura.
+- Detectar Git identity ausente, paths proibidos, lockfile ausente e marcadores sensiveis.
+- Integrar o check na suite em modo nao estrito.
+- Continuar sem commit real, sem `git add`, sem produto real, providers, banco, migrations, IA, WhatsApp ou Mercado Pago.
+
+## 2026-05-19 - Fase 1.10
+
+Rodada criada a partir do pedido: criar threads, designar agentes e executar.
+
+Threads abertas:
+
+- F1.10-A Architect/Planner: coordenacao do Commit Candidate Review Pack.
+- F1.10-B Security Reviewer: classificacao dos marcadores sensiveis.
+- F1.10-C Tooling Builder: relatorio manual de candidato a commit.
+- F1.10-D Tester/Release Acceptance: criterios de aceitacao e plano de teste.
+- F1.10-E Reviewer/Integrator: decisao de manter o report como manual-only.
+
+Escopo desta rodada:
+
+- Criar pacote de revisao para primeiro commit.
+- Classificar os 7 marcadores sensiveis atuais.
+- Criar comando manual para resumir candidato a commit.
+- Manter o report fora da suite automatica.
+- Continuar sem commit real, sem `git add`, sem configurar Git identity, sem instalar dependencias, sem produto real, providers, banco, migrations, IA, WhatsApp ou Mercado Pago.

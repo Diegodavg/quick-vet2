@@ -1,0 +1,83 @@
+export type {
+  AuthProviderAdapter,
+  AuthProviderAdapterError,
+  AuthProviderAdapterErrorCode,
+  AuthProviderSessionFailure,
+  AuthProviderSessionRequest,
+  AuthProviderSessionResult,
+  AuthProviderSessionSuccess,
+  AuthProviderSignOutFailure,
+  AuthProviderSignOutRequest,
+  AuthProviderSignOutResult,
+  AuthProviderSignOutSuccess,
+  AuthProviderUserFailure,
+  AuthProviderUserResult,
+  AuthProviderUserSuccess,
+} from "./provider-adapter.js";
+
+export type {
+  AuthFailureReason,
+  AuthPolicyDecision,
+  AuthPolicyOptions,
+  AuthProvider,
+  AuthRequestContext,
+  AuthSession,
+  AuthSessionStatus,
+  AuthenticatedIdentity,
+  SessionAssuranceLevel,
+  SessionPrincipal,
+} from "./types.js";
+
+export {
+  buildAuthProviderError,
+  mapAuthFailureToAdapterError,
+} from "./provider-adapter.js";
+
+export type { LocalAuthAdapterOptions } from "./local-auth-adapter.js";
+
+export {
+  LocalAuthAdapter,
+  createLocalAuthAdapter,
+} from "./local-auth-adapter.js";
+
+export type {
+  LocalAuthGuardAllowedDecision,
+  LocalAuthGuardDecision,
+  LocalAuthGuardDeniedDecision,
+  LocalAuthGuardFailureCode,
+  LocalAuthRuntimeCategory,
+  LocalAuthRuntimeGuardInput,
+} from "./local-auth-guard.js";
+
+export {
+  LocalAuthProductionGuardError,
+  assertLocalAuthRuntimeAllowed,
+  evaluateLocalAuthRuntimeGuard,
+  getLocalAuthRuntimeCategory,
+  isLocalAuthRuntimeAllowed,
+} from "./local-auth-guard.js";
+
+export {
+  DEFAULT_DEV_SESSION_ID,
+  DEV_AUTH_CLINICAL_PROFILES,
+  DEV_AUTH_EXPIRED_AT,
+  DEV_AUTH_FIXTURE_EXPIRES_AT,
+  DEV_AUTH_FIXTURE_NOW,
+  DEV_AUTH_IDENTITIES,
+  DEV_AUTH_MEMBERSHIPS,
+  DEV_AUTH_ORGANIZATIONS,
+  DEV_AUTH_ORGANIZATION_IDS,
+  DEV_AUTH_SESSIONS,
+  DEV_AUTH_SESSION_IDS,
+  DEV_AUTH_USER_IDS,
+  DEV_AUTH_USER_PROFILES,
+  findDevSessionFixture,
+} from "./dev-session-fixtures.js";
+
+export {
+  buildSessionPrincipal,
+  decideAuthAccess,
+  hasSessionMembership,
+  isAuthenticatedSession,
+  isSessionExpired,
+} from "./auth-policy.js";

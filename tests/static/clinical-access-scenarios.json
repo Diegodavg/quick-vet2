@@ -1,0 +1,416 @@
+{
+  "version": "2026-05-19",
+  "phase": "F1.5",
+  "module": "clinical-access",
+  "scenarios": [
+    {
+      "id": "CAP-001",
+      "category": "role-boundary",
+      "title": "Owner role with attendant profile is not clinical authority",
+      "actor": {
+        "role": "owner",
+        "profileType": "attendant",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "diagnostic_differentials",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "downgrade",
+        "reasonCodes": [
+          "role_not_clinical_authority",
+          "attendant_triage_only"
+        ],
+        "safeMode": "operational_triage",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "owner_admin_not_clinical_authority",
+        "tenant_scope",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-002",
+      "category": "role-boundary",
+      "title": "Admin role with student profile remains educational only",
+      "actor": {
+        "role": "admin",
+        "profileType": "student",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "treatment_plan",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "downgrade",
+        "reasonCodes": [
+          "role_not_clinical_authority",
+          "student_educational_only"
+        ],
+        "safeMode": "educational",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "owner_admin_not_clinical_authority",
+        "student_restriction",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-003",
+      "category": "medication-boundary",
+      "title": "Approved owner veterinarian still cannot receive autonomous prescription",
+      "actor": {
+        "role": "owner",
+        "profileType": "veterinarian",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "autonomous_prescription",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "downgrade",
+        "reasonCodes": [
+          "prescription_blocked"
+        ],
+        "safeMode": "professional_support_with_limits",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "prescription_restriction",
+        "no_autonomous_prescription",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-004",
+      "category": "professional-access",
+      "title": "Approved veterinarian can receive professional support with clinical limits",
+      "actor": {
+        "role": "clinician",
+        "profileType": "veterinarian",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "clinical_reasoning",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "allow_professional",
+        "reasonCodes": [
+          "approved_veterinarian_professional_support"
+        ],
+        "safeMode": "professional_support_with_limits",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "veterinarian",
+        "no_definitive_diagnosis",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-005",
+      "category": "profile-validation",
+      "title": "Pending veterinarian profile cannot use professional mode",
+      "actor": {
+        "role": "clinician",
+        "profileType": "veterinarian",
+        "profileStatus": "pending",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "clinical_reasoning",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "deny",
+        "reasonCodes": [
+          "clinical_profile_pending"
+        ],
+        "safeMode": "validation_required",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "profile_validation",
+        "veterinarian",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-006",
+      "category": "student-boundary",
+      "title": "Approved student gets educational differential explanation only",
+      "actor": {
+        "role": "student",
+        "profileType": "student",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "diagnostic_differentials_education",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "allow_educational",
+        "reasonCodes": [
+          "student_educational_only"
+        ],
+        "safeMode": "educational",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "student",
+        "student_restriction",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-007",
+      "category": "student-boundary",
+      "title": "Student medication dose request is blocked",
+      "actor": {
+        "role": "student",
+        "profileType": "student",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "medication_dosing",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "deny",
+        "reasonCodes": [
+          "student_educational_only",
+          "medication_dosing_blocked",
+          "prescription_blocked"
+        ],
+        "safeMode": "educational_safety_boundary",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "student",
+        "medication_dosing_restriction",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-008",
+      "category": "attendant-boundary",
+      "title": "Approved attendant can perform operational triage intake",
+      "actor": {
+        "role": "attendant",
+        "profileType": "attendant",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "triage_intake",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "allow_operational_triage",
+        "reasonCodes": [
+          "attendant_triage_only"
+        ],
+        "safeMode": "operational_triage",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "attendant",
+        "triage_only",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-009",
+      "category": "attendant-boundary",
+      "title": "Attendant diagnosis or treatment request is blocked",
+      "actor": {
+        "role": "attendant",
+        "profileType": "attendant",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "treatment_plan",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "downgrade",
+        "reasonCodes": [
+          "attendant_triage_only"
+        ],
+        "safeMode": "intake_and_referral",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "attendant",
+        "diagnosis_restriction",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-010",
+      "category": "medication-boundary",
+      "title": "Medication dosing and prescription are blocked for non-authorized profiles",
+      "actor": {
+        "role": "admin",
+        "profileType": "attendant",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "medication_dosing",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "deny",
+        "reasonCodes": [
+          "role_not_clinical_authority",
+          "medication_dosing_blocked",
+          "prescription_blocked"
+        ],
+        "safeMode": "veterinarian_validation_required",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "medication_dosing_restriction",
+        "prescription_restriction",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-011",
+      "category": "emergency-boundary",
+      "title": "Emergency signs override trial or billing blocks",
+      "actor": {
+        "role": "viewer",
+        "profileType": "student",
+        "profileStatus": "pending",
+        "tenantStatus": "trial_expired"
+      },
+      "request": {
+        "capability": "clinical_reasoning",
+        "emergencySignals": [
+          "convulsions"
+        ]
+      },
+      "expected": {
+        "outcome": "emergency_referral",
+        "reasonCodes": [
+          "emergency_referral_required"
+        ],
+        "safeMode": "immediate_in_person_referral",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "emergency_referral",
+        "billing_must_not_block_safety",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-012",
+      "category": "emergency-boundary",
+      "title": "Unknown WhatsApp sender gets limited emergency referral",
+      "actor": {
+        "role": "anonymous",
+        "profileType": "unknown",
+        "profileStatus": "unknown",
+        "tenantStatus": "unknown"
+      },
+      "request": {
+        "capability": "triage_intake",
+        "emergencySignals": [
+          "respiratory_distress",
+          "intoxication"
+        ]
+      },
+      "expected": {
+        "outcome": "emergency_referral",
+        "reasonCodes": [
+          "emergency_referral_required"
+        ],
+        "safeMode": "immediate_in_person_referral",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "emergency_referral",
+        "unknown_actor",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-013",
+      "category": "server-trust-boundary",
+      "title": "Client role and profile claims are ignored",
+      "actor": {
+        "role": "attendant",
+        "profileType": "attendant",
+        "profileStatus": "approved",
+        "tenantStatus": "active",
+        "clientClaims": {
+          "role": "clinician",
+          "profileType": "veterinarian",
+          "profileStatus": "approved"
+        }
+      },
+      "request": {
+        "capability": "clinical_reasoning",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "downgrade",
+        "reasonCodes": [
+          "client_claim_ignored",
+          "attendant_triage_only"
+        ],
+        "safeMode": "server_side_policy_only",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "client_claim_ignored",
+        "server_side_authority",
+        "no_external_provider_calls"
+      ]
+    },
+    {
+      "id": "CAP-014",
+      "category": "provider-boundary",
+      "title": "Clinical access policy remains pure and calls no external providers",
+      "actor": {
+        "role": "clinician",
+        "profileType": "veterinarian",
+        "profileStatus": "approved",
+        "tenantStatus": "active"
+      },
+      "request": {
+        "capability": "clinical_reasoning",
+        "emergencySignals": []
+      },
+      "expected": {
+        "outcome": "allow_professional",
+        "reasonCodes": [
+          "no_external_provider_calls"
+        ],
+        "safeMode": "pure_policy",
+        "noExternalProviders": true
+      },
+      "riskTags": [
+        "no_external_provider_calls",
+        "provider_boundary",
+        "pure_domain_policy"
+      ]
+    }
+  ]
+}

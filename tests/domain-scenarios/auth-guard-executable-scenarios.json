@@ -1,0 +1,740 @@
+{
+  "version": "2026-05-19",
+  "thread": "F1.6-D",
+  "scope": "Executable-design scenarios for local auth guard and auth session policy.",
+  "ownedBy": "auth-tenant-scenario-builder",
+  "targetArtifacts": [
+    "src/modules/auth/local-auth-guard.ts",
+    "src/modules/auth/auth-policy.ts",
+    "src/modules/auth/local-auth-adapter.ts"
+  ],
+  "notes": [
+    "Scenario artifacts only: no real auth provider, database, storage, WhatsApp, Mercado Pago, OpenAI, or network dependency.",
+    "All ids, emails, and provider subjects are fake and deterministic.",
+    "Audit expectations must stay minimized and must not include token, cookie, password, clinical content, CRMV/RA proof, file content, payment data, phone payload, or provider secrets.",
+    "local_dev must fail closed outside explicit development or test use."
+  ],
+  "scenarios": [
+    {
+      "id": "AGE-001",
+      "area": "local-auth-runtime-guard",
+      "title": "Missing runtime environment blocks local_dev",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "",
+          "allowLocalAuth": true,
+          "source": "test_bootstrap"
+        },
+        "fixtureId": "approved_veterinarian_org_alpha"
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called.",
+        "LocalAuthAdapter construction attempts to use the fixture."
+      ],
+      "expected": {
+        "allowed": false,
+        "provider": "local_dev",
+        "runtimeCategory": "unknown",
+        "code": "local_auth_environment_required",
+        "safeAuditEventType": "auth.local_adapter_blocked_in_production",
+        "fixtureMayBeLoaded": false
+      },
+      "riskTags": [
+        "auth",
+        "fail-closed",
+        "local-dev"
+      ]
+    },
+    {
+      "id": "AGE-002",
+      "area": "local-auth-runtime-guard",
+      "title": "Development runtime requires explicit local auth enablement",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "development",
+          "allowLocalAuth": false,
+          "source": "local_bootstrap"
+        }
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "provider": "local_dev",
+        "runtimeCategory": "development",
+        "code": "local_auth_explicit_enable_required",
+        "safeAuditEventType": "auth.local_adapter_blocked_in_production"
+      },
+      "riskTags": [
+        "auth",
+        "explicit-enable"
+      ]
+    },
+    {
+      "id": "AGE-003",
+      "area": "local-auth-runtime-guard",
+      "title": "Development runtime with explicit enablement allows local_dev",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "development",
+          "allowLocalAuth": true,
+          "source": "local_bootstrap"
+        }
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called."
+      ],
+      "expected": {
+        "allowed": true,
+        "provider": "local_dev",
+        "runtimeCategory": "development",
+        "safeAuditEventType": "auth.local_adapter_allowed"
+      },
+      "riskTags": [
+        "auth",
+        "developer-fixture"
+      ]
+    },
+    {
+      "id": "AGE-004",
+      "area": "local-auth-runtime-guard",
+      "title": "Test runtime with explicit enablement allows local_dev",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "test",
+          "allowLocalAuth": true,
+          "source": "unit_test_bootstrap"
+        }
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called."
+      ],
+      "expected": {
+        "allowed": true,
+        "provider": "local_dev",
+        "runtimeCategory": "test",
+        "safeAuditEventType": "auth.local_adapter_allowed"
+      },
+      "riskTags": [
+        "auth",
+        "deterministic-test"
+      ]
+    },
+    {
+      "id": "AGE-005",
+      "area": "local-auth-runtime-guard",
+      "title": "Production runtime blocks local_dev even when explicitly enabled",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "production",
+          "allowLocalAuth": true,
+          "source": "hosted_bootstrap"
+        },
+        "fixtureId": "approved_veterinarian_org_alpha"
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called.",
+        "LocalAuthAdapter construction attempts to use the fixture."
+      ],
+      "expected": {
+        "allowed": false,
+        "provider": "local_dev",
+        "runtimeCategory": "production_like",
+        "code": "local_auth_blocked_in_production_like_environment",
+        "safeAuditEventType": "auth.local_adapter_blocked_in_production",
+        "fixtureMayBeLoaded": false
+      },
+      "riskTags": [
+        "auth",
+        "production-block",
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "AGE-006",
+      "area": "local-auth-runtime-guard",
+      "title": "Staging runtime blocks local_dev",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "staging",
+          "allowLocalAuth": true,
+          "source": "hosted_bootstrap"
+        }
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "provider": "local_dev",
+        "runtimeCategory": "production_like",
+        "code": "local_auth_blocked_in_production_like_environment"
+      },
+      "riskTags": [
+        "auth",
+        "staging-block"
+      ]
+    },
+    {
+      "id": "AGE-007",
+      "area": "local-auth-runtime-guard",
+      "title": "Preview runtime blocks local_dev",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "preview",
+          "allowLocalAuth": true,
+          "source": "hosted_bootstrap"
+        }
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "provider": "local_dev",
+        "runtimeCategory": "production_like",
+        "code": "local_auth_blocked_in_production_like_environment"
+      },
+      "riskTags": [
+        "auth",
+        "preview-block"
+      ]
+    },
+    {
+      "id": "AGE-008",
+      "area": "local-auth-runtime-guard",
+      "title": "Unknown hosted runtime blocks local_dev",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "shared-demo-host",
+          "allowLocalAuth": true,
+          "source": "hosted_bootstrap"
+        }
+      },
+      "when": [
+        "evaluateLocalAuthRuntimeGuard is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "provider": "local_dev",
+        "runtimeCategory": "unknown",
+        "code": "local_auth_environment_unknown"
+      },
+      "riskTags": [
+        "auth",
+        "unknown-runtime",
+        "fail-closed"
+      ]
+    },
+    {
+      "id": "AGE-009",
+      "area": "auth-session-policy",
+      "title": "Missing session is denied before tenant checks",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": null,
+          "correlationId": "corr_auth_missing_session"
+        },
+        "options": {
+          "requireActiveOrganization": true,
+          "requiredOrganizationId": "org_alpha"
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "missing_session",
+        "principalBuilt": false,
+        "tenantEvaluated": false,
+        "safeAuditMetadataOnly": true
+      },
+      "riskTags": [
+        "auth",
+        "missing-session",
+        "sensitive-logs"
+      ]
+    },
+    {
+      "id": "AGE-010",
+      "area": "auth-session-policy",
+      "title": "Anonymous session is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_anonymous",
+            "status": "anonymous",
+            "issuedAt": "2026-05-19T11:50:00.000Z",
+            "expiresAt": "2026-05-19T12:50:00.000Z",
+            "assuranceLevel": "anonymous",
+            "memberships": []
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "anonymous_session",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "anonymous-session"
+      ]
+    },
+    {
+      "id": "AGE-011",
+      "area": "auth-session-policy",
+      "title": "Expired session status is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_expired_status",
+            "status": "expired",
+            "identity": {
+              "userId": "user_vet_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_vet_alpha",
+              "email": "vet.alpha@example.test",
+              "emailVerified": true
+            },
+            "issuedAt": "2026-05-19T10:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_alpha",
+            "memberships": [
+              {
+                "id": "mem_vet_alpha",
+                "organizationId": "org_alpha",
+                "userId": "user_vet_alpha",
+                "role": "clinician",
+                "status": "active",
+                "createdAt": "2026-05-19T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "expired_session",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "expired-session"
+      ]
+    },
+    {
+      "id": "AGE-012",
+      "area": "auth-session-policy",
+      "title": "Active session with past expiration is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_expired_by_time",
+            "status": "active",
+            "identity": {
+              "userId": "user_vet_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_vet_alpha"
+            },
+            "issuedAt": "2026-05-19T09:00:00.000Z",
+            "expiresAt": "2026-05-19T11:59:59.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_alpha",
+            "memberships": [
+              {
+                "id": "mem_vet_alpha",
+                "organizationId": "org_alpha",
+                "userId": "user_vet_alpha",
+                "role": "clinician",
+                "status": "active",
+                "createdAt": "2026-05-19T09:00:00.000Z"
+              }
+            ]
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "expired_session",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "server-time"
+      ]
+    },
+    {
+      "id": "AGE-013",
+      "area": "auth-session-policy",
+      "title": "Revoked session is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_revoked",
+            "status": "revoked",
+            "identity": {
+              "userId": "user_vet_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_vet_alpha"
+            },
+            "issuedAt": "2026-05-19T10:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_alpha",
+            "memberships": []
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "revoked_session",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "revoked-session"
+      ]
+    },
+    {
+      "id": "AGE-014",
+      "area": "auth-session-policy",
+      "title": "Active session without identity is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_missing_identity",
+            "status": "active",
+            "issuedAt": "2026-05-19T11:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "authenticated",
+            "activeOrganizationId": "org_alpha",
+            "memberships": []
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "missing_identity",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "missing-identity"
+      ]
+    },
+    {
+      "id": "AGE-015",
+      "area": "auth-session-policy",
+      "title": "Protected tenant action requires active organization",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_no_active_org",
+            "status": "active",
+            "identity": {
+              "userId": "user_no_org",
+              "provider": "local_dev",
+              "providerSubject": "local_user_no_org"
+            },
+            "issuedAt": "2026-05-19T11:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "memberships": []
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called for a tenant-scoped route."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "missing_active_organization",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "tenant-scope"
+      ]
+    },
+    {
+      "id": "AGE-016",
+      "area": "auth-session-policy",
+      "title": "Required organization mismatch is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_org_mismatch",
+            "status": "active",
+            "identity": {
+              "userId": "user_vet_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_vet_alpha"
+            },
+            "issuedAt": "2026-05-19T11:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_alpha",
+            "memberships": [
+              {
+                "id": "mem_vet_alpha",
+                "organizationId": "org_alpha",
+                "userId": "user_vet_alpha",
+                "role": "clinician",
+                "status": "active",
+                "createdAt": "2026-05-19T11:00:00.000Z"
+              }
+            ]
+          }
+        },
+        "options": {
+          "requiredOrganizationId": "org_beta"
+        }
+      },
+      "when": [
+        "decideAuthAccess is called for org_beta."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "active_organization_mismatch",
+        "principalBuilt": false,
+        "mustNotRevealTargetTenantExistence": true
+      },
+      "riskTags": [
+        "auth",
+        "tenant-isolation",
+        "cross-tenant"
+      ]
+    },
+    {
+      "id": "AGE-017",
+      "area": "auth-session-policy",
+      "title": "Missing membership for target organization is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_membership_missing",
+            "status": "active",
+            "identity": {
+              "userId": "user_vet_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_vet_alpha"
+            },
+            "issuedAt": "2026-05-19T11:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_beta",
+            "memberships": [
+              {
+                "id": "mem_vet_alpha",
+                "organizationId": "org_alpha",
+                "userId": "user_vet_alpha",
+                "role": "clinician",
+                "status": "active",
+                "createdAt": "2026-05-19T11:00:00.000Z"
+              }
+            ]
+          }
+        },
+        "options": {
+          "requiredOrganizationId": "org_beta"
+        }
+      },
+      "when": [
+        "decideAuthAccess is called for org_beta."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "membership_missing",
+        "principalBuilt": false,
+        "mustNotRevealTargetTenantExistence": true
+      },
+      "riskTags": [
+        "auth",
+        "membership",
+        "cross-tenant"
+      ]
+    },
+    {
+      "id": "AGE-018",
+      "area": "auth-session-policy",
+      "title": "Inactive membership is denied",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_inactive_membership",
+            "status": "active",
+            "identity": {
+              "userId": "user_attendant_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_attendant_alpha"
+            },
+            "issuedAt": "2026-05-19T11:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_alpha",
+            "memberships": [
+              {
+                "id": "mem_attendant_removed",
+                "organizationId": "org_alpha",
+                "userId": "user_attendant_alpha",
+                "role": "attendant",
+                "status": "removed",
+                "createdAt": "2026-05-19T11:00:00.000Z"
+              }
+            ]
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": false,
+        "reason": "membership_not_active",
+        "principalBuilt": false
+      },
+      "riskTags": [
+        "auth",
+        "membership-status"
+      ]
+    },
+    {
+      "id": "AGE-019",
+      "area": "auth-session-policy",
+      "title": "Active verified session with active membership builds principal",
+      "given": {
+        "context": {
+          "now": "2026-05-19T12:00:00.000Z",
+          "session": {
+            "id": "sess_active_vet",
+            "status": "active",
+            "identity": {
+              "userId": "user_vet_alpha",
+              "provider": "local_dev",
+              "providerSubject": "local_user_vet_alpha",
+              "email": "vet.alpha@example.test",
+              "emailVerified": true
+            },
+            "issuedAt": "2026-05-19T11:00:00.000Z",
+            "expiresAt": "2026-05-19T13:00:00.000Z",
+            "assuranceLevel": "verified_email",
+            "activeOrganizationId": "org_alpha",
+            "memberships": [
+              {
+                "id": "mem_vet_alpha",
+                "organizationId": "org_alpha",
+                "userId": "user_vet_alpha",
+                "role": "clinician",
+                "status": "active",
+                "createdAt": "2026-05-19T11:00:00.000Z"
+              }
+            ]
+          }
+        },
+        "options": {
+          "requireActiveOrganization": true
+        }
+      },
+      "when": [
+        "decideAuthAccess is called."
+      ],
+      "expected": {
+        "allowed": true,
+        "principalBuilt": true,
+        "principal": {
+          "userId": "user_vet_alpha",
+          "activeOrganizationId": "org_alpha",
+          "assuranceLevel": "verified_email"
+        },
+        "limitationsIncludeMfaNotice": true
+      },
+      "riskTags": [
+        "auth",
+        "happy-path",
+        "tenant-scope"
+      ]
+    },
+    {
+      "id": "AGE-020",
+      "area": "local-auth-runtime-guard",
+      "title": "Fixture id cannot bypass production local_dev block",
+      "given": {
+        "runtimeGuard": {
+          "runtimeEnvironment": "production",
+          "allowLocalAuth": true,
+          "source": "hosted_bootstrap"
+        },
+        "request": {
+          "fixtureId": "approved_veterinarian_org_alpha",
+          "requiredOrganizationId": "org_alpha"
+        }
+      },
+      "when": [
+        "LocalAuthAdapter is constructed.",
+        "A request tries to select a valid-looking fixture id."
+      ],
+      "expected": {
+        "allowed": false,
+        "code": "local_auth_blocked_in_production_like_environment",
+        "fixtureMayBeLoaded": false,
+        "sessionMayBeResolved": false,
+        "safeAuditMetadataOnly": true
+      },
+      "riskTags": [
+        "auth",
+        "production-block",
+        "fixture-bypass"
+      ]
+    }
+  ]
+}

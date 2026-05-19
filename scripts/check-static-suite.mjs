@@ -1,0 +1,38 @@
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+const checks = [
+  ["foundation", "scripts/check-foundation.mjs"],
+  ["source-contracts", "scripts/check-source-contracts.mjs", "--strict"],
+  ["prisma-schema", "scripts/check-prisma-schema.mjs"],
+  ["ui-contracts", "scripts/check-ui-contracts.mjs"],
+  ["auth-guard", "scripts/check-auth-guard.mjs"],
+  ["clinical-access", "scripts/check-clinical-access.mjs"],
+  ["domain-scenarios", "scripts/check-domain-scenarios.mjs"],
+  ["traceability", "scripts/check-traceability.mjs"],
+  ["tooling-readiness", "scripts/check-tooling-readiness.mjs"],
+  ["first-commit-readiness", "scripts/check-first-commit-readiness.mjs"],
+];
+
+for (const [label, script, ...args] of checks) {
+  const result = spawnSync(process.execPath, [script, ...args], {
+    cwd: rootDir,
+    encoding: "utf8",
+  });
+
+  if (result.stdout) {
+    process.stdout.write(result.stdout);
+  }
+  if (result.stderr) {
+    process.stderr.write(result.stderr);
+  }
+  if (result.status !== 0) {
+    console.error(`Static check failed: ${label}`);
+    process.exit(result.status ?? 1);
+  }
+}
+
+console.log("All static checks passed.");

@@ -1,0 +1,457 @@
+// Quick Vet 2 preliminary Prisma schema.
+// Status: planning artifact only. Do not run migrations or generate a client
+// from this schema until the persistence ADR and implementation plan are approved.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  CLERK    @map("clerk")
+  SUPABASE @map("supabase")
+  AUTHJS   @map("authjs")
+  LOCAL    @map("local")
+
+  @@map("auth_provider")
+}
+
+enum UserStatus {
+  ACTIVE    @map("active")
+  SUSPENDED @map("suspended")
+  DELETED   @map("deleted")
+
+  @@map("user_status")
+}
+
+enum OrganizationType {
+  CLINIC       @map("clinic")
+  HOSPITAL     @map("hospital")
+  PET_SHOP     @map("pet_shop")
+  PROFESSIONAL @map("professional")
+  EDUCATION    @map("education")
+  OTHER        @map("other")
+
+  @@map("organization_type")
+}
+
+enum OrganizationStatus {
+  ACTIVE    @map("active")
+  SUSPENDED @map("suspended")
+  CLOSED    @map("closed")
+
+  @@map("organization_status")
+}
+
+enum MembershipRole {
+  OWNER     @map("owner")
+  ADMIN     @map("admin")
+  CLINICIAN @map("clinician")
+  ATTENDANT @map("attendant")
+  STUDENT   @map("student")
+  VIEWER    @map("viewer")
+
+  @@map("membership_role")
+}
+
+enum MembershipStatus {
+  ACTIVE    @map("active")
+  INVITED   @map("invited")
+  SUSPENDED @map("suspended")
+  REMOVED   @map("removed")
+
+  @@map("membership_status")
+}
+
+enum ClinicalProfileType {
+  VETERINARIAN @map("veterinarian")
+  STUDENT      @map("student")
+  ATTENDANT    @map("attendant")
+
+  @@map("clinical_profile_type")
+}
+
+enum ValidationStatus {
+  PENDING  @map("pending")
+  APPROVED @map("approved")
+  REJECTED @map("rejected")
+  EXPIRED  @map("expired")
+
+  @@map("validation_status")
+}
+
+enum ValidationEvidenceType {
+  CRMV                 @map("crmv")
+  STUDENT_RA           @map("student_ra")
+  ENROLLMENT_STATEMENT @map("enrollment_statement")
+  INSTITUTIONAL_LINK   @map("institutional_link")
+  OTHER                @map("other")
+
+  @@map("validation_evidence_type")
+}
+
+enum TrialStatus {
+  NOT_STARTED         @map("not_started")
+  ACTIVE              @map("active")
+  EXPIRED_BY_DAYS     @map("expired_by_days")
+  EXPIRED_BY_MESSAGES @map("expired_by_messages")
+  CONVERTED           @map("converted")
+  CANCELED            @map("canceled")
+
+  @@map("trial_status")
+}
+
+enum TrialUsageKind {
+  USER_TEXT             @map("user_text")
+  USER_AUDIO            @map("user_audio")
+  USER_IMAGE            @map("user_image")
+  USER_PDF              @map("user_pdf")
+  USER_FILE             @map("user_file")
+  USER_ASSISTANT_ACTION @map("user_assistant_action")
+  ASSISTANT_REPLY       @map("assistant_reply")
+  MANUAL_ADJUSTMENT     @map("manual_adjustment")
+
+  @@map("trial_usage_kind")
+}
+
+enum BillingProvider {
+  MERCADO_PAGO @map("mercado_pago")
+  MANUAL       @map("manual")
+
+  @@map("billing_provider")
+}
+
+enum SubscriptionStatus {
+  INCOMPLETE @map("incomplete")
+  TRIALING   @map("trialing")
+  ACTIVE     @map("active")
+  PAST_DUE   @map("past_due")
+  CANCELED   @map("canceled")
+  EXPIRED    @map("expired")
+
+  @@map("subscription_status")
+}
+
+enum FilePurpose {
+  PROFILE_VALIDATION @map("profile_validation")
+  CLINICAL_IMAGE     @map("clinical_image")
+  EXAM_REPORT        @map("exam_report")
+  PDF_DOCUMENT       @map("pdf_document")
+  AUDIO_MESSAGE      @map("audio_message")
+  RAG_SOURCE         @map("rag_source")
+  OTHER              @map("other")
+
+  @@map("file_purpose")
+}
+
+enum FileSensitivity {
+  LOW        @map("low")
+  INTERNAL   @map("internal")
+  SENSITIVE  @map("sensitive")
+  RESTRICTED @map("restricted")
+
+  @@map("file_sensitivity")
+}
+
+enum FileStatus {
+  PENDING_SCAN @map("pending_scan")
+  AVAILABLE    @map("available")
+  QUARANTINED  @map("quarantined")
+  DELETED      @map("deleted")
+
+  @@map("file_status")
+}
+
+enum AuditCategory {
+  AUTH            @map("auth")
+  ORGANIZATION    @map("organization")
+  PROFILE         @map("profile")
+  TRIAL           @map("trial")
+  BILLING         @map("billing")
+  FILE            @map("file")
+  WHATSAPP        @map("whatsapp")
+  AI              @map("ai")
+  CLINICAL_SAFETY @map("clinical_safety")
+  SECURITY        @map("security")
+  ADMIN           @map("admin")
+
+  @@map("audit_category")
+}
+
+enum AuditSeverity {
+  INFO            @map("info")
+  WARNING         @map("warning")
+  SECURITY        @map("security")
+  CLINICAL_SAFETY @map("clinical_safety")
+  BILLING         @map("billing")
+
+  @@map("audit_severity")
+}
+
+model User {
+  id                 String       @id @default(cuid())
+  authProvider       AuthProvider?
+  authProviderUserId String?
+  email              String?      @unique
+  displayName        String?
+  phoneHash          String?
+  preferredLocale    String       @default("pt-BR")
+  timezone           String       @default("America/Sao_Paulo")
+  status             UserStatus   @default(ACTIVE)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  deletedAt          DateTime?
+
+  createdOrganizations   Organization[]     @relation("OrganizationCreatedBy")
+  memberships            Membership[]
+  clinicalProfiles       ClinicalProfile[]
+  reviewedProfiles       ClinicalProfile[]  @relation("ClinicalProfileReviewedBy")
+  ownedFiles             FileRecord[]       @relation("FileOwner")
+  trialUsageEvents       TrialUsageEvent[]  @relation("TrialUsageActor")
+  auditLogs              AuditLog[]         @relation("AuditActor")
+
+  @@unique([authProvider, authProviderUserId])
+  @@index([status])
+  @@map("users")
+}
+
+model Organization {
+  id              String             @id @default(cuid())
+  name            String
+  slug            String             @unique
+  type            OrganizationType
+  status          OrganizationStatus @default(ACTIVE)
+  createdByUserId String?
+  settings        Json?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  closedAt        DateTime?
+
+  createdBy        User?                  @relation("OrganizationCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  memberships      Membership[]
+  clinicalProfiles ClinicalProfile[]
+  trialAccount     TrialAccount?
+  trialUsageEvents TrialUsageEvent[]
+  subscriptions    Subscription[]
+  files            FileRecord[]
+  auditLogs        AuditLog[]
+
+  @@index([status])
+  @@index([type])
+  @@map("organizations")
+}
+
+model Membership {
+  id             String           @id @default(cuid())
+  organizationId String
+  userId         String
+  role           MembershipRole
+  status         MembershipStatus @default(ACTIVE)
+  invitedEmail   String?
+  invitedAt      DateTime?
+  joinedAt       DateTime?
+  removedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, role, status])
+  @@map("memberships")
+}
+
+model ClinicalProfile {
+  id                      String              @id @default(cuid())
+  organizationId          String
+  userId                  String
+  profileType             ClinicalProfileType
+  validationStatus        ValidationStatus    @default(PENDING)
+  validationReferenceHash String?
+  validationDisplayRef    String?
+  submittedAt             DateTime?
+  reviewedAt              DateTime?
+  reviewerUserId          String?
+  rejectionReasonCode     String?
+  expiresAt               DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+
+  organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewer    User?                        @relation("ClinicalProfileReviewedBy", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+  evidence    ClinicalProfileEvidence[]
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, profileType, validationStatus])
+  @@index([userId, validationStatus])
+  @@map("clinical_profiles")
+}
+
+model ClinicalProfileEvidence {
+  id                String                 @id @default(cuid())
+  clinicalProfileId String
+  fileId            String
+  evidenceType      ValidationEvidenceType
+  status            ValidationStatus       @default(PENDING)
+  submittedAt       DateTime               @default(now())
+  reviewedAt        DateTime?
+  notesRedacted     String?
+
+  clinicalProfile ClinicalProfile @relation(fields: [clinicalProfileId], references: [id], onDelete: Cascade)
+  file            FileRecord      @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicalProfileId, fileId])
+  @@index([status])
+  @@map("clinical_profile_evidence")
+}
+
+model TrialAccount {
+  id                String      @id @default(cuid())
+  organizationId    String      @unique
+  status            TrialStatus @default(NOT_STARTED)
+  startedAt         DateTime?
+  expiresAt         DateTime?
+  messageLimit      Int         @default(30)
+  messagesConsumed  Int         @default(0)
+  lastConsumedAt    DateTime?
+  convertedAt       DateTime?
+  expiredAt         DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  usageEvents TrialUsageEvent[]
+
+  @@index([status, expiresAt])
+  @@map("trial_accounts")
+}
+
+model TrialUsageEvent {
+  id                String         @id @default(cuid())
+  organizationId    String
+  trialAccountId    String
+  actorUserId       String?
+  fileId            String?
+  kind              TrialUsageKind
+  idempotencyKey    String         @unique
+  providerMessageId String?
+  counted           Boolean        @default(true)
+  quantity          Int            @default(1)
+  occurredAt        DateTime       @default(now())
+  metadataRedacted  Json?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  trialAccount TrialAccount @relation(fields: [trialAccountId], references: [id], onDelete: Cascade)
+  actorUser    User?        @relation("TrialUsageActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  file         FileRecord?  @relation(fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, occurredAt])
+  @@index([trialAccountId, counted])
+  @@index([providerMessageId])
+  @@map("trial_usage_events")
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  organizationId         String
+  provider               BillingProvider    @default(MERCADO_PAGO)
+  providerSubscriptionId String?            @unique
+  planCode               String
+  status                 SubscriptionStatus @default(INCOMPLETE)
+  currency               String             @default("BRL")
+  amountCents            Int?
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  trialEndsAt            DateTime?
+  canceledAt             DateTime?
+  pastDueAt              DateTime?
+  metadataRedacted       Json?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  events       SubscriptionEvent[]
+
+  @@index([organizationId, status])
+  @@index([provider, providerSubscriptionId])
+  @@map("subscriptions")
+}
+
+model SubscriptionEvent {
+  id                String          @id @default(cuid())
+  subscriptionId    String
+  provider          BillingProvider @default(MERCADO_PAGO)
+  providerEventId   String          @unique
+  eventType         String
+  receivedAt        DateTime        @default(now())
+  processedAt       DateTime?
+  metadataRedacted  Json?
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, receivedAt])
+  @@map("subscription_events")
+}
+
+model FileRecord {
+  id                String          @id @default(cuid())
+  organizationId    String
+  ownerUserId       String?
+  purpose           FilePurpose
+  sensitivity       FileSensitivity @default(SENSITIVE)
+  status            FileStatus      @default(PENDING_SCAN)
+  storageProvider   String
+  bucket            String
+  objectKey         String
+  originalNameHash  String?
+  mimeType          String
+  sizeBytes         BigInt
+  checksumSha256    String?
+  retentionUntil    DateTime?
+  deletedAt         DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  metadataRedacted  Json?
+
+  organization              Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ownerUser                 User?                     @relation("FileOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  clinicalProfileEvidence   ClinicalProfileEvidence[]
+  trialUsageEvents          TrialUsageEvent[]
+
+  @@unique([storageProvider, bucket, objectKey])
+  @@index([organizationId, purpose, status])
+  @@index([organizationId, createdAt])
+  @@map("file_records")
+}
+
+model AuditLog {
+  id               String        @id @default(cuid())
+  organizationId   String?
+  actorUserId      String?
+  category         AuditCategory
+  severity         AuditSeverity @default(INFO)
+  action           String
+  targetType       String?
+  targetId         String?
+  correlationId    String?
+  ipHash           String?
+  userAgentHash    String?
+  metadataRedacted Json?
+  occurredAt       DateTime      @default(now())
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  actorUser    User?         @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, occurredAt])
+  @@index([actorUserId, occurredAt])
+  @@index([category, severity])
+  @@index([correlationId])
+  @@map("audit_logs")
+}
