@@ -1,0 +1,273 @@
+import type {
+  EvidenceStrength,
+  ResponseProvenance,
+  ResponseSourceType,
+  SourceReference,
+} from "../../core/source-types.js";
+import type {
+  ISODateTimeString,
+  OrganizationId,
+  UserId,
+  UserProfileKind,
+  VerificationStatus,
+} from "../../core/types.js";
+
+export type RagClinicalAgentVersion = "phase_5_rag_clinical_contracts";
+
+export type RagClinicalRequestKind =
+  | "clinical_evidence_query"
+  | "guideline_lookup"
+  | "case_context_lookup"
+  | "user_document_lookup"
+  | "mixed_source_review";
+
+export type RagClinicalProfileMode =
+  | "professional_support"
+  | "educational_support"
+  | "operational_triage";
+
+export type RagClinicalEvidenceBucket =
+  | "scientific_evidence"
+  | "veterinary_guideline"
+  | "practical_case"
+  | "user_document"
+  | "conversation_context"
+  | "model_inference";
+
+export type RagClinicalUse =
+  | "background_evidence_only"
+  | "guideline_context"
+  | "case_comparison_only"
+  | "user_document_context_only"
+  | "conversation_context_only"
+  | "model_inference_only";
+
+export type RagClinicalRetrievalStatus =
+  | "not_executed_provider_free"
+  | "provided_by_upstream_contract"
+  | "empty"
+  | "blocked_by_source_policy";
+
+export type RagClinicalPackageStatus =
+  | "ready_for_coordinator"
+  | "blocked_by_source_policy"
+  | "needs_evidence_extraction"
+  | "no_sources_available";
+
+export type RagClinicalSourcePolicyOutcome =
+  | "allow"
+  | "no_sources_available"
+  | "block_missing_citation"
+  | "block_document_permission"
+  | "block_source_integrity";
+
+export type RagClinicalSourcePolicyBlockCode =
+  | "cited_source_absent"
+  | "citation_required_but_missing"
+  | "evidence_requires_citation"
+  | "source_bucket_mismatch"
+  | "model_inference_must_not_cite_sources"
+  | "user_document_not_allowed"
+  | "user_document_missing_document_id"
+  | "document_not_explicitly_allowed"
+  | "document_explicitly_denied"
+  | "cross_organization_document_blocked";
+
+export type RagClinicalSourcePolicyWarningCode =
+  | "retrieval_result_without_evidence"
+  | "model_inference_only"
+  | "conversation_history_is_context_not_evidence"
+  | "weak_or_unknown_evidence";
+
+export interface RagClinicalQuery {
+  readonly requestId: string;
+  readonly kind: RagClinicalRequestKind;
+  readonly sanitizedQuestion?: string;
+  readonly queryTerms?: readonly string[];
+  readonly species?: string;
+  readonly language?: string;
+  readonly requestedAt?: ISODateTimeString;
+  readonly textCharacterCount: number;
+  readonly rawContentLoggingAllowed: false;
+}
+
+export interface RagClinicalRequesterProfile {
+  readonly userId?: UserId;
+  readonly kind: UserProfileKind;
+  readonly verificationStatus?: VerificationStatus;
+  readonly mode: RagClinicalProfileMode;
+}
+
+export interface RagClinicalDocumentPermission {
+  readonly organizationId?: OrganizationId;
+  readonly userDocumentsAllowed: boolean;
+  readonly allowedDocumentIds: readonly string[];
+  readonly deniedDocumentIds?: readonly string[];
+  readonly allowCrossOrganizationDocuments: false;
+  readonly requireExplicitDocumentAllowList: boolean;
+  readonly permissionSource: "server_policy" | "coordinator_snapshot" | "test_fixture";
+}
+
+export interface RagClinicalSourceAccess {
+  readonly organizationId?: OrganizationId;
+  readonly documentId?: string;
+  readonly permittedByUpstreamPolicy?: boolean;
+  readonly rawContentIncluded: false;
+}
+
+export interface RagClinicalRetrievalResult {
+  readonly sourceId: string;
+  readonly reference: SourceReference;
+  readonly relevanceScore?: number;
+  readonly matchedQueryTerms?: readonly string[];
+  readonly sanitizedExcerpt?: string;
+  readonly excerptCharacterCount?: number;
+  readonly access: RagClinicalSourceAccess;
+}
+
+export interface RagClinicalCitation {
+  readonly citationId: string;
+  readonly sourceId: string;
+  readonly sourceType: ResponseSourceType;
+  readonly bucket: RagClinicalEvidenceBucket;
+  readonly label: string;
+  readonly reference: SourceReference;
+  readonly evidenceStrength: EvidenceStrength;
+}
+
+export interface RagClinicalEvidenceItem {
+  readonly evidenceId: string;
+  readonly bucket: RagClinicalEvidenceBucket;
+  readonly sourceType: ResponseSourceType;
+  readonly clinicalUse: RagClinicalUse;
+  readonly sanitizedFinding: string;
+  readonly evidenceStrength: EvidenceStrength;
+  readonly citedSourceIds: readonly string[];
+  readonly requiresCitation: boolean;
+  readonly requiresVeterinarianValidation: true;
+  readonly limitations: readonly string[];
+}
+
+export interface RagClinicalEvidenceBundle {
+  readonly scientificEvidence: readonly RagClinicalEvidenceItem[];
+  readonly guidelines: readonly RagClinicalEvidenceItem[];
+  readonly practicalCases: readonly RagClinicalEvidenceItem[];
+  readonly userDocuments: readonly RagClinicalEvidenceItem[];
+  readonly conversationContext: readonly RagClinicalEvidenceItem[];
+  readonly modelInference: readonly RagClinicalEvidenceItem[];
+  readonly allItems: readonly RagClinicalEvidenceItem[];
+  readonly itemCountByBucket: Readonly<Record<RagClinicalEvidenceBucket, number>>;
+}
+
+export interface RagClinicalSourcePolicyBlock {
+  readonly code: RagClinicalSourcePolicyBlockCode;
+  readonly severity: "critical" | "high";
+  readonly sourceId?: string;
+  readonly evidenceId?: string;
+  readonly documentId?: string;
+  readonly message: string;
+  readonly requiredAction: string;
+}
+
+export interface RagClinicalSourcePolicyWarning {
+  readonly code: RagClinicalSourcePolicyWarningCode;
+  readonly sourceId?: string;
+  readonly evidenceId?: string;
+  readonly message: string;
+}
+
+export interface RagClinicalSourcePolicyInput {
+  readonly query: RagClinicalQuery;
+  readonly requester: RagClinicalRequesterProfile;
+  readonly documentPermissions: RagClinicalDocumentPermission;
+  readonly retrievalResults: readonly RagClinicalRetrievalResult[];
+  readonly evidenceItems: readonly RagClinicalEvidenceItem[];
+}
+
+export interface RagClinicalSourcePolicyDecision {
+  readonly allowed: boolean;
+  readonly outcome: RagClinicalSourcePolicyOutcome;
+  readonly blocks: readonly RagClinicalSourcePolicyBlock[];
+  readonly warnings: readonly RagClinicalSourcePolicyWarning[];
+  readonly allowedSourceIds: readonly string[];
+  readonly excludedSourceIds: readonly string[];
+  readonly citableSourceIds: readonly string[];
+  readonly evidenceCitedSourceIds: readonly string[];
+  readonly requiredActions: readonly string[];
+}
+
+export interface RagClinicalRetrievalPackage {
+  readonly status: RagClinicalRetrievalStatus;
+  readonly retrievalExecutedHere: false;
+  readonly upstreamProviderExpected: true;
+  readonly results: readonly RagClinicalRetrievalResult[];
+  readonly allowedSourceIds: readonly string[];
+  readonly excludedSourceIds: readonly string[];
+}
+
+export interface RagClinicalGuardrails {
+  readonly finalClinicalAnswerAvailable: false;
+  readonly generatedClinicalFinalText: false;
+  readonly requiresCoordinatorSynthesis: true;
+  readonly requiresComplianceReview: true;
+  readonly blocksAutonomousPrescription: true;
+  readonly blocksDefinitiveDiagnosis: true;
+  readonly separatesModelInferenceFromSources: true;
+  readonly profileLimitations: readonly string[];
+}
+
+export interface RagClinicalExternalProviderCalls {
+  readonly openai: false;
+  readonly llm: false;
+  readonly pubmed: false;
+  readonly embeddings: false;
+  readonly vectorDb: false;
+  readonly database: false;
+  readonly storage: false;
+  readonly network: false;
+  readonly whatsapp: false;
+}
+
+export interface RagClinicalSafeLog {
+  readonly agent: "rag_clinical";
+  readonly status: RagClinicalPackageStatus;
+  readonly requestId: string;
+  readonly requesterProfile: UserProfileKind;
+  readonly retrievalResultCount: number;
+  readonly evidenceItemCount: number;
+  readonly citationCount: number;
+  readonly blockCodes: readonly RagClinicalSourcePolicyBlockCode[];
+  readonly warningCodes: readonly RagClinicalSourcePolicyWarningCode[];
+  readonly rawContentIncluded: false;
+}
+
+export interface RagClinicalCoordinatorPackage {
+  readonly agent: "rag_clinical";
+  readonly version: RagClinicalAgentVersion;
+  readonly status: RagClinicalPackageStatus;
+  readonly query: RagClinicalQuery;
+  readonly requester: RagClinicalRequesterProfile;
+  readonly retrieval: RagClinicalRetrievalPackage;
+  readonly evidence: RagClinicalEvidenceBundle;
+  readonly citations: readonly RagClinicalCitation[];
+  readonly provenance: ResponseProvenance;
+  readonly sourcePolicy: RagClinicalSourcePolicyDecision;
+  readonly guardrails: RagClinicalGuardrails;
+  readonly safeLog: RagClinicalSafeLog;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+  readonly generatedClinicalFinalText: false;
+}
+
+export interface RagClinicalAgentInput {
+  readonly query: RagClinicalQuery;
+  readonly requester: RagClinicalRequesterProfile;
+  readonly documentPermissions: RagClinicalDocumentPermission;
+  readonly retrievalResults?: readonly RagClinicalRetrievalResult[];
+  readonly evidenceCandidates?: readonly RagClinicalEvidenceItem[];
+}
+
+export interface RagClinicalAgent {
+  readonly id: "rag_clinical";
+  readonly version: RagClinicalAgentVersion;
+  readonly run: (input: RagClinicalAgentInput) => RagClinicalCoordinatorPackage;
+}

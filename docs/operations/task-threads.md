@@ -199,3 +199,26 @@ Objetivo: criar o skeleton provider-free do Coordenador AI e dos agentes basicos
 | F4-D | Tester | Criar cenarios e checker no-dependency para coordenador e agentes basicos. | `scripts/check-phase-4.mjs`, `tests/static/phase-4-ai-coordinator-scenarios.json`, planos de teste selecionados |
 | F4-E | Clinical/Security Reviewer | Revisar emergencia, diagnostico, prescricao, perfis, LGPD/logs, tenant e ausencia de LLM real. | `docs/reviews/f4-ai-clinical-safety-review.md`, `docs/architecture/phase-4-ai-safety-and-compliance.md`, `tests/security/phase-4-ai-security.test-plan.md` |
 | Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+## Rodada 15 - Fase 5 RAG Cientifico e FarmacoVet
+
+Objetivo: criar contratos e governanca provider-free para RAG clinico e FarmacoVet, ainda sem OpenAI, PubMed, embeddings, vector DB, base medicamentosa real, banco, storage, filas, WhatsApp real ou Mercado Pago.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F5-A | Architect/Planner | Planejar lifecycle, specs, acceptance, relatorio e ADR da Fase 5. | `docs/operations/phase-5-execution.md`, `docs/operations/phase-5-report.md`, `specs/features/phase-5-rag-pharmacovet.md`, `specs/acceptance/phase-5-acceptance.md`, `docs/architecture/decisions.md` |
+| F5-B | RAG Clinical Contracts Builder | Criar contratos provider-free de RAG, fonte, citacao, evidencia e tenant/document permission. | `src/modules/agents/rag-clinical/**` |
+| F5-C | FarmacoVet Contracts Builder | Criar contratos provider-free de seguranca medicamentosa, perfis, toxicidade, interacoes e bloqueio de dose/prescricao. | `src/modules/agents/pharmacovet/**` |
+| F5-D | Tester | Criar cenarios e planos de teste no-dependency para RAG/FarmacoVet. | `tests/static/phase-5-rag-pharmacovet-scenarios.json`, planos selecionados |
+| F5-E | Clinical/Security Reviewer | Revisar citacoes falsas, tenant isolation, LGPD, user documents, evidencias fracas, intoxicacao e prescricao indevida. | `docs/reviews/f5-rag-pharmacovet-safety-review.md`, `docs/architecture/phase-5-rag-medication-safety.md`, `tests/security/phase-5-rag-medication-security.test-plan.md` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `scripts/check-phase-5.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Preparar RAG clinico como pacote de evidencia para o Coordenador AI, nao como resposta final.
+- Exigir citacao valida quando fonte cientifica, guideline, medicamento, caso pratico ou documento de usuario for usado.
+- Bloquear citacao ausente, fonte nao autorizada e documento de outro tenant.
+- Preparar FarmacoVet como pacote de seguranca medicamentosa, sem base real e sem dose/prescricao autonoma.
+- Manter limites por perfil: veterinario com apoio tecnico cauteloso, estudante educacional, atendente triagem/escalonamento.
+- Encaminhar intoxicacao e sinais graves para atendimento presencial imediato antes de qualquer explicacao medicamentosa.
+- Manter o projeto sem providers reais, sem dados clinicos reais e sem resposta clinica final em producao.

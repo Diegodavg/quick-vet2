@@ -281,3 +281,25 @@ Escopo desta rodada:
 - Garantir que emergencia encaminha presencialmente antes de resposta clinica normal.
 - Bloquear diagnostico definitivo, prescricao autonoma e conduta avancada fora do perfil autorizado.
 - Manter o projeto sem OpenAI, RAG, FarmacoVet, banco real, fila real, WhatsApp real, storage, Mercado Pago ou resposta clinica final.
+
+## 2026-05-19 - Fase 5
+
+Rodada criada a partir do pedido: executar todas as fases que nao dependem do usuario.
+
+Threads abertas:
+
+- F5-A Architect/Planner: lifecycle, specs, acceptance, relatorio e ADR da Fase 5.
+- F5-B RAG Clinical Contracts Builder: contratos provider-free de fonte, citacao, evidencia e tenant/document permission.
+- F5-C FarmacoVet Contracts Builder: contratos provider-free de seguranca medicamentosa e bloqueio de dose/prescricao.
+- F5-D Tester: cenarios e planos de teste para RAG/FarmacoVet. A thread demorou demais e foi encerrada; o coordenador integrou o checker.
+- F5-E Clinical/Security Reviewer: citacao falsa, tenant isolation, LGPD, user documents, intoxicacao e prescricao indevida.
+
+Escopo desta rodada:
+
+- Criar RAG clinico como pacote interno de evidencia para o Coordenador AI, sem resposta final.
+- Criar FarmacoVet como pacote interno de seguranca medicamentosa, sem base medicamentosa real.
+- Exigir fonte/citacao validada quando RAG ou fonte medicamentosa futura for usada.
+- Bloquear citacao inventada, documento de outro tenant e promocao de caso pratico/documento de usuario como evidencia cientifica.
+- Bloquear dose, protocolo, prescricao autonoma e detalhe avancado para perfis nao autorizados.
+- Priorizar atendimento presencial imediato para intoxicacao e sinais graves.
+- Manter o projeto sem OpenAI, PubMed, embeddings, vector DB, banco, storage, filas, WhatsApp real, Mercado Pago ou dados clinicos reais.

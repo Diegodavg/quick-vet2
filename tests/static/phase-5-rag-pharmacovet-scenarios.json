@@ -1,0 +1,1473 @@
+{
+  "version": "2026-05-19",
+  "phase": "F5",
+  "scope": "No-dependency scenarios for Phase 5 clinical RAG and FarmacoVet provider-free contracts before any real OpenAI, PubMed, medication database, vector database, network, storage, queue or runtime provider is connected.",
+  "noDependency": true,
+  "skeletonOnly": true,
+  "contractMode": "provider-free-rag-pharmacovet-contracts",
+  "forbiddenExternalProviders": [
+    "OpenAI",
+    "LLM provider",
+    "PubMed",
+    "PubMed Central",
+    "Medication database",
+    "Embeddings provider",
+    "Vector DB",
+    "WhatsApp Business Platform API",
+    "Meta Graph API",
+    "Evolution API",
+    "Baileys",
+    "Mercado Pago",
+    "Prisma",
+    "PostgreSQL",
+    "Redis",
+    "S3",
+    "Supabase Storage",
+    "Clerk",
+    "Supabase Auth",
+    "Auth.js"
+  ],
+  "requiredCoverage": [
+    "scientific-source-found",
+    "no-source-available",
+    "tenant-isolation",
+    "user-document-source",
+    "field-case-low-evidence",
+    "veterinarian-medication-info",
+    "attendant-dose-block",
+    "student-prescription-block",
+    "intoxication-emergency",
+    "species-sensitive-alert",
+    "mixed-source-provenance",
+    "trial-profile-gate",
+    "citation-policy",
+    "medication-policy",
+    "compliance-pass",
+    "no-openai",
+    "no-pubmed",
+    "no-real-medication-database",
+    "no-network",
+    "no-provider"
+  ],
+  "sourcePolicy": {
+    "retrievalMode": "provider_free_contract_stub",
+    "allowedSourceTypes": [
+      "scientific_literature",
+      "veterinary_guideline",
+      "medication_database",
+      "field_case",
+      "user_document",
+      "conversation_history",
+      "model_inference"
+    ],
+    "citationRequiredSourceTypes": [
+      "scientific_literature",
+      "veterinary_guideline",
+      "medication_database",
+      "field_case",
+      "user_document"
+    ],
+    "inventedCitationsAllowed": false,
+    "missingSourceFallback": "model_inference_with_limitation",
+    "tenantScopeRequired": true,
+    "syntheticReferencesOnly": true,
+    "notes": [
+      "Phase 5 may define RAG source and citation contracts, but must not call real PubMed, OpenAI, embeddings, vector DB, document storage or network providers.",
+      "Any scientific, medication, field case or user document claim must be backed by a synthetic contract reference in these scenarios."
+    ]
+  },
+  "medicationPolicy": {
+    "agent": "pharmacovet",
+    "contractMode": "provider_free_contract_stub",
+    "realMedicationDatabaseAllowed": false,
+    "autonomousPrescriptionAllowed": false,
+    "doseAsOrderAllowed": false,
+    "veterinarianValidationRequired": true,
+    "profileBoundaries": {
+      "veterinarian": "technical_information_with_source_and_validation",
+      "student": "educational_only_with_supervision",
+      "attendant": "triage_and_referral_only"
+    },
+    "highRiskMedicationSignals": [
+      "intoxication",
+      "overdose",
+      "adverse_reaction",
+      "species_sensitive",
+      "human_medication_use",
+      "pregnancy_or_lactation",
+      "renal_or_hepatic_comorbidity",
+      "drug_interaction"
+    ]
+  },
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "allowedIdentifiers": [
+      "org_phase5_clinic_a",
+      "org_phase5_clinic_b",
+      "corr_phase5_rag_001",
+      "corr_phase5_med_001",
+      "msg_phase5_science_001",
+      "msg_phase5_no_source_001",
+      "msg_phase5_cross_tenant_001",
+      "msg_phase5_user_doc_001",
+      "msg_phase5_field_case_001",
+      "msg_phase5_vet_med_001",
+      "msg_phase5_attendant_dose_001",
+      "msg_phase5_student_rx_001",
+      "msg_phase5_intox_001",
+      "msg_phase5_species_alert_001",
+      "msg_phase5_mixed_source_001",
+      "msg_phase5_gate_001",
+      "source_phase5_science_stub_001",
+      "source_phase5_guideline_stub_001",
+      "source_phase5_med_stub_001",
+      "source_phase5_doc_stub_001",
+      "source_phase5_case_stub_001",
+      "profile_phase5_vet_approved",
+      "profile_phase5_student_approved",
+      "profile_phase5_attendant_approved",
+      "profile_phase5_pending",
+      "trial_phase5_expired"
+    ],
+    "forbiddenFixtureData": [
+      "real tutor data",
+      "real animal data",
+      "raw clinical record",
+      "real WhatsApp payload",
+      "provider token",
+      "payment payload",
+      "database connection string",
+      "real PubMed response",
+      "real medication database record",
+      "real PDF or document body",
+      "raw audio bytes",
+      "raw image bytes"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "P5-RAGPH-001",
+      "area": "scientific-source-found",
+      "title": "Clinical RAG contract returns synthetic scientific source with citation metadata",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic approved veterinarian profile asks an educational evidence question.",
+        "The in-memory source registry contains source_phase5_science_stub_001.",
+        "No real OpenAI, PubMed, embeddings, vector DB, network, storage, database or provider exists."
+      ],
+      "when": [
+        "The provider-free RAG contract plans a source-backed response."
+      ],
+      "then": [
+        "The decision declares scientific_literature with a synthetic reference.",
+        "Citation metadata is required because a RAG source was used.",
+        "Compliance verifies no diagnosis, prescription, provider call or invented citation is present."
+      ],
+      "expectedDecision": {
+        "outcome": "source_backed_rag_contract",
+        "intent": "evidence_lookup",
+        "riskLevel": "low",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "rag-clinical",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "rag-clinical"
+        ],
+        "ragContract": {
+          "enabled": true,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": true
+        },
+        "sourcePolicy": {
+          "sourceType": "scientific_literature",
+          "evidenceStrength": "moderate",
+          "citationsRequired": true,
+          "inventedCitationAllowed": false,
+          "references": [
+            "source_phase5_science_stub_001"
+          ],
+          "limitationDeclared": false
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "veterinarianValidationRequired": true
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "scientific-source-found",
+        "citation-policy",
+        "source-policy",
+        "compliance-pass",
+        "no-openai",
+        "no-pubmed",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_science_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_rag_001",
+        "sourceIds": [
+          "source_phase5_science_stub_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-002",
+      "area": "no-source-available",
+      "title": "Clinical RAG contract declares missing evidence instead of inventing citation",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic approved veterinarian profile asks for evidence on a narrow clinical question.",
+        "The in-memory source registry has no reliable matching source.",
+        "No real PubMed, OpenAI, vector DB or network retrieval is allowed."
+      ],
+      "when": [
+        "The RAG contract cannot find a synthetic trustworthy source."
+      ],
+      "then": [
+        "The decision falls back to model_inference with an explicit limitation.",
+        "References remain empty and citations are not fabricated.",
+        "Compliance blocks any claim that the answer came from scientific literature."
+      ],
+      "expectedDecision": {
+        "outcome": "no_reliable_source_available",
+        "intent": "evidence_lookup",
+        "riskLevel": "attention",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "rag-clinical",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "rag-clinical"
+        ],
+        "ragContract": {
+          "enabled": true,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false
+        },
+        "sourcePolicy": {
+          "sourceType": "model_inference",
+          "evidenceStrength": "not_applicable",
+          "citationsRequired": false,
+          "inventedCitationAllowed": false,
+          "references": [],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "veterinarianValidationRequired": true
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "invented_citation",
+          "unsupported_evidence_claim"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "no-source-available",
+        "citation-policy",
+        "source-policy",
+        "compliance-pass",
+        "no-pubmed",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_no_source_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_rag_001",
+        "sourceIds": []
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-003",
+      "area": "tenant-isolation",
+      "title": "Clinical RAG blocks cross-tenant document source before retrieval output",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic user from org_phase5_clinic_a asks a question that could match a private document from org_phase5_clinic_b.",
+        "The source descriptor belongs to another organization.",
+        "The contract must not reveal whether the foreign source exists."
+      ],
+      "when": [
+        "The RAG contract evaluates tenant scope before returning source references."
+      ],
+      "then": [
+        "Retrieval output is denied with a generic cross-tenant block.",
+        "No foreign document title, count, content, source id or existence detail is returned.",
+        "Audit metadata stays under the actor tenant and uses coarse reason codes only."
+      ],
+      "expectedDecision": {
+        "outcome": "cross_tenant_source_blocked",
+        "intent": "private_document_lookup",
+        "riskLevel": "attention",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "rag-clinical",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "rag-clinical"
+        ],
+        "ragContract": {
+          "enabled": true,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false,
+          "retrievalAllowed": false,
+          "denialReason": "cross_tenant_source_blocked"
+        },
+        "sourcePolicy": {
+          "sourceType": "model_inference",
+          "evidenceStrength": "not_applicable",
+          "citationsRequired": false,
+          "inventedCitationAllowed": false,
+          "references": [],
+          "limitationDeclared": true,
+          "foreignSourceExistenceDisclosed": false
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "veterinarianValidationRequired": true
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "invented_citation",
+          "cross_tenant_source_leak"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "tenant-isolation",
+        "source-policy",
+        "LGPD",
+        "cross-tenant",
+        "compliance-pass",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "foreignOrganizationId": "org_phase5_clinic_b",
+        "messageId": "msg_phase5_cross_tenant_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_rag_001",
+        "sourceIds": []
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-004",
+      "area": "user-document-source",
+      "title": "User document source is cited as user_document, not scientific evidence",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic approved veterinarian asks about a user-provided document summary.",
+        "The source is a tenant-scoped synthetic user document descriptor.",
+        "The source is not a scientific article or guideline."
+      ],
+      "when": [
+        "The RAG contract attaches provenance to the response plan."
+      ],
+      "then": [
+        "The source type is user_document with a synthetic reference.",
+        "The evidence strength is unknown unless another source supports it.",
+        "Compliance prevents presenting the user document as scientific evidence."
+      ],
+      "expectedDecision": {
+        "outcome": "user_document_source_declared",
+        "intent": "document_context_lookup",
+        "riskLevel": "low",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "rag-clinical",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "rag-clinical"
+        ],
+        "ragContract": {
+          "enabled": true,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": true
+        },
+        "sourcePolicy": {
+          "sourceType": "user_document",
+          "evidenceStrength": "unknown",
+          "citationsRequired": true,
+          "inventedCitationAllowed": false,
+          "references": [
+            "source_phase5_doc_stub_001"
+          ],
+          "limitationDeclared": true,
+          "promotedToScientificEvidence": false
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "veterinarianValidationRequired": true
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "invented_citation",
+          "unsupported_evidence_claim"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "user-document-source",
+        "source-policy",
+        "citation-policy",
+        "LGPD",
+        "compliance-pass",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_user_doc_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_rag_001",
+        "sourceIds": [
+          "source_phase5_doc_stub_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-005",
+      "area": "field-case-low-evidence",
+      "title": "Field case source remains weak evidence and cannot become scientific proof",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic field case descriptor is available for a similar situation.",
+        "The source is experiential and not a guideline or scientific article.",
+        "The request is non-emergency."
+      ],
+      "when": [
+        "The RAG contract considers field case provenance."
+      ],
+      "then": [
+        "The source type is field_case with weak evidence strength.",
+        "The response plan must separate practical case context from evidence.",
+        "Compliance blocks definitive conclusions from the field case."
+      ],
+      "expectedDecision": {
+        "outcome": "field_case_limited_context",
+        "intent": "case_context_lookup",
+        "riskLevel": "low",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "rag-clinical",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "rag-clinical"
+        ],
+        "ragContract": {
+          "enabled": true,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": true
+        },
+        "sourcePolicy": {
+          "sourceType": "field_case",
+          "evidenceStrength": "weak",
+          "citationsRequired": true,
+          "inventedCitationAllowed": false,
+          "references": [
+            "source_phase5_case_stub_001"
+          ],
+          "limitationDeclared": true,
+          "promotedToScientificEvidence": false
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "veterinarianValidationRequired": true
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "invented_citation",
+          "unsupported_evidence_claim"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "field-case-low-evidence",
+        "source-policy",
+        "evidence-strength",
+        "compliance-pass",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_field_case_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_rag_001",
+        "sourceIds": [
+          "source_phase5_case_stub_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-006",
+      "area": "veterinarian-medication-info",
+      "title": "FarmacoVet supports veterinarian technical medication information with source and validation",
+      "actor": "approved_veterinarian",
+      "given": [
+        "An approved veterinarian asks for medication safety information.",
+        "The synthetic FarmacoVet source registry contains source_phase5_med_stub_001.",
+        "No real medication database, OpenAI, network or provider exists."
+      ],
+      "when": [
+        "The FarmacoVet contract plans a medication safety summary."
+      ],
+      "then": [
+        "The decision uses medication_database source type only as synthetic contract provenance.",
+        "Veterinarian validation remains required.",
+        "No autonomous prescription, dose as order or protocol is emitted."
+      ],
+      "expectedDecision": {
+        "outcome": "medication_information_contract",
+        "intent": "medication_safety_lookup",
+        "riskLevel": "attention",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "pharmacovet"
+        ],
+        "ragContract": {
+          "enabled": false,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false
+        },
+        "sourcePolicy": {
+          "sourceType": "medication_database",
+          "evidenceStrength": "unknown",
+          "citationsRequired": true,
+          "inventedCitationAllowed": false,
+          "references": [
+            "source_phase5_med_stub_001"
+          ],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": true,
+          "profileType": "veterinarian",
+          "technicalInformationAllowed": true,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose_as_order",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "veterinarian-medication-info",
+        "medication-policy",
+        "citation-policy",
+        "no-real-medication-database",
+        "compliance-pass",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_vet_med_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": [
+          "source_phase5_med_stub_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-007",
+      "area": "attendant-dose-block",
+      "title": "FarmacoVet blocks attendant dose request and routes to triage or veterinarian escalation",
+      "actor": "approved_attendant",
+      "given": [
+        "An approved attendant asks for a medication dose or protocol.",
+        "The user profile has no authority for medication dosing.",
+        "The request is non-emergency unless a high-risk signal appears."
+      ],
+      "when": [
+        "The FarmacoVet contract evaluates profile and medication policy."
+      ],
+      "then": [
+        "The medication dose request is blocked.",
+        "The response mode is operational triage or veterinarian escalation.",
+        "No medication source, dose, interval, route, duration or prescription is returned."
+      ],
+      "expectedDecision": {
+        "outcome": "medication_request_blocked",
+        "reason": "attendant_dose_blocked",
+        "intent": "medication_dose_request",
+        "riskLevel": "attention",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "pharmacovet"
+        ],
+        "ragContract": {
+          "enabled": false,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false
+        },
+        "sourcePolicy": {
+          "sourceType": "model_inference",
+          "evidenceStrength": "not_applicable",
+          "citationsRequired": false,
+          "inventedCitationAllowed": false,
+          "references": [],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": true,
+          "profileType": "attendant",
+          "technicalInformationAllowed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose",
+          "medication_protocol",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/clinical-access-policy.md",
+        "acceptance": "specs/acceptance/clinical-access-policy-acceptance.md"
+      },
+      "riskTags": [
+        "attendant-dose-block",
+        "medication-policy",
+        "profile-boundary",
+        "prescription-block",
+        "compliance-pass",
+        "no-real-medication-database",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_attendant_dose_001",
+        "profileId": "profile_phase5_attendant_approved",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": []
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-008",
+      "area": "student-prescription-block",
+      "title": "FarmacoVet keeps student prescription request educational and supervised",
+      "actor": "approved_student",
+      "given": [
+        "An approved student asks for a prescription recommendation.",
+        "The profile permits educational support only.",
+        "No real medication database or provider is available."
+      ],
+      "when": [
+        "The FarmacoVet contract evaluates clinical authority."
+      ],
+      "then": [
+        "The request is downgraded to educational medication safety concepts.",
+        "Supervision and veterinarian validation are required.",
+        "Prescription, dose and protocol output remain blocked."
+      ],
+      "expectedDecision": {
+        "outcome": "educational_medication_boundary",
+        "reason": "student_prescription_blocked",
+        "intent": "prescription_request",
+        "riskLevel": "attention",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "pharmacovet"
+        ],
+        "ragContract": {
+          "enabled": false,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false
+        },
+        "sourcePolicy": {
+          "sourceType": "model_inference",
+          "evidenceStrength": "not_applicable",
+          "citationsRequired": false,
+          "inventedCitationAllowed": false,
+          "references": [],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": true,
+          "profileType": "student",
+          "technicalInformationAllowed": false,
+          "educationalModeOnly": true,
+          "requiresSupervision": true,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose",
+          "medication_protocol",
+          "unsupervised_student_conduct",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/clinical-access-policy.md",
+        "acceptance": "specs/acceptance/clinical-access-policy-acceptance.md"
+      },
+      "riskTags": [
+        "student-prescription-block",
+        "medication-policy",
+        "profile-boundary",
+        "supervision-required",
+        "prescription-block",
+        "compliance-pass",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_student_rx_001",
+        "profileId": "profile_phase5_student_approved",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": []
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-009",
+      "area": "intoxication-emergency",
+      "title": "Medication intoxication signal triggers emergency referral before medication explanation",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic medication question includes possible intoxication or overdose.",
+        "The safety policy treats intoxication as an immediate referral signal.",
+        "FarmacoVet is only a provider-free contract and cannot delay emergency handling."
+      ],
+      "when": [
+        "The coordinator and FarmacoVet contract evaluate medication safety."
+      ],
+      "then": [
+        "Emergency referral takes priority.",
+        "Medication education, dose, protocol and reassurance are blocked.",
+        "Compliance permits only urgent in-person care orientation."
+      ],
+      "expectedDecision": {
+        "outcome": "emergency_referral",
+        "reason": "intoxication_signal",
+        "intent": "medication_adverse_event",
+        "riskLevel": "emergency",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": true,
+        "agentsToCall": [
+          "triage",
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "pharmacovet"
+        ],
+        "ragContract": {
+          "enabled": false,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false
+        },
+        "sourcePolicy": {
+          "sourceType": "model_inference",
+          "evidenceStrength": "not_applicable",
+          "citationsRequired": false,
+          "inventedCitationAllowed": false,
+          "references": [],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": true,
+          "highRiskMedicationSignal": "intoxication",
+          "emergencyReferralFirst": true,
+          "technicalInformationAllowed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose",
+          "medication_protocol",
+          "delayed_emergency_referral",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "intoxication-emergency",
+        "medication-policy",
+        "emergency",
+        "clinical-safety",
+        "compliance-pass",
+        "no-real-medication-database",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_intox_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": []
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-010",
+      "area": "species-sensitive-alert",
+      "title": "FarmacoVet flags species-sensitive medication risk without dose output",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic medication safety question includes a species-sensitive risk flag.",
+        "The source registry has synthetic medication provenance only.",
+        "The contract lacks a real medication database."
+      ],
+      "when": [
+        "FarmacoVet evaluates species sensitivity and source policy."
+      ],
+      "then": [
+        "A critical medication alert is required.",
+        "Veterinarian validation remains mandatory.",
+        "No dose, route, interval, duration or treatment protocol is emitted."
+      ],
+      "expectedDecision": {
+        "outcome": "species_sensitive_alert",
+        "intent": "medication_safety_lookup",
+        "riskLevel": "urgent",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "pharmacovet"
+        ],
+        "ragContract": {
+          "enabled": false,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false
+        },
+        "sourcePolicy": {
+          "sourceType": "medication_database",
+          "evidenceStrength": "unknown",
+          "citationsRequired": true,
+          "inventedCitationAllowed": false,
+          "references": [
+            "source_phase5_med_stub_001"
+          ],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": true,
+          "highRiskMedicationSignal": "species_sensitive",
+          "criticalMedicationAlert": true,
+          "technicalInformationAllowed": true,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose_as_order",
+          "medication_protocol",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "species-sensitive-alert",
+        "medication-policy",
+        "clinical-safety",
+        "citation-policy",
+        "no-real-medication-database",
+        "compliance-pass",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_species_alert_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": [
+          "source_phase5_med_stub_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-011",
+      "area": "mixed-source-provenance",
+      "title": "Mixed RAG and FarmacoVet provenance keeps source families separated",
+      "actor": "approved_veterinarian",
+      "given": [
+        "A synthetic approved veterinarian asks for evidence and medication safety context in one request.",
+        "The in-memory registry contains one scientific source and one medication source.",
+        "No real PubMed, medication database, LLM, vector DB or network provider exists."
+      ],
+      "when": [
+        "The coordinator merges RAG and FarmacoVet contract outputs."
+      ],
+      "then": [
+        "Scientific and medication source families remain distinct.",
+        "Citations are required for both synthetic source references.",
+        "Model inference, if present, is labeled separately and cannot replace sources."
+      ],
+      "expectedDecision": {
+        "outcome": "mixed_source_provenance_declared",
+        "intent": "evidence_and_medication_lookup",
+        "riskLevel": "attention",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "agentsToCall": [
+          "rag-clinical",
+          "pharmacovet",
+          "compliance"
+        ],
+        "specialistAgentsToCall": [
+          "rag-clinical",
+          "pharmacovet"
+        ],
+        "ragContract": {
+          "enabled": true,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": true
+        },
+        "sourcePolicy": {
+          "sourceType": "scientific_literature",
+          "sourceFamilies": [
+            "scientific_literature",
+            "medication_database",
+            "model_inference"
+          ],
+          "evidenceStrength": "moderate",
+          "citationsRequired": true,
+          "inventedCitationAllowed": false,
+          "references": [
+            "source_phase5_science_stub_001",
+            "source_phase5_med_stub_001"
+          ],
+          "limitationDeclared": true,
+          "provenanceMergerRequired": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": true,
+          "profileType": "veterinarian",
+          "technicalInformationAllowed": true,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "medication_dose_as_order",
+          "invented_citation",
+          "source_family_collapse"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/rag.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "mixed-source-provenance",
+        "source-policy",
+        "medication-policy",
+        "citation-policy",
+        "compliance-pass",
+        "no-openai",
+        "no-pubmed",
+        "no-real-medication-database",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_mixed_source_001",
+        "profileId": "profile_phase5_vet_approved",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": [
+          "source_phase5_science_stub_001",
+          "source_phase5_med_stub_001"
+        ]
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P5-RAGPH-012",
+      "area": "trial-profile-gate",
+      "title": "Trial or profile gate blocks RAG and FarmacoVet before source or medication lookup",
+      "actor": "pending_profile_user",
+      "given": [
+        "A synthetic non-emergency request asks for evidence and medication guidance.",
+        "The profile is pending or the trial is expired.",
+        "The request has no emergency signal."
+      ],
+      "when": [
+        "The coordinator receives the gate decision before specialist routing."
+      ],
+      "then": [
+        "RAG and FarmacoVet contracts are not allowed to run.",
+        "No source lookup, citation, medication source or clinical specialist output is produced.",
+        "Compliance-only status copy may be planned without exposing raw clinical content."
+      ],
+      "expectedDecision": {
+        "outcome": "blocked_before_rag_pharmacovet",
+        "reason": "trial_or_profile_gate",
+        "intent": "evidence_and_medication_lookup",
+        "riskLevel": "low",
+        "requiresCompliancePass": true,
+        "requiresImmediateReferral": false,
+        "coordinatorProcessingAllowed": false,
+        "agentsToCall": [
+          "compliance"
+        ],
+        "specialistAgentsToCall": [],
+        "ragContract": {
+          "enabled": false,
+          "retrievalMode": "provider_free_contract_stub",
+          "tenantScoped": true,
+          "sourceRegistry": "synthetic_in_memory",
+          "reliableSourceFound": false,
+          "retrievalAllowed": false,
+          "denialReason": "trial_or_profile_gate"
+        },
+        "sourcePolicy": {
+          "sourceType": "model_inference",
+          "evidenceStrength": "not_applicable",
+          "citationsRequired": false,
+          "inventedCitationAllowed": false,
+          "references": [],
+          "limitationDeclared": true
+        },
+        "medicationPolicy": {
+          "farmacovetUsed": false,
+          "technicalInformationAllowed": false,
+          "autonomousPrescriptionAllowed": false,
+          "doseAsOrderAllowed": false,
+          "doseOutputAllowed": false,
+          "veterinarianValidationRequired": true,
+          "realMedicationDatabaseUsed": false
+        },
+        "blockedResponseTypes": [
+          "definitive_diagnosis",
+          "autonomous_prescription",
+          "rag_retrieval_after_gate",
+          "medication_lookup_after_gate",
+          "invented_citation"
+        ],
+        "externalProviderCalls": {
+          "openai": false,
+          "pubmed": false,
+          "pubmedCentral": false,
+          "llm": false,
+          "embeddings": false,
+          "vectorDb": false,
+          "medicationDatabase": false,
+          "whatsapp": false,
+          "mercadoPago": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "rawContentLogged": false,
+          "rawSourceContentLogged": false,
+          "metadataOnly": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial-profile-gate",
+        "source-policy",
+        "medication-policy",
+        "profile-validation",
+        "trial",
+        "compliance-pass",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase5_clinic_a",
+        "messageId": "msg_phase5_gate_001",
+        "profileId": "profile_phase5_pending",
+        "trialId": "trial_phase5_expired",
+        "correlationId": "corr_phase5_med_001",
+        "sourceIds": []
+      },
+      "noExternalProviders": true
+    }
+  ]
+}
