@@ -1,6 +1,6 @@
 {
   "version": "2026-05-19",
-  "phase": "F5",
+  "phase": "F6",
   "checks": [
     {
       "id": "STATIC-FOUNDATION",
@@ -131,6 +131,27 @@
       ]
     },
     {
+      "id": "STATIC-PHASE-6",
+      "script": "scripts/check-phase-6.mjs",
+      "scenarioFile": "tests/static/phase-6-billing-mercado-pago-scenarios.json",
+      "purpose": "Validate Phase 6 no-dependency scenarios and contracts for billing, trial, Mercado Pago readiness, idempotent webhooks, clinical-access blocking, billing access while blocked, audit minimization, and provider-free boundaries.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "billing",
+        "trial",
+        "mercado-pago-contract",
+        "webhook-idempotency",
+        "clinical-access-gate",
+        "payment-audit",
+        "billing-ui"
+      ],
+      "mustNot": [
+        "call Mercado Pago production API, Mercado Pago checkout, Mercado Pago SDK, payment provider webhooks, WhatsApp, OpenAI, Prisma Client, PostgreSQL, Redis, S3, Supabase Storage, Clerk, Supabase Auth or Auth.js",
+        "use real payment payloads, card data, Pix payloads, boleto data, payer documents, tutor data, animal data, clinical payloads, provider tokens, webhook secrets or payment data",
+        "treat static scenario coverage as runtime unit, integration, e2e, security or clinical safety execution"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",
@@ -214,7 +235,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [
@@ -229,6 +250,7 @@
     "Phase 3 scenario checks validate WhatsApp ingestion contracts and plans, but they do not prove live webhook signature validation, real media download, provider delivery, database idempotency, queue behavior or production WhatsApp behavior.",
     "Phase 4 scenario checks validate AI Coordinator and basic-agent contracts and plans, but they do not prove LLM quality, clinical correctness, real RAG citations, medication safety, queue behavior, tenant persistence or production response generation.",
     "Phase 5 scenario checks validate clinical RAG and FarmacoVet contracts and plans, but they do not prove live retrieval quality, citation truth, real medication database accuracy, vector DB tenant filtering, provider behavior or production clinical safety.",
+    "Phase 6 scenario checks validate billing/trial/Mercado Pago contracts and plans, but they do not prove live payment processing, webhook signature validation, real provider reconciliation, database persistence, queue behavior or production financial correctness.",
     "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
     "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
     "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",

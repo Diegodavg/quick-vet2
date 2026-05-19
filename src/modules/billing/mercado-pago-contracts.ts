@@ -1,0 +1,220 @@
+import type {
+  ISODateTimeString,
+  OrganizationId,
+} from "../core/types.js";
+import {
+  buildBillingIdempotencyKey,
+  createBillingAuditSafeMetadata,
+  createProviderEventId,
+  createProviderSubscriptionId,
+} from "./billing-policy.js";
+import type {
+  BillingCurrency,
+  BillingPlanCode,
+  BillingProvider,
+  BillingProviderEvent,
+  BillingProviderEventAction,
+  BillingProviderPaymentId,
+  BillingProviderPaymentStatus,
+  BillingWebhookEnvelope,
+  BillingWebhookSignatureState,
+} from "./types.js";
+
+export const MERCADO_PAGO_BILLING_PROVIDER: BillingProvider = "mercado_pago";
+
+export const MERCADO_PAGO_CONTRACT_BOUNDARY = {
+  provider: MERCADO_PAGO_BILLING_PROVIDER,
+  sdkCallsAllowed: false,
+  apiCallsAllowed: false,
+  credentialsAllowed: false,
+  rawWebhookStorageAllowed: false,
+  deterministicContractsOnly: true,
+} as const;
+
+export type MercadoPagoContractPaymentStatus =
+  | "approved"
+  | "authorized"
+  | "paid"
+  | "accredited"
+  | "pending"
+  | "in_process"
+  | "rejected"
+  | "cancelled"
+  | "canceled"
+  | "refunded"
+  | "charged_back"
+  | "unknown";
+
+export interface MercadoPagoWebhookContractInput {
+  readonly providerEventId: string;
+  readonly eventType: string;
+  readonly receivedAt: ISODateTimeString;
+  readonly occurredAt?: ISODateTimeString;
+  readonly organizationId?: OrganizationId;
+  readonly providerSubscriptionId?: string;
+  readonly providerPaymentId?: string;
+  readonly planCode?: BillingPlanCode;
+  readonly amountCents?: number;
+  readonly currency?: BillingCurrency;
+  readonly paymentStatus?: MercadoPagoContractPaymentStatus;
+  readonly action?: BillingProviderEventAction;
+  readonly signaturePresent?: boolean;
+  readonly deliveryAttempt?: number;
+  readonly safeMetadata?: Readonly<Record<string, unknown>>;
+}
+
+export function buildMercadoPagoWebhookEnvelope(
+  input: MercadoPagoWebhookContractInput,
+): BillingWebhookEnvelope {
+  const providerEventId = createProviderEventId(input.providerEventId);
+  const providerSubscriptionId = input.providerSubscriptionId
+    ? createProviderSubscriptionId(input.providerSubscriptionId)
+    : undefined;
+
+  return {
+    provider: MERCADO_PAGO_BILLING_PROVIDER,
+    providerEventId,
+    idempotencyKey: buildBillingIdempotencyKey({
+      provider: MERCADO_PAGO_BILLING_PROVIDER,
+      providerEventId,
+      providerSubscriptionId,
+    }),
+    eventType: input.eventType,
+    receivedAt: input.receivedAt,
+    occurredAt: input.occurredAt,
+    providerSubscriptionId,
+    providerPaymentId: input.providerPaymentId
+      ? (input.providerPaymentId as BillingProviderPaymentId)
+      : undefined,
+    signatureState: getSignatureState(input.signaturePresent),
+    deliveryAttempt: input.deliveryAttempt,
+    auditSafeMetadata: createBillingAuditSafeMetadata({
+      ...input.safeMetadata,
+      provider: MERCADO_PAGO_BILLING_PROVIDER,
+      event_type: input.eventType,
+      payment_status: input.paymentStatus ?? "unknown",
+      signature_present: input.signaturePresent ?? false,
+      delivery_attempt: input.deliveryAttempt ?? 1,
+      contract_mode: "provider_free",
+    }),
+  };
+}
+
+export function buildMercadoPagoProviderEvent(
+  input: MercadoPagoWebhookContractInput,
+): BillingProviderEvent {
+  const envelope = buildMercadoPagoWebhookEnvelope(input);
+  const action = input.action ?? inferMercadoPagoEventAction(input);
+
+  return {
+    provider: MERCADO_PAGO_BILLING_PROVIDER,
+    providerEventId: envelope.providerEventId,
+    idempotencyKey: envelope.idempotencyKey,
+    action,
+    eventType: envelope.eventType,
+    receivedAt: envelope.receivedAt,
+    occurredAt: envelope.occurredAt,
+    organizationId: input.organizationId,
+    providerSubscriptionId: envelope.providerSubscriptionId,
+    providerPaymentId: envelope.providerPaymentId,
+    providerPaymentStatus: normalizePaymentStatus(input.paymentStatus),
+    planCode: input.planCode,
+    amountCents: input.amountCents,
+    currency: input.currency,
+    auditSafeMetadata: createBillingAuditSafeMetadata({
+      ...envelope.auditSafeMetadata,
+      inferred_action: action,
+      provider_event_id: envelope.providerEventId,
+      provider_subscription_present: envelope.providerSubscriptionId !== undefined,
+      provider_payment_present: envelope.providerPaymentId !== undefined,
+    }),
+  };
+}
+
+export function inferMercadoPagoEventAction(
+  input: Pick<MercadoPagoWebhookContractInput, "eventType" | "paymentStatus">,
+): BillingProviderEventAction {
+  const eventType = input.eventType.toLowerCase();
+  const paymentStatus = input.paymentStatus?.toLowerCase() ?? "unknown";
+
+  if (isApprovedPaymentStatus(paymentStatus)) {
+    return eventType.includes("subscription") ? "subscription_active" : "payment_approved";
+  }
+
+  if (paymentStatus === "pending" || paymentStatus === "in_process") {
+    return "payment_pending";
+  }
+
+  if (isRejectedPaymentStatus(paymentStatus)) {
+    return "payment_rejected";
+  }
+
+  if (eventType.includes("cancel")) {
+    return "subscription_canceled";
+  }
+
+  if (eventType.includes("past_due") || eventType.includes("overdue")) {
+    return "subscription_past_due";
+  }
+
+  if (eventType.includes("block") || eventType.includes("suspend")) {
+    return "subscription_blocked";
+  }
+
+  if (eventType.includes("subscription") || eventType.includes("preapproval")) {
+    return "subscription_updated";
+  }
+
+  return "webhook_unknown";
+}
+
+export function isMercadoPagoPaymentApprovedEvent(event: BillingProviderEvent): boolean {
+  return (
+    event.provider === MERCADO_PAGO_BILLING_PROVIDER &&
+    (event.action === "payment_approved" || event.action === "subscription_active")
+  );
+}
+
+function getSignatureState(signaturePresent: boolean | undefined): BillingWebhookSignatureState {
+  if (signaturePresent === true) {
+    return "present_unverified_contract_only";
+  }
+
+  if (signaturePresent === false) {
+    return "missing_contract_only";
+  }
+
+  return "not_applicable_contract_only";
+}
+
+function normalizePaymentStatus(
+  status: MercadoPagoContractPaymentStatus | undefined,
+): BillingProviderPaymentStatus {
+  if (!status) {
+    return "unknown";
+  }
+
+  if (status === "paid" || status === "accredited") {
+    return "approved";
+  }
+
+  if (status === "cancelled") {
+    return "canceled";
+  }
+
+  return status;
+}
+
+function isApprovedPaymentStatus(status: string): boolean {
+  return status === "approved" || status === "authorized" || status === "paid" || status === "accredited";
+}
+
+function isRejectedPaymentStatus(status: string): boolean {
+  return (
+    status === "rejected" ||
+    status === "cancelled" ||
+    status === "canceled" ||
+    status === "refunded" ||
+    status === "charged_back"
+  );
+}

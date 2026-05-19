@@ -222,3 +222,26 @@ Escopo desta rodada:
 - Manter limites por perfil: veterinario com apoio tecnico cauteloso, estudante educacional, atendente triagem/escalonamento.
 - Encaminhar intoxicacao e sinais graves para atendimento presencial imediato antes de qualquer explicacao medicamentosa.
 - Manter o projeto sem providers reais, sem dados clinicos reais e sem resposta clinica final em producao.
+
+## Rodada 16 - Fase 6 Billing, Trial e Mercado Pago
+
+Objetivo: criar contratos e readiness provider-free para billing, trial e Mercado Pago futuro, ainda sem credenciais, checkout real, webhooks reais, cobranca, banco real, filas, WhatsApp real ou provider de pagamento.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F6-A | Architect/Planner | Planejar lifecycle, specs, acceptance, relatorio e ADR da Fase 6. | `docs/operations/phase-6-execution.md`, `docs/operations/phase-6-report.md`, `specs/features/phase-6-billing-mercado-pago.md`, `specs/acceptance/phase-6-acceptance.md`, `docs/architecture/decisions.md` |
+| F6-B | Billing Contracts Builder | Criar contratos provider-free de planos, assinatura, trial, webhook envelope, idempotencia, acesso clinico e auditoria segura. | `src/modules/billing/**` |
+| F6-C | Frontend Billing Readiness Builder | Atualizar tela local de billing/trial, bloqueio, consumo e readiness Mercado Pago sem checkout real. | `src/app/billing/page.tsx` |
+| F6-D | Tester | Criar cenarios e checker no-dependency para billing/trial/Mercado Pago. | `scripts/check-phase-6.mjs`, `tests/static/phase-6-billing-mercado-pago-scenarios.json`, planos selecionados |
+| F6-E | Security/Compliance Reviewer | Revisar logs financeiros, idempotencia, replay/webhook signature futura, acesso billing e fronteira clinica. | `docs/reviews/f6-billing-payment-security-review.md`, `docs/architecture/phase-6-billing-security.md`, `tests/clinical-safety/phase-6-billing-clinical-access-boundaries.md` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Modelar trial de 7 dias ou 30 mensagens/interacoes relevantes, o que vencer primeiro.
+- Bloquear novas interacoes clinicas quando trial ou assinatura nao permitem, preservando historico.
+- Manter tela de billing acessivel mesmo com acesso clinico bloqueado.
+- Preparar contratos Mercado Pago para assinatura recorrente futura sem SDK, API, credencial ou webhook real.
+- Modelar idempotencia, duplicidade e eventos fora de ordem antes de qualquer provider real.
+- Impedir logs com dados de pagamento, payload bruto, tokens, segredo de webhook, dados clinicos brutos ou documentos sensiveis.
+- Manter emergencia e seguranca clinica separadas de cobranca: sinais graves continuam orientados para atendimento presencial imediato.

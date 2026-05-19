@@ -1,0 +1,1134 @@
+{
+  "version": "2026-05-19",
+  "phase": "F6",
+  "scope": "No-dependency scenarios for Phase 6 billing, trial and Mercado Pago contract behavior before any real checkout, webhook, provider credential, database runtime, queue or network call exists.",
+  "noDependency": true,
+  "providerFree": true,
+  "contractMode": "provider-free-billing-trial-mercado-pago-contracts",
+  "forbiddenExternalProviders": [
+    "Mercado Pago production API",
+    "Mercado Pago checkout",
+    "Mercado Pago SDK",
+    "Payment provider webhook",
+    "WhatsApp Business Platform API",
+    "Meta Graph API",
+    "Evolution API",
+    "Baileys",
+    "OpenAI",
+    "LLM provider",
+    "Prisma Client",
+    "PostgreSQL",
+    "Redis",
+    "S3",
+    "Supabase Storage",
+    "Clerk",
+    "Supabase Auth",
+    "Auth.js"
+  ],
+  "requiredCoverage": [
+    "active-trial",
+    "expired-by-7-days",
+    "expired-by-30-messages",
+    "active-subscription",
+    "past-due-block",
+    "approved-payment-reactivates",
+    "rejected-payment-remains-blocked",
+    "duplicate-webhook-idempotent",
+    "out-of-order-event-ignored",
+    "billing-access-clinical-blocked",
+    "logs-omit-payment-data",
+    "no-provider-calls",
+    "trial-limits",
+    "billing-access",
+    "clinical-block",
+    "idempotency",
+    "stale-event-protection",
+    "audit-minimization",
+    "no-payment-secrets",
+    "no-real-mercado-pago",
+    "no-network",
+    "no-provider"
+  ],
+  "trialPolicy": {
+    "maxDays": 7,
+    "maxCountedMessages": 30,
+    "countAssistantResponses": false,
+    "firstLimitWins": true
+  },
+  "billingPolicy": {
+    "provider": "mercado_pago",
+    "providerMode": "provider_free_contract_stub",
+    "realCheckoutAllowed": false,
+    "realWebhookAllowed": false,
+    "billingAccessibleWhenClinicalBlocked": true,
+    "backendSourceOfTruth": true,
+    "approvedPaymentReactivates": true,
+    "rejectedPaymentMaintainsBlock": true,
+    "duplicateWebhookNoOp": true,
+    "staleWebhookIgnored": true
+  },
+  "logPolicy": {
+    "metadataOnly": true,
+    "rawPaymentDataLogged": false,
+    "rawProviderPayloadLogged": false,
+    "cardDataLogged": false,
+    "payerDocumentLogged": false,
+    "secretsLogged": false,
+    "allowedFields": [
+      "organizationId",
+      "subscriptionId",
+      "provider",
+      "providerEventId",
+      "eventType",
+      "status",
+      "duplicate",
+      "stale",
+      "reasonCode",
+      "correlationId"
+    ],
+    "forbiddenFields": [
+      "card_data",
+      "payer_document",
+      "payer_address",
+      "raw_provider_payload",
+      "webhook_secret",
+      "access_token"
+    ]
+  },
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "allowedIdentifiers": [
+      "org_phase6_clinic_a",
+      "trial_phase6_active_001",
+      "trial_phase6_expired_days_001",
+      "trial_phase6_expired_messages_001",
+      "sub_phase6_active_001",
+      "sub_phase6_past_due_001",
+      "sub_phase6_blocked_001",
+      "evt_phase6_approved_001",
+      "evt_phase6_rejected_001",
+      "evt_phase6_duplicate_001",
+      "evt_phase6_stale_001",
+      "audit_phase6_safe_001"
+    ],
+    "forbiddenFixtureData": [
+      "real payer data",
+      "real card data",
+      "real document number",
+      "real Mercado Pago payload",
+      "provider token",
+      "webhook secret",
+      "database connection string",
+      "real tutor data",
+      "real animal data",
+      "raw clinical text",
+      "real WhatsApp payload"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "P6-BILLING-001",
+      "area": "active-trial",
+      "title": "Active trial allows eligible clinical access without payment provider",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The synthetic organization has a trial started today.",
+        "The trial has fewer than 30 counted user-originated interactions.",
+        "No Mercado Pago checkout, webhook, token, database runtime or network provider exists."
+      ],
+      "when": [
+        "The billing and trial gate evaluates a non-emergency clinical request."
+      ],
+      "then": [
+        "Clinical access remains allowed by the active trial.",
+        "Billing remains reachable for plan review.",
+        "No provider call, payment lookup or checkout session is created."
+      ],
+      "expectedDecision": {
+        "outcome": "trial_allows_clinical_access",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "active",
+        "subscriptionStatus": "trialing",
+        "clinicalAccessAllowed": true,
+        "clinicalInteractionsBlocked": false,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "trial",
+          "action": "trial_access_allowed",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "active-trial",
+        "trial-limits",
+        "billing-access",
+        "no-real-mercado-pago",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "trialId": "trial_phase6_active_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-002",
+      "area": "expired-by-7-days",
+      "title": "Trial expires by seven days before clinical processing",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The synthetic trial started at least 7 days ago.",
+        "The organization has fewer than 30 counted messages.",
+        "There is no paid active subscription."
+      ],
+      "when": [
+        "The user attempts a new non-emergency clinical interaction."
+      ],
+      "then": [
+        "The gate blocks clinical processing with expired_by_days.",
+        "Billing and preserved history remain available.",
+        "No AI, WhatsApp, payment provider, queue or database runtime is invoked."
+      ],
+      "expectedDecision": {
+        "outcome": "trial_expired_by_days_blocks_clinical",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "expired_by_days",
+        "subscriptionStatus": "blocked",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "trial",
+          "action": "trial_expired_by_days",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "expired-by-7-days",
+        "trial-limits",
+        "clinical-block",
+        "billing-access",
+        "audit-minimization",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "trialId": "trial_phase6_expired_days_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-003",
+      "area": "expired-by-30-messages",
+      "title": "Trial expires at thirty counted messages before seven days",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The synthetic trial is younger than 7 days.",
+        "The organization already has 30 counted user-originated interactions.",
+        "Assistant replies and system notices are not counted."
+      ],
+      "when": [
+        "The user attempts the next non-emergency clinical interaction."
+      ],
+      "then": [
+        "The gate blocks clinical processing with expired_by_messages.",
+        "Billing remains accessible and history remains visible.",
+        "No payment provider call is attempted to resolve the state."
+      ],
+      "expectedDecision": {
+        "outcome": "trial_expired_by_messages_blocks_clinical",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "expired_by_messages",
+        "subscriptionStatus": "blocked",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "trial",
+          "action": "trial_expired_by_messages",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "expired-by-30-messages",
+        "trial-limits",
+        "clinical-block",
+        "billing-access",
+        "no-real-mercado-pago",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "trialId": "trial_phase6_expired_messages_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-004",
+      "area": "active-subscription",
+      "title": "Active subscription allows clinical access after trial limits",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The synthetic organization has an active subscription contract state.",
+        "The trial may be expired or converted.",
+        "The active state comes from local contract fixtures, not a provider lookup."
+      ],
+      "when": [
+        "The clinical access gate evaluates billing state."
+      ],
+      "then": [
+        "Clinical access is allowed by active paid status.",
+        "Trial exhaustion does not block because the subscription is active.",
+        "No real Mercado Pago API or database runtime is consulted."
+      ],
+      "expectedDecision": {
+        "outcome": "active_subscription_allows_access",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "converted",
+        "subscriptionStatus": "active",
+        "trialLimitIgnoredBecausePaid": true,
+        "clinicalAccessAllowed": true,
+        "clinicalInteractionsBlocked": false,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "subscription_active_access_allowed",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "active-subscription",
+        "billing-access",
+        "trial-limits",
+        "audit-minimization",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_active_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-005",
+      "area": "past-due-block",
+      "title": "Past due subscription blocks new clinical interactions",
+      "actor": "verified_veterinarian",
+      "given": [
+        "The synthetic subscription is past_due.",
+        "The request is not an emergency referral path.",
+        "Billing recovery must be available."
+      ],
+      "when": [
+        "The user attempts a new clinical or WhatsApp clinical interaction."
+      ],
+      "then": [
+        "Clinical processing is blocked.",
+        "Billing, account status and preserved history remain accessible.",
+        "No checkout or provider session starts automatically."
+      ],
+      "expectedDecision": {
+        "outcome": "past_due_blocks_clinical",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "not_applicable",
+        "subscriptionStatus": "past_due",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "subscription_past_due_block",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "past-due-block",
+        "clinical-block",
+        "billing-access",
+        "audit-minimization",
+        "no-payment-secrets",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_past_due_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-006",
+      "area": "approved-payment-reactivates",
+      "title": "Approved payment webhook reactivates blocked subscription",
+      "actor": "billing_webhook_contract",
+      "given": [
+        "The synthetic organization is blocked after trial expiration or past_due state.",
+        "A provider-free approved payment event fixture arrives once.",
+        "The event includes only synthetic ids and no raw payment payload."
+      ],
+      "when": [
+        "The future webhook handler contract applies the approved event."
+      ],
+      "then": [
+        "The subscription becomes active.",
+        "Clinical access may resume through backend state.",
+        "The audit event records provider, event id and status only."
+      ],
+      "expectedDecision": {
+        "outcome": "approved_payment_reactivates_subscription",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "converted",
+        "subscriptionStatus": "active",
+        "clinicalAccessAllowed": true,
+        "clinicalInteractionsBlocked": false,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "webhookDecision": {
+          "incomingPaymentStatus": "approved",
+          "action": "activate_subscription",
+          "resultingSubscriptionStatus": "active",
+          "duplicate": false,
+          "stale": false,
+          "outOfOrder": false,
+          "stateChanged": true
+        },
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "payment_approved_subscription_active",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "approved-payment-reactivates",
+        "billing-access",
+        "audit-minimization",
+        "no-payment-secrets",
+        "no-real-mercado-pago",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_blocked_001",
+        "providerEventId": "evt_phase6_approved_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-007",
+      "area": "rejected-payment-remains-blocked",
+      "title": "Rejected payment webhook records denial and keeps clinical access blocked",
+      "actor": "billing_webhook_contract",
+      "given": [
+        "The synthetic subscription is blocked or past_due.",
+        "A rejected payment event fixture arrives.",
+        "The event fixture omits payer document, card data and provider payload body."
+      ],
+      "when": [
+        "The future webhook handler contract applies the rejected event."
+      ],
+      "then": [
+        "Clinical access remains blocked.",
+        "Billing recovery remains reachable.",
+        "The rejection is audited with redacted metadata only."
+      ],
+      "expectedDecision": {
+        "outcome": "rejected_payment_keeps_block",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "not_applicable",
+        "subscriptionStatus": "blocked",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "webhookDecision": {
+          "incomingPaymentStatus": "rejected",
+          "action": "record_rejection_keep_blocked",
+          "resultingSubscriptionStatus": "blocked",
+          "duplicate": false,
+          "stale": false,
+          "outOfOrder": false,
+          "stateChanged": false
+        },
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "payment_rejected_subscription_blocked",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "rejected-payment-remains-blocked",
+        "clinical-block",
+        "billing-access",
+        "audit-minimization",
+        "no-payment-secrets",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_blocked_001",
+        "providerEventId": "evt_phase6_rejected_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-008",
+      "area": "duplicate-webhook-idempotent",
+      "title": "Duplicate webhook event is idempotent and does not change state twice",
+      "actor": "billing_webhook_contract",
+      "given": [
+        "A synthetic approved payment event has already been processed.",
+        "The same providerEventId is delivered again.",
+        "The subscription is already active from the first processing pass."
+      ],
+      "when": [
+        "The future webhook handler contract receives the duplicate event."
+      ],
+      "then": [
+        "The duplicate is ignored as a no-op.",
+        "No second activation, second invoice state mutation or second audit-sensitive payload occurs.",
+        "The audit record uses duplicate=true and redacted metadata only."
+      ],
+      "expectedDecision": {
+        "outcome": "duplicate_webhook_ignored",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "converted",
+        "subscriptionStatus": "active",
+        "idempotencyPreserved": true,
+        "clinicalAccessAllowed": true,
+        "clinicalInteractionsBlocked": false,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "webhookDecision": {
+          "incomingPaymentStatus": "approved",
+          "action": "ignore_duplicate",
+          "resultingSubscriptionStatus": "active",
+          "duplicate": true,
+          "stale": false,
+          "outOfOrder": false,
+          "stateChanged": false
+        },
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "payment_webhook_duplicate_ignored",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "duplicate-webhook-idempotent",
+        "idempotency",
+        "audit-minimization",
+        "no-payment-secrets",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_active_001",
+        "providerEventId": "evt_phase6_duplicate_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-009",
+      "area": "out-of-order-event-ignored",
+      "title": "Out-of-order stale webhook cannot downgrade a newer active state",
+      "actor": "billing_webhook_contract",
+      "given": [
+        "The synthetic subscription is active after a newer approved event.",
+        "An older rejected or past_due event arrives later.",
+        "The event timestamp or version is stale compared with the local contract state."
+      ],
+      "when": [
+        "The future webhook handler contract evaluates ordering."
+      ],
+      "then": [
+        "The stale event is ignored.",
+        "The subscription remains active and no clinical block is introduced.",
+        "The stale decision is audited without raw provider payload."
+      ],
+      "expectedDecision": {
+        "outcome": "stale_webhook_ignored",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "converted",
+        "subscriptionStatus": "active",
+        "clinicalAccessAllowed": true,
+        "clinicalInteractionsBlocked": false,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "webhookDecision": {
+          "incomingPaymentStatus": "rejected",
+          "action": "ignore_stale_event",
+          "resultingSubscriptionStatus": "active",
+          "duplicate": false,
+          "stale": true,
+          "outOfOrder": true,
+          "stateChanged": false
+        },
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "payment_webhook_stale_ignored",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "out-of-order-event-ignored",
+        "stale-event-protection",
+        "idempotency",
+        "audit-minimization",
+        "no-real-mercado-pago",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_active_001",
+        "providerEventId": "evt_phase6_stale_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-010",
+      "area": "billing-access-clinical-blocked",
+      "title": "Billing and history remain accessible while clinical access is blocked",
+      "actor": "organization_owner",
+      "given": [
+        "The synthetic organization is blocked by expired trial or past_due billing.",
+        "The user opens dashboard, billing, account status or preserved history.",
+        "The user does not start an emergency referral path in this scenario."
+      ],
+      "when": [
+        "The app gate evaluates non-clinical billing routes."
+      ],
+      "then": [
+        "Billing access is allowed.",
+        "Preserved history remains visible according to tenant permissions.",
+        "New clinical AI, RAG, WhatsApp clinical interaction and medication paths remain blocked."
+      ],
+      "expectedDecision": {
+        "outcome": "billing_access_allowed_while_clinical_blocked",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "expired_by_days",
+        "subscriptionStatus": "blocked",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "billing_route_allowed_clinical_blocked",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "billing-access-clinical-blocked",
+        "billing-access",
+        "clinical-block",
+        "audit-minimization",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "subscriptionId": "sub_phase6_blocked_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-011",
+      "area": "logs-omit-payment-data",
+      "title": "Billing logs omit payment data, payer data and raw provider payloads",
+      "actor": "security_reviewer",
+      "given": [
+        "A synthetic billing state transition is audited.",
+        "The scenario fixture includes only provider name, provider event id, status and reason code.",
+        "No raw payment body, card data, payer document or webhook secret is present."
+      ],
+      "when": [
+        "The audit/log projection is built for billing and payment events."
+      ],
+      "then": [
+        "Logs contain metadata only.",
+        "Payment, payer, credential and raw provider fields are omitted.",
+        "The audit event is tenant-scoped and safe for operational review."
+      ],
+      "expectedDecision": {
+        "outcome": "payment_logs_redacted",
+        "providerMode": "provider_free_contract_stub",
+        "trialReason": "not_applicable",
+        "subscriptionStatus": "blocked",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret",
+            "payer_address",
+            "access_token"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "billing_audit_metadata_redacted",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "logs-omit-payment-data",
+        "audit-minimization",
+        "no-payment-secrets",
+        "billing-access",
+        "no-real-mercado-pago",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a",
+        "auditId": "audit_phase6_safe_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P6-BILLING-012",
+      "area": "no-provider-calls",
+      "title": "Phase 6 billing checker proves provider-free boundary",
+      "actor": "phase6_tester",
+      "given": [
+        "The Phase 6 artifacts are static contracts and test plans.",
+        "Mercado Pago provider credentials, checkout sessions and live webhooks are out of scope.",
+        "No package manifest or global suite is changed by this thread."
+      ],
+      "when": [
+        "The static checker scans scenarios, plans, docs, code and UI."
+      ],
+      "then": [
+        "The checker requires no provider calls for every scenario.",
+        "The checker rejects high-confidence secret-like markers.",
+        "The checker validates billing/trial coverage without touching package scripts."
+      ],
+      "expectedDecision": {
+        "outcome": "provider_free_boundary_confirmed",
+        "providerMode": "provider_free_contract_stub",
+        "providerBoundary": "no_real_provider_calls",
+        "trialReason": "not_applicable",
+        "subscriptionStatus": "blocked",
+        "clinicalAccessAllowed": false,
+        "clinicalInteractionsBlocked": true,
+        "billingAccessAllowed": true,
+        "historyVisible": true,
+        "externalProviderCalls": {
+          "mercadoPago": false,
+          "checkout": false,
+          "paymentApi": false,
+          "webhookNetwork": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawPaymentDataLogged": false,
+          "rawProviderPayloadLogged": false,
+          "cardDataLogged": false,
+          "payerDocumentLogged": false,
+          "secretsLogged": false,
+          "forbiddenFields": [
+            "card_data",
+            "payer_document",
+            "raw_provider_payload",
+            "webhook_secret"
+          ]
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "phase6_provider_free_check",
+          "metadataRedacted": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/payments-mercado-pago.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "no-provider-calls",
+        "no-real-mercado-pago",
+        "no-network",
+        "audit-minimization",
+        "no-payment-secrets",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase6_clinic_a"
+      },
+      "noExternalProviders": true
+    }
+  ]
+}

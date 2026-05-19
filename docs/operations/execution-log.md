@@ -303,3 +303,25 @@ Escopo desta rodada:
 - Bloquear dose, protocolo, prescricao autonoma e detalhe avancado para perfis nao autorizados.
 - Priorizar atendimento presencial imediato para intoxicacao e sinais graves.
 - Manter o projeto sem OpenAI, PubMed, embeddings, vector DB, banco, storage, filas, WhatsApp real, Mercado Pago ou dados clinicos reais.
+
+## 2026-05-19 - Fase 6
+
+Rodada criada a partir do pedido: executar todas as fases que nao dependem do usuario.
+
+Threads abertas:
+
+- F6-A Architect/Planner: lifecycle, specs, acceptance, relatorio e ADR da Fase 6.
+- F6-B Billing Contracts Builder: contratos provider-free de planos, assinatura, trial, webhook, idempotencia e auditoria.
+- F6-C Frontend Billing Readiness Builder: tela local de billing/trial, bloqueio e readiness Mercado Pago.
+- F6-D Tester: cenarios e checker no-dependency para billing/trial/Mercado Pago.
+- F6-E Security/Compliance Reviewer: logs financeiros, idempotencia, replay/signature futura, billing access e fronteira clinica.
+
+Escopo desta rodada:
+
+- Preparar billing/trial sem Mercado Pago real, checkout real, webhooks reais, credenciais ou cobranca.
+- Modelar trial de 7 dias ou 30 mensagens/interacoes relevantes, vencendo o primeiro limite.
+- Bloquear novas interacoes clinicas quando trial/assinatura nao permitem, preservando historico e acesso ao billing.
+- Modelar assinatura active/past_due/blocked/canceled e reativacao futura por pagamento aprovado.
+- Modelar webhook envelope, idempotencia, evento duplicado e evento fora de ordem antes do provider real.
+- Atualizar a tela de billing para exibir o estado provider-free sem cobrar ou redirecionar.
+- Manter logs e auditoria sem dados de pagamento, payload bruto, tokens, segredo de webhook, dados clinicos brutos ou documentos sensiveis.
