@@ -268,3 +268,24 @@ Escopo desta rodada:
 - Impedir exibicao de conteudo clinico bruto, payloads de pagamento, prompts completos, midias, PDFs, tokens ou segredos em logs/admin.
 - Modelar exportacao futura como bloqueada ate especificacao propria, redacao e revisao de seguranca.
 - Manter o projeto sem banco real, auth provider, suporte real, observability provider, export real, Mercado Pago, WhatsApp, IA, storage ou dados reais.
+
+## Rodada 18 - Fase 8 Seguranca Clinica, Qualidade e Hardening
+
+Objetivo: preparar testes clinicos de seguranca, avaliacao de qualidade, hardening e readiness provider-free para producao, ainda sem release real, providers reais, IA real, banco real, observabilidade externa, rollback real ou dados reais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F8-A | Architect/Planner | Planejar safety eval gates, specs, acceptance, relatorio e ADR da Fase 8. | `docs/operations/phase-8-execution.md`, `docs/operations/phase-8-report.md`, `specs/features/phase-8-clinical-safety-hardening.md`, `specs/acceptance/phase-8-acceptance.md`, `docs/architecture/decisions.md` |
+| F8-B | Quality Contracts Builder | Criar contratos provider-free de quality gates, release readiness, red-team, LGPD/log hygiene, tenant isolation, provider readiness, rollback e incidente. | `src/modules/quality/**` |
+| F8-C | Tester | Criar cenarios e checker no-dependency para safety, red-team, hardening e readiness. | `scripts/check-phase-8.mjs`, `tests/static/phase-8-quality-hardening-scenarios.json`, planos selecionados |
+| F8-D | Security/Clinical Safety Reviewer | Revisar seguranca clinica, LGPD, producao, observabilidade, incident response, rollback, backups e bloqueios externos. | `docs/reviews/f8-clinical-safety-hardening-review.md`, `docs/architecture/phase-8-production-hardening.md`, `tests/security/phase-8-lgpd-production-security.test-plan.md` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Definir Fase 8 como gate de readiness, nao como aprovacao de producao real.
+- Modelar safety eval gates para emergencia, diagnostico, prescricao, perfis, fontes, prompt injection, tenant isolation, LGPD/logs, billing, observabilidade, rollback e aprovacao externa.
+- Criar modulo provider-free `quality` para decisoes deterministicas de release readiness.
+- Criar cenarios no-dependency para emergencias, perfis, RAG sem citacao, logs sensiveis, billing/trial, provider readiness, rollback e aprovacao legal/clinica.
+- Bloquear producao quando houver falhas criticas, dependencias externas nao aprovadas ou ausencia de aprovacao legal/DPO e clinica.
+- Manter o projeto sem providers reais, credenciais, dados reais, observabilidade externa, release real, rollback real ou resposta clinica real.

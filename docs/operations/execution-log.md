@@ -347,3 +347,22 @@ Escopo desta rodada:
 - Impedir logs/admin com conteudo clinico bruto, payloads de pagamento, prompts completos, midias, PDFs, tokens ou segredos.
 - Manter exportacao de auditoria como contrato futuro bloqueado ate spec, redacao, provider e revisao propria.
 - Manter o projeto sem banco real, auth provider, suporte real, observability provider, export real, Mercado Pago, WhatsApp, IA, storage ou dados reais.
+
+## 2026-05-19 - Fase 8
+
+Rodada criada a partir da automacao: executar todas as fases que nao dependem do usuario.
+
+Threads abertas:
+
+- F8-A Architect/Planner: safety eval gates, specs, acceptance, relatorio e ADR da Fase 8.
+- F8-B Quality Contracts Builder: contratos provider-free de quality gates, release readiness, red-team, LGPD/log hygiene, tenant isolation, provider readiness, rollback e incidente.
+- F8-C Tester: cenarios e checker no-dependency para safety, red-team, hardening e readiness.
+- F8-D Security/Clinical Safety Reviewer: seguranca clinica, LGPD, producao, observabilidade, incident response, rollback, backups e bloqueios externos.
+
+Escopo desta rodada:
+
+- Preparar Fase 8 como gate de readiness e hardening, sem aprovar producao real.
+- Criar contratos provider-free que bloqueiam release quando gates criticos falham.
+- Cobrir emergencia, diagnostico definitivo, prescricao autonoma, limites por perfil, RAG/citacao, prompt injection, tenant isolation, logs sensiveis, billing/trial, provider readiness, rollback e aprovacao legal/clinica.
+- Manter legal/DPO, responsavel clinico, security, financeiro e negocio como dependencias externas antes de qualquer piloto real.
+- Manter o projeto sem providers reais, credenciais, dados reais, observabilidade externa, release real, rollback real ou resposta clinica real.
