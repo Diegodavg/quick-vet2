@@ -325,3 +325,25 @@ Escopo desta rodada:
 - Modelar webhook envelope, idempotencia, evento duplicado e evento fora de ordem antes do provider real.
 - Atualizar a tela de billing para exibir o estado provider-free sem cobrar ou redirecionar.
 - Manter logs e auditoria sem dados de pagamento, payload bruto, tokens, segredo de webhook, dados clinicos brutos ou documentos sensiveis.
+
+## 2026-05-19 - Fase 7
+
+Rodada criada a partir da automacao: executar todas as fases que nao dependem do usuario.
+
+Threads abertas:
+
+- F7-A Architect/Planner: lifecycle, specs, acceptance, relatorio e ADR da Fase 7.
+- F7-B Admin/Audit Contracts Builder: contratos provider-free de permissoes admin, suporte interno, eventos de auditoria, redaction e tenant scope.
+- F7-C Frontend Admin Readiness Builder: tela local de admin com dashboard, auditoria, logs, billing, WhatsApp, arquivos e safety em fixtures fake.
+- F7-D Tester: cenarios e checker no-dependency para admin/auditoria.
+- F7-E Security/LGPD Reviewer: tenant isolation, RBAC, suporte interno, exportacao futura, logs minimizados e fronteira clinica.
+
+Escopo desta rodada:
+
+- Preparar admin como painel operacional, sem autoridade clinica automatica.
+- Separar roles administrativas de perfis clinicos validados.
+- Modelar audit logs append-only, tenant-scoped e com metadados minimizados.
+- Exigir justificativa, escopo temporal e auditoria para suporte interno futuro.
+- Impedir logs/admin com conteudo clinico bruto, payloads de pagamento, prompts completos, midias, PDFs, tokens ou segredos.
+- Manter exportacao de auditoria como contrato futuro bloqueado ate spec, redacao, provider e revisao propria.
+- Manter o projeto sem banco real, auth provider, suporte real, observability provider, export real, Mercado Pago, WhatsApp, IA, storage ou dados reais.

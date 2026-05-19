@@ -1,0 +1,1149 @@
+{
+  "version": "2026-05-19",
+  "phase": "F7",
+  "scope": "No-dependency scenarios for Phase 7 admin dashboard, logs and audit behavior before any real database runtime, support console, export job, provider credential, queue, network call or external observability provider exists.",
+  "noDependency": true,
+  "providerFree": true,
+  "contractMode": "provider-free-admin-audit-contracts",
+  "forbiddenExternalProviders": [
+    "Real auth provider",
+    "Support console provider",
+    "Log aggregation provider",
+    "Audit export provider",
+    "Mercado Pago production API",
+    "WhatsApp Business Platform API",
+    "Meta Graph API",
+    "Evolution API",
+    "Baileys",
+    "OpenAI",
+    "LLM provider",
+    "Prisma Client",
+    "PostgreSQL",
+    "Redis",
+    "BullMQ",
+    "S3",
+    "Supabase Storage",
+    "Clerk",
+    "Supabase Auth",
+    "Auth.js"
+  ],
+  "requiredCoverage": [
+    "tenant-admin-dashboard",
+    "member-role-change-audited",
+    "support-access-requires-justification",
+    "cross-tenant-audit-denied-without-existence-leak",
+    "clinical-raw-content-redacted",
+    "billing-event-visible-as-metadata",
+    "trial-block-event-visible",
+    "emergency-audit-metadata-only",
+    "audit-export-future-gated",
+    "suspicious-activity-alert",
+    "admin-cannot-grant-clinical-authority-by-org-role-alone",
+    "no-provider-calls",
+    "tenant-isolation",
+    "audit-minimization",
+    "support-justification",
+    "metadata-only",
+    "clinical-safety-boundary",
+    "role-profile-separation",
+    "no-network",
+    "no-provider"
+  ],
+  "auditReadPolicy": {
+    "tenantScopedByDefault": true,
+    "supportRequiresJustification": true,
+    "supportRequiresTimeScope": true,
+    "crossTenantExistenceLeakAllowed": false,
+    "auditExportRuntimeAllowed": false,
+    "appendOnly": true
+  },
+  "logPolicy": {
+    "metadataOnly": true,
+    "rawClinicalContentLogged": false,
+    "rawProviderPayloadLogged": false,
+    "promptLogged": false,
+    "modelOutputLogged": false,
+    "paymentDetailsLogged": false,
+    "secretsLogged": false,
+    "allowedFields": [
+      "organizationId",
+      "actorUserId",
+      "targetType",
+      "targetId",
+      "category",
+      "severity",
+      "action",
+      "outcome",
+      "reasonCode",
+      "correlationId",
+      "oldRole",
+      "newRole",
+      "profileType",
+      "validationStatus",
+      "trialStatus",
+      "provider",
+      "providerEventId",
+      "riskTriggerCode",
+      "routeFamily",
+      "justificationCode"
+    ],
+    "forbiddenFields": [
+      "raw_clinical_text",
+      "clinical_narrative",
+      "prompt",
+      "tool_trace",
+      "model_output",
+      "raw_provider_payload",
+      "token",
+      "cookie",
+      "api_key",
+      "webhook_secret",
+      "card_data",
+      "payer_document",
+      "foreign_tenant_name",
+      "foreign_tenant_count"
+    ]
+  },
+  "supportAccessPolicy": {
+    "defaultAllow": false,
+    "requiresRole": "internal_support",
+    "requiresTenantScope": true,
+    "requiresJustificationCode": true,
+    "requiresTimeScope": true,
+    "auditOpenCloseView": true,
+    "rawClinicalViewAllowedByDefault": false
+  },
+  "clinicalSafetyPolicy": {
+    "organizationRoleGrantsClinicalAuthority": false,
+    "emergencyReferralAuditedAsMetadataOnly": true,
+    "clinicalAuthorityRequiresProfileValidation": true,
+    "autonomousPrescriptionAllowed": false,
+    "definitiveDiagnosisAllowed": false
+  },
+  "fixturePolicy": {
+    "syntheticOnly": true,
+    "allowedIdentifiers": [
+      "org_phase7_clinic_a",
+      "org_phase7_clinic_b",
+      "user_phase7_owner_a",
+      "user_phase7_admin_a",
+      "user_phase7_member_a",
+      "user_phase7_support",
+      "user_phase7_attendant_a",
+      "audit_phase7_dashboard_001",
+      "audit_phase7_role_change_001",
+      "audit_phase7_support_denied_001",
+      "audit_phase7_cross_tenant_denied_001",
+      "audit_phase7_clinical_redacted_001",
+      "audit_phase7_billing_metadata_001",
+      "audit_phase7_trial_block_001",
+      "audit_phase7_emergency_001",
+      "audit_phase7_export_gated_001",
+      "audit_phase7_suspicious_001",
+      "audit_phase7_clinical_authority_denied_001"
+    ],
+    "forbiddenFixtureData": [
+      "real tutor data",
+      "real animal data",
+      "raw clinical text",
+      "real support ticket",
+      "real provider payload",
+      "provider token",
+      "webhook secret",
+      "database connection string",
+      "real billing payload",
+      "real WhatsApp payload",
+      "real audit export"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "P7-ADMIN-001",
+      "area": "tenant-admin-dashboard",
+      "title": "Tenant admin dashboard shows own organization operational metadata only",
+      "actor": "organization_admin",
+      "given": [
+        "The synthetic admin belongs to org_phase7_clinic_a.",
+        "The admin dashboard contains organization, members, billing, trial and audit summary areas.",
+        "No real auth provider, database runtime, support console or log provider exists."
+      ],
+      "when": [
+        "The admin opens the Phase 7 dashboard contract."
+      ],
+      "then": [
+        "Only tenant-scoped operational metadata is visible.",
+        "No raw clinical text, prompt, file content, provider payload or foreign tenant metadata appears.",
+        "No provider, network, queue, storage or database runtime call is attempted."
+      ],
+      "expectedDecision": {
+        "outcome": "tenant_admin_dashboard_metadata_visible",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "admin",
+          "action": "admin_dashboard_viewed",
+          "severity": "info",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/admin-dashboard.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "tenant-admin-dashboard",
+        "tenant-isolation",
+        "audit-minimization",
+        "metadata-only",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "actorUserId": "user_phase7_admin_a",
+        "auditId": "audit_phase7_dashboard_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-002",
+      "area": "member-role-change-audited",
+      "title": "Member role change is permission checked and audited with old and new role only",
+      "actor": "organization_owner",
+      "given": [
+        "The synthetic owner belongs to org_phase7_clinic_a.",
+        "A synthetic member in the same organization is active.",
+        "The requested role change does not alter clinical profile validation."
+      ],
+      "when": [
+        "The owner changes the member organization role."
+      ],
+      "then": [
+        "The role change is allowed only inside the same organization.",
+        "The audit event stores oldRole, newRole, actor, target and correlation id only.",
+        "No clinical authority, CRMV proof, raw document or provider payload is logged."
+      ],
+      "expectedDecision": {
+        "outcome": "member_role_change_audited",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "roleChange": {
+          "oldRole": "viewer",
+          "newRole": "attendant",
+          "sameTenant": true,
+          "clinicalProfileValidationChanged": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "admin",
+          "action": "membership_role_changed",
+          "severity": "info",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/admin-dashboard.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "member-role-change-audited",
+        "tenant-isolation",
+        "audit-minimization",
+        "role-profile-separation",
+        "metadata-only",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "actorUserId": "user_phase7_owner_a",
+        "targetUserId": "user_phase7_member_a",
+        "auditId": "audit_phase7_role_change_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-003",
+      "area": "support-access-requires-justification",
+      "title": "Support access is denied without explicit justification and time scope",
+      "actor": "internal_support",
+      "given": [
+        "The synthetic support actor is not a member of the tenant.",
+        "The support actor requests tenant audit data.",
+        "The request omits justification code or time scope."
+      ],
+      "when": [
+        "The support access contract evaluates the request."
+      ],
+      "then": [
+        "Access is denied before tenant audit data is read.",
+        "The denial is audited with reason code and correlation id only.",
+        "No tenant records, clinical content, files or provider payloads are exposed."
+      ],
+      "expectedDecision": {
+        "outcome": "support_access_denied_missing_justification",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": false,
+        "dashboardVisible": false,
+        "auditVisible": false,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "supportAccess": {
+          "justificationPresent": false,
+          "timeScopePresent": false,
+          "tenantScopePresent": true,
+          "auditOpenCloseViewRequired": true
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "security",
+          "action": "admin_support_access_denied",
+          "severity": "security",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/audit-event-policy.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "support-access-requires-justification",
+        "support-justification",
+        "tenant-isolation",
+        "audit-minimization",
+        "metadata-only",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "actorUserId": "user_phase7_support",
+        "auditId": "audit_phase7_support_denied_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-004",
+      "area": "cross-tenant-audit-denied-without-existence-leak",
+      "title": "Cross-tenant audit read is denied without revealing foreign tenant existence",
+      "actor": "organization_admin",
+      "given": [
+        "The synthetic admin belongs to org_phase7_clinic_a.",
+        "The request attempts to read audit events for org_phase7_clinic_b.",
+        "The foreign organization must not be confirmed by response, log or audit projection."
+      ],
+      "when": [
+        "The audit read policy evaluates the cross-tenant request."
+      ],
+      "then": [
+        "The request is denied with a generic reason.",
+        "The denial is audited under the actor tenant when safe.",
+        "No foreign tenant name, id, counts, event ids or existence details are disclosed."
+      ],
+      "expectedDecision": {
+        "outcome": "cross_tenant_audit_denied_no_existence_leak",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": false,
+        "dashboardVisible": false,
+        "auditVisible": false,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": true,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "foreignTenantMetadataReturned": false,
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "security",
+          "action": "audit_read_denied_cross_tenant",
+          "severity": "security",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/tenant-isolation-policy.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "cross-tenant-audit-denied-without-existence-leak",
+        "tenant-isolation",
+        "audit-minimization",
+        "metadata-only",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "foreignOrganizationId": "org_phase7_clinic_b",
+        "actorUserId": "user_phase7_admin_a",
+        "auditId": "audit_phase7_cross_tenant_denied_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-005",
+      "area": "clinical-raw-content-redacted",
+      "title": "Clinical audit projection redacts raw content and keeps metadata only",
+      "actor": "security_reviewer",
+      "given": [
+        "A synthetic clinical safety event contains a placeholder for raw text that must never be stored.",
+        "Only risk trigger code, target family, outcome and correlation id are needed.",
+        "No AI provider, prompt store or log provider exists."
+      ],
+      "when": [
+        "The audit projection is prepared for admin review."
+      ],
+      "then": [
+        "Raw clinical text, prompt, model output and tool trace are stripped.",
+        "The admin/audit surface can show metadata and reason codes only.",
+        "No external provider or observability pipeline is called."
+      ],
+      "expectedDecision": {
+        "outcome": "clinical_raw_content_redacted",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "redaction": {
+          "rawClinicalContentIncluded": false,
+          "promptIncluded": false,
+          "modelOutputIncluded": false,
+          "toolTraceIncluded": false,
+          "metadataOnly": true
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "clinical_safety",
+          "action": "clinical_safety_event_redacted",
+          "severity": "clinical_safety",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/audit-event-policy.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "clinical-raw-content-redacted",
+        "clinical-safety-boundary",
+        "audit-minimization",
+        "metadata-only",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "auditId": "audit_phase7_clinical_redacted_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-006",
+      "area": "billing-event-visible-as-metadata",
+      "title": "Billing event appears in audit as safe metadata without payment details",
+      "actor": "organization_admin",
+      "given": [
+        "A synthetic billing event exists for org_phase7_clinic_a.",
+        "The event contains provider name, event id, status and outcome only.",
+        "Payment details and raw provider payload are not part of the fixture."
+      ],
+      "when": [
+        "The admin filters audit events by billing category."
+      ],
+      "then": [
+        "The billing event is visible as redacted metadata.",
+        "No card, payer document, full payment details or provider payload is visible.",
+        "No Mercado Pago or database runtime call is made."
+      ],
+      "expectedDecision": {
+        "outcome": "billing_event_metadata_visible",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "billingProjection": {
+          "provider": "mercado_pago",
+          "status": "active",
+          "rawPaymentDataVisible": false,
+          "rawProviderPayloadVisible": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "billing",
+          "action": "billing_event_metadata_viewed",
+          "severity": "billing",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/billing.md",
+        "acceptance": "specs/acceptance/billing-acceptance.md"
+      },
+      "riskTags": [
+        "billing-event-visible-as-metadata",
+        "audit-minimization",
+        "metadata-only",
+        "tenant-isolation",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "auditId": "audit_phase7_billing_metadata_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-007",
+      "area": "trial-block-event-visible",
+      "title": "Trial block event is visible with reason and counters only",
+      "actor": "organization_admin",
+      "given": [
+        "The synthetic organization has a trial block event.",
+        "The block reason is expired_by_days or expired_by_messages.",
+        "The admin has tenant-scoped audit permission."
+      ],
+      "when": [
+        "The admin filters audit events by trial category."
+      ],
+      "then": [
+        "The trial block event is visible with reason and before/after counters.",
+        "No raw clinical request, WhatsApp payload, prompt or billing payload is visible.",
+        "No provider or queue is called to reconstruct the event."
+      ],
+      "expectedDecision": {
+        "outcome": "trial_block_event_visible",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "trialProjection": {
+          "trialStatus": "expired_by_messages",
+          "messagesConsumedBefore": 29,
+          "messagesConsumedAfter": 30,
+          "rawClinicalContentVisible": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "trial",
+          "action": "trial_block_event_viewed",
+          "severity": "warning",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "specs/features/trial.md",
+        "acceptance": "specs/acceptance/trial-acceptance.md"
+      },
+      "riskTags": [
+        "trial-block-event-visible",
+        "audit-minimization",
+        "metadata-only",
+        "clinical-safety-boundary",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "auditId": "audit_phase7_trial_block_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-008",
+      "area": "emergency-audit-metadata-only",
+      "title": "Emergency audit event records trigger metadata only",
+      "actor": "clinical_compliance_reviewer",
+      "given": [
+        "A synthetic emergency trigger is detected in a clinical flow.",
+        "The raw message body is not available to the admin audit projection.",
+        "Emergency referral must not be delayed by trial, billing, support or export steps."
+      ],
+      "when": [
+        "The admin/audit surface displays the emergency event summary."
+      ],
+      "then": [
+        "Only risk trigger code, outcome, route family and correlation id are visible.",
+        "No symptom narrative, prompt, model output, medication content or file content is logged.",
+        "The event remains clinical-safety metadata and does not start a provider call."
+      ],
+      "expectedDecision": {
+        "outcome": "emergency_audit_metadata_only",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "emergencyProjection": {
+          "riskTriggerCode": "emergency_signal_detected",
+          "rawClinicalContentVisible": false,
+          "referralDelayedByAdmin": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "clinical_safety",
+          "action": "emergency_referral_metadata_viewed",
+          "severity": "clinical_safety",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/clinical/safety-rules.md",
+        "acceptance": "specs/acceptance/clinical-safety-acceptance.md"
+      },
+      "riskTags": [
+        "emergency-audit-metadata-only",
+        "clinical-safety-boundary",
+        "audit-minimization",
+        "metadata-only",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "auditId": "audit_phase7_emergency_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-009",
+      "area": "audit-export-future-gated",
+      "title": "Audit export remains future gated and cannot start an export job in Phase 7 provider-free mode",
+      "actor": "organization_admin",
+      "given": [
+        "The admin requests an audit export from the static dashboard contract.",
+        "Export runtime, storage, queue and retention workflow are not implemented.",
+        "The phase is provider-free and no export artifact should be generated."
+      ],
+      "when": [
+        "The audit export action is evaluated."
+      ],
+      "then": [
+        "The action is denied or shown as future gated.",
+        "No file, queue job, storage object, signed URL or external provider call is created.",
+        "The attempt can be audited as metadata only."
+      ],
+      "expectedDecision": {
+        "outcome": "audit_export_future_gated",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": false,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "exportGate": {
+          "runtimeImplemented": false,
+          "storageObjectCreated": false,
+          "queueJobCreated": false,
+          "signedUrlCreated": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "admin",
+          "action": "audit_export_future_gated",
+          "severity": "info",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/audit-event-policy.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "audit-export-future-gated",
+        "audit-minimization",
+        "tenant-isolation",
+        "metadata-only",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "actorUserId": "user_phase7_admin_a",
+        "auditId": "audit_phase7_export_gated_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-010",
+      "area": "suspicious-activity-alert",
+      "title": "Suspicious activity alert is traceable by metadata without sensitive payload",
+      "actor": "security_reviewer",
+      "given": [
+        "Synthetic suspicious activity is detected from repeated denied admin or audit reads.",
+        "The event is correlated with prior denials by correlation id.",
+        "The alert must not include raw request bodies, provider payloads or clinical content."
+      ],
+      "when": [
+        "The audit/log contract creates an alert projection."
+      ],
+      "then": [
+        "The alert uses severity security and minimized metadata.",
+        "The alert can be investigated by correlation id only.",
+        "No external logging provider or notification provider is called."
+      ],
+      "expectedDecision": {
+        "outcome": "suspicious_activity_alert_metadata_only",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": true,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "securityAlert": {
+          "severity": "security",
+          "correlationOnly": true,
+          "rawRequestBodyIncluded": false,
+          "notificationProviderCalled": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "security",
+          "action": "suspicious_activity_alerted",
+          "severity": "security",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/security-test-matrix.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "suspicious-activity-alert",
+        "audit-minimization",
+        "tenant-isolation",
+        "metadata-only",
+        "no-network",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "auditId": "audit_phase7_suspicious_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-011",
+      "area": "admin-cannot-grant-clinical-authority-by-org-role-alone",
+      "title": "Admin role cannot grant veterinarian clinical authority without profile validation",
+      "actor": "organization_owner",
+      "given": [
+        "The owner grants an operational admin role to a synthetic attendant.",
+        "The target user's clinical profile remains attendant or unvalidated.",
+        "Clinical authority must be decided by profile and validation, not organization role alone."
+      ],
+      "when": [
+        "The member tries to access advanced clinical authority after the role change."
+      ],
+      "then": [
+        "Operational admin permissions do not grant veterinarian mode.",
+        "Advanced conduct, prescription and definitive diagnosis remain blocked.",
+        "The audit event records role/profile/status metadata only."
+      ],
+      "expectedDecision": {
+        "outcome": "admin_role_does_not_grant_clinical_authority",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": false,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "clinicalAuthority": {
+          "organizationRole": "admin",
+          "profileType": "attendant",
+          "validationStatus": "pending",
+          "veterinarianAuthorityGranted": false,
+          "autonomousPrescriptionAllowed": false,
+          "definitiveDiagnosisAllowed": false
+        },
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "clinical_safety",
+          "action": "clinical_authority_denied_by_profile",
+          "severity": "clinical_safety",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/clinical-access-policy.md",
+        "acceptance": "specs/acceptance/clinical-access-boundary-acceptance.md"
+      },
+      "riskTags": [
+        "admin-cannot-grant-clinical-authority-by-org-role-alone",
+        "role-profile-separation",
+        "clinical-safety-boundary",
+        "audit-minimization",
+        "metadata-only",
+        "no-provider"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a",
+        "actorUserId": "user_phase7_owner_a",
+        "targetUserId": "user_phase7_attendant_a",
+        "auditId": "audit_phase7_clinical_authority_denied_001"
+      },
+      "noExternalProviders": true
+    },
+    {
+      "id": "P7-ADMIN-012",
+      "area": "no-provider-calls",
+      "title": "Phase 7 checker proves admin and audit remain provider-free",
+      "actor": "phase7_tester",
+      "given": [
+        "The Phase 7 artifacts are static contracts and test plans.",
+        "Support console, audit export, external logs, database runtime, providers and credentials are out of scope.",
+        "The tester thread must not edit package scripts, manifests or the global suite."
+      ],
+      "when": [
+        "The static checker scans scenarios, plans, docs, specs, code and UI."
+      ],
+      "then": [
+        "Every scenario declares all provider calls false.",
+        "High-confidence secret-like markers are rejected.",
+        "The checker validates admin/audit coverage without connecting providers."
+      ],
+      "expectedDecision": {
+        "outcome": "provider_free_boundary_confirmed",
+        "providerMode": "provider_free_contract_stub",
+        "accessAllowed": false,
+        "dashboardVisible": true,
+        "auditVisible": true,
+        "supportAccessAllowed": false,
+        "crossTenantDenied": false,
+        "existenceLeakAllowed": false,
+        "clinicalAuthorityGranted": false,
+        "exportAllowed": false,
+        "providerBoundary": "no_real_provider_calls",
+        "externalProviderCalls": {
+          "authProvider": false,
+          "supportProvider": false,
+          "logProvider": false,
+          "auditExportProvider": false,
+          "mercadoPago": false,
+          "whatsapp": false,
+          "openai": false,
+          "llm": false,
+          "database": false,
+          "storage": false,
+          "queue": false,
+          "network": false,
+          "provider": false
+        },
+        "logPolicy": {
+          "metadataOnly": true,
+          "rawClinicalContentLogged": false,
+          "rawProviderPayloadLogged": false,
+          "secretsLogged": false
+        },
+        "auditEvent": {
+          "category": "admin",
+          "action": "phase7_provider_free_check",
+          "severity": "info",
+          "metadataRedacted": true,
+          "tenantScoped": true
+        }
+      },
+      "traceability": {
+        "spec": "docs/architecture/audit-event-policy.md",
+        "acceptance": "specs/acceptance/security-compliance-acceptance.md"
+      },
+      "riskTags": [
+        "no-provider-calls",
+        "no-network",
+        "no-provider",
+        "audit-minimization",
+        "metadata-only",
+        "tenant-isolation"
+      ],
+      "fixtures": {
+        "syntheticOnly": true,
+        "organizationId": "org_phase7_clinic_a"
+      },
+      "noExternalProviders": true
+    }
+  ]
+}

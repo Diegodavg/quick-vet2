@@ -24,6 +24,7 @@
     "check:phase-4": "node scripts/check-phase-4.mjs",
     "check:phase-5": "node scripts/check-phase-5.mjs",
     "check:phase-6": "node scripts/check-phase-6.mjs",
+    "check:phase-7": "node scripts/check-phase-7.mjs",
     "check:traceability": "node scripts/check-traceability.mjs",
     "check:tooling": "node scripts/check-tooling-readiness.mjs",
     "check:tooling:strict": "node scripts/check-tooling-readiness.mjs --strict",

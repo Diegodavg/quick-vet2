@@ -245,3 +245,26 @@ Escopo desta rodada:
 - Modelar idempotencia, duplicidade e eventos fora de ordem antes de qualquer provider real.
 - Impedir logs com dados de pagamento, payload bruto, tokens, segredo de webhook, dados clinicos brutos ou documentos sensiveis.
 - Manter emergencia e seguranca clinica separadas de cobranca: sinais graves continuam orientados para atendimento presencial imediato.
+
+## Rodada 17 - Fase 7 Admin, Logs e Auditoria
+
+Objetivo: preparar dashboard administrativo, logs, auditoria, gestao da clinica e suporte interno em modo provider-free, ainda sem banco real, auth provider, dados reais, observability provider, exportacao real ou console de suporte real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| F7-A | Architect/Planner | Planejar lifecycle, specs, acceptance, relatorio e ADR da Fase 7. | `docs/operations/phase-7-execution.md`, `docs/operations/phase-7-report.md`, `specs/features/phase-7-admin-audit-dashboard.md`, `specs/acceptance/phase-7-acceptance.md`, `docs/architecture/decisions.md` |
+| F7-B | Admin/Audit Contracts Builder | Criar contratos provider-free de permissoes admin, suporte interno, eventos de auditoria, redaction e tenant scope. | `src/modules/admin/**`, `src/modules/audit/**` |
+| F7-C | Frontend Admin Readiness Builder | Atualizar tela local de admin com dashboard, auditoria, logs, billing, WhatsApp, arquivos e safety em fixtures fake. | `src/app/admin/page.tsx` |
+| F7-D | Tester | Criar cenarios e checker no-dependency para admin/auditoria. | `scripts/check-phase-7.mjs`, `tests/static/phase-7-admin-audit-scenarios.json`, planos selecionados |
+| F7-E | Security/LGPD Reviewer | Revisar tenant isolation, RBAC, suporte interno, exportacao futura, logs minimizados e fronteira clinica. | `docs/reviews/f7-admin-audit-security-review.md`, `docs/architecture/phase-7-admin-audit-security.md`, `tests/security/phase-7-admin-audit-security.test-plan.md` |
+| Coordinator | Main thread | Integrar suite, manifest, registros operacionais, checks e commit. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json`, `docs/operations/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Preparar admin como painel operacional, nao como atalho clinico ou cross-tenant.
+- Separar roles administrativas de perfis clinicos validados.
+- Modelar audit logs append-only, tenant-scoped e com metadados minimizados.
+- Exigir justificativa, escopo temporal e auditoria para suporte interno futuro.
+- Impedir exibicao de conteudo clinico bruto, payloads de pagamento, prompts completos, midias, PDFs, tokens ou segredos em logs/admin.
+- Modelar exportacao futura como bloqueada ate especificacao propria, redacao e revisao de seguranca.
+- Manter o projeto sem banco real, auth provider, suporte real, observability provider, export real, Mercado Pago, WhatsApp, IA, storage ou dados reais.

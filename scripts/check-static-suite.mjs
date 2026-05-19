@@ -17,6 +17,7 @@ const checks = [
   ["phase-4", "scripts/check-phase-4.mjs"],
   ["phase-5", "scripts/check-phase-5.mjs"],
   ["phase-6", "scripts/check-phase-6.mjs"],
+  ["phase-7", "scripts/check-phase-7.mjs"],
   ["traceability", "scripts/check-traceability.mjs"],
   ["tooling-readiness", "scripts/check-tooling-readiness.mjs"],
   ["first-commit-readiness", "scripts/check-first-commit-readiness.mjs"],

@@ -1,6 +1,6 @@
 {
   "version": "2026-05-19",
-  "phase": "F6",
+  "phase": "F7",
   "checks": [
     {
       "id": "STATIC-FOUNDATION",
@@ -152,6 +152,28 @@
       ]
     },
     {
+      "id": "STATIC-PHASE-7",
+      "script": "scripts/check-phase-7.mjs",
+      "scenarioFile": "tests/static/phase-7-admin-audit-scenarios.json",
+      "purpose": "Validate Phase 7 no-dependency scenarios and contracts for admin dashboard, audit logs, tenant isolation, RBAC, support justification, metadata redaction, clinical/payment log safety, provider-free boundaries and future audit export gates.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "admin-dashboard",
+        "audit",
+        "rbac",
+        "tenant-isolation",
+        "support-access",
+        "metadata-redaction",
+        "clinical-safety",
+        "audit-export"
+      ],
+      "mustNot": [
+        "call real database, Prisma Client, auth provider, storage, WhatsApp, AI, LLM, embeddings, vector DB, Mercado Pago, support provider, log provider or audit export provider",
+        "use real tutor data, animal data, clinical payloads, documents, media, payment data, provider payloads, prompts, tokens, secrets or support credentials",
+        "treat static scenario coverage as runtime unit, integration, e2e, security, clinical safety, RBAC, audit immutability, retention or production observability execution"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",
@@ -235,7 +257,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [
@@ -251,6 +273,7 @@
     "Phase 4 scenario checks validate AI Coordinator and basic-agent contracts and plans, but they do not prove LLM quality, clinical correctness, real RAG citations, medication safety, queue behavior, tenant persistence or production response generation.",
     "Phase 5 scenario checks validate clinical RAG and FarmacoVet contracts and plans, but they do not prove live retrieval quality, citation truth, real medication database accuracy, vector DB tenant filtering, provider behavior or production clinical safety.",
     "Phase 6 scenario checks validate billing/trial/Mercado Pago contracts and plans, but they do not prove live payment processing, webhook signature validation, real provider reconciliation, database persistence, queue behavior or production financial correctness.",
+    "Phase 7 scenario checks validate admin/audit contracts and plans, but they do not prove real RBAC, database persistence, audit immutability, audit export, retention jobs, support console behavior or production security.",
     "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
     "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
     "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",
