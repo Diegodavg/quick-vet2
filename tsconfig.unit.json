@@ -22,6 +22,10 @@
     "src/modules/billing/**/*.ts",
     "src/modules/clinical-access/**/*.ts",
     "src/modules/audit/**/*.ts",
+    "src/modules/ai-coordinator/**/*.ts",
+    "src/modules/agents/triage/**/*.ts",
+    "src/modules/agents/compliance/**/*.ts",
+    "src/modules/whatsapp/**/*.ts",
     "src/modules/quality/**/*.ts",
     "tests/unit/**/*.test.ts"
   ],
