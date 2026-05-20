@@ -37,6 +37,9 @@ Current blockers:
   tenant-safe filters, bounded pagination, redacted projection, support
   wrong-scope/time-scope denial and export-like page-walking limits; no endpoint,
   audit store, support tool, storage, provider or real data is connected.
+- Safe Metadata Central Helper now has architecture, ADR, acceptance, security
+  review, shared provider-free helper code, audit integration and unit tests for
+  the first slice; broader profile adoption remains future work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -49,6 +52,10 @@ Current executable evidence:
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
+
+This Safe Metadata Central Helper update adds executable evidence for the shared
+helper and audit metadata integration. Full product validation is recorded in
+the milestone report.
 
 ## Scorecard
 
@@ -66,6 +73,7 @@ Current executable evidence:
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries and safe logs | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
+| Safe metadata central helper readiness | Shared provider-free helper, audit integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | Medium-high for helper/audit first slice; lower for remaining module adoption | Adopt helper in billing, files, WhatsApp, RAG, AI/admin projections and quality before any audit store, observability sink, support tool or export provider |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
 | Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope and operational/clinical authority separation; audit-read tests now cover filter tenant enforcement, pagination cap, projection minimization, support wrong-scope/time-scope denial and export-like page walking | High for current provider-free slices | Add cursor signing/context binding, closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
@@ -301,8 +309,35 @@ Required next:
   missing-authorization failures;
 - provider-free unit tests for export manifest denial variants and redaction
   profiles;
-- central redaction/allow-list helper before any audit store, endpoint,
-  observability provider, support tool or storage/export provider.
+- central redaction/allow-list helper implementation and unit tests before any
+  audit store, endpoint, observability provider, support tool or storage/export
+  provider.
+
+### Gate 3H - Safe Metadata Central Helper
+
+Status: first executable slice complete; broader profile adoption pending.
+
+Covered now:
+
+- shared provider-free helper in `src/modules/core/safe-metadata.ts`;
+- audit-policy integration and regression tests;
+- central architecture for redaction and allow-list profiles;
+- provider-free boundary for helper design;
+- context profiles for logs, audit, admin, audit read, support, export,
+  WhatsApp, files, billing, RAG, AI/agents and quality;
+- forbidden data registry covering clinical text, provider payloads, payment
+  data, prompts, model outputs, tool traces, file URLs/paths/object keys,
+  OCR/transcription, embeddings and credentials;
+- acceptance criteria and ADR for fail-closed behavior.
+
+Required next:
+
+- unit tests for every remaining profile;
+- negative tests for forbidden key/value injection;
+- audit read re-redaction tests;
+- support/export bypass tests;
+- provider-free purity tests proving no DB, storage, queue, network, provider,
+  LLM, embedding or vector call is possible from the helper.
 
 ### Gate 4 - Broader Unit Tests
 

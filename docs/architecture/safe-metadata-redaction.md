@@ -1,0 +1,304 @@
+# Safe Metadata Redaction And Allow-List Helper
+
+Date: 2026-05-20
+Status: provider-free helper first slice implemented; broader profile adoption remains future work.
+
+## Purpose
+
+Quick Vet 2 needs one central helper for redaction and metadata allow-listing
+before any log, audit event, admin projection, support view, export manifest,
+queue payload, observability sink or quality report can store or display
+metadata.
+
+The helper is a provider-free boundary. It receives a metadata draft and a
+trusted context profile, then returns a redacted shape with only approved keys.
+It must not infer tenant, role, billing, clinical authority or provider trust by
+itself.
+
+Primary consumers:
+
+- operational logs;
+- audit writes;
+- audit read projections;
+- admin dashboard projections;
+- WhatsApp ingestion and delivery metadata;
+- files intake, access, download and deletion plans;
+- billing/trial and Mercado Pago future webhook metadata;
+- RAG retrieval/source metadata;
+- AI Coordinator, agents, FarmacoVet and quality gates;
+- support access and future redacted export manifests.
+
+## Non-Goals
+
+This helper is not:
+
+- a clinical safety decision engine;
+- a replacement for tenant isolation, RBAC, billing gates or clinical profile
+  gates;
+- a legal anonymization pipeline;
+- a free-text sanitizer that makes raw clinical text safe for logging;
+- an observability provider;
+- a storage, audit store, queue, WhatsApp, Mercado Pago, LLM, embedding or vector
+  database adapter.
+
+Raw clinical text, prompts, payloads and files remain forbidden in logs/audit by
+default even if another sanitizer exists.
+
+## Provider-Free Boundary
+
+The helper must remain deterministic and side-effect free:
+
+- no network calls;
+- no database queries;
+- no storage reads or signed URL generation;
+- no provider SDKs;
+- no queue writes;
+- no LLM, embedding or vector DB calls;
+- no attempt to verify a provider signature by contacting a provider;
+- no access to real file bytes, audio, image, PDF, prompt, model output or
+  retrieved chunk text.
+
+Inputs must already include trusted server-side context:
+
+- `organization_id` when the event is tenant-scoped;
+- trusted actor id or system actor;
+- module/event family;
+- route family or worker family;
+- action or event name;
+- correlation id;
+- redaction profile name.
+
+Client-provided `organization_id`, role, support scope, filter, provider status,
+payment status or clinical authority is never trusted as authority.
+
+## Default Envelope
+
+Every returned metadata object should use a small stable envelope:
+
+| Field | Requirement |
+| --- | --- |
+| `redaction_profile` | Required profile id used by the helper. |
+| `redaction_version` | Required policy/helper version. |
+| `module` | Normalized module name. |
+| `event_family` | Normalized family such as `audit`, `whatsapp`, `files`, `rag`. |
+| `action` or `event` | Allow-listed action/event name. |
+| `outcome` | Enum such as `allowed`, `denied`, `blocked`, `accepted`, `rejected`, `ignored`. |
+| `reason_code` | Enum only; no free clinical/payment/provider text. |
+| `correlation_id` | Required for traceability. |
+| `request_id` | Allowed when available and generated server-side. |
+| `organization_id` | Required for tenant-scoped events. |
+| `actor_id` or `system_actor` | Allowed as stable id; no actor name/email by default. |
+| `target_type` and `target_id` | Allowed only when tenant-safe and not exposing a foreign tenant. |
+| `safety_flags` | Codes only, never raw case description. |
+
+Unknown profiles fail closed. Unknown metadata keys are stripped and recorded as
+redaction violations; sensitive persistence paths must fail closed when the
+violation means the event can no longer be audited safely.
+
+## Context Profiles
+
+| Profile | Context | Allowed metadata examples | Forbidden in this profile |
+| --- | --- | --- | --- |
+| `audit_event_minimal` | Sensitive audit writes | actor id, organization id, action, target type/id, outcome, reason code, correlation id, count deltas, duplicate flag | raw clinical text, prompt, model output, provider payload, payment details, file name/content/URL |
+| `operational_log_minimal` | App/worker logs | module, level, outcome, duration bucket, retry count, route family, correlation id, safe error code | request body, response body, stack traces with secrets, raw payload, message text, document content |
+| `admin_projection_redacted` | Admin dashboard tiles/tables | ids, statuses, counts, timestamps, plan code, risk code, lifecycle, blocked reason code | clinical narrative, full contact data, payment data, prompts, file URLs, cross-tenant names/counts |
+| `audit_read_projection` | Audit read response | action, outcome, reason code, event family, redacted target, timestamp, correlation id, support scope code | raw metadata, unknown keys, unbounded row sets, provider payload, free-text support notes |
+| `support_access_minimal` | Internal support grant/view | support actor id, target tenant id, scope code, reason code, ticket hash, expiry, approval flag | free-text clinical notes, payment details, provider payload, permanent broad scope |
+| `future_export_manifest` | Future export plan | manifest id, tenant id, filters hash, redaction profile, expiry, row count bucket, requester id | file bytes, storage object key, bucket, signed URL, download URL, raw export rows |
+| `whatsapp_ingestion_safe` | WhatsApp webhook/intake | provider profile, provider message id hash, media kind, mime family, size bucket, signature state, idempotency key hash | phone number, contact name, message body, caption, raw webhook payload, headers, signature value |
+| `files_intake_safe` | Upload/intake | file id, declared kind, normalized mime family, size bucket, lifecycle, quarantine flag, consent/purpose flags | original filename, path, object key, URL, bytes, base64, EXIF/GPS, OCR, transcription, prompt |
+| `files_access_safe` | Access/download/delete | file id, lifecycle, access decision, retention state, deletion plan codes, temporary URL required flag | signed URL, download URL, object key, bucket, byte stream, cache key, content preview |
+| `billing_event_safe` | Billing/trial/webhook | provider name, provider event id hash, subscription status, plan code, duplicate/stale flags, trial count before/after | card/PIX/bank data, payer identity, payment receipt, raw provider payload, checkout URL, webhook secret |
+| `rag_source_safe` | RAG/source policy | source type, source id hash, collection scope, evidence class, citation count, permission outcome, tenant scope result | query text, retrieved chunk text, embedding vector, private document content, prompt injection text |
+| `quality_gate_safe` | Quality/release readiness | gate id, result, blocker codes, severity, provider-free flag, approval state, rollback readiness code | prompt, model output, raw eval transcript, provider credentials, real clinical data |
+| `ai_agent_safe` | Coordinator/agents/FarmacoVet | profile type, capability mode, risk trigger codes, source type summary, prescription/diagnosis block codes | final answer draft, hidden reasoning, tool trace, medication dose/protocol text, raw case description |
+
+Profiles can be split later, but no module should create its own ad hoc
+allow-list when a central profile exists. The current code slice implements the
+shared helper in `src/modules/core/safe-metadata.ts` and migrates audit metadata
+redaction through it; the remaining module profiles are still future adoption
+work.
+
+## Data Forbidden By Default
+
+The following values are forbidden in logs, audit metadata, admin projections,
+support views, export manifests, queue diagnostic metadata and external
+observability unless a future ADR/spec explicitly approves a narrower flow:
+
+- raw clinical messages, symptoms narrative, anamnesis, full assistant answer,
+  full veterinarian note, triage narrative or case description;
+- prompts, system prompts, hidden reasoning, model drafts, tool traces,
+  retrieved chunks, embeddings or vector payloads;
+- audio bytes, image bytes, PDFs, laudos, exam content, OCR, transcription,
+  captions, base64 and file previews;
+- original filenames when they can contain tutor, animal, case or exam details;
+- storage bucket, object key, local path, signed URL, download URL, CDN URL,
+  cache key or byte stream;
+- full names, phone numbers, emails, addresses, document numbers, CRMV/RA,
+  validation documents or identity proof content;
+- payment card, PIX, bank, payer identity, receipt, charge detail, checkout URL
+  or raw Mercado Pago payload;
+- raw WhatsApp, Evolution, Baileys or other provider payloads;
+- webhook signatures, authorization headers, cookies, sessions, tokens, API keys,
+  secrets, passwords, private keys and database URLs;
+- support free text that includes clinical, payment, provider or document
+  details;
+- foreign tenant names, ids, counts or target existence in cross-tenant denials.
+
+Allowed substitutes should be codes, ids, one-way hashes, coarse buckets,
+booleans, enums and counters.
+
+## Module Rules
+
+### Logs And Audit
+
+- All sensitive audit writes use `audit_event_minimal`.
+- Operational logs use `operational_log_minimal` and never replace audit for
+  sensitive actions.
+- Audit metadata is append-only once persisted; correction requires a new audit
+  event with safe before/after counts or codes.
+- Unknown profile, unknown event family or unknown metadata key fails closed for
+  security-sensitive audit paths.
+
+### Admin And Support
+
+- Admin projections use `admin_projection_redacted`.
+- Audit read projections use `audit_read_projection` at read time even when the
+  stored metadata already says `metadata_redacted=true`.
+- Support access uses `support_access_minimal`; justification is reason code plus
+  ticket hash, not free text.
+- Admin, billing, audit reader, support or security roles do not grant clinical
+  authority.
+
+### WhatsApp
+
+- WhatsApp logs and audit entries must use provider id hashes, idempotency key
+  hashes, normalized media families and status codes.
+- Phone number, contact name, message body, caption, raw webhook payload,
+  signature value and provider headers are forbidden.
+- Unknown or invalid provider shape must fail before AI, RAG, billing consumption
+  or file processing.
+
+### Files
+
+- File intake uses `files_intake_safe`; access/download/delete uses
+  `files_access_safe`.
+- Quarantine, retention and deletion states are allowed as codes.
+- URL/path/object key/file content are forbidden in logs, audit, admin and export
+  manifests.
+- Future deletion plans can list derivative classes to remove, but not provider
+  paths or object keys.
+
+### Billing
+
+- Billing metadata uses `billing_event_safe`.
+- Payment status can control access only through billing/trial policy, never
+  through metadata from the client.
+- Raw Mercado Pago payload, payer data, checkout URL, webhook secret and payment
+  method details are forbidden.
+
+### RAG And AI
+
+- RAG source metadata uses `rag_source_safe`.
+- Source type, evidence class, citation count and permission outcome are allowed;
+  query text, retrieved chunk text, embeddings and private document content are
+  forbidden.
+- AI Coordinator, agents and FarmacoVet use `ai_agent_safe`.
+- Safety events store trigger codes, role/profile mode and block codes, not raw
+  clinical text or model drafts.
+
+### Quality
+
+- Quality gates use `quality_gate_safe`.
+- Release readiness can store blocker codes, provider-free state, approval state
+  and rollback readiness.
+- Raw eval transcripts, prompts, model outputs and real clinical data remain
+  forbidden.
+
+## Failure Modes
+
+The helper must fail closed for:
+
+- unknown redaction profile;
+- unknown event family in a sensitive path;
+- missing correlation id;
+- missing `organization_id` for tenant-scoped events;
+- metadata key not allow-listed for the selected profile;
+- forbidden value pattern detected, such as URL, token, object key, raw payload
+  marker, base64 blob or full provider body;
+- attempt to mark raw content as safe by setting `metadata_redacted=true` from
+  client input;
+- cross-tenant denial metadata that identifies the foreign tenant or target.
+
+For operational logs, the system may emit a minimized redaction failure code. For
+sensitive actions that require durable audit, the business action must fail or be
+queued in a documented recovery path if it cannot be audited safely.
+
+## Done Criteria For Full Adoption
+
+The first provider-free helper exists, but full adoption is not complete until
+all items below are true:
+
+- all log/audit/admin/WhatsApp/files/billing/RAG/quality callers use the helper
+  before persistence, response projection, queue diagnostic metadata or external
+  sink;
+- profile registry covers every context listed in this document;
+- unknown profile and unknown key fail closed in sensitive paths;
+- forbidden data tests cover clinical text, provider payload, payment data,
+  prompts, model output, file metadata/URL/path, credentials and cross-tenant
+  leakage;
+- unit tests prove no provider, DB, storage, queue, LLM, embedding or vector call
+  is possible from the helper;
+- audit read revalidates redaction at read time;
+- support/export paths cannot bypass the helper;
+- ADR and acceptance criteria are updated;
+- security review confirms no raw sensitive data is introduced in fixtures,
+  logs, docs examples or tests.
+
+Current done means the shared helper, audit integration, unit tests,
+architecture, ADR, acceptance, scorecard, operational thread and review are
+updated. Runtime provider integrations remain explicitly out of scope.
+
+## Risks
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Each module builds its own redaction logic | Drift and sensitive leakage | One central registry, import rule and tests per profile |
+| Unknown keys are silently persisted | Raw provider/clinical/payment data leaks | Fail closed for sensitive paths and record redaction violation codes |
+| Reason codes become free text | Clinical or payment data leaks through "safe" fields | Enforce enum registry and reject long/free-form values |
+| Hashes become stable trackers | Re-identification across exports or tenants | Use scoped hashes/salts and avoid cross-tenant/global correlation unless approved |
+| Audit read trusts stored `metadata_redacted` | Historical bad metadata leaks at read time | Reapply projection profile on every read |
+| Support access bypasses profile | Internal backdoor | Require support profile, scope code, expiry, audit and redacted projection |
+| Export manifests become real exports too early | Bulk leakage | Keep manifest-only until export ADR/spec/tests/legal review |
+| Observability provider receives raw metadata | Subprocessor/LGPD exposure | Helper before external sink, provider DPA and retention review before integration |
+| RAG metadata includes chunks or prompts | Private knowledge or prompt injection leak | Store only source codes, ids/hashes, evidence class and citation counts |
+
+## Next Tests
+
+Next executable work should add provider-free tests for:
+
+- one allow/deny case for every profile in this document;
+- forbidden field injection across logs, audit, admin, WhatsApp, files, billing,
+  RAG, AI and quality;
+- unknown profile, unknown key and missing correlation id fail-closed behavior;
+- tenant-scoped audit without `organization_id`;
+- cross-tenant denial that does not reveal foreign tenant identity;
+- support grant wrong-tenant, wrong-scope, expired, closed and missing approval;
+- audit read re-redaction of stored metadata at read time;
+- future export manifest that cannot produce file, URL, bucket, object key, job
+  or byte stream;
+- provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,
+  vector DB, WhatsApp or Mercado Pago adapter can be called;
+- regression fixtures with tokens, URLs, provider payloads, base64, prompts,
+  retrieved chunks, payment details, OCR/transcription and clinical narratives.
+
+## Related Documents
+
+- `docs/architecture/audit-event-policy.md`
+- `docs/architecture/security-test-matrix.md`
+- `docs/architecture/phase-7-admin-audit-security.md`
+- `docs/architecture/phase-8-production-hardening.md`
+- `docs/architecture/tenant-isolation-policy.md`
+- `docs/architecture/data-retention-policy.md`
+- `specs/acceptance/phase-7-acceptance.md`
+- `specs/acceptance/audit-trial-invariants-acceptance.md`

@@ -481,3 +481,34 @@ Escopo desta rodada:
   como tentativa de export e ficar no contrato futuro de manifesto redigido.
 - Nenhuma edicao em endpoints, providers, audit store, suporte real, storage,
   export real ou dados reais.
+
+## Rodada 27 - Safe Metadata Central Helper
+
+Objetivo: documentar o helper central provider-free de redaction e allow-list
+para metadados sensiveis antes de qualquer log, auditoria, admin, WhatsApp,
+files, billing, RAG, qualidade, suporte, observabilidade ou export futuro.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Safe Metadata Security/Docs | Security/Docs | Criar arquitetura, ADR, aceite, scorecard, registro operacional e review de seguranca do helper central. | `docs/architecture/safe-metadata-redaction.md`, `docs/architecture/decisions.md`, `specs/acceptance/phase-7-acceptance.md`, `docs/operations/**`, `docs/reviews/post-phase-8-safe-metadata-review.md` |
+| Safe Metadata Builder/Tester | Builder/Tester | Implementar helper provider-free, integrar auditoria e criar testes unitarios do primeiro slice. | `src/modules/core/safe-metadata.ts`, `src/modules/audit/audit-policy.ts`, `tests/unit/safe-metadata.test.ts`, `tests/unit/audit-policy.test.ts` |
+| Coordinator | Main thread | Consolidar threads, rodar validacoes completas, atualizar relatorio e commitar. | verificacoes e commit |
+
+Escopo desta rodada:
+
+- Definir perfis de redaction/allow-list por contexto: logs, auditoria, admin
+  projection, audit read, suporte, export futuro, WhatsApp, files, billing, RAG,
+  AI/agents e quality.
+- Proibir dados clinicos brutos, prompts, model output, tool traces, chunks RAG,
+  embeddings, midias, PDFs, OCR/transcricao, filenames livres, URLs, paths,
+  buckets, object keys, provider payloads, headers, signatures, tokens, cookies,
+  secrets, dados de pagamento e detalhes cross-tenant.
+- Manter o helper provider-free, deterministico e sem chamadas a rede, banco,
+  storage, fila, provider, LLM, embeddings, vector DB, WhatsApp ou Mercado Pago.
+- Exigir fail-closed para perfil desconhecido, key desconhecida, tenant-scoped
+  event sem `organization_id`, correlation id ausente e tentativa de marcar dado
+  bruto como seguro.
+- Registrar criterio de pronto, riscos, proximos testes e resultado de
+  validacao final pela thread principal.
+- Manter o primeiro slice em helper central + auditoria; demais perfis seguem
+  como adoção futura antes de providers reais.

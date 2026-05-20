@@ -34,6 +34,56 @@
   justificativa/expiracao de suporte, separacao entre admin e autoridade
   clinica, export futuro bloqueado e metadata segura.
 
+## Safe Metadata Central Helper Acceptance
+
+- O marco Safe Metadata Central Helper permanece provider-free: o primeiro slice
+  implementa helper compartilhado, integracao de auditoria e testes unitarios,
+  sem provider real, banco, storage, fila, observabilidade ou dados reais.
+- `docs/architecture/safe-metadata-redaction.md` documenta perfis de redaction
+  e allow-list para logs, auditoria, admin projection, audit read, suporte,
+  WhatsApp, files, billing, RAG, AI/agents, qualidade e export futuro.
+- A adocao completa futura deve exigir `redaction_profile`, `redaction_version`,
+  `event_family`, action/event allow-listed, outcome, reason code,
+  correlation id e tenant scope quando aplicavel.
+- Evento tenant-scoped sem `organization_id` confiavel falha fechado.
+- `organization_id`, role, support scope, billing status, provider status,
+  filter, export target ou autoridade clinica vindos do cliente nao sao fonte de
+  autoridade.
+- Perfil desconhecido, familia de evento desconhecida ou metadata key
+  desconhecida em caminho sensivel falha fechado.
+- Logs e auditoria devem usar somente campos allow-listed, reason codes,
+  contadores, hashes escopados, buckets, flags e ids seguros.
+- Dados proibidos incluem texto clinico bruto, prompt, model output, tool trace,
+  chunks RAG, embeddings, midia, PDF, laudo, OCR, transcricao, filename livre,
+  URL, path, bucket, object key, provider payload bruto, header, assinatura,
+  token, cookie, segredo, dado de pagamento e detalhe cross-tenant estrangeiro.
+- WhatsApp registra somente provider/profile, message id hash, idempotency hash,
+  media family, size bucket, status e signature state; numero, nome, mensagem,
+  caption, header, signature value e payload bruto ficam proibidos.
+- Files registra somente file id, kind, mime family, size bucket, lifecycle,
+  consent/purpose flags, retention/deletion codes e URL contract state; bytes,
+  URL, path, object key, filename livre, OCR/transcricao e preview ficam
+  proibidos.
+- Billing registra provider, event id hash, status/plano seguro,
+  duplicate/stale flags e trial counters; payer data, checkout URL, payment
+  details, webhook secret e payload bruto ficam proibidos.
+- RAG registra source type, source id hash, collection scope, evidence class,
+  citation count e permission outcome; query text, chunk text, private document
+  content, embedding e prompt injection text ficam proibidos.
+- Quality registra gate id, result, blocker codes, severity, provider-free flag
+  e approval state; raw eval transcript, prompt, model output, provider
+  credential e dado clinico real ficam proibidos.
+- Audit read deve reaplicar projection redigida no momento da leitura, mesmo se
+  o evento armazenado declarar `metadata_redacted=true`.
+- Suporte interno deve passar por profile proprio com reason code, ticket hash,
+  tenant alvo, scope, expiracao e auditoria; free text clinico/pagamento/provider
+  fica proibido.
+- Export futuro continua manifesto/contrato redigido, sem arquivo, storage
+  object, bucket, object key, signed URL, download URL, byte stream, provider job
+  ou dado real.
+- Validacao final completa do primeiro slice deve ser registrada no relatorio
+  operacional antes do commit.
+
 ## Admin Dashboard
 
 - Dashboard administrativo provider-free esta documentado.
@@ -193,3 +243,6 @@
 - Riscos e proximos passos documentados.
 - Relatorio e review pos-Fase 8 de admin/audit registram limites, riscos,
   comandos executados e proximos passos.
+- Safe Metadata Central Helper possui helper provider-free compartilhado,
+  integracao inicial de auditoria, testes unitarios, arquitetura, ADR, aceite,
+  registro operacional e review de seguranca documentados.

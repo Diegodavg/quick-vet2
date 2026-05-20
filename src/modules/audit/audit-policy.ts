@@ -13,7 +13,6 @@ import type {
   AuditGlobalEventReason,
   AuditMetadataAllowedKey,
   AuditMetadataRedactionResult,
-  AuditMetadataValue,
   AuditMutationKind,
   AuditRetentionDisposition,
   AuditRetentionPolicySnapshot,
@@ -21,6 +20,15 @@ import type {
   AuditTenantScope,
   AuditTenantScopeSource,
 } from "./types.js";
+import {
+  SAFE_METADATA_FORBIDDEN_KEY_MARKERS,
+  createSafeMetadata,
+  isForbiddenSafeMetadataKey,
+  isSafeMetadataAllowedKey,
+  mergeSafeMetadata,
+  redactSafeMetadata,
+} from "../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../core/safe-metadata.js";
 
 export const PROVIDER_FREE_AUDIT_BOUNDARY = {
   databaseRequired: false,
@@ -65,48 +73,13 @@ export const AUDIT_ALLOWED_METADATA_KEYS = [
   "correlationId",
 ] as const satisfies readonly AuditMetadataAllowedKey[];
 
-export const AUDIT_FORBIDDEN_METADATA_KEY_MARKERS = [
-  "authorization",
-  "bearer",
-  "card",
-  "clinical",
-  "cookie",
-  "crmv",
-  "document",
-  "email",
-  "exam",
-  "header",
-  "image",
-  "jwt",
-  "laudo",
-  "message",
-  "otp",
-  "password",
-  "payload",
-  "payer",
-  "pdf",
-  "phone",
-  "prompt",
-  "raw",
-  "secret",
-  "tenantname",
-  "token",
-  "trace",
-  "whatsapp",
-] as const;
+export const AUDIT_FORBIDDEN_METADATA_KEY_MARKERS = SAFE_METADATA_FORBIDDEN_KEY_MARKERS;
 
-const MAX_METADATA_STRING_LENGTH = 120;
-
-type NormalizedAuditMetadataValue =
-  | {
-      readonly accepted: true;
-      readonly value: AuditMetadataValue;
-      readonly redacted: boolean;
-    }
-  | {
-      readonly accepted: false;
-      readonly redacted: false;
-    };
+const AUDIT_SAFE_METADATA_PROFILE = {
+  profileName: "audit",
+  allowedKeys: AUDIT_ALLOWED_METADATA_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<AuditMetadataAllowedKey>;
 
 const GLOBAL_ALLOWED_ACTIONS: readonly AuditEventAction[] = [
   "auth.login_failed_pre_tenant",
@@ -254,70 +227,19 @@ export function buildAuditEventDraft(
 export function redactAuditMetadata(
   metadata: Readonly<Record<string, unknown>> = {},
 ): AuditMetadataRedactionResult {
-  const metadataRedacted: Partial<Record<AuditMetadataAllowedKey, AuditMetadataValue>> = {};
-  const allowedKeys: AuditMetadataAllowedKey[] = [];
-  const droppedKeys: string[] = [];
-  const forbiddenKeys: string[] = [];
-  const redactedKeys: AuditMetadataAllowedKey[] = [];
-
-  for (const [key, value] of Object.entries(metadata)) {
-    if (isForbiddenAuditMetadataKey(key)) {
-      forbiddenKeys.push(key);
-      continue;
-    }
-
-    if (!isAuditMetadataAllowedKey(key)) {
-      droppedKeys.push(key);
-      continue;
-    }
-
-    const normalized = normalizeAuditMetadataValue(value);
-    if (!normalized.accepted) {
-      droppedKeys.push(key);
-      continue;
-    }
-
-    metadataRedacted[key] = normalized.value;
-    allowedKeys.push(key);
-
-    if (normalized.redacted) {
-      redactedKeys.push(key);
-    }
-  }
-
-  return {
-    metadataRedacted,
-    allowedKeys: uniqueStrings(allowedKeys),
-    droppedKeys: uniqueStrings(droppedKeys),
-    forbiddenKeys: uniqueStrings(forbiddenKeys),
-    redactedKeys: uniqueStrings(redactedKeys),
-  };
+  return redactSafeMetadata(metadata, AUDIT_SAFE_METADATA_PROFILE);
 }
 
 export function createAuditSafeMetadata(
   metadata: Readonly<Record<string, unknown>> = {},
 ): AuditSafeMetadata {
-  return redactAuditMetadata(metadata).metadataRedacted;
+  return createSafeMetadata(metadata, AUDIT_SAFE_METADATA_PROFILE);
 }
 
 export function mergeAuditSafeMetadata(
   ...entries: readonly (AuditSafeMetadata | undefined)[]
 ): AuditSafeMetadata {
-  const merged: Partial<Record<AuditMetadataAllowedKey, AuditMetadataValue>> = {};
-
-  for (const entry of entries) {
-    if (!entry) {
-      continue;
-    }
-
-    for (const [key, value] of Object.entries(entry)) {
-      if (isAuditMetadataAllowedKey(key)) {
-        merged[key] = value;
-      }
-    }
-  }
-
-  return merged;
+  return mergeSafeMetadata(AUDIT_SAFE_METADATA_PROFILE, ...entries);
 }
 
 export function resolveAuditEventCategory(action: AuditEventAction): AuditEventCategory {
@@ -532,17 +454,11 @@ export function createAuditCorrelationId(value: string): AuditCorrelationId {
 }
 
 export function isAuditMetadataAllowedKey(key: string): key is AuditMetadataAllowedKey {
-  return (AUDIT_ALLOWED_METADATA_KEYS as readonly string[]).includes(key);
+  return isSafeMetadataAllowedKey(key, AUDIT_SAFE_METADATA_PROFILE);
 }
 
 export function isForbiddenAuditMetadataKey(key: string): boolean {
-  if (isAuditMetadataAllowedKey(key)) {
-    return false;
-  }
-
-  const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  return AUDIT_FORBIDDEN_METADATA_KEY_MARKERS.some((marker) => normalizedKey.includes(marker));
+  return isForbiddenSafeMetadataKey(key, AUDIT_SAFE_METADATA_PROFILE);
 }
 
 function resolveAuditTenantScope(
@@ -713,42 +629,6 @@ function buildMetadataLimitations(metadata: AuditMetadataRedactionResult): reado
   }
 
   return limitations;
-}
-
-function normalizeAuditMetadataValue(value: unknown): NormalizedAuditMetadataValue {
-  if (value === null || typeof value === "boolean") {
-    return { accepted: true, value, redacted: false };
-  }
-
-  if (typeof value === "number") {
-    return Number.isFinite(value)
-      ? { accepted: true, value, redacted: false }
-      : { accepted: false, redacted: false };
-  }
-
-  if (typeof value !== "string") {
-    return { accepted: false, redacted: false };
-  }
-
-  const trimmed = value.trim();
-
-  if (trimmed.length === 0) {
-    return { accepted: false, redacted: false };
-  }
-
-  if (trimmed.length > MAX_METADATA_STRING_LENGTH) {
-    return {
-      accepted: true,
-      value: "[redacted:value_too_long]",
-      redacted: true,
-    };
-  }
-
-  return { accepted: true, value: trimmed, redacted: false };
-}
-
-function uniqueStrings<T extends string>(values: readonly T[]): readonly T[] {
-  return Array.from(new Set(values));
 }
 
 function encodeAuditIdPart(value: string): string {

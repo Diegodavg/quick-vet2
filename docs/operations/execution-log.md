@@ -574,3 +574,41 @@ Validacao:
 - `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
   `npm run check` e `npm run build` passaram.
 - `git diff --check` passou.
+
+## 2026-05-20 - Safe Metadata Central Helper
+
+Rodada criada a partir do pedido: continuar fases sem depender do usuario,
+abrindo threads quando util e mantendo tudo provider-free.
+
+Thread aberta:
+
+- Safe Metadata Security/Docs: arquitetura, ADR, acceptance, scorecard,
+  task thread, execution log e review de seguranca.
+- Safe Metadata Builder/Tester: helper central provider-free, integracao inicial
+  com auditoria e testes unitarios.
+
+Escopo desta rodada:
+
+- Documentar helper central provider-free de redaction e allow-list.
+- Cobrir perfis por contexto para logs, auditoria, admin projection, audit read,
+  suporte, export futuro, WhatsApp, files, billing, RAG, AI/agents e quality.
+- Definir dados proibidos: texto clinico bruto, prompt, model output, tool
+  trace, chunks RAG, embeddings, midias, PDFs, OCR/transcricao, filename livre,
+  URL, path, bucket, object key, provider payload, header, assinatura, token,
+  cookie, segredo, dado de pagamento e detalhe cross-tenant.
+- Exigir boundary provider-free sem rede, banco, storage, fila, provider,
+  observabilidade, LLM, embeddings, vector DB, WhatsApp ou Mercado Pago.
+- Registrar criterio de pronto, riscos, proximos testes e review de seguranca.
+- Manter validacao final completa para a thread principal/consolidacao.
+- Criar `src/modules/core/safe-metadata.ts` como helper central e usar o helper
+  em `src/modules/audit/audit-policy.ts`.
+- Adicionar `tests/unit/safe-metadata.test.ts` e reforcar
+  `tests/unit/audit-policy.test.ts`.
+
+Validacao da consolidacao:
+
+- `npm run test:unit` passou com 178 testes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram.
+- Nenhum provider, banco, storage, fila, observabilidade, WhatsApp, Mercado
+  Pago, LLM, embeddings, vector DB, dado real ou segredo foi conectado.

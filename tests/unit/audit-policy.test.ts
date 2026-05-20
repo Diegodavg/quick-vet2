@@ -6,9 +6,10 @@ import {
   createAuditCorrelationId,
   evaluateAuditAppendOnlyMutation,
   evaluateAuditEventPolicy,
+  mergeAuditSafeMetadata,
   redactAuditMetadata,
 } from "../../src/modules/audit/audit-policy.js";
-import type { AuditEventPolicyInput } from "../../src/modules/audit/types.js";
+import type { AuditEventPolicyInput, AuditSafeMetadata } from "../../src/modules/audit/types.js";
 
 type OrganizationId = NonNullable<AuditEventPolicyInput["organizationId"]>;
 type UserId = NonNullable<AuditEventPolicyInput["actorUserId"]>;
@@ -41,6 +42,10 @@ describe("audit policy", () => {
       Authorization: "Bearer fixture-token",
       clinicalContext: "synthetic clinical note",
       messagePayload: "synthetic message body",
+      paymentPayload: "synthetic payment payload",
+      fileContent: "synthetic file body",
+      providerPayload: "synthetic provider payload",
+      signedUrl: "https://fixture.example.test/download",
       tutorEmail: "fixture@example.test",
       whatsappPhone: "+5500000000000",
       nested: { unsafe: true },
@@ -60,6 +65,10 @@ describe("audit policy", () => {
         "Authorization",
         "clinicalContext",
         "messagePayload",
+        "paymentPayload",
+        "fileContent",
+        "providerPayload",
+        "signedUrl",
         "tutorEmail",
         "whatsappPhone",
       ]),
@@ -68,6 +77,41 @@ describe("audit policy", () => {
       new Set(metadata.droppedKeys),
       new Set(["nested", "debugLabel", "invalidNumber"]),
     );
+  });
+
+  test("redacts overlong values and safe merge does not reintroduce forbidden metadata", () => {
+    const metadata = redactAuditMetadata({
+      reasonCode: "x".repeat(160),
+      provider: "synthetic-provider",
+      providerPayload: "synthetic provider payload",
+      paymentPayload: "synthetic payment payload",
+      signedUrl: "https://fixture.example.test/download",
+    });
+
+    assert.deepEqual(metadata.metadataRedacted, {
+      reasonCode: "[redacted:value_too_long]",
+      provider: "synthetic-provider",
+    });
+    assert.deepEqual(metadata.redactedKeys, ["reasonCode"]);
+    assert.deepEqual(
+      new Set(metadata.forbiddenKeys),
+      new Set(["providerPayload", "paymentPayload", "signedUrl"]),
+    );
+
+    const merged = mergeAuditSafeMetadata(
+      metadata.metadataRedacted,
+      {
+        reasonCode: "safe_reason",
+        rawClinicalText: "synthetic clinical fixture",
+        token: "synthetic-token",
+        callbackUrl: "https://fixture.example.test/callback",
+      } as unknown as AuditSafeMetadata,
+    );
+
+    assert.deepEqual(merged, {
+      reasonCode: "safe_reason",
+      provider: "synthetic-provider",
+    });
   });
 
   test("denies tenant-scoped sensitive events when correlation id is missing", () => {

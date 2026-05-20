@@ -10,7 +10,7 @@ Justificativa: o dominio envolve dados sensiveis, seguranca clinica, billing e i
 
 ## ADR-0002 - WhatsApp oficial como recomendacao inicial de producao
 
-Status: Proposta.
+Status: Aceita para o primeiro slice provider-free.
 
 Decisao: usar WhatsApp Business Platform API oficial como caminho de producao. Evolution API pode ser avaliada como middleware sobre Cloud API ou prototipo Baileys.
 
@@ -215,3 +215,31 @@ metadados podem revelar existencia de recursos, uso clinico, incidentes,
 billing, arquivos e atividade de outro tenant. Fixar estes limites antes de
 codigo/provider reduz risco LGPD, risco interno, export implicito, vazamento por
 denial e acoplamento prematuro com storage, suporte ou audit store.
+
+## ADR-0018 - Safe Metadata Central Helper para redaction e allow-list
+
+Status: Proposta.
+
+Decisao: criar e iniciar adocao de um helper central provider-free de redaction e allow-list para
+metadados antes de qualquer log, auditoria, projection admin, audit read,
+WhatsApp, files, billing, RAG, AI/agents, qualidade, suporte ou export futuro.
+Cada contexto deve declarar um `redaction_profile`; o helper deve aceitar
+somente chaves allow-listed, remover ou negar campos proibidos, exigir
+`correlation_id`, exigir `organization_id` em eventos tenant-scoped e falhar
+fechado para perfil, familia de evento ou metadata key desconhecidos em caminhos
+sensiveis. O helper nao deve chamar provider, banco, storage, fila,
+observabilidade, LLM, embeddings, vector DB, WhatsApp, Mercado Pago ou qualquer
+rede.
+
+Primeiro slice aceito em 2026-05-20: `src/modules/core/safe-metadata.ts`
+centraliza boundary provider-free, corpus de marcadores proibidos, normalizacao
+deterministica de valores escalares, redacao de strings longas/URLs/tokens e
+merge seguro; `src/modules/audit/audit-policy.ts` passa a usar esse helper
+mantendo os contratos de auditoria existentes.
+
+Justificativa: regras de safe logs e auditoria minimizada ja existem em varios
+modulos, mas a ausencia de um ponto central aumenta risco de drift entre admin,
+audit read, WhatsApp, files, billing, RAG e quality. Um helper central reduz
+vazamento de dado clinico, pagamento, provider payload, prompt, arquivo, segredo
+e metadado cross-tenant antes de conectar providers reais, audit store,
+observabilidade, suporte ou exportacao.
