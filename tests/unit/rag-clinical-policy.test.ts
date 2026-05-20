@@ -216,12 +216,32 @@ describe("rag clinical agent packaging", () => {
     assert.equal(result.safeLog.rawContentIncluded, false);
     assert.equal(result.safeLog.citationCount, 1);
     assert.equal(result.safeLog.metadataRedacted.agent, "rag_clinical");
-    assert.equal(result.safeLog.metadataRedacted.requestId, "rag_clinical_policy_fixture");
+    assert.match(result.safeLog.requestIdHash ?? "", /^qvhash_v1_request_/);
+    const metadataRequestIdHash = result.safeLog.metadataRedacted.requestIdHash;
+    if (typeof metadataRequestIdHash !== "string") {
+      assert.fail("Expected RAG safe metadata to expose a requestIdHash string.");
+    }
+    assert.match(metadataRequestIdHash, /^qvhash_v1_request_/);
+    assert.deepEqual(
+      result.safeLog.sourceIdHashes.map((hash) => hash.startsWith("qvhash_v1_source_")),
+      [true],
+    );
+    assert.deepEqual(
+      result.safeLog.evidenceIdHashes.map((hash) => hash.startsWith("qvhash_v1_evidence_")),
+      [true],
+    );
+    assert.equal(result.safeLog.metadataRedacted.sourceHashCount, 1);
+    assert.equal(result.safeLog.metadataRedacted.documentHashCount, 0);
+    assert.equal(result.safeLog.metadataRedacted.evidenceHashCount, 1);
     assert.equal(result.safeLog.metadataRedacted.retrievalStatus, "provided_by_upstream_contract");
     assert.equal(result.safeLog.metadataRedacted.retrievalResultCount, 1);
     assert.equal(result.safeLog.metadataRedacted.scientificEvidenceCount, 1);
     assert.equal(result.safeLog.metadataRedacted.rawContentIncluded, false);
-    assert.equal(JSON.stringify(result.safeLog.metadataRedacted).includes("Synthetic sanitized"), false);
+    const serializedSafeLog = JSON.stringify(result.safeLog);
+    assert.equal(serializedSafeLog.includes("rag_clinical_policy_fixture"), false);
+    assert.equal(serializedSafeLog.includes(source.sourceId), false);
+    assert.equal(serializedSafeLog.includes(evidence.evidenceId), false);
+    assert.equal(serializedSafeLog.includes("Synthetic sanitized"), false);
   });
 
   test("returns no_sources_available and requires declaring no reliable RAG source", () => {
@@ -261,9 +281,13 @@ describe("rag clinical agent packaging", () => {
       agent: "rag_clinical",
       status: "https://unsafe.example/status",
       requestId: "https://unsafe.example/request-id",
+      requestIdHash: "https://unsafe.example/request-id-hash",
       requesterProfile: "veterinarian",
       retrievalResultCount: 1,
       citationCount: 1,
+      sourceHashCount: 1,
+      documentHashCount: 1,
+      evidenceHashCount: 1,
       sourcePolicyAllowed: true,
       sanitizedQuestion: "SYNTHETIC_QUERY_SHOULD_NOT_APPEAR",
       sanitizedExcerpt: "SYNTHETIC_CHUNK_SHOULD_NOT_APPEAR",
@@ -275,9 +299,13 @@ describe("rag clinical agent packaging", () => {
     const serialized = JSON.stringify(metadata);
 
     assert.equal(metadata.status, SAFE_METADATA_UNSAFE_STRING_REDACTION);
-    assert.equal(metadata.requestId, SAFE_METADATA_UNSAFE_STRING_REDACTION);
+    assert.equal("requestId" in metadata, false);
+    assert.equal(metadata.requestIdHash, SAFE_METADATA_UNSAFE_STRING_REDACTION);
     assert.equal(metadata.retrievalResultCount, 1);
     assert.equal(metadata.citationCount, 1);
+    assert.equal(metadata.sourceHashCount, 1);
+    assert.equal(metadata.documentHashCount, 1);
+    assert.equal(metadata.evidenceHashCount, 1);
     assert.equal(metadata.sourcePolicyAllowed, true);
     assert.equal(serialized.includes("SYNTHETIC_QUERY_SHOULD_NOT_APPEAR"), false);
     assert.equal(serialized.includes("SYNTHETIC_CHUNK_SHOULD_NOT_APPEAR"), false);

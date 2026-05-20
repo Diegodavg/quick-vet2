@@ -20,11 +20,13 @@ export type TenantScopedReferenceKind =
   | "audit_read_order"
   | "audit_read_projection"
   | "document"
+  | "evidence"
   | "file"
   | "idempotency"
   | "manifest"
   | "provider_event"
   | "provider_message"
+  | "request"
   | "source"
   | "storage_object"
   | "support_ticket";

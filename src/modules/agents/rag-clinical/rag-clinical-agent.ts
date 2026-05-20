@@ -2,6 +2,9 @@ import { getSourceReliabilityRank } from "../../core/source-types.js";
 import type { ResponseProvenance, ResponseSourceType } from "../../core/source-types.js";
 import { createSafeMetadata } from "../../core/safe-metadata.js";
 import type { SafeMetadataProfile } from "../../core/safe-metadata.js";
+import { createTenantScopedFingerprint } from "../../core/tenant-scoped-hash.js";
+import type { TenantScopedReferenceKind } from "../../core/tenant-scoped-hash.js";
+import type { OrganizationId } from "../../core/types.js";
 import { evaluateRagClinicalSourcePolicy, resolveRagClinicalEvidenceBucket } from "./source-policy.js";
 import type {
   RagClinicalAgent,
@@ -37,6 +40,10 @@ export const RAG_CLINICAL_NO_EXTERNAL_PROVIDER_CALLS: RagClinicalExternalProvide
   whatsapp: false,
 };
 
+export const RAG_CLINICAL_REFERENCE_SALT_VERSION = "provider_free_rag_reference_v1";
+export const RAG_CLINICAL_REFERENCE_PROVIDER_FREE_SALT =
+  "quick-vet-provider-free-rag-reference-contract";
+
 const EVIDENCE_BUCKETS: readonly RagClinicalEvidenceBucket[] = [
   "scientific_evidence",
   "veterinary_guideline",
@@ -49,7 +56,7 @@ const EVIDENCE_BUCKETS: readonly RagClinicalEvidenceBucket[] = [
 const RAG_CLINICAL_SAFE_METADATA_ALLOWED_KEYS = [
   "agent",
   "status",
-  "requestId",
+  "requestIdHash",
   "requesterProfile",
   "retrievalStatus",
   "retrievalResultCount",
@@ -59,6 +66,9 @@ const RAG_CLINICAL_SAFE_METADATA_ALLOWED_KEYS = [
   "citationCount",
   "blockCount",
   "warningCount",
+  "sourceHashCount",
+  "documentHashCount",
+  "evidenceHashCount",
   "primaryBlockCode",
   "primaryWarningCode",
   "rawContentIncluded",
@@ -129,6 +139,7 @@ export function runRagClinicalAgent(
     guardrails: buildGuardrails(input.requester.kind),
     safeLog: buildRagClinicalSafeLog({
       requestId: input.query.requestId,
+      organizationId: input.documentPermissions.organizationId,
       requesterProfile: input.requester.kind,
       status,
       retrieval,
@@ -143,6 +154,7 @@ export function runRagClinicalAgent(
 
 function buildRagClinicalSafeLog(input: {
   readonly requestId: string;
+  readonly organizationId?: OrganizationId;
   readonly requesterProfile: RagClinicalAgentInput["requester"]["kind"];
   readonly status: RagClinicalPackageStatus;
   readonly retrieval: RagClinicalRetrievalPackage;
@@ -152,10 +164,30 @@ function buildRagClinicalSafeLog(input: {
 }): RagClinicalSafeLog {
   const blockCodes = input.sourcePolicy.blocks.map((block) => block.code);
   const warningCodes = input.sourcePolicy.warnings.map((warning) => warning.code);
+  const requestIdHash = buildRagReferenceHash({
+    organizationId: input.organizationId,
+    referenceKind: "request",
+    value: input.requestId,
+  });
+  const sourceIdHashes = buildRagReferenceHashes({
+    organizationId: input.organizationId,
+    referenceKind: "source",
+    values: collectSafeLogSourceIds(input),
+  });
+  const documentIdHashes = buildRagReferenceHashes({
+    organizationId: input.organizationId,
+    referenceKind: "document",
+    values: collectSafeLogDocumentIds(input),
+  });
+  const evidenceIdHashes = buildRagReferenceHashes({
+    organizationId: input.organizationId,
+    referenceKind: "evidence",
+    values: collectSafeLogEvidenceIds(input),
+  });
   const metadataRedacted = createRagClinicalSafeMetadata({
     agent: "rag_clinical",
     status: input.status,
-    requestId: input.requestId,
+    requestIdHash,
     requesterProfile: input.requesterProfile,
     retrievalStatus: input.retrieval.status,
     retrievalResultCount: input.retrieval.results.length,
@@ -165,6 +197,9 @@ function buildRagClinicalSafeLog(input: {
     citationCount: input.citationCount,
     blockCount: blockCodes.length,
     warningCount: warningCodes.length,
+    sourceHashCount: sourceIdHashes.length,
+    documentHashCount: documentIdHashes.length,
+    evidenceHashCount: evidenceIdHashes.length,
     primaryBlockCode: blockCodes[0],
     primaryWarningCode: warningCodes[0],
     rawContentIncluded: false,
@@ -182,7 +217,10 @@ function buildRagClinicalSafeLog(input: {
     metadataRedacted,
     agent: "rag_clinical",
     status: input.status,
-    requestId: input.requestId,
+    requestIdHash,
+    sourceIdHashes,
+    documentIdHashes,
+    evidenceIdHashes,
     requesterProfile: input.requesterProfile,
     retrievalResultCount: input.retrieval.results.length,
     evidenceItemCount: input.evidence.allItems.length,
@@ -191,6 +229,96 @@ function buildRagClinicalSafeLog(input: {
     warningCodes,
     rawContentIncluded: false,
   };
+}
+
+function collectSafeLogSourceIds(input: {
+  readonly retrieval: RagClinicalRetrievalPackage;
+  readonly sourcePolicy: RagClinicalSourcePolicyDecision;
+}): readonly string[] {
+  return uniqueStrings([
+    ...input.retrieval.results.map((source) => source.sourceId),
+    ...input.retrieval.allowedSourceIds,
+    ...input.retrieval.excludedSourceIds,
+    ...input.sourcePolicy.allowedSourceIds,
+    ...input.sourcePolicy.excludedSourceIds,
+    ...input.sourcePolicy.citableSourceIds,
+    ...input.sourcePolicy.evidenceCitedSourceIds,
+    ...input.sourcePolicy.blocks
+      .map((block) => block.sourceId)
+      .filter((sourceId): sourceId is string => sourceId !== undefined),
+    ...input.sourcePolicy.warnings
+      .map((warning) => warning.sourceId)
+      .filter((sourceId): sourceId is string => sourceId !== undefined),
+  ]);
+}
+
+function collectSafeLogDocumentIds(input: {
+  readonly retrieval: RagClinicalRetrievalPackage;
+  readonly sourcePolicy: RagClinicalSourcePolicyDecision;
+}): readonly string[] {
+  return uniqueStrings([
+    ...input.retrieval.results
+      .flatMap((source) => [source.reference.documentId, source.access.documentId])
+      .filter((documentId): documentId is string => documentId !== undefined),
+    ...input.sourcePolicy.blocks
+      .map((block) => block.documentId)
+      .filter((documentId): documentId is string => documentId !== undefined),
+  ]);
+}
+
+function collectSafeLogEvidenceIds(input: {
+  readonly evidence: RagClinicalEvidenceBundle;
+  readonly sourcePolicy: RagClinicalSourcePolicyDecision;
+}): readonly string[] {
+  return uniqueStrings([
+    ...input.evidence.allItems.map((item) => item.evidenceId),
+    ...input.sourcePolicy.blocks
+      .map((block) => block.evidenceId)
+      .filter((evidenceId): evidenceId is string => evidenceId !== undefined),
+    ...input.sourcePolicy.warnings
+      .map((warning) => warning.evidenceId)
+      .filter((evidenceId): evidenceId is string => evidenceId !== undefined),
+  ]);
+}
+
+function buildRagReferenceHashes(input: {
+  readonly organizationId?: OrganizationId;
+  readonly referenceKind: Extract<
+    TenantScopedReferenceKind,
+    "document" | "evidence" | "request" | "source"
+  >;
+  readonly values: readonly string[];
+}): readonly string[] {
+  return input.values
+    .map((value) =>
+      buildRagReferenceHash({
+        organizationId: input.organizationId,
+        referenceKind: input.referenceKind,
+        value,
+      }),
+    )
+    .filter((value): value is string => value !== undefined);
+}
+
+function buildRagReferenceHash(input: {
+  readonly organizationId?: OrganizationId;
+  readonly referenceKind: Extract<
+    TenantScopedReferenceKind,
+    "document" | "evidence" | "request" | "source"
+  >;
+  readonly value?: unknown;
+}): string | undefined {
+  if (!input.organizationId || input.value === undefined) {
+    return undefined;
+  }
+
+  return createTenantScopedFingerprint({
+    organizationId: input.organizationId,
+    referenceKind: input.referenceKind,
+    value: input.value,
+    saltVersion: RAG_CLINICAL_REFERENCE_SALT_VERSION,
+    saltMaterial: RAG_CLINICAL_REFERENCE_PROVIDER_FREE_SALT,
+  }).value;
 }
 
 function resolvePackageStatus(

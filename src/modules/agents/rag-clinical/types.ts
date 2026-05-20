@@ -12,6 +12,7 @@ import type {
   VerificationStatus,
 } from "../../core/types.js";
 import type { SafeMetadata } from "../../core/safe-metadata.js";
+import type { TenantScopedReferenceHash } from "../../core/tenant-scoped-hash.js";
 
 export type RagClinicalAgentVersion = "phase_5_rag_clinical_contracts";
 
@@ -232,7 +233,7 @@ export interface RagClinicalExternalProviderCalls {
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"
-  | "requestId"
+  | "requestIdHash"
   | "requesterProfile"
   | "retrievalStatus"
   | "retrievalResultCount"
@@ -242,6 +243,9 @@ export type RagClinicalSafeMetadataKey =
   | "citationCount"
   | "blockCount"
   | "warningCount"
+  | "sourceHashCount"
+  | "documentHashCount"
+  | "evidenceHashCount"
   | "primaryBlockCode"
   | "primaryWarningCode"
   | "rawContentIncluded"
@@ -260,7 +264,10 @@ export interface RagClinicalSafeLog {
   readonly metadataRedacted: RagClinicalSafeMetadata;
   readonly agent: "rag_clinical";
   readonly status: RagClinicalPackageStatus;
-  readonly requestId: string;
+  readonly requestIdHash?: TenantScopedReferenceHash["value"];
+  readonly sourceIdHashes: readonly TenantScopedReferenceHash["value"][];
+  readonly documentIdHashes: readonly TenantScopedReferenceHash["value"][];
+  readonly evidenceIdHashes: readonly TenantScopedReferenceHash["value"][];
   readonly requesterProfile: UserProfileKind;
   readonly retrievalResultCount: number;
   readonly evidenceItemCount: number;

@@ -234,9 +234,10 @@ booleans, enums and counters.
 - Safety events store trigger codes, role/profile mode and block codes, not raw
   clinical text or model drafts.
 - Current provider-free RAG adoption exposes package status, retrieval status,
-  source/evidence/citation counts, source policy outcome and bucket counts in
+  source/evidence/citation counts, source policy outcome, bucket counts and
+  tenant-scoped hashes for request/source/document/evidence references in
   `metadataRedacted`; query text, matched terms, sanitized excerpts, findings,
-  source URLs and document ids remain omitted.
+  source URLs, document ids and raw source/evidence ids remain omitted.
 - Current provider-free AI Coordinator adoption exposes decision, route, intent,
   risk, source-family and counter metadata in `metadataRedacted`; raw clinical
   text, final draft, model output, tool trace and medication instructions remain
@@ -301,9 +302,10 @@ RAG clinical safe-log projection, AI Coordinator audit-safe projection, unit
 tests for FarmacoVet, triage, diagnosis and compliance `ai_agent_safe`
 projections, admin/support/export/audit-read `governance_surface_safe`
 adoption, tenant-scoped reference hash helper, audit-read cursor context
-binding, WhatsApp/files tenant-scoped hash adoption, architecture, ADR,
-acceptance, scorecard, operational thread and review are updated. Runtime
-provider integrations remain explicitly out of scope.
+binding, WhatsApp/files tenant-scoped hash adoption, RAG safe-log tenant-scoped
+hash adoption, architecture, ADR, acceptance, scorecard, operational thread and
+review are updated. Runtime provider integrations remain explicitly out of
+scope.
 
 ## Tenant-Scoped Hash Policy
 
@@ -334,6 +336,12 @@ WhatsApp and files are the next adopters. WhatsApp safe logs expose hashes for
 idempotency, provider event and provider message references when tenant scope is
 known. File upload/access contracts expose file/storage-object hashes and do not
 return raw future object keys or upload ids in safe surfaces.
+
+RAG safe logs also adopt tenant-scoped hashes for request, source, document and
+evidence references. Raw identifiers may remain in internal RAG contracts used
+for source-policy validation and coordinator synthesis, but those structures are
+not safe for durable logs, admin/support views or export manifests without a
+dedicated projection.
 
 ## Risks
 
@@ -368,6 +376,8 @@ Next executable work should add provider-free tests for:
   message references while exposing tenant-scoped hashes;
 - file upload/access contracts that omit raw upload ids, object keys, URLs,
   tokens, original names and raw content while exposing tenant-scoped hashes;
+- RAG safe logs that omit raw request ids, source ids, document ids and
+  evidence ids while exposing tenant-scoped hashes and counts only;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,

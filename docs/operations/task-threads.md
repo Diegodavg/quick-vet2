@@ -717,3 +717,30 @@ Escopo desta rodada:
 - RAG, billing e support ticket hashes ficam para a proxima rodada.
 - Nenhum storage, WhatsApp real, banco, endpoint, fila, audit store, Mercado
   Pago, LLM, embeddings, vector DB, dado real ou segredo e conectado.
+
+## Rodada 35 - Tenant-Scoped Hash Adoption in RAG Safe Logs
+
+Objetivo: aplicar a politica de hash tenant-scoped ao safe log do RAG clinico
+antes de conectar revistas cientificas, PubMed, embeddings, vector DB ou banco.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| RAG Explorer | Explorer | Mapear request/source/document/evidence ids crus em RAG sem editar arquivos. | leitura em `src/modules/agents/rag-clinical/**`, `tests/unit/rag-*` |
+| Billing Explorer | Explorer | Mapear a proxima superficie de provider/idempotency ids crus sem editar arquivos. | leitura em `src/modules/billing/**`, `tests/unit/trial-billing-policy.test.ts`, `tests/static/**` |
+| Builder/Tester | Main thread | Trocar safe log RAG para hashes tenant-scoped e reforcar testes de ausencia de ids crus. | `src/modules/agents/rag-clinical/**`, `src/modules/core/**`, `tests/unit/rag-clinical-policy.test.ts` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, scorecard, execution log, review e relatorio. | `docs/**` |
+
+Escopo desta rodada:
+
+- `RagClinicalSafeLog` expoe `requestIdHash`, `sourceIdHashes`,
+  `documentIdHashes` e `evidenceIdHashes`.
+- `metadataRedacted` expoe apenas hash/contagens de referencias RAG, sem IDs
+  crus.
+- Contratos internos de `retrieval`, `sourcePolicy`, `evidence` e `citations`
+  ainda podem usar IDs crus para validacao de fonte e sintese pelo Coordenador
+  AI, mas nao sao superficies persistiveis seguras.
+- O proximo marco recomendado e aplicar hash tenant-scoped em billing
+  (`providerEventId`, `idempotencyKey` e derivados) antes de Mercado Pago real.
+- Nenhum PubMed, revista real, LLM, embeddings, vector DB, banco, endpoint,
+  audit store, observability sink, Mercado Pago, dado real ou segredo e
+  conectado.

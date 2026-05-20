@@ -414,3 +414,29 @@ virar rastreadores duraveis ou vazar estrutura interna se forem persistidos
 por logs/auditoria/admin. A mudanca reduz esse risco sem conectar storage,
 WhatsApp real, banco, fila, audit store, LLM, embeddings, vector DB ou dados
 reais.
+
+## ADR-0026 - Adocao de hash tenant-scoped em safe logs RAG
+
+Status: Aceita.
+
+Decisao: aplicar o helper `tenant-scoped-hash` ao safe log provider-free do RAG
+clinico. `RagClinicalSafeLog` deixa de expor `requestId` cru e passa a expor
+`requestIdHash`. Referencias de fontes, documentos e itens de evidencia passam
+a aparecer apenas como `sourceIdHashes`, `documentIdHashes` e
+`evidenceIdHashes` quando houver tenant confiavel. `metadataRedacted` recebe
+apenas hashes e contagens (`sourceHashCount`, `documentHashCount`,
+`evidenceHashCount`), sem query text, chunks, excerpts, findings, URLs, ids de
+documentos privados ou identificadores crus.
+
+Os contratos internos de `retrieval`, `sourcePolicy`, `evidence` e `citations`
+mantem IDs crus neste momento porque ainda sao usados para validacao de
+citacao, integridade de evidencias e sintese pelo Coordenador AI. Esses objetos
+nao devem ser persistidos em logs/admin/support/export sem uma projecao segura
+dedicada. A proxima rodada deve tratar source policy/citations publicas e
+billing antes de qualquer RAG real, PubMed, revista cientifica, vector DB,
+embeddings, banco, observability sink ou endpoint.
+
+Justificativa: o RAG sera baseado em revistas e bases cientificas, mas IDs de
+fonte/documento/evidencia tambem podem virar rastreadores duraveis ou revelar
+estrutura interna de indices e documentos. A mudanca prepara a entrada futura de
+fontes cientificas reais sem conectar providers e sem ampliar superficie LGPD.

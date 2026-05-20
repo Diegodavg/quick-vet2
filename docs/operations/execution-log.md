@@ -870,9 +870,15 @@ Escopo:
 - Reforcar testes de WhatsApp e files para garantir ausencia dos valores crus
   em safe logs e storage reference.
 
-Validacao inicial:
+Validacao:
 
 - `npm run test:unit` passou com 196 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
 - `npm run check:post-phase-1` passou.
 - `npm run typecheck` passou.
 - `npm run lint` passou.
@@ -884,3 +890,36 @@ Limites preservados:
 
 - Sem storage provider, WhatsApp real, banco, endpoint, fila, audit store,
   Mercado Pago, LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-20 - Tenant-Scoped Hash Adoption in RAG Safe Logs
+
+Rodada criada para preparar o RAG baseado em revistas cientificas sem expor
+request/source/document/evidence ids crus em safe logs ou metadata persistivel.
+
+Threads abertas:
+
+- RAG Explorer: mapeou requestId, sourceId, documentId, evidenceId, source
+  policy, citations e testes RAG sem editar arquivos.
+- Billing Explorer: mapeou providerEventId, idempotencyKey e derivados em
+  billing como proxima superficie de hardening, sem editar arquivos.
+
+Escopo:
+
+- Adicionar `request` e `evidence` ao kind registry de hash tenant-scoped.
+- Trocar `RagClinicalSafeLog.requestId` por `requestIdHash`.
+- Adicionar `sourceIdHashes`, `documentIdHashes` e `evidenceIdHashes` ao safe
+  log RAG.
+- Trocar `metadataRedacted.requestId` por `requestIdHash` e contagens de hashes.
+- Reforcar teste unitario para provar que safe log RAG nao contem request id,
+  source id, evidence id, excerpt ou conteudo clinico cru.
+- Registrar que source policy/citations internas ainda precisam de projecao
+  segura antes de admin/support/export.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 196 testes.
+
+Limites preservados:
+
+- Sem PubMed, revistas reais, LLM, embeddings, vector DB, banco, endpoint,
+  audit store, observability sink, Mercado Pago, dado real ou segredo.
