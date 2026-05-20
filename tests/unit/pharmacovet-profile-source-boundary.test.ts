@@ -214,6 +214,7 @@ function assertSafeLogMinimized(decision: PharmacovetAgentDecision): void {
     "agent",
     "contextRequirementCodes",
     "medicationNamePresent",
+    "metadataRedacted",
     "outcome",
     "rawContentIncluded",
     "riskFlagCodes",
@@ -223,6 +224,10 @@ function assertSafeLogMinimized(decision: PharmacovetAgentDecision): void {
     "weightPresent",
   ]);
   assert.equal(decision.safeLog.rawContentIncluded, false);
+  assert.equal(decision.safeLog.metadataRedacted.agent, "pharmacovet");
+  assert.equal(decision.safeLog.metadataRedacted.rawContentIncluded, false);
+  assert.equal(decision.safeLog.metadataRedacted.finalUserTextAvailable, false);
+  assert.equal(decision.safeLog.metadataRedacted.sourceStatus, decision.coordinatorPackage.sourcePlan.medicationKnowledgeStatus);
   assert.equal("sanitizedClinicalSummary" in decision.safeLog, false);
 }
 

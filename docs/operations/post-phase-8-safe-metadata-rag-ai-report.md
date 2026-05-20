@@ -44,7 +44,7 @@ Esta rodada nao criou:
 | Area | Provider-free decision | Future alignment needed |
 | --- | --- | --- |
 | RAG clinical metadata | Safe log recebe `metadataRedacted` com status, retrieval status, source/evidence/citation counts, source policy outcome e bucket counts. | Definir hash tenant-scoped para source ids e document ids antes de retrieval real. |
-| AI Coordinator metadata | Audit-safe metadata recebe `metadataRedacted` com canal, tipo, contagens, intencao, risco, rota, agentes, disclaimers, source families e estado. | Migrar triagem, diagnostico, compliance e FarmacoVet para `ai_agent_safe`. |
+| AI Coordinator metadata | Audit-safe metadata recebe `metadataRedacted` com canal, tipo, contagens, intencao, risco, rota, agentes, disclaimers, source families e estado. | Integracao dos agentes especialistas foi concluida em marco posterior; falta admin/support/export. |
 | Public API | Campos legados foram preservados; `metadataRedacted` foi adicionado. | Futura persistencia deve preferir `metadataRedacted` e nao objetos estruturais completos. |
 | Scientific RAG boundary | Literatura cientifica continua base primaria documentada, mas sem connector real nesta rodada. | PubMed/revistas reais so depois de adapters, licencas, vetting clinico e politica de citacao aprovados. |
 
@@ -70,14 +70,15 @@ de tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
   permanece contrato/documentacao ate adapters reais serem aprovados.
 - Safe logs legados continuam existindo para compatibilidade; persistencia
   futura deve escolher `metadataRedacted`.
-- FarmacoVet, triagem, diagnostico e compliance ainda precisam de
-  `metadataRedacted` proprio para fechar o perfil `ai_agent_safe` nos agentes.
+- FarmacoVet, triagem, diagnostico e compliance ja receberam
+  `metadataRedacted` em marco posterior.
 - Admin projection, support/export e persisted audit read ainda precisam de
   adocao dedicada.
 
 ## Next Steps
 
-1. Migrar FarmacoVet, triagem, diagnostico e compliance para `ai_agent_safe`.
+1. Migrar admin projection, support/export e persisted audit read para perfis
+   centrais.
 2. Definir hash escopado por tenant para source ids, document ids, provider ids,
    file ids e idempotency keys antes de providers reais.
 3. Criar adapters fake/provider-free para ranking de retrieval cientifico antes

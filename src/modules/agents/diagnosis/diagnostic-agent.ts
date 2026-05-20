@@ -1,3 +1,4 @@
+import { createAiAgentSafeMetadata } from "../../core/ai-agent-safe-metadata.js";
 import { assessClinicalSafetyFromText } from "../../core/clinical-safety.js";
 import type {
   DiagnosticAgent,
@@ -8,6 +9,7 @@ import type {
   DiagnosticExternalProviderCalls,
   DiagnosticHypothesis,
   DiagnosticOutcome,
+  DiagnosticSafeLog,
 } from "./types.js";
 
 export const DIAGNOSTIC_AGENT_VERSION = "phase_4_skeleton";
@@ -82,16 +84,48 @@ export function runDiagnosticAgent(input: DiagnosticAgentInput): DiagnosticAgent
     limitations: buildLimitations(input),
     requiredActions: buildRequiredActions(outcome),
     plan,
-    safeLog: {
-      agent: "diagnosis",
+    safeLog: buildSafeLog({
       outcome,
-      hypothesisCodes: hypotheses.map((hypothesis) => hypothesis.code),
+      hypotheses,
       missingContext,
       inputSummaryCharacterCount: inputText.length,
-      rawContentIncluded: false,
-    },
+    }),
     externalProviderCalls: NO_EXTERNAL_PROVIDER_CALLS,
     generatedClinicalFinalText: false,
+  };
+}
+
+function buildSafeLog(input: {
+  readonly outcome: DiagnosticOutcome;
+  readonly hypotheses: readonly DiagnosticHypothesis[];
+  readonly missingContext: readonly DiagnosticContextGap[];
+  readonly inputSummaryCharacterCount: number;
+}): DiagnosticSafeLog {
+  const hypothesisCodes = input.hypotheses.map((hypothesis) => hypothesis.code);
+
+  return {
+    metadataRedacted: createAiAgentSafeMetadata({
+      agent: "diagnosis",
+      outcome: input.outcome,
+      hypothesisCount: hypothesisCodes.length,
+      primaryHypothesisCode: hypothesisCodes[0],
+      missingContextCount: input.missingContext.length,
+      primaryMissingContext: input.missingContext[0],
+      inputSummaryCharacterCount: input.inputSummaryCharacterCount,
+      rawContentIncluded: false,
+      generatedClinicalFinalText: false,
+      llmUsed: false,
+      ragUsed: false,
+      databaseUsed: false,
+      networkUsed: false,
+      whatsappUsed: false,
+    }),
+    agent: "diagnosis",
+    outcome: input.outcome,
+    hypothesisCodes,
+    missingContext: input.missingContext,
+    inputSummaryCharacterCount: input.inputSummaryCharacterCount,
+    rawContentIncluded: false,
   };
 }
 

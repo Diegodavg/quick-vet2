@@ -105,10 +105,10 @@ No-go for:
 ## Residual Risks
 
 - Runtime enforcement exists for the helper, audit-policy, billing, quality,
-  files, WhatsApp, RAG clinical and AI Coordinator provider-free slices.
+  files, WhatsApp, RAG clinical, AI Coordinator and specialist-agent
+  provider-free slices.
 - Existing module-level helpers may still diverge until the central helper is
-  adopted by FarmacoVet, triage, diagnosis, compliance, admin projections,
-  support/export and future persisted reads.
+  adopted by admin projections, support/export and future persisted reads.
 - Provider-free unit tests for every documented profile are still pending.
 - Endpoint, repository, middleware, queue and sink enforcement remain future
   work.
@@ -123,7 +123,8 @@ Prioritize provider-free tests for:
 
 - all profiles documented in `docs/architecture/safe-metadata-redaction.md`;
 - forbidden key/value injection across every module family;
-- FarmacoVet, triage, diagnosis and compliance adoption of `ai_agent_safe`;
+- admin projection, support/export and persisted audit-read adoption of central
+  profiles;
 - unknown profile/key fail-closed behavior;
 - missing correlation id and missing tenant scope;
 - cross-tenant denial without foreign tenant disclosure;

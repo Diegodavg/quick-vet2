@@ -314,3 +314,27 @@ clinica e LGPD. Sem uma projecao centralizada, futuras auditorias poderiam
 registrar trechos de literatura, documentos privados, prompts ou narrativas
 clinicas em logs. A migracao reduz drift antes de conectar fontes cientificas,
 revistas, modelos, embeddings ou armazenamento real.
+
+## ADR-0022 - Adocao do Safe Metadata Helper em agentes especialistas
+
+Status: Aceita.
+
+Decisao: criar o helper compartilhado `ai_agent_safe` e migrar os safe logs
+provider-free de FarmacoVet, triagem, diagnostico e compliance para carregar
+`metadataRedacted`, preservando os campos publicos legados. A projecao segura
+usa apenas enums, booleans e contadores: outcome, classification, response mode,
+effective mode, risk/counts, primary reason/block codes, counts de contexto,
+capabilities, hipoteses placeholder, source status e flags provider-free.
+
+Campos como `sanitizedClinicalSummary`, sintomas, achados, comorbidades,
+medicamentos atuais, nome/ingrediente de medicamento, dose, protocolo,
+prescricao, labels/notas de sinais medicamentosos, nomes de campos auditados,
+draft final, prompt, model output, tool trace, URL, document id, provider
+payload e dados reais continuam fora de `metadataRedacted`.
+
+Justificativa: estes agentes ficam no caminho entre triagem, diagnostico,
+medicamentos e compliance. Mesmo em contratos provider-free, os safe logs
+legados mantem arrays e metadados estruturais para testes e coordenacao interna.
+Adicionar a projecao central permite que futura auditoria/persistencia use a
+versao minimizada antes de qualquer LLM, RAG real, base medicamentosa, WhatsApp,
+storage, banco ou observabilidade real.

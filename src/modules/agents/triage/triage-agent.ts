@@ -3,6 +3,7 @@ import {
   assessClinicalSafety,
   assessClinicalSafetyFromText,
 } from "../../core/clinical-safety.js";
+import { createAiAgentSafeMetadata } from "../../core/ai-agent-safe-metadata.js";
 import type { ClinicalRiskFlag, ClinicalRiskFlagCode, ClinicalRiskLevel } from "../../core/clinical-safety.js";
 import type {
   TriageAgent,
@@ -15,6 +16,7 @@ import type {
   TriagePatientContext,
   TriageQuestionCode,
   TriageReasonCode,
+  TriageSafeLog,
 } from "./types.js";
 
 export const TRIAGE_AGENT_VERSION = "phase_4_skeleton";
@@ -157,17 +159,55 @@ export function runTriageAgent(input: TriageAgentInput): TriageAgentDecision {
     limitations: buildLimitations(input.userProfile),
     requiredActions: buildRequiredActions(classification),
     plan,
-    safeLog: {
-      agent: "triage",
+    safeLog: buildSafeLog({
       classification,
       riskLevel: safety.level,
       riskFlagCodes: riskFlags.map((flag) => flag.code),
-      complementaryQuestionCodes: complementaryQuestions.map((question) => question.code),
+      complementaryQuestions,
       inputSummaryCharacterCount: inputText.length,
-      rawContentIncluded: false,
-    },
+      requiresImmediateReferral: safety.requiresImmediateReferral,
+    }),
     externalProviderCalls: NO_EXTERNAL_PROVIDER_CALLS,
     generatedClinicalFinalText: false,
+  };
+}
+
+function buildSafeLog(input: {
+  readonly classification: TriageClassification;
+  readonly riskLevel: ClinicalRiskLevel;
+  readonly riskFlagCodes: readonly ClinicalRiskFlagCode[];
+  readonly complementaryQuestions: readonly TriageComplementaryQuestion[];
+  readonly inputSummaryCharacterCount: number;
+  readonly requiresImmediateReferral: boolean;
+}): TriageSafeLog {
+  const complementaryQuestionCodes = input.complementaryQuestions.map((question) => question.code);
+
+  return {
+    metadataRedacted: createAiAgentSafeMetadata({
+      agent: "triage",
+      classification: input.classification,
+      riskLevel: input.riskLevel,
+      riskFlagCount: input.riskFlagCodes.length,
+      primaryRiskFlagCode: input.riskFlagCodes[0],
+      complementaryQuestionCount: complementaryQuestionCodes.length,
+      primaryContextRequirementCode: complementaryQuestionCodes[0],
+      inputSummaryCharacterCount: input.inputSummaryCharacterCount,
+      requiresImmediateReferral: input.requiresImmediateReferral,
+      rawContentIncluded: false,
+      generatedClinicalFinalText: false,
+      llmUsed: false,
+      ragUsed: false,
+      databaseUsed: false,
+      networkUsed: false,
+      whatsappUsed: false,
+    }),
+    agent: "triage",
+    classification: input.classification,
+    riskLevel: input.riskLevel,
+    riskFlagCodes: input.riskFlagCodes,
+    complementaryQuestionCodes,
+    inputSummaryCharacterCount: input.inputSummaryCharacterCount,
+    rawContentIncluded: false,
   };
 }
 

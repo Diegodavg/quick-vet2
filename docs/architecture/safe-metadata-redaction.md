@@ -1,7 +1,7 @@
 # Safe Metadata Redaction And Allow-List Helper
 
 Date: 2026-05-20
-Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical and AI Coordinator adoption slices.
+Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator and specialist-agent adoption slices.
 
 ## Purpose
 
@@ -116,10 +116,9 @@ violation means the event can no longer be audited safely.
 Profiles can be split later, but no module should create its own ad hoc
 allow-list when a central profile exists. The current code slices implement the
 shared helper in `src/modules/core/safe-metadata.ts` and migrate audit, billing,
-quality, files, WhatsApp, RAG clinical and AI Coordinator metadata redaction
-through it. Specialist agent safe logs such as FarmacoVet, triage, diagnosis,
-compliance, admin projections, support/export and future persisted reads remain
-future adoption work.
+quality, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage,
+diagnosis and compliance metadata redaction through it. Admin projections,
+support/export and future persisted reads remain future adoption work.
 
 ## Data Forbidden By Default
 
@@ -223,6 +222,11 @@ booleans, enums and counters.
   risk, source-family and counter metadata in `metadataRedacted`; raw clinical
   text, final draft, model output, tool trace and medication instructions remain
   omitted.
+- Current provider-free specialist-agent adoption exposes FarmacoVet, triage,
+  diagnosis and compliance status, outcome, mode, count and primary-code
+  metadata in `metadataRedacted`; symptoms, clinical summaries, medication
+  names, active ingredients, dose/protocol text, field names, findings, final
+  drafts, model outputs and tool traces remain omitted.
 
 ### Quality
 
@@ -275,8 +279,10 @@ all items below are true:
 Current done means the shared helper, audit integration, billing integration,
 quality integration, files safe-log projection, WhatsApp safe-log projection,
 RAG clinical safe-log projection, AI Coordinator audit-safe projection, unit
-tests, architecture, ADR, acceptance, scorecard, operational thread and review
-are updated. Runtime provider integrations remain explicitly out of scope.
+tests for FarmacoVet, triage, diagnosis and compliance `ai_agent_safe`
+projections, architecture, ADR, acceptance, scorecard, operational thread and
+review are updated. Runtime provider integrations remain explicitly out of
+scope.
 
 ## Risks
 

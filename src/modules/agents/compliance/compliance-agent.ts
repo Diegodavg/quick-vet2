@@ -1,3 +1,4 @@
+import { createAiAgentSafeMetadata } from "../../core/ai-agent-safe-metadata.js";
 import type {
   ComplianceAgent,
   ComplianceAgentDecision,
@@ -8,6 +9,7 @@ import type {
   ComplianceEffectiveMode,
   ComplianceExternalProviderCalls,
   ComplianceOutcome,
+  ComplianceSafeLog,
   ComplianceViolationCode,
 } from "./types.js";
 
@@ -68,17 +70,57 @@ export function runComplianceAgent(input: ComplianceAgentInput): ComplianceAgent
     limitations: buildLimitations(input),
     requiredActions: buildRequiredActions(blocks, requiresImmediateReferral),
     plan,
-    safeLog: {
-      agent: "compliance",
+    safeLog: buildSafeLog({
       outcome,
       violationCodes,
       requestedCapabilities: input.requestedCapabilities,
       riskFlagCodes: input.triage?.riskFlagCodes ?? [],
       inspectedFieldNames: input.auditLog?.fieldNames ?? [],
-      rawContentIncluded: false,
-    },
+      requiresImmediateReferral,
+      effectiveMode,
+    }),
     externalProviderCalls: NO_EXTERNAL_PROVIDER_CALLS,
     generatedClinicalFinalText: false,
+  };
+}
+
+function buildSafeLog(input: {
+  readonly outcome: ComplianceOutcome;
+  readonly violationCodes: readonly ComplianceViolationCode[];
+  readonly requestedCapabilities: readonly ComplianceCapability[];
+  readonly riskFlagCodes: ComplianceSafeLog["riskFlagCodes"];
+  readonly inspectedFieldNames: readonly string[];
+  readonly requiresImmediateReferral: boolean;
+  readonly effectiveMode: ComplianceEffectiveMode;
+}): ComplianceSafeLog {
+  return {
+    metadataRedacted: createAiAgentSafeMetadata({
+      agent: "compliance",
+      outcome: input.outcome,
+      effectiveMode: input.effectiveMode,
+      violationCount: input.violationCodes.length,
+      primaryViolationCode: input.violationCodes[0],
+      requestedCapabilityCount: input.requestedCapabilities.length,
+      primaryRequestedCapability: input.requestedCapabilities[0],
+      riskFlagCount: input.riskFlagCodes.length,
+      primaryRiskFlagCode: input.riskFlagCodes[0],
+      inspectedFieldCount: input.inspectedFieldNames.length,
+      requiresImmediateReferral: input.requiresImmediateReferral,
+      rawContentIncluded: false,
+      generatedClinicalFinalText: false,
+      llmUsed: false,
+      ragUsed: false,
+      databaseUsed: false,
+      networkUsed: false,
+      whatsappUsed: false,
+    }),
+    agent: "compliance",
+    outcome: input.outcome,
+    violationCodes: input.violationCodes,
+    requestedCapabilities: input.requestedCapabilities,
+    riskFlagCodes: input.riskFlagCodes,
+    inspectedFieldNames: input.inspectedFieldNames,
+    rawContentIncluded: false,
   };
 }
 

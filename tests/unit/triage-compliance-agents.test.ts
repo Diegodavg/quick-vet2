@@ -101,6 +101,10 @@ describe("triage and compliance agent skeletons", () => {
     });
 
     assert.equal(decision.safeLog.rawContentIncluded, false);
+    assert.equal(decision.safeLog.metadataRedacted.agent, "triage");
+    assert.equal(decision.safeLog.metadataRedacted.classification, "emergency");
+    assert.equal(decision.safeLog.metadataRedacted.requiresImmediateReferral, true);
+    assert.equal(decision.safeLog.metadataRedacted.rawContentIncluded, false);
     assert.equal(JSON.stringify(decision.safeLog).includes(rawFixture), false);
     assert.equal(JSON.stringify(decision.safeLog).includes("falta de ar"), false);
     assert.deepEqual(decision.externalProviderCalls, {
@@ -174,6 +178,15 @@ describe("triage and compliance agent skeletons", () => {
     assert.equal(decision.allowed, false);
     assertHasBlock(decision, "raw_content_logging_blocked");
     assert.equal(decision.safeLog.rawContentIncluded, false);
+    assert.equal(decision.safeLog.metadataRedacted.agent, "compliance");
+    assert.equal(decision.safeLog.metadataRedacted.outcome, "block");
+    assert.equal(decision.safeLog.metadataRedacted.violationCount, 1);
+    assert.equal(
+      decision.safeLog.metadataRedacted.primaryViolationCode,
+      "raw_content_logging_blocked",
+    );
+    assert.equal(decision.safeLog.metadataRedacted.inspectedFieldCount, 2);
+    assert.equal(JSON.stringify(decision.safeLog.metadataRedacted).includes("syntheticSummaryField"), false);
     assert.deepEqual(decision.safeLog.inspectedFieldNames, [
       "syntheticSummaryField",
       "syntheticMessageField",

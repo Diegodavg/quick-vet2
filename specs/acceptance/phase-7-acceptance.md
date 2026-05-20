@@ -88,6 +88,12 @@
   contagens, intencao, risco, rota, agentes planejados, disclaimers e familias
   de fonte; texto clinico bruto, draft final, model output, tool trace, prompt
   e texto de dose/protocolo ficam proibidos.
+- FarmacoVet, triagem, diagnostico e compliance usam o helper central para
+  produzir `metadataRedacted` nos safe logs provider-free, expondo somente
+  outcome/mode/classification, contagens, codigos primarios e flags
+  provider-free; sintomas, resumo clinico, achados, medicamentos, dose,
+  protocolo, prescription text, field names, draft final, model output e tool
+  trace ficam proibidos.
 - Quality registra gate id, result, blocker codes, severity, provider-free flag
   e approval state; raw eval transcript, prompt, model output, provider
   credential e dado clinico real ficam proibidos.

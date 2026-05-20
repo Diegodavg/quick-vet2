@@ -1,5 +1,8 @@
 import type { EvidenceStrength, ResponseSourceType, SourceReference } from "../core/source-types.js";
-import type { SafeMetadata } from "../core/safe-metadata.js";
+import type {
+  AiAgentSafeMetadata,
+  AiAgentSafeMetadataKey,
+} from "../core/ai-agent-safe-metadata.js";
 import type {
   Brand,
   ClinicalIntent,
@@ -251,31 +254,9 @@ export interface CoordinatorDisclaimer {
   readonly appliesToProfiles: readonly ClinicalProfileType[];
 }
 
-export type CoordinatorAuditSafeMetadataKey =
-  | "eventType"
-  | "inputId"
-  | "organizationId"
-  | "actorUserId"
-  | "correlationId"
-  | "channel"
-  | "inputKind"
-  | "textCharacterCount"
-  | "attachmentCount"
-  | "intent"
-  | "riskLevel"
-  | "riskTriggerCount"
-  | "route"
-  | "plannedAgentCount"
-  | "safetyFlagCount"
-  | "disclaimerCount"
-  | "sourceFamilyCount"
-  | "decisionState"
-  | "rawContentLoggingAllowed"
-  | "primarySourceFamily"
-  | "includesModelInference";
+export type CoordinatorAuditSafeMetadataKey = AiAgentSafeMetadataKey;
 
-export type CoordinatorAuditRedactedMetadata =
-  SafeMetadata<CoordinatorAuditSafeMetadataKey>;
+export type CoordinatorAuditRedactedMetadata = AiAgentSafeMetadata;
 
 export interface CoordinatorAuditSafeMetadata {
   readonly metadataRedacted: CoordinatorAuditRedactedMetadata;

@@ -1,6 +1,5 @@
 import type { ClinicalCapability } from "../clinical-access/types.js";
-import { createSafeMetadata } from "../core/safe-metadata.js";
-import type { SafeMetadataProfile } from "../core/safe-metadata.js";
+import { createAiAgentSafeMetadata } from "../core/ai-agent-safe-metadata.js";
 import type { ClinicalProfileType } from "../users/types.js";
 import { classifyCoordinatorRisk, normalizeRiskText } from "./risk-classifier.js";
 import type {
@@ -10,7 +9,6 @@ import type {
   CoordinatorAgentPlanItem,
   CoordinatorAuditRedactedMetadata,
   CoordinatorAuditSafeMetadata,
-  CoordinatorAuditSafeMetadataKey,
   CoordinatorDecisionState,
   CoordinatorDisclaimer,
   CoordinatorDisclaimerCode,
@@ -49,40 +47,10 @@ const AUTONOMOUS_PRESCRIPTION_TERMS = [
   "medicamento para tratar",
 ];
 
-const AI_COORDINATOR_SAFE_METADATA_ALLOWED_KEYS = [
-  "eventType",
-  "inputId",
-  "organizationId",
-  "actorUserId",
-  "correlationId",
-  "channel",
-  "inputKind",
-  "textCharacterCount",
-  "attachmentCount",
-  "intent",
-  "riskLevel",
-  "riskTriggerCount",
-  "route",
-  "plannedAgentCount",
-  "safetyFlagCount",
-  "disclaimerCount",
-  "sourceFamilyCount",
-  "decisionState",
-  "rawContentLoggingAllowed",
-  "primarySourceFamily",
-  "includesModelInference",
-] as const satisfies readonly CoordinatorAuditSafeMetadataKey[];
-
-const AI_COORDINATOR_SAFE_METADATA_PROFILE = {
-  profileName: "ai_agent_safe",
-  allowedKeys: AI_COORDINATOR_SAFE_METADATA_ALLOWED_KEYS,
-  maxStringLength: 120,
-} as const satisfies SafeMetadataProfile<CoordinatorAuditSafeMetadataKey>;
-
 export function createAiCoordinatorSafeMetadata(
   metadata: Readonly<Record<string, unknown>> = {},
 ): CoordinatorAuditRedactedMetadata {
-  return createSafeMetadata(metadata, AI_COORDINATOR_SAFE_METADATA_PROFILE);
+  return createAiAgentSafeMetadata(metadata);
 }
 
 export function buildCoordinatorPolicyDecision(

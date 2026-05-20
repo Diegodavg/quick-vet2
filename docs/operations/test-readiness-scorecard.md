@@ -12,11 +12,11 @@ Date: 2026-05-20
 
 Overall readiness: Foundation strong. The executable provider-free unit test
 harness now covers `quality`, `trial/billing`, `clinical-access`, `audit`, AI
-Coordinator, triage/compliance agent skeletons, WhatsApp provider-free
-contracts for official and Evolution middleware shapes, RAG clinical source
-policy, FarmacoVet medication safety policy, files intake/access/delete
-contracts and deterministic clinical-safety referral rules with phrase
-variants.
+Coordinator, triage/diagnosis/compliance agent skeletons, WhatsApp
+provider-free contracts for official and Evolution middleware shapes, RAG
+clinical source policy, FarmacoVet medication safety policy, files
+intake/access/delete contracts and deterministic clinical-safety referral rules
+with phrase variants.
 
 Current blockers:
 
@@ -39,8 +39,8 @@ Current blockers:
   audit store, support tool, storage, provider or real data is connected.
 - Safe Metadata Central Helper now has architecture, ADR, acceptance, security
   review, shared provider-free helper code, audit, billing, quality, files,
-  WhatsApp, RAG clinical and AI Coordinator integration and unit tests for the
-  current adoption slices; FarmacoVet/specialist agent safe logs, admin
+  WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis and
+  compliance integration and unit tests for the current adoption slices; admin
   projection, support/export and persisted audit-read adoption remain future
   work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
@@ -50,15 +50,15 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 184 tests and 184 passes;
+- `npm run test:unit` passed with 187 tests and 187 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-This Safe Metadata RAG/AI update adds executable evidence for shared helper
-adoption in provider-free RAG clinical safe logs and AI Coordinator audit-safe
-metadata. Full product validation is recorded in the milestone report.
+This Safe Metadata Specialist Agents update adds executable evidence for shared
+helper adoption in provider-free FarmacoVet, triage, diagnosis and compliance
+safe logs. Full product validation is recorded in the milestone report.
 
 ## Scorecard
 
@@ -70,13 +70,13 @@ metadata. Full product validation is recorded in the milestone report.
 | Unit-test harness | `tsconfig.unit.json`, `scripts/run-unit-tests.mjs` and `test:unit` auto-discover unit tests | High for provider-free units | Reuse for next pure modules |
 | Trial/billing unit readiness | Core trial and billing policies have provider-free unit tests | Medium-high | Add more payment state-transition cases |
 | AI coordinator unit readiness | Coordinator policy covers emergency routing, context gaps, prescription blocking, disclaimers, safe audit metadata and central `ai_agent_safe` projection | Medium-high | Add RAG/FarmacoVet routing once provider-free contracts are broader |
-| Triage/compliance unit readiness | Agent skeletons cover emergency referral, urgent context collection, profile limits, raw-log blocking and no provider calls | Medium-high | Add more critical signal fixtures |
+| Triage/diagnosis/compliance unit readiness | Agent skeletons cover emergency referral, urgent context collection, diagnosis placeholder planning, profile limits, raw-log blocking, central `ai_agent_safe` projections and no provider calls | Medium-high | Add more critical signal fixtures |
 | WhatsApp contract unit readiness | Normalizer/security/provider profiles cover official text, PDF, status, missing IDs, challenge, signature-header presence, Evolution Cloud middleware fixtures and Baileys lab production blocks | High for first provider-free slice | Add more media/security edge cases |
 | RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority, provider-free outputs and central `rag_source_safe` projection | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
-| FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries and safe logs | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
+| FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries, safe logs and central `ai_agent_safe` projection | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
-| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical and AI Coordinator metadata redaction helpers are covered | High for current provider-free slices | Add FarmacoVet/specialist agent, admin projection, support and export metadata cases |
-| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for helper/audit/billing/quality/files/WhatsApp/RAG/AI-Coordinator slices; lower for remaining module adoption | Adopt helper in FarmacoVet, triage, diagnosis, compliance, admin projections and support/export before any audit store, observability sink, support tool, export provider or live AI provider |
+| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis and compliance metadata redaction helpers are covered | High for current provider-free slices | Add admin projection, support and export metadata cases |
+| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for helper/audit/billing/quality/files/WhatsApp/RAG/AI-Coordinator/specialist-agent slices; lower for remaining module adoption | Adopt helper in admin projections and support/export before any audit store, observability sink, support tool, export provider or live AI provider |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
 | Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope and operational/clinical authority separation; audit-read tests now cover filter tenant enforcement, pagination cap, projection minimization, support wrong-scope/time-scope denial and export-like page walking | High for current provider-free slices | Add cursor signing/context binding, closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
@@ -171,9 +171,12 @@ Covered now:
   prescription blocking, diagnosis-support planning, student disclaimer and
   audit-safe metadata;
 - triage emergency referral without delay, urgent context collection,
-  informational mode and provider-free safe logs;
+  informational mode and provider-free safe logs with central metadata;
+- diagnosis emergency handoff, scope blocking, placeholder differential planning
+  and provider-free safe logs with central metadata;
 - compliance blocks autonomous prescription, definitive diagnosis and raw
-  content logging, and downgrades attendant advanced requests;
+  content logging, downgrades attendant advanced requests and keeps central
+  metadata minimized;
 - WhatsApp official text/PDF/status normalization, missing ID failure, GET
   challenge shape, signature-header presence check and provider profile
   production boundaries;
@@ -329,6 +332,8 @@ Covered now:
 - WhatsApp ingestion/webhook safe-log projection integration;
 - RAG clinical safe-log projection integration;
 - AI Coordinator audit-safe projection integration;
+- shared `ai_agent_safe` helper and FarmacoVet, triage, diagnosis and
+  compliance safe-log projection integration;
 - central architecture for redaction and allow-list profiles;
 - provider-free boundary for helper design;
 - context profiles for logs, audit, admin, audit read, support, export,
@@ -340,8 +345,7 @@ Covered now:
 
 Required next:
 
-- unit tests for remaining FarmacoVet/specialist agent, admin projection,
-  support and export profiles;
+- unit tests for remaining admin projection, support and export profiles;
 - negative tests for forbidden key/value injection;
 - audit read re-redaction tests;
 - support/export bypass tests;

@@ -276,9 +276,13 @@ function assertSafeLogExcludesRawContent(
   rawContentSentinel: string,
 ): void {
   const serializedSafeLog = JSON.stringify(decision.safeLog);
+  const serializedMetadata = JSON.stringify(decision.safeLog.metadataRedacted);
 
   assert.equal(decision.safeLog.rawContentIncluded, false);
+  assert.equal(decision.safeLog.metadataRedacted.rawContentIncluded, false);
+  assert.equal(decision.safeLog.metadataRedacted.agent, "pharmacovet");
   assert.equal(serializedSafeLog.includes(rawContentSentinel), false);
+  assert.equal(serializedMetadata.includes(rawContentSentinel), false);
   assert.equal("sanitizedClinicalSummary" in decision.safeLog, false);
   assert.equal("comorbidities" in decision.safeLog, false);
 }

@@ -249,9 +249,19 @@ describe("pharmacovet medication safety policy", () => {
     });
 
     const serializedSafeLog = JSON.stringify(decision.safeLog);
+    const serializedMetadata = JSON.stringify(decision.safeLog.metadataRedacted);
 
     assert.equal(decision.safeLog.rawContentIncluded, false);
+    assert.equal(decision.safeLog.metadataRedacted.agent, "pharmacovet");
+    assert.equal(decision.safeLog.metadataRedacted.outcome, "profile_limited");
+    assert.equal(decision.safeLog.metadataRedacted.responseMode, "attendant_triage_referral");
+    assert.equal(decision.safeLog.metadataRedacted.medicationNamePresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.speciesPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.rawContentIncluded, false);
+    assert.equal(decision.safeLog.metadataRedacted.finalUserTextAvailable, false);
+    assert.equal(decision.safeLog.metadataRedacted.medicationDatabaseUsed, false);
     assert.equal(serializedSafeLog.includes(rawContentSentinel), false);
+    assert.equal(serializedMetadata.includes(rawContentSentinel), false);
     assert.equal("sanitizedClinicalSummary" in decision.safeLog, false);
     assert.deepEqual(decision.externalProviderCalls, {
       llm: false,

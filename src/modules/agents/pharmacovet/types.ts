@@ -1,4 +1,5 @@
 import type { ClinicalCapability } from "../../clinical-access/types.js";
+import type { AiAgentSafeMetadata } from "../../core/ai-agent-safe-metadata.js";
 import type { ClinicalRiskFlagCode, ClinicalRiskLevel } from "../../core/clinical-safety.js";
 import type { UserProfileKind } from "../../core/types.js";
 
@@ -256,6 +257,7 @@ export interface PharmacovetExternalProviderCalls {
 }
 
 export interface PharmacovetSafeLog {
+  readonly metadataRedacted: AiAgentSafeMetadata;
   readonly agent: "pharmacovet";
   readonly outcome: PharmacovetOutcome;
   readonly riskLevel: ClinicalRiskLevel;

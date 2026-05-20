@@ -1,3 +1,4 @@
+import type { AiAgentSafeMetadata } from "../../core/ai-agent-safe-metadata.js";
 import type { ClinicalRiskFlagCode } from "../../core/clinical-safety.js";
 import type { UserProfileKind } from "../../core/types.js";
 import type { TriageClassification } from "../triage/types.js";
@@ -89,6 +90,7 @@ export interface ComplianceExternalProviderCalls {
 }
 
 export interface ComplianceSafeLog {
+  readonly metadataRedacted: AiAgentSafeMetadata;
   readonly agent: "compliance";
   readonly outcome: ComplianceOutcome;
   readonly violationCodes: readonly ComplianceViolationCode[];

@@ -1,4 +1,5 @@
 import type { ClinicalCapability } from "../../clinical-access/types.js";
+import { createAiAgentSafeMetadata } from "../../core/ai-agent-safe-metadata.js";
 import {
   IMMEDIATE_REFERRAL_FLAGS,
   assessClinicalSafety,
@@ -89,6 +90,10 @@ export function evaluatePharmacovetMedicationSafety(
     riskFlagCodes: riskFlags.map((flag) => flag.code),
     safetyFlags,
     contextRequirements,
+    responseMode,
+    requestedCapabilities,
+    blockedCapabilities,
+    sourcePlan,
   });
 
   return {
@@ -597,17 +602,60 @@ function buildSafeLog(input: {
   readonly riskFlagCodes: readonly ClinicalRiskFlagCode[];
   readonly safetyFlags: readonly PharmacovetSafetyFlag[];
   readonly contextRequirements: readonly PharmacovetContextRequirement[];
+  readonly responseMode: PharmacovetProfileMode;
+  readonly requestedCapabilities: readonly ClinicalCapability[];
+  readonly blockedCapabilities: readonly ClinicalCapability[];
+  readonly sourcePlan: PharmacovetSourcePlan;
 }): PharmacovetSafeLog {
+  const contextRequirementCodes = input.contextRequirements.map((requirement) => requirement.code);
+  const medicationNamePresent = Boolean(
+    input.input.query.medicationName || input.input.query.activeIngredient,
+  );
+  const speciesPresent = Boolean(
+    input.input.patient?.species && input.input.patient.species.kind !== "unknown",
+  );
+  const weightPresent = typeof input.input.patient?.weightKg === "number";
+
   return {
+    metadataRedacted: createAiAgentSafeMetadata({
+      agent: "pharmacovet",
+      outcome: input.outcome,
+      responseMode: input.responseMode,
+      riskLevel: input.riskLevel,
+      riskFlagCount: input.riskFlagCodes.length,
+      primaryRiskFlagCode: input.riskFlagCodes[0],
+      safetyFlagCount: input.safetyFlags.length,
+      primarySafetyFlag: input.safetyFlags[0],
+      contextRequirementCount: contextRequirementCodes.length,
+      primaryContextRequirementCode: contextRequirementCodes[0],
+      requestedCapabilityCount: input.requestedCapabilities.length,
+      primaryRequestedCapability: input.requestedCapabilities[0],
+      blockedCapabilityCount: input.blockedCapabilities.length,
+      primaryBlockedCapability: input.blockedCapabilities[0],
+      medicationNamePresent,
+      speciesPresent,
+      weightPresent,
+      requiresImmediateReferral: input.outcome === "immediate_referral_required",
+      sourceStatus: input.sourcePlan.medicationKnowledgeStatus,
+      rawContentIncluded: false,
+      generatedClinicalFinalText: false,
+      finalUserTextAvailable: false,
+      llmUsed: false,
+      ragUsed: false,
+      medicationDatabaseUsed: false,
+      databaseUsed: false,
+      networkUsed: false,
+      whatsappUsed: false,
+    }),
     agent: "pharmacovet",
     outcome: input.outcome,
     riskLevel: input.riskLevel,
     riskFlagCodes: input.riskFlagCodes,
     safetyFlags: input.safetyFlags,
-    contextRequirementCodes: input.contextRequirements.map((requirement) => requirement.code),
-    medicationNamePresent: Boolean(input.input.query.medicationName || input.input.query.activeIngredient),
-    speciesPresent: Boolean(input.input.patient?.species && input.input.patient.species.kind !== "unknown"),
-    weightPresent: typeof input.input.patient?.weightKg === "number",
+    contextRequirementCodes,
+    medicationNamePresent,
+    speciesPresent,
+    weightPresent,
     rawContentIncluded: false,
   };
 }

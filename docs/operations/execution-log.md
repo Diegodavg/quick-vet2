@@ -719,3 +719,41 @@ Limites preservados:
 
 - Sem PubMed, revista real, LLM, embeddings, vector DB, banco, storage, fila,
   WhatsApp, Mercado Pago, observability sink, provider SDK, dado real ou segredo.
+
+## 2026-05-20 - Safe Metadata Specialist Agents Adoption
+
+Rodada criada a partir da continuidade do marco de metadados seguros para
+fechar o perfil `ai_agent_safe` nos agentes provider-free mais sensiveis.
+
+Threads abertas:
+
+- FarmacoVet Explorer: mapeou tipos, safe logs, testes e docs de FarmacoVet sem
+  editar arquivos.
+- Basic Agents Explorer: mapeou triagem, diagnostico e compliance sem editar
+  arquivos.
+
+Escopo:
+
+- Criar helper compartilhado `src/modules/core/ai-agent-safe-metadata.ts`.
+- Migrar `PharmacovetSafeLog` para incluir `metadataRedacted`.
+- Migrar `TriageSafeLog`, `DiagnosticSafeLog` e `ComplianceSafeLog` para incluir
+  `metadataRedacted`.
+- Preservar campos legados dos safe logs para compatibilidade.
+- Adicionar teste unitario direto de diagnostico provider-free.
+- Reforcar testes de FarmacoVet, triagem e compliance para confirmar que
+  metadados persistiveis nao incluem texto clinico, sintomas, field names, dose,
+  prescricao, final draft, model output ou tool trace.
+
+Validacao:
+
+- `npm run test:unit` passou com 187 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem LLM, RAG real, base medicamentosa real, banco, storage, fila, WhatsApp,
+  Mercado Pago, observability sink, provider SDK, dado real ou segredo.

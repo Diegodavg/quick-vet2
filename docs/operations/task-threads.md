@@ -598,3 +598,35 @@ Escopo desta rodada:
 - Nenhum PubMed, revista real, LLM, embeddings, vector DB, banco, storage, fila,
   WhatsApp, Mercado Pago, observability sink, provider SDK, dado real ou segredo
   e conectado.
+
+## Rodada 31 - Safe Metadata Specialist Agents Adoption
+
+Objetivo: aplicar `ai_agent_safe` aos safe logs de FarmacoVet, triagem,
+diagnostico e compliance, preservando contratos legados e preparando
+persistencia/auditoria futura para usar somente metadados minimizados.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| FarmacoVet Explorer | Explorer | Mapear safe log, testes e docs de FarmacoVet sem editar arquivos. | leitura em `src/modules/agents/pharmacovet/**`, `tests/unit/pharmacovet-*` |
+| Basic Agents Explorer | Explorer | Mapear triagem, diagnostico e compliance sem editar arquivos. | leitura em `src/modules/agents/{triage,diagnosis,compliance}/**`, `tests/unit/triage-compliance-agents.test.ts` |
+| Builder/Tester | Main thread | Criar helper `ai_agent_safe`, adicionar `metadataRedacted` nos agentes e reforcar testes. | `src/modules/core/**`, `src/modules/agents/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, acceptance, scorecard, execution log e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `ai_agent_safe` cobre agent, outcome/mode/classification, contagens, codigos
+  primarios, flags provider-free e disponibilidade de texto final.
+- FarmacoVet expõe somente outcome, response mode, risco, safety flags, contexto,
+  source status e flags provider-free em `metadataRedacted`.
+- Triagem expõe classification, risk level, risk/counts, question count,
+  immediate-referral flag e provider-free flags.
+- Diagnostico expõe outcome, missing-context count, hypothesis count, placeholder
+  code e provider-free flags.
+- Compliance expõe outcome, effective mode, violation count, requested
+  capability count, risk count, inspected field count e provider-free flags.
+- Texto clinico bruto, sintomas, achados, comorbidades, medicamentos, dose,
+  protocolo, prescricao, field names completos, final draft, prompt, model
+  output e tool trace continuam proibidos.
+- Nenhum LLM, RAG real, base medicamentosa real, banco, storage, fila, WhatsApp,
+  Mercado Pago, observability sink, provider SDK, dado real ou segredo e
+  conectado.
