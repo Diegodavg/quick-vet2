@@ -846,3 +846,41 @@ Limites preservados:
 - Sem banco, audit store, endpoint, suporte real, export real, storage,
   observability sink, provider SDK, WhatsApp, Mercado Pago, LLM, embeddings,
   vector DB, dado real ou segredo.
+
+## 2026-05-20 - Tenant-Scoped Hash Adoption in WhatsApp and Files
+
+Rodada criada para aplicar o helper tenant-scoped nas primeiras superficies de
+entrada clinica e midia que ainda podiam carregar ids tecnicos crus em safe
+logs ou contratos de storage futuro.
+
+Threads abertas:
+
+- WhatsApp/Files Explorer: mapeou `idempotencyKey`, `providerEventId`,
+  `providerMessageId`, `uploadId` e `objectKey` crus.
+- Admin/RAG/Billing Explorer: mapeou proximas superficies em support, RAG e
+  billing, mantidas para proximo marco.
+
+Escopo:
+
+- Remover ids crus de `WhatsAppAuditSafeLogSummary`.
+- Adicionar hash tenant-scoped para idempotency, provider event e provider
+  message em safe log de WhatsApp quando tenant existe.
+- Remover `uploadId` e `objectKey` crus de `FileUploadFutureStorageReference`.
+- Adicionar hashes tenant-scoped para upload/file id e storage object em files.
+- Reforcar testes de WhatsApp e files para garantir ausencia dos valores crus
+  em safe logs e storage reference.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 196 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem storage provider, WhatsApp real, banco, endpoint, fila, audit store,
+  Mercado Pago, LLM, embeddings, vector DB, dado real ou segredo.

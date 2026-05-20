@@ -1,6 +1,8 @@
 import type { OrganizationId } from "../core/types.js";
 import { createSafeMetadata } from "../core/safe-metadata.js";
 import type { SafeMetadataProfile } from "../core/safe-metadata.js";
+import { createTenantScopedFingerprint } from "../core/tenant-scoped-hash.js";
+import type { TenantScopedReferenceKind } from "../core/tenant-scoped-hash.js";
 import type {
   FileAccessPolicyDecision,
   FileAccessPolicyInput,
@@ -55,6 +57,9 @@ export const FILE_UPLOAD_SIZE_LIMITS_BYTES = {
 } as const satisfies Record<FileUploadMediaKind, number>;
 
 export const FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS = 15 * 60;
+export const FILE_REFERENCE_SALT_VERSION = "provider_free_file_reference_v1";
+export const FILE_REFERENCE_PROVIDER_FREE_SALT =
+  "quick-vet-provider-free-file-reference-contract";
 
 export const FILE_DELETION_DERIVATIVE_KINDS = [
   "raw",
@@ -532,6 +537,21 @@ function buildFileAccessSafeLog(input: {
     sameTenant,
     crossTenantAttempt,
     reasonCodes: input.reasons,
+    fileIdHash: buildFileReferenceHash({
+      organizationId: fileOrganizationId,
+      referenceKind: "file",
+      value: input.input.file?.fileId,
+    }),
+    objectKeyHash: buildFileReferenceHash({
+      organizationId: fileOrganizationId,
+      referenceKind: "storage_object",
+      value:
+        input.input.file?.objectKey === undefined
+          ? undefined
+          : {
+              objectKey: input.input.file.objectKey,
+            },
+    }),
     objectKeyPresent: input.input.file?.objectKey !== undefined,
     originalFileNamePresent: input.input.file?.originalFileName !== undefined,
     urlPresent: input.input.file?.currentUrl !== undefined,
@@ -656,10 +676,21 @@ function buildFutureStorageReference(
     providerResolved: false,
     providerConfigured: false,
     organizationId,
-    uploadId,
-    objectKey: uploadId
-      ? `organizations/${organizationId}/clinical-uploads/${uploadId}`
-      : undefined,
+    uploadIdHash: buildFileReferenceHash({
+      organizationId,
+      referenceKind: "file",
+      value: uploadId,
+    }),
+    objectKeyHash: buildFileReferenceHash({
+      organizationId,
+      referenceKind: "storage_object",
+      value: uploadId
+        ? {
+            objectKeyTemplate: "organizations/{organizationId}/clinical-uploads/{uploadId}",
+            uploadId,
+          }
+        : undefined,
+    }),
     objectKeyTemplate: "organizations/{organizationId}/clinical-uploads/{uploadId}",
     permanentPublicUrlAllowed: false,
     signedUrlRequired: true,
@@ -739,7 +770,30 @@ function buildFileUploadSafeLog(input: {
     securityScanRequired: input.securityScanRequired,
     reasonCodes: input.reasons,
     storage,
+    uploadIdHash: buildFileReferenceHash({
+      organizationId: input.input.organizationId,
+      referenceKind: "file",
+      value: input.input.uploadId,
+    }),
   };
+}
+
+function buildFileReferenceHash(input: {
+  readonly organizationId?: OrganizationId;
+  readonly referenceKind: Extract<TenantScopedReferenceKind, "file" | "storage_object">;
+  readonly value?: unknown;
+}): string | undefined {
+  if (!input.organizationId || input.value === undefined) {
+    return undefined;
+  }
+
+  return createTenantScopedFingerprint({
+    organizationId: input.organizationId,
+    referenceKind: input.referenceKind,
+    value: input.value,
+    saltVersion: FILE_REFERENCE_SALT_VERSION,
+    saltMaterial: FILE_REFERENCE_PROVIDER_FREE_SALT,
+  }).value;
 }
 
 function buildRequiredActions(

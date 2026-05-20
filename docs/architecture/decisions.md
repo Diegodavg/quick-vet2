@@ -388,3 +388,29 @@ podem virar identificadores duraveis sensiveis se forem persistidos crus ou
 compartilhados entre tenants. O contrato tenant-scoped reduz correlacao
 indevida antes de banco, audit store, endpoint, suporte real, exportacao, RAG
 real, storage, WhatsApp, Mercado Pago ou observability provider.
+
+## ADR-0025 - Adocao de hash tenant-scoped em WhatsApp e Files
+
+Status: Aceita.
+
+Decisao: aplicar o helper `tenant-scoped-hash` nas primeiras superficies de
+referencias tecnicas fora do audit read. O `WhatsAppAuditSafeLogSummary` deixa
+de carregar `idempotencyKey`, `providerEventId` e `providerMessageId` crus e
+passa a expor apenas `idempotencyKeyHash`, `providerEventIdHash` e
+`providerMessageIdHash` quando houver tenant resolvido. O evento normalizado
+mantem os ids crus como contrato interno de ingestao/idempotencia, mas o safe
+log persistivel fica minimizado.
+
+Files passa a tratar `FileUploadFutureStorageReference` como contrato de
+planejamento, nao como caminho real. A referencia futura nao retorna `uploadId`
+ou `objectKey` crus; retorna `uploadIdHash`, `objectKeyHash`, template
+provider-free e flags de URL/storage. File access safe log tambem recebe
+`fileIdHash` e `objectKeyHash`, sem expor object key, URL, token, nome original
+ou conteudo.
+
+Justificativa: WhatsApp e arquivos sao as primeiras entradas de dados clinicos
+e midias. IDs de provider, idempotency keys, upload ids e object keys podem
+virar rastreadores duraveis ou vazar estrutura interna se forem persistidos
+por logs/auditoria/admin. A mudanca reduz esse risco sem conectar storage,
+WhatsApp real, banco, fila, audit store, LLM, embeddings, vector DB ou dados
+reais.

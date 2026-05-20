@@ -11,9 +11,10 @@ import type {
   WhatsAppNormalizationSuccess,
   WhatsAppProviderWebhookEnvelope,
 } from "../../src/modules/whatsapp/index.js";
-import type { ISODateTimeString } from "../../src/modules/core/types.js";
+import type { ISODateTimeString, OrganizationId } from "../../src/modules/core/types.js";
 
 const RECEIVED_AT = "2026-05-19T12:30:00.000Z" as ISODateTimeString;
+const ORG_ID = "org_whatsapp_evolution_fixture" as OrganizationId;
 const OCCURRED_AT_SECONDS = "1779193800";
 const SYNTHETIC_TEXT = "synthetic evolution cloud triage fixture";
 const SYNTHETIC_MEDIA_CAPTION = "synthetic evolution document caption";
@@ -44,6 +45,14 @@ describe("WhatsApp Evolution Cloud provider-free contracts", () => {
     assert.equal(first.event.content?.characterCount, SYNTHETIC_TEXT.length);
     assert.equal(first.event.auditSafeLog.content.hasText, true);
     assert.equal(first.event.auditSafeLog.content.textCharacterCount, SYNTHETIC_TEXT.length);
+    assert.match(first.event.auditSafeLog.idempotencyKeyHash ?? "", /^qvhash_v1_idempotency_/);
+    assert.match(first.event.auditSafeLog.providerEventIdHash ?? "", /^qvhash_v1_provider_event_/);
+    assert.match(first.event.auditSafeLog.providerMessageIdHash ?? "", /^qvhash_v1_provider_message_/);
+    assert.equal(
+      JSON.stringify(first.event.auditSafeLog).includes("MESSAGES_UPSERT:synthetic-instance"),
+      false,
+    );
+    assert.equal(JSON.stringify(first.event.auditSafeLog).includes("msg synthetic evolution text"), false);
     assert.equal(JSON.stringify(first.event.auditSafeLog).includes(SYNTHETIC_TEXT), false);
     assert.ok(
       first.warnings.some((warning) =>
@@ -152,6 +161,7 @@ function evolutionEnvelope(
   return {
     provider: "evolution_cloud_api",
     receivedAt: RECEIVED_AT,
+    organizationId: ORG_ID,
     payload: {},
     headers: {
       "x-evolution-signature": "synthetic-signature-placeholder",

@@ -301,8 +301,9 @@ RAG clinical safe-log projection, AI Coordinator audit-safe projection, unit
 tests for FarmacoVet, triage, diagnosis and compliance `ai_agent_safe`
 projections, admin/support/export/audit-read `governance_surface_safe`
 adoption, tenant-scoped reference hash helper, audit-read cursor context
-binding, architecture, ADR, acceptance, scorecard, operational thread and review
-are updated. Runtime provider integrations remain explicitly out of scope.
+binding, WhatsApp/files tenant-scoped hash adoption, architecture, ADR,
+acceptance, scorecard, operational thread and review are updated. Runtime
+provider integrations remain explicitly out of scope.
 
 ## Tenant-Scoped Hash Policy
 
@@ -328,6 +329,11 @@ it was issued for the same tenant, actor, correlation id, filters, projection
 and order. Cursor mismatch or malformed cursor fails before query/projection and
 surfaces only safe metadata such as `cursorRequested`, `cursorValid`,
 `cursorOutcome` and `cursorBound`.
+
+WhatsApp and files are the next adopters. WhatsApp safe logs expose hashes for
+idempotency, provider event and provider message references when tenant scope is
+known. File upload/access contracts expose file/storage-object hashes and do not
+return raw future object keys or upload ids in safe surfaces.
 
 ## Risks
 
@@ -358,6 +364,10 @@ Next executable work should add provider-free tests for:
 - tenant-scoped hash helper deny/allow behavior for technical references;
 - audit read cursor binding for tenant, actor, filters, projection, order and
   correlation id, including malformed cursor and raw cursor leakage checks;
+- WhatsApp safe logs that omit raw idempotency, provider event and provider
+  message references while exposing tenant-scoped hashes;
+- file upload/access contracts that omit raw upload ids, object keys, URLs,
+  tokens, original names and raw content while exposing tenant-scoped hashes;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,

@@ -26,6 +26,7 @@ export type TenantScopedReferenceKind =
   | "provider_event"
   | "provider_message"
   | "source"
+  | "storage_object"
   | "support_ticket";
 
 export interface TenantScopedReferenceHashInput {

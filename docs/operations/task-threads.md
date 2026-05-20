@@ -690,3 +690,30 @@ Escopo desta rodada:
 - Nenhum banco, endpoint, audit store, suporte real, export real, storage,
   observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado
   real ou segredo e conectado.
+
+## Rodada 34 - Tenant-Scoped Hash Adoption in WhatsApp and Files
+
+Objetivo: aplicar a politica de hash tenant-scoped nas primeiras bordas de
+entrada clinica/midia para reduzir persistencia acidental de ids tecnicos crus.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| WhatsApp/Files Explorer | Explorer | Mapear provider ids, idempotency key, upload id e object key crus sem editar arquivos. | leitura em `src/modules/whatsapp/**`, `src/modules/files/**`, `tests/unit/whatsapp-*`, `tests/unit/file-*` |
+| Admin/RAG/Billing Explorer | Explorer | Mapear proximas superficies de ids crus sem editar arquivos. | leitura em `src/modules/admin/**`, `src/modules/agents/rag-clinical/**`, `src/modules/billing/**`, `tests/unit/**` |
+| Builder/Tester | Main thread | Aplicar hashes em WhatsApp safe log e files storage/access contracts. | `src/modules/whatsapp/**`, `src/modules/files/**`, `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, scorecard, execution log, review e relatorio. | `docs/**` |
+
+Escopo desta rodada:
+
+- `WhatsAppAuditSafeLogSummary` deixa de expor idempotency/provider event/provider
+  message ids crus.
+- Safe log de WhatsApp expõe apenas `qvhash_v1_idempotency_*`,
+  `qvhash_v1_provider_event_*` e `qvhash_v1_provider_message_*` quando ha tenant.
+- Evento normalizado ainda mantem ids crus como contrato interno de ingestao,
+  sem prometer persistencia segura.
+- `FileUploadFutureStorageReference` deixa de expor upload id e object key crus.
+- Storage/file access surfaces expõem somente hashes tenant-scoped e flags
+  provider-free.
+- RAG, billing e support ticket hashes ficam para a proxima rodada.
+- Nenhum storage, WhatsApp real, banco, endpoint, fila, audit store, Mercado
+  Pago, LLM, embeddings, vector DB, dado real ou segredo e conectado.

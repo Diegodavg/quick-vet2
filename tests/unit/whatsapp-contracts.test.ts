@@ -14,9 +14,10 @@ import type {
   WhatsAppNormalizationSuccess,
   WhatsAppProviderWebhookEnvelope,
 } from "../../src/modules/whatsapp/index.js";
-import type { ISODateTimeString } from "../../src/modules/core/types.js";
+import type { ISODateTimeString, OrganizationId } from "../../src/modules/core/types.js";
 
 const RECEIVED_AT = "2026-05-19T12:00:00.000Z" as ISODateTimeString;
+const ORG_ID = "org_whatsapp_fixture" as OrganizationId;
 const OCCURRED_AT_SECONDS = "1779192000";
 const SYNTHETIC_TEXT = "synthetic triage message fixture";
 const SYNTHETIC_VERIFY_TOKEN = "synthetic-verify-token-value";
@@ -43,6 +44,11 @@ describe("WhatsApp provider-free contracts", () => {
     );
     assert.equal(normalized.event.content?.text, SYNTHETIC_TEXT);
     assert.equal(normalized.event.auditSafeLog.content.hasText, true);
+    assert.match(normalized.event.auditSafeLog.idempotencyKeyHash ?? "", /^qvhash_v1_idempotency_/);
+    assert.match(normalized.event.auditSafeLog.providerEventIdHash ?? "", /^qvhash_v1_provider_event_/);
+    assert.match(normalized.event.auditSafeLog.providerMessageIdHash ?? "", /^qvhash_v1_provider_message_/);
+    assert.equal(JSON.stringify(normalized.event.auditSafeLog).includes("change synthetic text"), false);
+    assert.equal(JSON.stringify(normalized.event.auditSafeLog).includes("msg synthetic text"), false);
     assert.equal(
       normalized.event.auditSafeLog.content.textCharacterCount,
       SYNTHETIC_TEXT.length,
@@ -141,7 +147,7 @@ describe("WhatsApp provider-free contracts", () => {
     assert.equal(failure.error.code, "missing_required_id");
     assert.equal(failure.error.safeDetails?.hasProviderEventId, true);
     assert.equal(failure.error.safeDetails?.hasProviderMessageId, false);
-    assert.equal(failure.safeLog.providerMessageId, undefined);
+    assert.equal(failure.safeLog.providerMessageIdHash, undefined);
     assert.equal(failure.safeLog.content.textCharacterCount, SYNTHETIC_TEXT.length);
     assert.equal(JSON.stringify(failure.safeLog).includes(SYNTHETIC_TEXT), false);
   });
@@ -261,6 +267,7 @@ function officialEnvelope(
   return {
     provider: "official_cloud_api",
     receivedAt: RECEIVED_AT,
+    organizationId: ORG_ID,
     payload: {},
     headers: {
       "x-hub-signature-256": "synthetic-signature-placeholder",

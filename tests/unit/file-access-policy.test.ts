@@ -195,6 +195,8 @@ describe("provider-free file access policy", () => {
     });
 
     assert.equal(decision.safeLog.objectKeyPresent, true);
+    assert.match(decision.safeLog.fileIdHash ?? "", /^qvhash_v1_file_/);
+    assert.match(decision.safeLog.objectKeyHash ?? "", /^qvhash_v1_storage_object_/);
     assert.equal(decision.safeLog.originalFileNamePresent, true);
     assert.equal(decision.safeLog.urlPresent, true);
     assert.equal(decision.safeLog.tokenPresent, true);
@@ -278,6 +280,7 @@ function assertSafeLogExcludesUnsafeValues(decision: FileAccessPolicyDecision): 
   const safeLogJson = JSON.stringify(decision.safeLog);
 
   assert.equal(safeLogJson.includes(FULL_OBJECT_KEY), false);
+  assert.equal(safeLogJson.includes("file_access_fixture"), false);
   assert.equal(safeLogJson.includes(ORIGINAL_FILE_NAME), false);
   assert.equal(safeLogJson.includes(TEMPORARY_URL), false);
   assert.equal(safeLogJson.includes(OPAQUE_DOWNLOAD_CREDENTIAL), false);

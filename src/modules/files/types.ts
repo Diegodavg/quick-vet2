@@ -5,6 +5,7 @@ import type {
   UserId,
 } from "../core/types.js";
 import type { SafeMetadata } from "../core/safe-metadata.js";
+import type { TenantScopedReferenceHash } from "../core/tenant-scoped-hash.js";
 
 export type FileUploadId = Brand<string, "FileUploadId">;
 
@@ -80,8 +81,8 @@ export interface FileUploadFutureStorageReference {
   readonly providerResolved: false;
   readonly providerConfigured: false;
   readonly organizationId: OrganizationId;
-  readonly uploadId?: FileUploadId;
-  readonly objectKey?: string;
+  readonly uploadIdHash?: TenantScopedReferenceHash["value"];
+  readonly objectKeyHash?: TenantScopedReferenceHash["value"];
   readonly objectKeyTemplate: "organizations/{organizationId}/clinical-uploads/{uploadId}";
   readonly permanentPublicUrlAllowed: false;
   readonly signedUrlRequired: true;
@@ -150,6 +151,7 @@ export interface FileUploadSafeLogSummary {
   readonly securityScanRequired: boolean;
   readonly reasonCodes: readonly FileUploadDecisionReason[];
   readonly storage: FileUploadSafeLogStorageSummary;
+  readonly uploadIdHash?: TenantScopedReferenceHash["value"];
 }
 
 export interface FileUploadPolicyDecision {
@@ -271,6 +273,8 @@ export interface FileAccessSafeLogSummary {
   readonly sameTenant: boolean;
   readonly crossTenantAttempt: boolean;
   readonly reasonCodes: readonly FileAccessReasonCode[];
+  readonly fileIdHash?: TenantScopedReferenceHash["value"];
+  readonly objectKeyHash?: TenantScopedReferenceHash["value"];
   readonly objectKeyPresent: boolean;
   readonly originalFileNamePresent: boolean;
   readonly urlPresent: boolean;

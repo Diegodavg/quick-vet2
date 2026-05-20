@@ -1,6 +1,8 @@
 import type { ISODateTimeString } from "../core/types.js";
 import { createSafeMetadata } from "../core/safe-metadata.js";
 import type { SafeMetadataProfile } from "../core/safe-metadata.js";
+import { createTenantScopedFingerprint } from "../core/tenant-scoped-hash.js";
+import type { TenantScopedReferenceKind } from "../core/tenant-scoped-hash.js";
 import {
   buildWhatsAppContractError,
   buildWhatsAppIdempotencyKey,
@@ -10,6 +12,7 @@ import type {
   WhatsAppAuditSafeLogSummary,
   WhatsAppContactSnapshot,
   WhatsAppDeliveryStatus,
+  WhatsAppIdempotencyKey,
   WhatsAppInboundEvent,
   WhatsAppInboundEventType,
   WhatsAppIngestionSafeMetadata,
@@ -66,6 +69,10 @@ const WHATSAPP_INGESTION_SAFE_METADATA_PROFILE = {
   allowedKeys: WHATSAPP_INGESTION_SAFE_METADATA_ALLOWED_KEYS,
   maxStringLength: 120,
 } as const satisfies SafeMetadataProfile<WhatsAppIngestionSafeMetadataKey>;
+
+export const WHATSAPP_REFERENCE_SALT_VERSION = "provider_free_whatsapp_reference_v1";
+export const WHATSAPP_REFERENCE_PROVIDER_FREE_SALT =
+  "quick-vet-provider-free-whatsapp-reference-contract";
 
 export function createWhatsAppIngestionSafeMetadata(
   metadata: Readonly<Record<string, unknown>> = {},
@@ -190,7 +197,7 @@ export function buildAuditSafeLogSummary(input: {
   readonly eventType?: WhatsAppInboundEventType;
   readonly providerEventId?: string;
   readonly providerMessageId?: string;
-  readonly idempotencyKey?: WhatsAppAuditSafeLogSummary["idempotencyKey"];
+  readonly idempotencyKey?: WhatsAppIdempotencyKey;
   readonly text?: string;
   readonly media?: WhatsAppMediaMetadata;
   readonly status?: WhatsAppStatusUpdate;
@@ -228,15 +235,51 @@ export function buildAuditSafeLogSummary(input: {
     metadataRedacted,
     provider: input.envelope.provider,
     eventType: input.eventType,
-    idempotencyKey: input.idempotencyKey,
-    providerEventId: input.providerEventId,
-    providerMessageId: input.providerMessageId,
+    idempotencyKeyHash: buildWhatsAppReferenceHash({
+      envelope: input.envelope,
+      referenceKind: "idempotency",
+      rawReference: input.idempotencyKey,
+    }),
+    providerEventIdHash: buildWhatsAppReferenceHash({
+      envelope: input.envelope,
+      referenceKind: "provider_event",
+      rawReference: input.providerEventId,
+    }),
+    providerMessageIdHash: buildWhatsAppReferenceHash({
+      envelope: input.envelope,
+      referenceKind: "provider_message",
+      rawReference: input.providerMessageId,
+    }),
     organizationId: input.envelope.organizationId,
     receivedAt: input.envelope.receivedAt,
     content,
     gateStates: input.gateStates,
     warnings: input.warnings ?? [],
   };
+}
+
+function buildWhatsAppReferenceHash(input: {
+  readonly envelope: WhatsAppProviderWebhookEnvelope;
+  readonly referenceKind: Extract<
+    TenantScopedReferenceKind,
+    "idempotency" | "provider_event" | "provider_message"
+  >;
+  readonly rawReference?: string;
+}): string | undefined {
+  if (!input.envelope.organizationId || !input.rawReference) {
+    return undefined;
+  }
+
+  return createTenantScopedFingerprint({
+    organizationId: input.envelope.organizationId,
+    referenceKind: input.referenceKind,
+    value: {
+      provider: input.envelope.provider,
+      reference: input.rawReference,
+    },
+    saltVersion: WHATSAPP_REFERENCE_SALT_VERSION,
+    saltMaterial: WHATSAPP_REFERENCE_PROVIDER_FREE_SALT,
+  }).value;
 }
 
 function extractCandidate(envelope: WhatsAppProviderWebhookEnvelope): ExtractedInboundCandidate {

@@ -6,6 +6,7 @@ import type {
   UserId,
 } from "../core/types.js";
 import type { SafeMetadata } from "../core/safe-metadata.js";
+import type { TenantScopedReferenceHash } from "../core/tenant-scoped-hash.js";
 import type { MembershipRole } from "../organizations/types.js";
 import type {
   ClinicalAccessMode,
@@ -205,9 +206,9 @@ export interface WhatsAppAuditSafeLogSummary {
   readonly metadataRedacted: WhatsAppIngestionSafeMetadata;
   readonly provider: WhatsAppProviderType;
   readonly eventType?: WhatsAppInboundEventType;
-  readonly idempotencyKey?: WhatsAppIdempotencyKey;
-  readonly providerEventId?: string;
-  readonly providerMessageId?: string;
+  readonly idempotencyKeyHash?: TenantScopedReferenceHash["value"];
+  readonly providerEventIdHash?: TenantScopedReferenceHash["value"];
+  readonly providerMessageIdHash?: TenantScopedReferenceHash["value"];
   readonly organizationId?: OrganizationId;
   readonly receivedAt: ISODateTimeString;
   readonly content: WhatsAppAuditSafeContentSummary;

@@ -369,14 +369,19 @@ Covered now:
   envelope in decision/query/metadata;
 - safe cursor metadata uses only `cursorRequested`, `cursorValid`,
   `cursorOutcome` and `cursorBound`;
+- WhatsApp safe logs expose tenant-scoped hashes for idempotency, provider
+  event and provider message references, while omitting raw values;
+- file upload storage reference and file access safe logs expose file/storage
+  object hashes while omitting raw upload ids, object keys, URLs, tokens,
+  original names and raw content;
 - 196 unit tests currently cover these contracts plus prior clinical, RAG,
   WhatsApp, billing, files, admin and audit safety slices.
 
 Required next:
 
-- adopt tenant-scoped hashes in WhatsApp provider ids, file ids/object keys,
-  support ticket references, RAG source/document references and billing
-  idempotency surfaces where durable persistence is needed;
+- adopt tenant-scoped hashes in support ticket references, RAG source/document
+  references and billing idempotency/provider event surfaces where durable
+  persistence is needed;
 - replace placeholder provider-free salt material with production secret
   management, rotation and ADR before real endpoints;
 - add integration tests once audit repository, database and endpoint layers

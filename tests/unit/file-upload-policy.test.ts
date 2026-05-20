@@ -58,7 +58,14 @@ describe("provider-free clinical file upload policy", () => {
     assert.equal(decision.storageReference?.permanentPublicUrlAllowed, false);
     assert.equal(decision.storageReference?.signedUrlRequired, true);
     assert.equal(decision.storageReference?.storesOriginalFileName, false);
+    assert.equal(decision.storageReference === undefined ? false : "uploadId" in decision.storageReference, false);
+    assert.equal(decision.storageReference === undefined ? false : "objectKey" in decision.storageReference, false);
+    assert.match(decision.storageReference?.uploadIdHash ?? "", /^qvhash_v1_file_/);
+    assert.match(decision.storageReference?.objectKeyHash ?? "", /^qvhash_v1_storage_object_/);
+    assert.equal(JSON.stringify(decision.storageReference).includes("upload_pdf_fixture"), false);
     assert.equal(decision.safeLog.storage.futureStorageReferencePlanned, true);
+    assert.match(decision.safeLog.uploadIdHash ?? "", /^qvhash_v1_file_/);
+    assert.equal(JSON.stringify(decision.safeLog).includes("upload_pdf_fixture"), false);
     assert.equal(decision.safeLog.initialLifecycleStatus, "quarantined");
     assert.equal(decision.safeLog.clinicalProcessingAllowed, false);
     assert.equal(decision.safeLog.securityScanRequired, true);
