@@ -631,6 +631,38 @@ Required next:
   observability, support tools and AI providers blocked until readiness gates
   are approved.
 
+### Gate 3R - Safe Surface Local Fake Adapter Plan
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `planProviderFreeLocalSafeSurfaceFakeAdapter` consumes only in-memory port
+  plans and remains DB-free, route-free, provider-free, storage-free,
+  queue-free, network-free and real-data-free;
+- `local_fake_repository` requires `in_memory_repository_port`;
+- `local_fake_endpoint` requires `in_memory_endpoint_port`;
+- optional `expectedSurface` and `expectedOperation` must match the approved
+  in-memory port plan;
+- allowed port plans require surface, operation, tenant metadata and
+  correlation metadata;
+- missing, denied and forged in-memory port plans fail closed before local fake
+  planning;
+- all provider-free operation families are covered for repository and endpoint
+  paths;
+- denied local fake plans do not copy unsafe required actions from forged input;
+- local fake plans never create runtime, in-memory storage, accept payload,
+  return payload, persist, write, route or create response payloads;
+- `node scripts/run-unit-tests.mjs` passed with 264 tests.
+
+Required next:
+
+- design a real local fake runtime only under a new ADR and still without
+  external providers;
+- keep production repositories, endpoints, database, storage, queues, WhatsApp,
+  Mercado Pago, observability, support tools and AI providers blocked until
+  integration readiness gates are approved.
+
 ### Gate 4 - Broader Unit Tests
 
 Status: started.

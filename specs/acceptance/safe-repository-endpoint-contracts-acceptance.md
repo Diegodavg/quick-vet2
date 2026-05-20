@@ -64,6 +64,18 @@ Date: 2026-05-20
   payload, persist, write, route or create response payloads.
 - `storageProviderConfigured=true` and `urlReturned=true` are explicit runtime
   violations before any safe surface can reach a port plan.
+- Local fake adapter planning requires `allow_in_memory_port_plan`.
+- Local fake repository planning denies endpoint port plans.
+- Local fake endpoint planning denies repository port plans.
+- Local fake adapter planning denies wrong surface and wrong operation.
+- Local fake adapter planning denies forged port plans with stale version,
+  wrong outcome, missing surface, missing operation, missing tenant metadata,
+  missing correlation metadata or runtime/execution flags.
+- Local fake adapter plans never create runtime, create in-memory storage,
+  accept payload, return payload, persist, write, route or create response
+  payloads.
+- Local fake adapter denials never echo unsafe values from forged
+  `requiredActions`.
 
 ## Required Tests
 
@@ -95,6 +107,12 @@ Date: 2026-05-20
   values.
 - Safe surface contract tests cover provider runtime denials for
   `storageProviderConfigured` and `urlReturned`.
+- Local fake adapter tests cover provider-free boundary, happy repository path,
+  happy endpoint path, every provider-free operation family, missing plan,
+  denied plan, wrong port, wrong surface, wrong operation, stale version,
+  wrong outcome, missing surface, missing operation, missing tenant metadata,
+  missing correlation metadata, runtime/execution forged flags and no echo of
+  unsafe values.
 
 ## Non-Goals
 

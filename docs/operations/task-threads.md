@@ -1018,3 +1018,31 @@ Escopo desta rodada:
 - Nao criar repository real, endpoint real, Prisma Client, banco, storage,
   fila, provider, suporte, exportacao, observabilidade, LLM, embeddings,
   vector DB, dado real ou segredo.
+
+## Rodada 46 - Safe Surface Local Fake Adapter Plan
+
+Objetivo: criar um plano de fake local tipado e provider-free que consome
+somente `allow_in_memory_port_plan`, sem criar runtime local real nem storage
+em memoria.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Local Fake Explorer | Explorer | Mapear invariantes depois da porta in-memory sem editar arquivos. | leitura em `src/modules/core/**`, `tests/unit/**` |
+| LGPD/Clinical Reviewer | Explorer | Revisar pseudo-persistencia, tenant/correlation, clinical bypass e eco de dados. | leitura em `src/modules/core/**`, `docs/**`, `tests/unit/**` |
+| Builder/Tester | Main thread | Criar `safe-surface-local-fake-adapter` e testes provider-free. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Aceitar somente `SafeSurfaceInMemoryPortPlan`.
+- Exigir `outcome=allow_in_memory_port_plan`.
+- Separar `local_fake_repository` de `local_fake_endpoint`.
+- Revalidar port, surface, operation, tenant, correlation e flags runtime.
+- Cobrir todas as familias de operation provider-free.
+- Negar planos ausentes, negados, versao antiga, outcome errado, missing
+  surface/operation, missing tenant/correlation, wrong port, wrong surface,
+  wrong operation e flags runtime verdadeiras.
+- Nao ecoar valores inseguros vindos de planos negados ou forjados.
+- Nao criar fake runtime real, storage em memoria, repository real, endpoint
+  real, rota, banco, storage, fila, provider, suporte, exportacao,
+  observabilidade, LLM, embeddings, vector DB, dado real ou segredo.

@@ -699,3 +699,32 @@ storage em memoria, sem payload aceito, sem payload retornado, sem escrita,
 sem rota, sem response body, sem banco, sem provider, sem rede e sem dado real.
 Ela e apenas uma prova mecanica de que a futura implementacao tera de passar
 pelo gate composto antes de abrir qualquer runtime.
+
+## ADR-0037 - Provider-free local fake adapter plan after in-memory port
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `planProviderFreeLocalSafeSurfaceFakeAdapter` como plano de fake
+local tipado, ainda nao executavel, para futuras implementacoes controladas de
+repository e endpoint. O plano aceita somente `SafeSurfaceInMemoryPortPlan` e
+nao aceita payload, DTO, safe surface payload, composed gate cru, request HTTP,
+response body, linhas de auditoria, chunks de RAG ou conteudo clinico.
+
+O fake local de repository exige `in_memory_repository_port`; o fake local de
+endpoint exige `in_memory_endpoint_port`. Quando informados,
+`expectedSurface` e `expectedOperation` precisam bater com a porta aprovada. O
+plano tambem revalida versao, `outcome=allow_in_memory_port_plan`, surface,
+operation, tenant e correlation em `metadataRedacted`, alem de todos os flags
+provider-free e non-executing.
+
+Denials usam mensagens fixas e nao copiam `requiredActions` vindas de planos
+negados ou forjados. Isso evita que valores inseguros sejam ecoados por uma
+decisao adulterada. A saida continua sem runtime local criado, sem storage em
+memoria, sem payload aceito, sem payload retornado, sem payload persistido, sem
+repository write, sem route handler, sem response body, sem DB, sem storage,
+sem fila, sem provider, sem rede e sem dado real.
+
+Justificativa: depois da porta in-memory, a proxima tentacao seria criar um
+fake local que ja se comporta como runtime. Esta ADR mantem o marco como plano
+audivel e testavel, sem pseudo-persistencia nem atalho para modulo clinico,
+Mercado Pago, WhatsApp, storage, observabilidade, LLM, embeddings ou vector DB.

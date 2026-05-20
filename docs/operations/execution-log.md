@@ -1328,3 +1328,41 @@ Limites preservados:
 - Sem repository real, endpoint real, Prisma Client, banco, storage, fila,
   Mercado Pago real, WhatsApp real, suporte real, exportacao real,
   observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-20 - Safe Surface Local Fake Adapter Plan
+
+Rodada criada para abrir a proxima fatia nao dependente do usuario: um plano
+de fake local tipado que consome somente uma porta in-memory aprovada, sem
+abrir runtime fake real.
+
+Threads abertas:
+
+- Local Fake Explorer: confirmou a cadeia safe surface -> fake adapter ->
+  composed gate -> in-memory port -> local fake plan.
+- LGPD/Clinical Reviewer: apontou reforcos de tenant/correlation, nao ecoar
+  required actions inseguras, evitar pseudo-persistencia e impedir bypass
+  clinico.
+
+Escopo:
+
+- Criar `planProviderFreeLocalSafeSurfaceFakeAdapter`.
+- Exigir `allow_in_memory_port_plan` antes de qualquer plano de fake local.
+- Separar `local_fake_repository` de `local_fake_endpoint`.
+- Negar port errado, surface errada, operation errada, versao antiga, outcome
+  errado, missing surface/operation, missing tenant/correlation e flags runtime
+  adulteradas.
+- Cobrir todas as familias de operation provider-free.
+- Nao copiar `requiredActions` de planos negados para evitar eco de valores
+  inseguros.
+- Manter runtime local, storage em memoria, payload, write, route handler,
+  response body, DB, provider, storage, fila, rede e dado real bloqueados.
+
+Validacao:
+
+- `node scripts/run-unit-tests.mjs` com Node empacotado passou com 264 testes.
+
+Limites preservados:
+
+- Sem fake runtime real, repository real, endpoint real, Prisma Client, banco,
+  storage, fila, Mercado Pago real, WhatsApp real, suporte real, exportacao
+  real, observabilidade, LLM, embeddings, vector DB, dado real ou segredo.

@@ -178,3 +178,34 @@ or requires real data.
 Future manifest runtime flags such as `storageProviderConfigured` and
 `urlReturned` are safe only when false. If true, they must deny before a port
 plan can be allowed.
+
+## Local Fake Adapter Plan
+
+`planProviderFreeLocalSafeSurfaceFakeAdapter` is a plan-only bridge after the
+in-memory port. It is not a fake runtime, repository, endpoint, cache, storage
+adapter, route handler or provider adapter.
+
+It requires:
+
+- `SafeSurfaceInMemoryPortPlan`;
+- `portPlan.allowed=true`;
+- `portPlan.outcome=allow_in_memory_port_plan`;
+- current in-memory port plan version;
+- `surface`, `operation`, tenant metadata and correlation metadata;
+- all provider-free and non-executing flags false.
+
+Adapter mapping:
+
+- `local_fake_repository` requires `in_memory_repository_port`;
+- `local_fake_endpoint` requires `in_memory_endpoint_port`;
+- `expectedSurface` and `expectedOperation`, when provided, must match the port
+  plan.
+
+The local fake adapter plan never accepts payload, returns payload, persists
+payload, creates a local fake runtime, creates in-memory storage, writes
+repository data, executes route handlers, creates response bodies, calls
+providers, queries DB, calls storage, creates queue jobs or requires real data.
+
+Denied plans use fixed safe actions and metadata. They must not echo unsafe
+strings from forged `requiredActions`, raw payloads, clinical content, URLs,
+provider data or secrets.
