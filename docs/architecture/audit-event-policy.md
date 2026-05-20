@@ -6,7 +6,10 @@ Status: policy draft for future implementation
 
 ## Scope
 
-This document defines the audit invariants for Quick Vet 2 persistence and service layers. It is documentation-only and does not create migrations, code, providers or runnable tests.
+This document defines the audit invariants for Quick Vet 2 persistence and
+service layers. Current post-phase slices may add provider-free contracts and
+unit tests, but this policy still does not create migrations, providers,
+production audit storage or real audit data.
 
 The current Prisma planning schema names the persisted audit table `AuditLog`. Product and service contracts may use `AuditEvent` as a DTO name, but persisted records must map to `AuditLog` until a future ADR changes the naming.
 
@@ -154,6 +157,84 @@ Required future checks:
 5. select a redaction profile by event family;
 6. write a minimized audit event for sensitive read, filter use, export request
    or denial.
+
+### Next provider-free audit read milestone
+
+The next audit read milestone remains documentation and contract planning only.
+It is intended to harden the read policy before any endpoint, audit store,
+support console, storage/export workflow, provider call or real tenant dataset
+exists.
+
+Tenant-safe filters:
+
+- `organizationId` is never accepted from the client as an authority signal;
+- the effective tenant scope is injected by server-side policy before filters;
+- filters may narrow the scoped result set, but must never widen it;
+- target filters must be checked against trusted target-to-tenant mapping before
+  a read plan is allowed;
+- free-text search over raw clinical, provider, payment, prompt, file or support
+  note content is not part of the contract;
+- applied filter keys may be audited, but filter values must be minimized,
+  hashed or converted to reason/status codes when sensitive.
+
+Allowed provider-free filter families:
+
+- time window: `occurredFrom`, `occurredTo`;
+- audit taxonomy: `action`, `targetType`, `outcome`, `reasonCode`;
+- actor metadata: `actorUserId`, `actorRole`;
+- correlation: `correlationId`, `requestChannel`;
+- support context: `supportGrantId`, `supportScopeCode`;
+- data family: `eventFamily`, `redactionProfile`;
+- severity/status: `severity`, `resourceStatus`.
+
+Pagination and result limits:
+
+- every audit read must include a bounded page request or receive a safe default;
+- default page size should be small enough for manual review;
+- maximum page size must be fixed by policy and not overridable by role alone;
+- cursors or offsets must be scoped to the same tenant, same filters and same
+  actor/read context;
+- sort order must be deterministic, preferably `occurredAt` plus
+  `auditEventId`;
+- bulk reads, all-time reads and unbounded result sets are export attempts and
+  must be denied or routed to the future export contract;
+- page metadata may include current page size and safe cursor state, but must
+  not include foreign tenant counts, global totals or existence hints.
+
+Projection redaction:
+
+- projection is allow-list first, not remove-list first;
+- each event family must map to a redaction profile before rows are returned;
+- unknown event family, unknown metadata key or redaction failure must deny the
+  read or return an empty safe projection;
+- `metadataRedacted` must be revalidated at read time, even if write-time
+  redaction already happened;
+- result rows must not expose full identifiers when a stable masked or opaque id
+  is enough for investigation.
+
+Internal support wrong-scope behavior:
+
+- a support grant for one tenant cannot read another tenant;
+- a support grant for one module or action cannot read audit families outside
+  that scope;
+- a support grant for dashboard/status review cannot read audit rows unless it
+  explicitly includes `audit.read_redacted`;
+- expired, closed, missing-required-authorization, wrong-tenant and wrong-scope grants all
+  fail closed before rows are loaded;
+- denial audit metadata must use reason codes such as
+  `support_scope_mismatch`, `support_tenant_mismatch` or
+  `support_grant_expired` without revealing the attempted foreign resource.
+
+Export boundary:
+
+- audit read is for paginated investigation, not dataset extraction;
+- repeated pagination that exceeds a policy threshold must be treated as an
+  export-like attempt and denied or routed to the future export manifest
+  contract;
+- export manifests must re-derive tenant scope, reapply filters, choose a
+  redaction profile, set expiry and record audit events, but this milestone
+  creates no file, object key, URL, byte stream, provider job or real storage
+  artifact.
 
 Allowed audit projection fields:
 

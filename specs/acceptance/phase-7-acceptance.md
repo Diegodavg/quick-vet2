@@ -2,7 +2,9 @@
 
 ## General
 
-- Phase 7-A permanece documentacao/specification ate uma tarefa futura desbloquear implementacao.
+- Phase 7-A nasceu como documentacao/specification; marcos pos-Fase 8 podem
+  criar contratos TypeScript e testes unitarios provider-free sem desbloquear
+  runtime real.
 - Nenhum banco real, migration, auth provider real, sessao real, API externa, provider real, storage, fila, WhatsApp, Mercado Pago, LLM, embeddings ou vector DB e conectado.
 - Nenhum usuario, organizacao, role, log, audit event, export ou arquivo real e criado.
 - Nenhum dado real de tutor, animal, paciente, exame, imagem, audio, PDF, pagamento, WhatsApp ou documento e usado.
@@ -71,6 +73,40 @@
 - Audit read nao retorna raw provider payload, prompt, texto clinico, arquivo,
   pagamento, segredo, URL, path, bucket ou object key.
 
+## Audit Read Provider-Free Next Milestone
+
+- O marco de audit read permanece contrato/teste provider-free.
+- Nenhum endpoint, audit store, provider, suporte real, storage, arquivo, URL,
+  byte stream, job, dado real ou export real e criado.
+- Tenant scope e derivado server-side antes de filtros, projection ou paginacao.
+- Client-provided `organization_id`, role, support scope, cursor, offset,
+  target tenant ou filter nao e autoridade.
+- Filtros so reduzem o conjunto tenant-scoped e nao podem amplia-lo.
+- Filtro de target exige mapeamento confiavel para o mesmo tenant antes de
+  planejar linhas.
+- Busca textual livre sobre texto clinico, prompt, arquivo, payload de provider,
+  pagamento ou nota de suporte fica fora de escopo.
+- Toda leitura possui page size default seguro, maximo de politica e ordenacao
+  deterministica.
+- Cursor/offset deve estar vinculado ao mesmo ator, tenant, filtros, sort e
+  correlation context.
+- Pagina sem limite, janela total ou page walking acima do threshold deve negar
+  ou direcionar para contrato futuro de manifesto de export.
+- Projection de audit read e allow-list redigida por familia de evento.
+- Familia de evento desconhecida, metadata key desconhecida ou falha de redacao
+  falha fechado ou retorna projection vazia segura.
+- Read-time redaction revalida `metadata_redacted` antes de resposta.
+- Suporte interno com grant ausente, expirado, fechado, wrong-tenant,
+  wrong-scope, sem expiracao valida ou sem autorizacao exigida falha fechado
+  antes de planejar linhas.
+- Grant de suporte para billing/status ou dashboard/status nao permite audit
+  read sem `audit.read_redacted`.
+- Denials de suporte wrong-scope usam mensagem generica e reason code seguro,
+  sem revelar recurso ou tenant estrangeiro.
+- Export futuro continua manifesto/contrato: reaplica tenant scope, filtros,
+  redaction profile e expiracao sem criar arquivo, storage object, object key,
+  signed URL, download URL, byte stream, provider job ou dado real.
+
 ## Operational Logs
 
 - Operational logs minimizados estao documentados.
@@ -87,6 +123,10 @@
 - Filtros aplicados em auditoria sensivel tambem geram audit event minimizado.
 - Busca textual livre nao pesquisa conteudo clinico bruto.
 - Resultados devem ter paginacao e limites seguros.
+- Limites de paginacao devem impedir audit read sem limite ou exportacao
+  implicita.
+- Filtros sensiveis devem ser auditados por chaves/codigos seguros, nao valores
+  brutos sensiveis.
 
 ## Clinical History Metadata
 
@@ -103,7 +143,7 @@
 - Sessoes de suporte devem ter inicio, expiracao e fechamento auditados.
 - Break-glass exige severidade alta, action propria e revisao posterior.
 - Suporte nao pode exportar dados, executar IA clinica, RAG, FarmacoVet ou reprocessamento clinico sem spec aprovada.
-- Suporte sem grant ativo, expirado, wrong-tenant, wrong-scope ou sem aprovacao
+- Suporte sem grant ativo, expirado, wrong-tenant, wrong-scope ou sem autorizacao
   falha fechado.
 - Toda visualizacao sensivel por suporte deve gerar audit event minimizado.
 - Justificativa de suporte usa reason code e ticket hash; free text clinico,

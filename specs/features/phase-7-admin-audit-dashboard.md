@@ -4,13 +4,17 @@
 
 Definir contratos e politicas para dashboard administrativo, gestao da clinica, usuarios, roles, audit logs, operational logs, filtros, suporte interno e exportacao futura no Quick Vet 2.
 
-A feature deve permanecer provider-free: sem banco real, sem auth provider real, sem dados reais, sem APIs externas, sem providers reais e sem runtime administrativo real nesta entrega.
+A feature deve permanecer provider-free: sem banco real, sem auth provider real,
+sem dados reais, sem APIs externas, sem providers reais e sem runtime
+administrativo real nesta entrega. Marcos pos-Fase 8 podem criar contratos
+TypeScript e testes unitarios provider-free, desde que nao criem endpoints,
+audit store, suporte real ou export real.
 
 ## Post-Phase 8 Provider-Free Hardening Scope
 
-Esta rodada endurece a Fase 7 apenas em documentos/specs/operacoes. Nao cria
-codigo, testes, banco, provider, storage, URL, arquivo real, suporte real,
-observabilidade real ou exportacao real.
+Esta rodada endurece a Fase 7 em contratos TypeScript, testes unitarios,
+documentos/specs/operacoes e relatorios. Nao cria banco, provider, storage,
+URL, arquivo real, suporte real, observabilidade real ou exportacao real.
 
 Contratos cobertos:
 
@@ -272,6 +276,103 @@ Metadata proibida em qualquer audit/admin/log:
 - card, payer document, endereco, metodo de pagamento ou webhook bruto;
 - tenant estrangeiro, nome, id, contagem, atributo ou existencia.
 
+### Audit Read Provider-Free Next Milestone
+
+O marco de audit read endurece contratos, testes, documentacao e criterios
+provider-free. Ele nao cria endpoint, banco, audit store, provider, storage,
+suporte real, sessao real, arquivo, URL, job, dado real ou export real.
+
+Entradas conceituais:
+
+- `actor_user_id` resolvido no servidor;
+- `actor_capabilities` resolvidas no servidor;
+- `tenant_scope` derivado de membership, rota confiavel, recurso persistido ou
+  grant de suporte ativo;
+- `filter_plan` normalizado por allow-list;
+- `pagination_request` com limite seguro;
+- `redaction_profile` por familia de evento;
+- `correlation_id`.
+
+Ordem obrigatoria:
+
+1. derivar tenant scope antes de qualquer filtro;
+2. validar role/capability de audit reader ou suporte;
+3. validar support grant quando o ator for interno;
+4. normalizar filtros permitidos e negar filtros que tentem ampliar escopo;
+5. selecionar projection redigida por allow-list;
+6. aplicar paginacao e ordenacao deterministica;
+7. retornar somente linhas redigidas;
+8. auditar leitura sensivel, filtro aplicado, denial, wrong-scope ou tentativa
+   export-like com metadata minimizada.
+
+Filtros tenant-safe permitidos:
+
+- `occurred_from`;
+- `occurred_to`;
+- `action`;
+- `target_type`;
+- `outcome`;
+- `reason_code`;
+- `actor_user_id`;
+- `actor_role`;
+- `correlation_id`;
+- `request_channel`;
+- `support_grant_id`;
+- `support_scope_code`;
+- `event_family`;
+- `redaction_profile`;
+- `severity`;
+- `resource_status`.
+
+Regras de filtro:
+
+- `organization_id` vindo do cliente nao e autoridade;
+- filtros so podem reduzir o resultado ja tenant-scoped;
+- filtro de target exige mapeamento confiavel do target para o mesmo tenant;
+- busca textual livre em texto clinico, prompt, arquivo, payload de provider,
+  pagamento ou nota de suporte fica fora de escopo;
+- auditoria de filtros registra chaves e codigos seguros, nao valores sensiveis
+  brutos.
+
+Paginacao:
+
+- toda leitura tem `page_size` default seguro e maximo de politica;
+- cursor/offset deve estar preso a ator, tenant, filtros, sort e correlation;
+- ordenacao deve ser estavel por `occurred_at` e `audit_event_id`;
+- leitura sem limite, janela total ou caminhada excessiva de paginas deve ser
+  tratada como tentativa de export;
+- metadados da pagina nao podem expor totais globais, contagens de outro tenant
+  ou existencia de recurso estrangeiro.
+
+Projection redigida:
+
+- output e allow-list, nao remove-list;
+- familia de evento desconhecida falha fechada;
+- metadata key desconhecida falha fechada ou retorna projection vazia segura;
+- read-time redaction deve revalidar `metadata_redacted`;
+- identificadores devem ser opacos/mascarados quando id completo nao for
+  necessario.
+
+Suporte interno wrong-scope:
+
+- grant de suporte para billing/status nao permite audit read;
+- grant de suporte para dashboard/status nao permite audit read sem
+  `audit.read_redacted`;
+- grant de suporte para uma familia de evento nao permite familia mais ampla;
+- grant expirado, fechado, wrong-tenant, wrong-scope ou sem autorizacao exigida
+  falha fechado antes de planejar linhas;
+- grant sem expiracao valida falha fechado antes de planejar linhas;
+- denial usa mensagem generica e reason code seguro.
+
+Limites de export:
+
+- audit read nao e caminho de export;
+- volume excessivo, janela sem limite ou page walking acima do threshold de
+  politica deve negar ou direcionar para contrato futuro de manifesto de export;
+- manifesto futuro reaplica tenant scope, filtros, redaction profile e expiracao,
+  mas nao cria arquivo, storage object, object key, signed URL, download URL,
+  byte stream, provider job ou dado real.
+
 ## Operational Log Contract
 
 Operational logs devem ajudar diagnostico sem armazenar dados sensiveis.
@@ -323,6 +424,9 @@ Regras:
 - busca textual livre nao acessa texto clinico bruto;
 - filtros aplicados devem ser auditados em leitura sensivel;
 - resultados devem ser paginados;
+- paginacao deve ter limite default, limite maximo e ordenacao deterministica;
+- cursor/offset nao pode ser reutilizado para outro tenant, ator, filtro ou
+  correlation context;
 - erro deve ser generico em acesso cross-tenant;
 - exportacao futura reaplica filtros e permissoes.
 
@@ -434,6 +538,10 @@ Requisitos futuros:
 - expiracao de arquivo;
 - download auditado;
 - trilha de quem solicitou, aprovou, gerou, baixou e expirou.
+- limites de volume e pagina devem impedir que audit read vire exportacao
+  implicita;
+- manifestos futuros devem registrar apenas filtros redigidos, familias de
+  recurso, status, expiracao e ids de auditoria.
 
 Contrato de manifesto futuro:
 
@@ -480,17 +588,19 @@ Disposicoes iniciais:
 - `support_access_allowed`;
 - `support_access_denied`;
 - `support_access_expired`;
+- `support_access_wrong_scope`;
 - `clinical_history_metadata_allowed`;
 - `clinical_history_raw_content_blocked`;
 - `export_requested_future`;
 - `export_denied`;
+- `export_limit_exceeded`;
 - `redaction_required`;
 
 ## Non-Goals
 
 Esta feature nao:
 
-- implementa codigo;
+- implementa endpoint, repositorio persistido ou runtime administrativo real;
 - conecta banco real;
 - cria migration;
 - conecta auth provider real;

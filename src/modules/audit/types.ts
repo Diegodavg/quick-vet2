@@ -318,3 +318,182 @@ export interface AuditExportRequestContract {
   readonly correlationId: AuditCorrelationId;
   readonly metadataRedacted: AuditSafeMetadata;
 }
+
+export type AuditReadPermission =
+  | "audit.read"
+  | "audit.support_read"
+  | "audit.global_read";
+
+export type AuditReadActorKind = "tenant_member" | "internal_support";
+
+export type AuditReadSupportScope =
+  | "audit.read_redacted"
+  | "admin.dashboard_read"
+  | "billing.status_read"
+  | "files.metadata_read";
+
+export type AuditReadSupportGrantStatus = "open" | "closed" | "expired" | "denied";
+
+export type AuditReadPolicyOutcome =
+  | "allow"
+  | "deny_missing_actor"
+  | "deny_missing_actor_tenant"
+  | "deny_permission"
+  | "deny_cross_tenant"
+  | "deny_missing_correlation_id"
+  | "deny_support_grant_not_open"
+  | "deny_support_wrong_tenant"
+  | "deny_support_wrong_scope"
+  | "deny_support_time_scope_missing"
+  | "deny_support_grant_expired"
+  | "deny_export_like_read";
+
+export type AuditReadProjectionField =
+  | "id"
+  | "occurredAt"
+  | "persistedAt"
+  | "action"
+  | "category"
+  | "severity"
+  | "outcome"
+  | "reasonCode"
+  | "correlationId"
+  | "organizationId"
+  | "actorUserId"
+  | "targetType"
+  | "targetId"
+  | "targetFamily"
+  | "metadataRedacted"
+  | "appendOnly";
+
+export type AuditReadPaginationSortField = "occurredAt" | "id";
+export type AuditReadPaginationSortDirection = "desc";
+
+export interface AuditReadSupportGrant {
+  readonly organizationId: OrganizationId;
+  readonly status: AuditReadSupportGrantStatus;
+  readonly scopes: readonly AuditReadSupportScope[];
+  readonly expiresAt?: ISODateTimeString;
+  readonly approved: boolean;
+}
+
+export interface AuditReadActorContext {
+  readonly kind?: AuditReadActorKind;
+  readonly userId?: UserId;
+  readonly organizationId?: OrganizationId;
+  readonly permissions?: readonly AuditReadPermission[];
+  readonly supportGrant?: AuditReadSupportGrant;
+}
+
+export interface AuditReadFilterInput {
+  readonly [key: string]: unknown;
+  readonly organizationId?: OrganizationId;
+  readonly category?: AuditEventCategory | readonly AuditEventCategory[];
+  readonly severity?: AuditEventSeverity | readonly AuditEventSeverity[];
+  readonly action?: AuditEventAction | readonly AuditEventAction[];
+  readonly outcome?: AuditEventOutcome | readonly AuditEventOutcome[];
+  readonly actorUserId?: UserId;
+  readonly targetType?: AuditTargetType | readonly AuditTargetType[];
+  readonly correlationId?: AuditCorrelationId;
+  readonly fromOccurredAt?: ISODateTimeString;
+  readonly toOccurredAt?: ISODateTimeString;
+  readonly reasonCode?: string;
+}
+
+export interface AuditReadPaginationInput {
+  readonly limit?: number;
+  readonly cursor?: string;
+  readonly pageWalkDepth?: number;
+}
+
+export interface AuditReadProjectionInput {
+  readonly fields?: readonly string[];
+}
+
+export interface AuditReadPolicyInput {
+  readonly actor?: AuditReadActorContext;
+  readonly requestedOrganizationId: OrganizationId;
+  readonly occurredAt: ISODateTimeString;
+  readonly correlationId?: AuditCorrelationId;
+  readonly filters?: AuditReadFilterInput;
+  readonly pagination?: AuditReadPaginationInput;
+  readonly projection?: AuditReadProjectionInput;
+  readonly sensitiveRead?: boolean;
+}
+
+export interface AuditReadQueryFilters {
+  readonly organizationId: OrganizationId;
+  readonly category?: readonly AuditEventCategory[];
+  readonly severity?: readonly AuditEventSeverity[];
+  readonly action?: readonly AuditEventAction[];
+  readonly outcome?: readonly AuditEventOutcome[];
+  readonly actorUserId?: UserId;
+  readonly targetType?: readonly AuditTargetType[];
+  readonly correlationId?: AuditCorrelationId;
+  readonly fromOccurredAt?: ISODateTimeString;
+  readonly toOccurredAt?: ISODateTimeString;
+  readonly reasonCode?: string;
+}
+
+export interface AuditReadFilterNormalizationResult {
+  readonly filters: AuditReadQueryFilters;
+  readonly enforcedTenantScope: true;
+  readonly ignoredFilterKeys: readonly string[];
+  readonly droppedFilterKeys: readonly string[];
+  readonly forbiddenFilterKeys: readonly string[];
+}
+
+export interface AuditReadPaginationOrder {
+  readonly field: AuditReadPaginationSortField;
+  readonly direction: AuditReadPaginationSortDirection;
+}
+
+export interface AuditReadPaginationContract {
+  readonly limit: number;
+  readonly requestedLimit?: number;
+  readonly maxLimit: number;
+  readonly limitCapped: boolean;
+  readonly cursor?: string;
+  readonly pageWalkDepth: number;
+  readonly maxPageWalkDepth: number;
+  readonly pageWalkDepthExceeded: boolean;
+  readonly orderBy: readonly AuditReadPaginationOrder[];
+}
+
+export interface AuditReadProjectionContract {
+  readonly fields: readonly AuditReadProjectionField[];
+  readonly mode: "minimized_redacted";
+  readonly rawPayloadIncluded: false;
+  readonly promptIncluded: false;
+  readonly clinicalContentIncluded: false;
+  readonly paymentDataIncluded: false;
+  readonly secretIncluded: false;
+  readonly urlIncluded: false;
+  readonly droppedFields: readonly string[];
+  readonly forbiddenFields: readonly string[];
+}
+
+export interface AuditReadQueryContract {
+  readonly organizationId: OrganizationId;
+  readonly filters: AuditReadQueryFilters;
+  readonly filterNormalization: AuditReadFilterNormalizationResult;
+  readonly pagination: AuditReadPaginationContract;
+  readonly projection: AuditReadProjectionContract;
+  readonly providerBacked: false;
+  readonly databaseQueryPerformed: false;
+  readonly externalApiCalled: false;
+  readonly realDataRequired: false;
+}
+
+export interface AuditReadPolicyDecision {
+  readonly allowed: boolean;
+  readonly outcome: AuditReadPolicyOutcome;
+  readonly organizationId?: OrganizationId;
+  readonly actorUserId?: UserId;
+  readonly query?: AuditReadQueryContract;
+  readonly auditEventCandidate?: AuditEventPolicyDecision;
+  readonly projectionEvaluated: boolean;
+  readonly reasons: readonly string[];
+  readonly limitations: readonly string[];
+  readonly requiredActions: readonly string[];
+}

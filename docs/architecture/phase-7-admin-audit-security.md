@@ -141,6 +141,74 @@ target id when safe, outcome, reason code, correlation id, occurred_at and
 metadata_redacted. It must not include raw clinical content, provider payloads,
 payment data, secrets, prompts, full identifiers or foreign tenant details.
 
+#### Audit Read Provider-Free Next Milestone
+
+The next provider-free milestone turns audit read into a stricter contract for
+filters, pagination, projection redaction, support wrong-scope denial and export
+limits. It does not create a real endpoint, audit store, support tool, storage
+artifact, provider dependency or dataset.
+
+Decision order:
+
+1. resolve actor and operational capability;
+2. resolve tenant scope from membership or active support grant;
+3. validate support grant tenant and scope when support is the actor path;
+4. normalize filters into an allow-listed filter plan;
+5. reject filters that attempt to replace or broaden tenant scope;
+6. select redaction profile for each event family;
+7. apply bounded pagination and deterministic sort;
+8. return only redacted projection rows;
+9. audit sensitive read, filter use, pagination threshold denial or support
+   wrong-scope denial with minimized metadata.
+
+Tenant-safe filter rules:
+
+- filters are only narrowing constraints after tenant scope is fixed;
+- client-provided tenant, role, support scope or target tenant is not authority;
+- target filters require trusted same-tenant target mapping before rows are
+  planned;
+- free-text search over clinical narratives, files, prompts, provider payloads,
+  support notes or payment content is outside the contract;
+- filter audit metadata records filter keys and safe reason/status codes, not
+  raw sensitive values.
+
+Pagination rules:
+
+- page size has a safe default and a policy maximum;
+- cursor or offset state must bind to actor, tenant, filters, sort and
+  correlation context;
+- unbounded reads, all-time reads and policy-threshold page walking are export
+  attempts;
+- result metadata must not expose global totals, foreign tenant counts or
+  existence hints.
+
+Projection redaction rules:
+
+- projection is allow-list first;
+- unknown event family, unknown metadata key or redaction profile failure fails
+  closed;
+- write-time redaction does not remove the need for read-time validation;
+- rows expose only investigation metadata, opaque/masked identifiers where
+  possible, outcome, reason code and correlation id.
+
+Support wrong-scope rules:
+
+- a support grant scoped to billing/status cannot read audit rows;
+- a support grant scoped to dashboard/status cannot read audit rows unless
+  `audit.read_redacted` is explicitly present;
+- a support grant scoped to one event family cannot read a broader audit family;
+- wrong-tenant, wrong-scope, expired, closed or missing-required-authorization grants deny
+  before row planning;
+- denial response is generic and audit metadata uses reason codes only.
+
+Export limit rules:
+
+- audit read is not an export path;
+- export-like page walking or excessive result limits must be denied or routed to
+  the future export manifest contract;
+- future export planning must re-derive tenant scope, reapply filters, select
+  redaction and expiry, and stay manifest-only in provider-free mode.
+
 ### Support Access Contract
 
 Purpose: allow exceptional internal support only for a defined tenant, purpose
@@ -379,6 +447,8 @@ Do not:
 | Tenant cannot be resolved | Deny; audit global security event only if no tenant data was touched. |
 | Role cannot be confirmed | Deny by default; no tenant details in response. |
 | Support grant is missing or expired | Deny; audit support denial with reason code. |
+| Support grant has wrong scope | Deny before audit rows are planned; audit reason code only. |
+| Audit read page exceeds limit | Deny or route to future export manifest contract; do not return rows. |
 | Redaction profile is unknown | Deny read or return empty safe projection. |
 | Audit write fails for sensitive mutation | Roll back or create durable retry according to future policy; never silently proceed. |
 | Export redaction fails | Cancel export; audit failed export with reason code only. |

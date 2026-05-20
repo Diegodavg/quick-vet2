@@ -439,7 +439,7 @@ endpoints reais, suporte real ou exportacao real.
 Escopo desta rodada:
 
 - Tenant scope server-side para dashboard admin e audit read.
-- Support access com justificativa, tenant alvo, escopo, expiracao, aprovacao
+- Support access com justificativa, tenant alvo, escopo, expiracao, autorizacao
   quando elevada e auditoria append-only.
 - Export futuro redigido por padrao, como manifesto/contrato, sem provider,
   storage, URL temporaria, download URL, arquivo, byte stream ou job real.
@@ -450,3 +450,34 @@ Escopo desta rodada:
   metadata.
 - Nenhuma edicao em endpoints, UI, scripts de provider, providers ou dados
   reais.
+
+## Rodada 26 - Audit Read Provider-Free Policy Milestone
+
+Objetivo: criar contratos, testes e documentacao do proximo marco provider-free
+de audit read para filtros tenant-safe, paginacao, projection redigida, suporte
+interno wrong-scope/time-scope e limites de export, sem declarar endpoint real,
+audit store real, storage real, suporte real, provider real ou dado real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Audit Read Builder/Tester | Builder | Criar contratos TypeScript provider-free e testes unitarios de filtros, paginacao, projection, suporte e export-like reads. | `src/modules/audit/**`, `tests/unit/audit-read-policy.test.ts` |
+| Audit Read Docs/Security | Docs/Security Reviewer | Endurecer docs/specs/acceptance, scorecard, report e review do marco provider-free. | `docs/**`, `specs/**` |
+| Coordinator | Main thread | Integrar threads, validar e commitar. | verificacoes e commit |
+
+Escopo desta rodada:
+
+- Tenant scope deve ser derivado server-side antes de filtros, projection ou
+  paginacao.
+- Filtros so podem reduzir o conjunto tenant-scoped e nao podem substituir
+  `organization_id`.
+- Paginacao deve ter default seguro, maximo de politica e cursor/offset preso a
+  ator, tenant, filtros, sort e correlation context.
+- Projection de audit read deve ser allow-list redigida, com falha fechada para
+  familia de evento, metadata key ou redaction profile desconhecidos.
+- Suporte interno com grant wrong-tenant, wrong-scope, expirado, fechado ou sem
+  autorizacao exigida deve negar antes de planejar linhas.
+- Suporte interno sem expiracao valida deve negar antes de projection.
+- Audit read sem limite, janela total ou page walking excessivo deve ser tratado
+  como tentativa de export e ficar no contrato futuro de manifesto redigido.
+- Nenhuma edicao em endpoints, providers, audit store, suporte real, storage,
+  export real ou dados reais.

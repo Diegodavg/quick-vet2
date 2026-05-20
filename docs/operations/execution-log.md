@@ -536,3 +536,41 @@ Validacao:
 - `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
   `npm run check` e `npm run build` passaram.
 - `git diff --check` passou.
+
+## 2026-05-20 - Audit Read Provider-Free Policy Milestone
+
+Rodada criada a partir do pedido: seguir com threads/agentes e executar marcos
+seguros que nao dependem do usuario.
+
+Threads abertas:
+
+- Audit Read Docs/Security: filtros tenant-safe, paginacao, projection redigida,
+  suporte interno wrong-scope, limites de export, registros operacionais,
+  report e review.
+- Audit Read Builder/Tester: contratos TypeScript provider-free e testes
+  unitarios para filtros, paginacao, projection, suporte wrong-scope/time-scope
+  e bloqueio export-like.
+
+Escopo desta rodada:
+
+- Documentar tenant scope server-side antes de filtros, projection ou paginacao.
+- Definir filtros de audit read como allow-list que apenas reduz o conjunto
+  tenant-scoped.
+- Definir paginacao com default seguro, maximo de politica, sort deterministico
+  e cursor/offset preso a ator, tenant, filtros, sort e correlation context.
+- Definir projection redigida por allow-list, com falha fechada para familia de
+  evento, metadata key ou redaction profile desconhecidos.
+- Definir suporte interno wrong-scope como denial antes de planejar linhas.
+- Definir suporte interno sem expiracao valida como denial antes de projection.
+- Definir audit read sem limite, janela total ou page walking excessivo como
+  tentativa de export, ainda restrita ao contrato futuro de manifesto redigido.
+- Manter endpoint real, audit store real, provider real, storage real, suporte
+  real, sessao real, arquivo real, URL real, job real, dado real e export real
+  fora de escopo.
+
+Validacao:
+
+- `npm run test:unit` passou com 170 testes e 170 aprovacoes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram.
+- `git diff --check` passou.

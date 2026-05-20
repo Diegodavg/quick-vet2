@@ -176,7 +176,7 @@ contratos provider-free para dashboard administrativo, leitura de auditoria,
 suporte interno e exportacao futura. Toda leitura administrativa ou de auditoria
 deve derivar tenant scope no servidor, aplicar RBAC por capacidade, devolver
 apenas projecoes redigidas e registrar auditoria minimizada. Suporte interno
-deve exigir justificativa, tenant alvo, escopo minimo, expiracao, aprovacao
+deve exigir justificativa, tenant alvo, escopo minimo, expiracao, autorizacao
 quando elevada e eventos append-only de request/open/view/deny/close/expiry.
 Exportacao futura deve ser redigida por padrao e documentada sem criar arquivo,
 storage object, bucket, object key, URL temporaria, provider job, byte stream ou
@@ -190,3 +190,28 @@ pagamento e existencia de recursos de outro tenant. Manter o hardening
 provider-free antes de banco/auth/storage/observabilidade/suporte reais reduz
 risco LGPD, vazamento interno, export excessivo, URL exposta, logs sensiveis e
 confusao entre autoridade operacional e autoridade clinica.
+
+## ADR-0017 - Audit read provider-free com filtros tenant-safe, paginacao e projection redigida
+
+Status: Proposta.
+
+Decisao: audit read deve permanecer provider-free enquanto contratos, testes e
+documentacao modelam filtros tenant-safe, paginacao obrigatoria, projection
+redigida por allow-list, suporte interno wrong-scope/time-scope e limites de
+export antes de qualquer endpoint, audit store, provider, suporte real, storage,
+arquivo, URL, job ou dado real. Tenant scope deve ser derivado no servidor antes dos filtros; filtros
+apenas reduzem o conjunto tenant-scoped; cursor/offset deve estar preso ao mesmo
+ator, tenant, filtros, sort e correlation context; projection deve falhar
+fechada quando a familia de evento, metadata key ou redaction profile for
+desconhecida; support grant wrong-tenant, wrong-scope, expirado, fechado ou sem
+autorizacao exigida, ou sem expiracao valida, deve negar antes de planejar
+linhas; leitura sem limite, janela total ou page walking excessivo deve ser
+tratada como tentativa de export e ficar no contrato futuro de manifesto
+redigido.
+
+Justificativa: audit read pode vazar dados mesmo quando nao retorna conteudo
+bruto, porque filtros, contagens, cursores, identificadores, support grants e
+metadados podem revelar existencia de recursos, uso clinico, incidentes,
+billing, arquivos e atividade de outro tenant. Fixar estes limites antes de
+codigo/provider reduz risco LGPD, risco interno, export implicito, vazamento por
+denial e acoplamento prematuro com storage, suporte ou audit store.

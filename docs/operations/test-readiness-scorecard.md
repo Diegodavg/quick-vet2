@@ -33,6 +33,10 @@ Current blockers:
   for dashboard read, cross-tenant denial, support access and future redacted
   export; no real audit store, support session, storage, URL, provider or export
   file is connected.
+- Audit read next milestone has provider-free contracts and unit tests for
+  tenant-safe filters, bounded pagination, redacted projection, support
+  wrong-scope/time-scope denial and export-like page-walking limits; no endpoint,
+  audit store, support tool, storage, provider or real data is connected.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -40,7 +44,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 161 tests and 161 passes;
+- `npm run test:unit` passed with 170 tests and 170 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -64,7 +68,7 @@ Current executable evidence:
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
-| Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope and operational/clinical authority separation | Medium-high for first provider-free slice | Add audit-read filter/pagination and support wrong-scope cases before endpoints, storage, support tools or audit store |
+| Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope and operational/clinical authority separation; audit-read tests now cover filter tenant enforcement, pagination cap, projection minimization, support wrong-scope/time-scope denial and export-like page walking | High for current provider-free slices | Add cursor signing/context binding, closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
 | Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
@@ -286,12 +290,15 @@ Covered now:
   tenant disclosure, support role/justification/expiry/time-scope failures,
   admin role not granting clinical authority, export runtime blocks and safe
   metadata minimization.
+- audit-read unit tests cover tenant-safe filter families, bounded pagination,
+  allow-listed projection redaction, support wrong-scope/time-scope denial and
+  export-like page-walking limits.
 
 Required next:
 
-- provider-free unit tests for audit read filters, pagination and redaction;
-- provider-free unit tests for support grant expiry, wrong-tenant and
-  wrong-scope failures;
+- cursor signing/context binding before endpoint real;
+- provider-free unit tests for support grant wrong-tenant, closed-grant and
+  missing-authorization failures;
 - provider-free unit tests for export manifest denial variants and redaction
   profiles;
 - central redaction/allow-list helper before any audit store, endpoint,
