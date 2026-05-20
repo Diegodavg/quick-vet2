@@ -1049,3 +1049,42 @@ Limites preservados:
 
 - Sem PubMed, revistas reais, LLM, embeddings, vector DB, banco, endpoint,
   audit store, storage, observability sink, dado real ou segredo.
+
+## 2026-05-20 - Tenant Hash Salt Readiness
+
+Rodada criada para fechar o proximo hardening provider-free de hashes
+tenant-scoped: salt placeholder em codigo continua aceitavel para contrato/teste,
+mas precisa falhar fechado em producao.
+
+Threads abertas:
+
+- Salt Map Explorer: mapeou salts e saltVersion em WhatsApp, files, audit,
+  admin/support, billing, RAG e testes.
+- Docs/Security Explorer: mapeou ADRs, scorecard, acceptance, reports e reviews
+  que ja apontavam salt production-ready, secret management e rotacao como
+  pendencia.
+
+Escopo:
+
+- Criar `tenant-scoped-hash-readiness` como avaliador provider-free.
+- Permitir placeholder apenas fora de producao e com `productionReady=false`.
+- Negar producao para placeholder, salt ausente/curto, manager desconhecido,
+  rotacao ausente ou rotacao vencida.
+- Garantir que a decisao serializada nao contenha salt material bruto.
+- Atualizar ADR, arquitetura, policies, acceptance, scorecard, thread,
+  relatorio e review.
+
+Validacao:
+
+- `npm run test:unit` passou com 209 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem secret manager real, `.env`, banco, endpoint, storage, fila, provider,
+  WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado real ou segredo.

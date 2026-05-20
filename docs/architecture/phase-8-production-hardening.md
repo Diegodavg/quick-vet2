@@ -69,6 +69,7 @@ No user input, client field, provider payload, file text, PDF content, RAG snipp
 | Clinical authority | Trusted profile type and validation status for clinical mode. | Downgrade to education/triage or deny. |
 | Commercial status | Trusted trial/subscription state for non-emergency clinical work. | Block non-emergency clinical flow; keep billing recovery and emergency referral. |
 | Sensitive data minimization | Allow-list validator for logs, audit, queues, support and observability. | Reject event or strip forbidden fields before persistence. |
+| Tenant hash salt readiness | Server-side salt material with reviewed owner, version and rotation policy for every tenant-scoped hash surface. | Deny production hashing when salt is placeholder, unmanaged, short or rotation-due. |
 | Output safety | Compliance/Safety veto for every clinical response. | Block, downgrade or require rewrite. |
 | RAG citation integrity | Citations verified against retrieved source records. | Block citation or declare no reliable source. |
 | Provider authenticity | Future provider-specific signature/replay verification. | Reject before processing. |

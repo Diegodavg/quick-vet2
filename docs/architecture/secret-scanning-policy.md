@@ -86,6 +86,27 @@ Bloquear credenciais reais de Clerk, Supabase, Auth.js ou OAuth:
 
 Chaves publicaveis, como Clerk publishable key ou Supabase anon key, devem ser tratadas com cautela. No primeiro commit, usar placeholder salvo se houver decisao registrada autorizando valor real.
 
+### Salt material e signing secrets
+
+Bloquear salt material real usado para hashes tenant-scoped, assinatura de
+cursor, assinatura de webhook interno, cookies, sessions ou qualquer segredo de
+integridade:
+
+- `TENANT_HASH_SALT`;
+- `AUDIT_CURSOR_SALT`;
+- `WHATSAPP_REFERENCE_SALT`;
+- `FILE_REFERENCE_SALT`;
+- `RAG_REFERENCE_SALT`;
+- `BILLING_REFERENCE_SALT`;
+- `SUPPORT_TICKET_SALT`;
+- valores longos de alta entropia associados a `saltMaterial`;
+- dumps de secret manager;
+- exemplos que parecam segredo real sem marcador inequivoco.
+
+Permitido somente placeholder provider-free ou fixture sintetica marcada para
+testes, como `quick-vet-provider-free-*-contract`. Esses placeholders nunca
+devem ser tratados como segredo de producao.
+
 ### Chaves privadas e certificados
 
 Bloquear:

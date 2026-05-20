@@ -832,3 +832,26 @@ Escopo desta rodada:
   crus.
 - Nenhum PubMed, revista real, LLM, embeddings, vector DB, banco, endpoint,
   audit store, storage, observability sink, dado real ou segredo e conectado.
+
+## Rodada 39 - Tenant Hash Salt Readiness
+
+Objetivo: transformar o risco de salt placeholder hardcoded em um gate
+provider-free testavel antes de qualquer endpoint, repository, provider,
+auditoria, suporte, observabilidade ou RAG real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Salt Map Explorer | Explorer | Mapear salts, saltVersion e placeholders em runtime/testes sem editar arquivos. | leitura em `src/modules/**`, `tests/unit/**`, `prisma/schema.prisma` |
+| Docs/Security Explorer | Explorer | Mapear ADRs, scorecard, acceptance e reports que ja citavam salt production-ready. | leitura em `docs/**`, `specs/**` |
+| Builder/Tester | Main thread | Criar contrato `tenant-scoped-hash-readiness` e testes provider-free. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, acceptance, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Permitir salts placeholder somente fora de producao e sempre com
+  `productionReady=false`.
+- Negar producao quando salt for provider-free, placeholder, contract/test,
+  ausente, curto, sem manager confiavel, sem rotacao ou com rotacao vencida.
+- Garantir que decisoes de readiness nunca serializem salt material bruto.
+- Manter o marco sem secret manager real, `.env`, banco, endpoint, storage,
+  fila, provider, LLM, embeddings, vector DB, dado real ou segredo.

@@ -232,7 +232,9 @@
 - Query contract pode expor somente hash tenant-scoped do cursor, nunca envelope
   ou conteudo decodificado.
 - A implementacao atual e provider-free; salt real, signing production-ready,
-  rotacao e storage de segredo exigem ADR/spec antes de endpoint real.
+  rotacao e storage de segredo exigem ADR/spec antes de endpoint real. O gate
+  provider-free de salt readiness deve negar producao enquanto houver salt
+  placeholder, manager desconhecido ou politica de rotacao ausente.
 
 ## Clinical History Metadata
 

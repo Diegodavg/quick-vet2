@@ -111,6 +111,9 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 - A feature produz correlation_id suficiente para rastrear evento sem expor conteudo clinico bruto.
 - Eventos de bloqueio clinico, prompt injection, acesso negado, webhook invalido e acesso admin sao auditaveis.
 - Procedimento de rotacao de segredos existe ou esta marcado como bloqueador antes de producao.
+- Salt material de hashes tenant-scoped possui readiness aprovado antes de
+  producao: source server-side, versionamento, manager confiavel, politica de
+  rotacao e ausencia de placeholder provider-free.
 
 ## Evidencias Minimas de Pronto
 
@@ -146,3 +149,5 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 - Webhooks de WhatsApp ou pagamento sem validacao de autenticidade.
 - Storage de arquivos clinicos publico ou sem autorizacao.
 - Ausencia de processo de resposta a incidente e contato do encarregado/DPO.
+- Uso de salt provider-free, hardcoded, sem manager confiavel ou sem rotacao em
+  qualquer hash tenant-scoped de producao.

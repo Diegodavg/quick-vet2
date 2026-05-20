@@ -45,8 +45,9 @@ Current blockers:
   tenant-scoped hash adoption now covers audit cursor, WhatsApp, files, RAG
   safe logs, billing safe metadata and support-ticket metadata. RAG source
   policy/citation safe-surface projection is now covered by provider-free unit
-  tests. Production salt management and repository/provider integration remain
-  future hardening work.
+  tests. Salt readiness now has provider-free production-boundary tests that
+  block placeholder salts in production; real secret storage and
+  repository/provider integration remain future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -54,16 +55,15 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 202 tests and 202 passes;
+- `npm run test:unit` passed with 209 tests and 209 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest RAG safe projection update adds executable evidence that
-source-policy and citation data can be projected for admin/support/audit/export
-without raw source ids, document ids, evidence ids, citation labels, URLs,
-query terms, excerpts or findings. Full product validation is recorded in the
+The latest salt readiness update adds executable evidence that placeholder salt
+material remains provider-free/test-only and fails closed in production without
+trusted management and rotation. Full product validation is recorded in the
 milestone report.
 
 ## Scorecard
@@ -81,8 +81,8 @@ milestone report.
 | RAG clinical unit readiness | Source policy, agent packaging, safe logs and safe-surface projection cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority, provider-free outputs and no raw source/reference leakage | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries, safe logs and central `ai_agent_safe` projection | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
-| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection, tenant-scoped hash adoption and RAG safe-surface projection slices are covered | High for current provider-free slices | Add production salt management before providers |
-| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, support-ticket hash integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for provider-backed persistence | Define production salt storage/rotation and read repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
+| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection, tenant-scoped hash adoption, RAG safe-surface projection and salt readiness slices are covered | High for current provider-free slices | Add real secret storage and salt provider boundary before providers |
+| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, support-ticket hash integration, salt readiness, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for provider-backed persistence | Define production salt provider and read repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
 | Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope, operational/clinical authority separation, governance metadata, support ticket presence/hash metadata and read-time audit record re-redaction | High for current provider-free slices | Add closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
@@ -392,13 +392,16 @@ Covered now:
   block/warning codes, severity, source type, bucket, evidence strength and
   boolean locator/label flags for source policy/citations; raw IDs, labels,
   source references, URLs, query terms, excerpts and findings are omitted;
-- 202 unit tests currently cover these contracts plus prior clinical, RAG,
+- salt readiness blocks placeholder, unmanaged, short and rotation-due salts in
+  production while keeping provider-free placeholders allowed only outside
+  production;
+- 209 unit tests currently cover these contracts plus prior clinical, RAG,
   WhatsApp, billing, files, admin and audit safety slices.
 
 Required next:
 
-- replace placeholder provider-free salt material with production secret
-  management, rotation and ADR before real endpoints;
+- replace direct placeholder runtime wiring with a reviewed salt provider
+  boundary before real endpoints;
 - add integration tests once audit repository, database and endpoint layers
   exist.
 
@@ -429,6 +432,32 @@ Required next:
 - add retrieval ranking cases after real scientific-source adapters are
   designed;
 - add production salt storage and rotation before real providers.
+
+### Gate 3K - Salt Readiness Production Boundary
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `evaluateTenantScopedHashSaltReadiness` is provider-free and performs no DB,
+  network, storage, queue, provider, LLM, embeddings, vector DB or secret read;
+- placeholder salts are allowed outside production only with
+  `productionReady=false`;
+- production denies provider-free, placeholder, contract/test/dummy/fake/example
+  salt markers;
+- production denies missing purpose, salt version, salt material, trusted
+  manager, rotation policy or non-overdue rotation window;
+- serialized readiness decisions never include raw salt material;
+- ADR, architecture, acceptance, scorecard, report and review record the
+  boundary.
+
+Required next:
+
+- choose secret source and rotation ownership;
+- introduce a salt provider boundary before any real endpoint/repository;
+- add static checks that block provider-free salt constants from production
+  wiring;
+- define rotation/dual-read behavior for durable hashes before persistence.
 
 ### Gate 4 - Broader Unit Tests
 

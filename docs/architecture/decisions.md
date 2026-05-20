@@ -515,3 +515,25 @@ IDs e referencias sensiveis. Separar o pacote interno da projecao segura evita
 que admin, suporte, exportacao, auditoria ou observabilidade recebam dados crus
 antes de qualquer PubMed, revista real, LLM, embeddings, vector DB, banco,
 endpoint, audit store, storage, dado real ou segredo.
+
+## ADR-0030 - Salt readiness para tenant-scoped hashes
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar um contrato central de readiness para salt material usado em
+hashes tenant-scoped. O contrato atual e provider-free: nao le secrets, nao
+consulta secret manager, nao acessa banco, rede, storage, fila, provider, LLM,
+embeddings ou vector DB, e nunca retorna salt material bruto. Ele permite salts
+placeholder apenas fora de producao e marca esses casos como
+`productionReady=false`. Em producao, falha fechado quando detectar salt
+provider-free, placeholder, contract/test/dummy/fake/example, ausencia de
+purpose/version/material, material curto, source manager desconhecido,
+ausencia de politica de rotacao ou rotacao vencida.
+
+Justificativa: os hashes tenant-scoped reduzem vazamento de IDs tecnicos, mas
+salt hardcoded e exportado nao e segredo e permitiria recomputacao/correlacao
+em producao. Antes de endpoints reais, Mercado Pago, WhatsApp, storage,
+auditoria, suporte, observabilidade, RAG cientifico ou banco real, cada
+superficie precisa de salt server-side, ownership, rotacao e rollback
+documentados. O contrato atual transforma esse risco em gate testavel sem
+conectar credenciais reais.

@@ -315,7 +315,10 @@ binding, WhatsApp/files tenant-scoped hash adoption, RAG safe-log tenant-scoped
 hash adoption, billing audit metadata tenant-scoped hash adoption,
 support-ticket tenant-scoped hash adoption, architecture, ADR, acceptance,
 RAG safe-surface projection, scorecard, operational thread and review are
-updated. Runtime provider integrations remain explicitly out of scope.
+updated. Salt readiness now has a provider-free production boundary that
+allows placeholders only outside production and fails closed for production
+without reviewed secret management and rotation. Runtime provider integrations
+remain explicitly out of scope.
 
 ## Tenant-Scoped Hash Policy
 
@@ -333,8 +336,10 @@ document id or cursor, it must use a tenant-scoped hash with:
 - no cross-tenant/global digest reuse unless a later ADR approves it.
 
 The current implementation is provider-free and uses deterministic placeholder
-salt material only for contracts/tests. Production salt storage, rotation and
-secret management remain future work.
+salt material only for contracts/tests. Salt readiness is now evaluated by a
+provider-free contract that never returns salt material and blocks placeholder
+salts in production. Real salt storage, provider wiring and final secret
+manager selection remain future work.
 
 Audit-read cursor binding is the first adopter. The cursor is accepted only when
 it was issued for the same tenant, actor, correlation id, filters, projection
@@ -408,6 +413,9 @@ Next executable work should add provider-free tests for:
 - support access metadata that omits raw ticket ids while exposing
   tenant-scoped ticket hashes, and falls back to presence-only for unsafe ticket
   text;
+- tenant-scoped salt readiness that allows placeholder material only outside
+  production, denies production without trusted manager/rotation and never
+  serializes raw salt material;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,
