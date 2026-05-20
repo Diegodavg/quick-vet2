@@ -1172,3 +1172,50 @@ Limites preservados:
 - Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
   provider, suporte real, exportacao real, observabilidade, LLM, embeddings,
   vector DB, dado real ou segredo.
+
+## 2026-05-20 - Safe Surface DTO Schemas
+
+Rodada criada para fechar o proximo passo nao dependente do usuario: DTOs
+provider-free por superficie antes de qualquer repository, endpoint, fila,
+suporte, exportacao ou observabilidade real.
+
+Threads abertas:
+
+- DTO Explorer: mapeou 9 superficies existentes, payloads positivos usados nos
+  testes e recomendou primeiro slice com admin dashboard, audit read, future
+  export e RAG safe projection.
+- Clinical/Security Reviewer: definiu criterios obrigatorios de LGPD,
+  segregacao tenant, RAG/citation, billing/payment, provider payload, logs e
+  testes negativos.
+
+Escopo:
+
+- Criar `safe-surface-dtos` em core.
+- Criar boundary provider-free de DTO.
+- Exigir `organizationId` e `correlationId`.
+- Permitir DTOs explicitos para `admin_dashboard_snapshot`,
+  `audit_read_query`, `future_export_manifest` e
+  `rag_safe_surface_projection`.
+- Negar superficies sem schema com `deny_unsupported_surface`.
+- Negar top-level keys fora da allow-list.
+- Negar chaves aninhadas e valores com sinais de conteudo clinico bruto,
+  provider payload, prompt, URL, segredo, pagamento ou source/reference cru.
+- Negar flags runtime verdadeiras em qualquer profundidade.
+- Testar positivos e negativos sem retornar payload, chaves desconhecidas ou
+  valores inseguros.
+
+Validacao:
+
+- `npm run test:unit` passou com 235 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
+  provider, suporte real, exportacao real, observabilidade, LLM, embeddings,
+  vector DB, dado real ou segredo.

@@ -85,3 +85,30 @@ Rules:
 The fake adapters are not repositories, endpoints or fakes over real providers.
 They are a contract bridge that proves future implementation layers cannot skip
 the safe surface decision.
+
+## Safe Surface DTO Schemas
+
+Before any fake adapter becomes an in-memory port or runtime adapter, each safe
+surface must pass a DTO schema gate.
+
+First supported schemas:
+
+- `admin_dashboard_snapshot`;
+- `audit_read_query`;
+- `future_export_manifest`;
+- `rag_safe_surface_projection`.
+
+Rules:
+
+- DTO evaluation requires server-resolved `organizationId`.
+- DTO evaluation requires server-generated `correlationId`.
+- Unsupported surfaces deny until they receive a schema.
+- Unknown top-level keys deny.
+- Nested keys associated with raw clinical content, provider payload, prompt,
+  URL, secret, payment or raw RAG/source/reference deny.
+- Values that look like URLs, tokens, provider payloads, prompts, payment data
+  or raw clinical content deny.
+- Runtime flags true at any depth deny.
+- Decisions never return payload, unknown keys, required keys or unsafe values.
+
+The second DTO slice should add billing, files, WhatsApp and support surfaces.

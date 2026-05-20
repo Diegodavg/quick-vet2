@@ -517,6 +517,37 @@ Required next:
   observability sinks blocked until a separate integration-readiness gate is
   approved.
 
+### Gate 3N - Safe Surface DTO Schemas
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `evaluateSafeSurfaceDto` is provider-free and performs no DB, Prisma, auth,
+  API, storage, queue, network, provider, LLM, embedding or vector call;
+- DTO evaluation requires server-resolved `organizationId` and
+  server-generated `correlationId`;
+- first DTO schemas cover `admin_dashboard_snapshot`, `audit_read_query`,
+  `future_export_manifest` and `rag_safe_surface_projection`;
+- unsupported surfaces remain denied until a dedicated DTO schema exists;
+- unknown top-level keys deny without returning names or values;
+- nested raw clinical, prompt, provider, URL, secret, payment and source
+  reference key markers deny without echoing values;
+- runtime flags such as signed URL, provider call, queue job, storage object,
+  DB query and real data deny when true at any depth;
+- DTO plans never return or persist inspected payload;
+- 235 unit tests cover these contracts plus prior clinical, RAG, WhatsApp,
+  billing, files, admin and audit safety slices.
+
+Required next:
+
+- add second DTO slice for billing, files, WhatsApp and support metadata;
+- wire DTO decisions into fake adapters before in-memory repository/endpoint
+  ports;
+- keep real database, route handlers, providers, support tools, export jobs and
+  observability sinks blocked until a separate integration-readiness gate is
+  approved.
+
 ### Gate 4 - Broader Unit Tests
 
 Status: started.

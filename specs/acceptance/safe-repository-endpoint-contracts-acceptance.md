@@ -30,6 +30,16 @@ Date: 2026-05-20
   is allowed.
 - Fake adapters never accept, return, persist, write, route or create response
   payloads.
+- DTO schemas allow only approved top-level keys for
+  `admin_dashboard_snapshot`, `audit_read_query`, `future_export_manifest` and
+  `rag_safe_surface_projection`.
+- DTO evaluation denies missing tenant scope and missing correlation id.
+- DTO evaluation denies unsupported surfaces until a dedicated schema exists.
+- DTO evaluation denies nested raw clinical, prompt, provider, URL, secret,
+  payment and source/reference fields.
+- DTO evaluation denies runtime flags true at any depth.
+- DTO decisions never return payload, unknown keys, required keys or unsafe
+  values.
 
 ## Required Tests
 
@@ -44,6 +54,10 @@ Date: 2026-05-20
 - Fake adapters cover allowed repository plan, allowed endpoint plan, wrong
   consumer, wrong operation, invalid decision, denied surface and missing
   decision.
+- DTO tests cover provider-free boundary, positive admin dashboard, positive
+  audit read query, positive future export manifest, positive RAG safe
+  projection, missing tenant, missing correlation, unknown key, nested RAG raw
+  reference, nested runtime flag and unsupported surface.
 
 ## Non-Goals
 

@@ -905,3 +905,29 @@ Escopo desta rodada:
 - Nenhum endpoint real, repository real, Prisma Client, banco, storage, fila,
   provider, observabilidade, suporte, exportacao, dado real ou segredo e
   conectado.
+
+## Rodada 42 - Safe Surface DTO Schemas
+
+Objetivo: criar schemas DTO provider-free por safe surface antes de qualquer
+repository/endpoint real, reduzindo dependencia de inspeccao generica por
+marcadores e impedindo troca acidental entre superficies.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| DTO Explorer | Explorer | Mapear superficies seguras, payloads positivos existentes e menor primeiro slice. | leitura em `src/modules/core/**`, `src/modules/admin/**`, `src/modules/audit/**`, `src/modules/agents/rag-clinical/**`, `tests/unit/**` |
+| Clinical/Security Reviewer | Explorer | Definir criterios LGPD/clinicos para DTOs e testes negativos. | leitura em `src/modules/**`, `tests/unit/**`, `docs/**` |
+| Builder/Tester | Main thread | Criar `safe-surface-dtos` e testes provider-free. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Criar schema para `admin_dashboard_snapshot`, `audit_read_query`,
+  `future_export_manifest` e `rag_safe_surface_projection`.
+- Exigir `organizationId` e `correlationId` antes de aceitar DTO.
+- Bloquear superficies sem schema com `deny_unsupported_surface`.
+- Bloquear chaves top-level fora da allow-list da superficie.
+- Bloquear chaves aninhadas e valores com sinais de conteudo clinico bruto,
+  provider payload, prompt, URL, segredo, pagamento ou source/reference cru.
+- Bloquear flags runtime verdadeiras em qualquer profundidade.
+- Nao criar endpoint real, repository real, Prisma Client, banco, storage, fila,
+  provider, observabilidade, suporte, exportacao, dado real ou segredo.

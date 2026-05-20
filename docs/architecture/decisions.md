@@ -589,3 +589,30 @@ seria uma camada de adapter futura usar uma decisao certa no lugar errado ou
 transformar o plano em execucao prematura. Este contrato cria uma ponte
 testavel entre policy e implementacao real sem abrir banco, rota, provider ou
 dado sensivel.
+
+## ADR-0033 - Safe surface DTO schemas before runtime adapters
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateSafeSurfaceDto` como gate provider-free de DTOs
+explicitos por superficie antes de qualquer repository, endpoint, fila,
+suporte, exportacao ou observabilidade real consumir dados persistiveis. O
+primeiro slice cobre `admin_dashboard_snapshot`, `audit_read_query`,
+`future_export_manifest` e `rag_safe_surface_projection`. Superficies ainda sem
+payload positivo aprovado, como `admin_support_access`, `billing_safe_metadata`,
+`files_safe_metadata` e `whatsapp_safe_metadata`, ficam bloqueadas com
+`deny_unsupported_surface` ate ganharem schema proprio.
+
+Todo DTO tenant-scoped exige `organizationId` resolvido no servidor e
+`correlationId` gerado no servidor. O avaliador nega chaves top-level fora da
+allow-list da superficie, chaves aninhadas associadas a conteudo clinico bruto,
+provider payload, prompt, URL, segredo, source/reference cru, valores com
+aparencia de URL/token/payload/prompt e flags runtime verdadeiras. A decisao
+nunca retorna chaves desconhecidas, required keys, payload inspecionado ou
+dado sensivel.
+
+Justificativa: o safe surface contract por marcadores reduz risco, mas ainda
+aceita `Record<string, unknown>`. DTOs por superficie fecham a porta antes do
+adapter, diminuem falso negativo estrutural e impedem que uma superficie use o
+payload de outra. O contrato segue sem banco, rota, Prisma, storage, fila,
+provider, observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
