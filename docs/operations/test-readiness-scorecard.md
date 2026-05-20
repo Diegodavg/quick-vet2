@@ -43,8 +43,10 @@ Current blockers:
   compliance, admin projection, support/export and persisted audit-read
   projection integration and unit tests for the current adoption slices;
   tenant-scoped hash adoption now covers audit cursor, WhatsApp, files, RAG
-  safe logs, billing safe metadata and support-ticket metadata. Production salt
-  management and repository/provider integration remain future hardening work.
+  safe logs, billing safe metadata and support-ticket metadata. RAG source
+  policy/citation safe-surface projection is now covered by provider-free unit
+  tests. Production salt management and repository/provider integration remain
+  future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -52,16 +54,17 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 200 tests and 200 passes;
+- `npm run test:unit` passed with 202 tests and 202 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest support-ticket hash update adds executable evidence that support
-metadata exposes only presence flags or tenant-scoped ticket hashes, while audit
-read re-redaction removes raw `supportTicketId`. Full product validation is
-recorded in the milestone report.
+The latest RAG safe projection update adds executable evidence that
+source-policy and citation data can be projected for admin/support/audit/export
+without raw source ids, document ids, evidence ids, citation labels, URLs,
+query terms, excerpts or findings. Full product validation is recorded in the
+milestone report.
 
 ## Scorecard
 
@@ -75,10 +78,10 @@ recorded in the milestone report.
 | AI coordinator unit readiness | Coordinator policy covers emergency routing, context gaps, prescription blocking, disclaimers, safe audit metadata and central `ai_agent_safe` projection | Medium-high | Add RAG/FarmacoVet routing once provider-free contracts are broader |
 | Triage/diagnosis/compliance unit readiness | Agent skeletons cover emergency referral, urgent context collection, diagnosis placeholder planning, profile limits, raw-log blocking, central `ai_agent_safe` projections and no provider calls | Medium-high | Add more critical signal fixtures |
 | WhatsApp contract unit readiness | Normalizer/security/provider profiles cover official text, PDF, status, missing IDs, challenge, signature-header presence, Evolution Cloud middleware fixtures and Baileys lab production blocks | High for first provider-free slice | Add more media/security edge cases |
-| RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority, provider-free outputs and central `rag_source_safe` projection | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
+| RAG clinical unit readiness | Source policy, agent packaging, safe logs and safe-surface projection cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority, provider-free outputs and no raw source/reference leakage | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries, safe logs and central `ai_agent_safe` projection | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
-| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection and tenant-scoped hash adoption slices are covered | High for current provider-free slices | Add safe RAG coordinator projections and production salt management before providers |
+| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection, tenant-scoped hash adoption and RAG safe-surface projection slices are covered | High for current provider-free slices | Add production salt management before providers |
 | Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, support-ticket hash integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for provider-backed persistence | Define production salt storage/rotation and read repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
@@ -201,8 +204,8 @@ Covered now:
 
 - RAG clinical source policy blocks missing citations, absent cited sources,
   cross-organization user documents and model-inference citation misuse;
-- RAG clinical agent packages citations, references, provenance, safe logs and
-  provider-free call metadata for the coordinator;
+- RAG clinical agent packages citations, references, provenance, safe logs,
+  safe-surface projection and provider-free call metadata for the coordinator;
 - RAG clinical policy treats scientific literature and guidelines as the primary
   evidence base, while user documents, conversation history and field cases stay
   contextual or lower-strength evidence;
@@ -385,17 +388,47 @@ Covered now:
 - support/admin metadata exposes tenant-scoped hashes for technical support
   ticket references, falls back to presence-only for unsafe ticket text and
   audit-read re-redaction preserves only `supportTicketIdHash`;
-- 200 unit tests currently cover these contracts plus prior clinical, RAG,
+- RAG safe-surface projection exposes only counts, policy outcomes, hashes,
+  block/warning codes, severity, source type, bucket, evidence strength and
+  boolean locator/label flags for source policy/citations; raw IDs, labels,
+  source references, URLs, query terms, excerpts and findings are omitted;
+- 202 unit tests currently cover these contracts plus prior clinical, RAG,
   WhatsApp, billing, files, admin and audit safety slices.
 
 Required next:
 
-- add safe projections for RAG source policy/citations before admin, support,
-  export or durable audit displays these internal objects;
 - replace placeholder provider-free salt material with production secret
   management, rotation and ADR before real endpoints;
 - add integration tests once audit repository, database and endpoint layers
   exist.
+
+### Gate 3J - RAG Safe Surface Projection
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `RagClinicalCoordinatorPackage` remains the rich internal package for
+  RAG -> Coordinator -> Compliance only;
+- `projectRagClinicalCoordinatorPackageForSafeSurface` creates safe projections
+  for admin, support, audit, export and coordinator-boundary surfaces;
+- source policy blocks and warnings project as codes, severity and
+  tenant-scoped hashes only;
+- citations project as index, source type, bucket, evidence strength and
+  boolean label/locator flags only;
+- raw source ids, document ids, evidence ids, citation ids, labels,
+  `SourceReference`, titles, URLs, citation strings, query terms, sanitized
+  question, excerpts, findings and user document ids are not exposed;
+- when no trusted organization scope is provided, hashes are omitted instead of
+  falling back to raw ids.
+
+Required next:
+
+- add repository/endpoint adapters only after audit/admin/support/export
+  boundaries exist;
+- add retrieval ranking cases after real scientific-source adapters are
+  designed;
+- add production salt storage and rotation before real providers.
 
 ### Gate 4 - Broader Unit Tests
 

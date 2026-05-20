@@ -23,6 +23,8 @@ import type {
   RagClinicalSafeMetadata,
   RagClinicalSafeMetadataKey,
   RagClinicalSafeLog,
+  RagClinicalSafeSurface,
+  RagClinicalSafeSurfaceProjection,
   RagClinicalSourcePolicyDecision,
 } from "./types.js";
 
@@ -152,6 +154,126 @@ export function runRagClinicalAgent(
   };
 }
 
+export function projectRagClinicalCoordinatorPackageForSafeSurface(input: {
+  readonly coordinatorPackage: RagClinicalCoordinatorPackage;
+  readonly organizationId?: OrganizationId;
+  readonly surface?: RagClinicalSafeSurface;
+}): RagClinicalSafeSurfaceProjection {
+  const packageValue = input.coordinatorPackage;
+  const organizationId = input.organizationId;
+  const requestIdHash = buildRagReferenceHash({
+    organizationId,
+    referenceKind: "request",
+    value: packageValue.query.requestId,
+  });
+  const sourceIdHashes = buildRagReferenceHashes({
+    organizationId,
+    referenceKind: "source",
+    values: collectSafeLogSourceIds({
+      retrieval: packageValue.retrieval,
+      sourcePolicy: packageValue.sourcePolicy,
+    }),
+  });
+  const documentIdHashes = buildRagReferenceHashes({
+    organizationId,
+    referenceKind: "document",
+    values: collectSafeLogDocumentIds({
+      retrieval: packageValue.retrieval,
+      sourcePolicy: packageValue.sourcePolicy,
+    }),
+  });
+  const evidenceIdHashes = buildRagReferenceHashes({
+    organizationId,
+    referenceKind: "evidence",
+    values: collectSafeLogEvidenceIds({
+      evidence: packageValue.evidence,
+      sourcePolicy: packageValue.sourcePolicy,
+    }),
+  });
+
+  return {
+    agent: "rag_clinical",
+    version: packageValue.version,
+    surface: input.surface ?? "coordinator_boundary",
+    status: packageValue.status,
+    organizationScoped: Boolean(organizationId),
+    safeForDurableSurface: true,
+    sourcePolicyAllowed: packageValue.sourcePolicy.allowed,
+    sourcePolicyOutcome: packageValue.sourcePolicy.outcome,
+    retrievalStatus: packageValue.retrieval.status,
+    retrievalResultCount: packageValue.retrieval.results.length,
+    allowedSourceCount: packageValue.sourcePolicy.allowedSourceIds.length,
+    excludedSourceCount: packageValue.sourcePolicy.excludedSourceIds.length,
+    evidenceItemCount: packageValue.evidence.allItems.length,
+    citationCount: packageValue.citations.length,
+    requestIdHash,
+    sourceIdHashes,
+    documentIdHashes,
+    evidenceIdHashes,
+    blockSignals: packageValue.sourcePolicy.blocks.map((block) => ({
+      code: block.code,
+      severity: block.severity,
+      sourceIdHash: buildRagReferenceHash({
+        organizationId,
+        referenceKind: "source",
+        value: block.sourceId,
+      }),
+      evidenceIdHash: buildRagReferenceHash({
+        organizationId,
+        referenceKind: "evidence",
+        value: block.evidenceId,
+      }),
+      documentIdHash: buildRagReferenceHash({
+        organizationId,
+        referenceKind: "document",
+        value: block.documentId,
+      }),
+    })),
+    warningSignals: packageValue.sourcePolicy.warnings.map((warning) => ({
+      code: warning.code,
+      sourceIdHash: buildRagReferenceHash({
+        organizationId,
+        referenceKind: "source",
+        value: warning.sourceId,
+      }),
+      evidenceIdHash: buildRagReferenceHash({
+        organizationId,
+        referenceKind: "evidence",
+        value: warning.evidenceId,
+      }),
+    })),
+    citationProjections: packageValue.citations.map((citation, index) => ({
+      citationIndex: index,
+      sourceIdHash: buildRagReferenceHash({
+        organizationId,
+        referenceKind: "source",
+        value: citation.sourceId,
+      }),
+      sourceType: citation.sourceType,
+      bucket: citation.bucket,
+      evidenceStrength: citation.evidenceStrength,
+      citationLabelPresent: citation.label.trim().length > 0,
+      locatorPresent: citationReferenceHasLocator(citation),
+      rawReferenceIncluded: false,
+    })),
+    evidenceCountByBucket: packageValue.evidence.itemCountByBucket,
+    provenancePrimarySourceType: packageValue.provenance.primarySourceType,
+    provenanceReferenceCount: packageValue.provenance.references.length,
+    includesModelInference: packageValue.provenance.includesModelInference,
+    queryTextIncluded: false,
+    matchedQueryTermsIncluded: false,
+    sanitizedExcerptIncluded: false,
+    sanitizedFindingIncluded: false,
+    citationLabelIncluded: false,
+    sourceReferenceIncluded: false,
+    rawContentIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+  };
+}
+
 function buildRagClinicalSafeLog(input: {
   readonly requestId: string;
   readonly organizationId?: OrganizationId;
@@ -229,6 +351,14 @@ function buildRagClinicalSafeLog(input: {
     warningCodes,
     rawContentIncluded: false,
   };
+}
+
+function citationReferenceHasLocator(citation: RagClinicalCitation): boolean {
+  return Boolean(
+    citation.reference.citation?.trim() ||
+      citation.reference.url?.trim() ||
+      citation.reference.documentId?.trim(),
+  );
 }
 
 function collectSafeLogSourceIds(input: {

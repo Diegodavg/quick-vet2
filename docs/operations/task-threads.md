@@ -801,3 +801,34 @@ Escopo desta rodada:
 - Nenhuma ferramenta de suporte, banco, audit store, endpoint, storage,
   observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado
   real ou segredo e conectado.
+
+## Rodada 38 - RAG Safe Projection For Source Policy And Citations
+
+Objetivo: criar uma projecao segura para `RagClinicalCoordinatorPackage` antes
+de qualquer admin, suporte, exportacao, auditoria duravel ou observabilidade
+consumir `sourcePolicy`, `citations`, `retrieval` ou `evidence` internos.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| RAG Safe Projection Explorer | Explorer | Mapear IDs, referencias, excerpts, findings e citations internas sem editar arquivos. | leitura em `src/modules/agents/rag-clinical/**`, `tests/unit/rag-*` |
+| Docs/Test Explorer | Explorer | Mapear docs, scorecard, reports, reviews e acceptance afetados, sem editar arquivos. | leitura em `docs/**`, `specs/**`, `tests/**` |
+| Builder/Tester | Main thread | Criar tipos e funcao de projecao segura, reforcar testes de ausencia de vazamento e escopo por tenant. | `src/modules/agents/rag-clinical/**`, `tests/unit/rag-clinical-policy.test.ts` |
+| Docs/Coordinator | Main thread | Atualizar ADR, safe metadata, scorecard, execution log, review e relatorio. | `docs/**` |
+
+Escopo desta rodada:
+
+- `RagClinicalCoordinatorPackage` continua interno e rico para validacao pelo
+  Coordenador AI e Compliance.
+- `projectRagClinicalCoordinatorPackageForSafeSurface` cria saida para
+  `admin`, `support`, `audit`, `export` e `coordinator_boundary`.
+- A projecao expoe apenas status, contagens, policy outcome, hashes
+  tenant-scoped, codigos de block/warning, severidade, source type, bucket,
+  evidence strength e flags booleanas.
+- A projecao nao expoe `sourceId`, `documentId`, `evidenceId`, `citationId`,
+  `SourceReference`, label, titulo, URL, citation string, matched query terms,
+  pergunta, excerpt, finding, prompt, chunk, texto clinico ou documento do
+  usuario.
+- Sem `organizationId` confiavel, a projecao omite hashes e nao cai para IDs
+  crus.
+- Nenhum PubMed, revista real, LLM, embeddings, vector DB, banco, endpoint,
+  audit store, storage, observability sink, dado real ou segredo e conectado.

@@ -1007,3 +1007,45 @@ Limites preservados:
 - Sem ferramenta de suporte real, banco, audit store, endpoint, storage,
   observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado
   real ou segredo.
+
+## 2026-05-20 - RAG Safe Projection For Source Policy And Citations
+
+Rodada criada para fechar a pendencia RAG que ainda nao dependia do usuario:
+source policy, citations, retrieval e evidence podem continuar internos, mas
+precisam de uma projecao segura antes de admin, suporte, exportacao, auditoria
+duravel ou observabilidade.
+
+Threads abertas:
+
+- RAG Safe Projection Explorer: mapeou `SourceReference`, `sourceId`,
+  `documentId`, `evidenceId`, `citationId`, `matchedQueryTerms`,
+  `sanitizedExcerpt`, `sanitizedFinding` e pontos de risco.
+- Docs/Test Explorer: mapeou ADR, scorecard, task thread, reports/reviews e
+  lacunas de teste para registrar o marco.
+
+Escopo:
+
+- Criar tipos de `RagClinicalSafeSurfaceProjection`.
+- Exportar `projectRagClinicalCoordinatorPackageForSafeSurface`.
+- Projetar blocks/warnings como codigos, severidade e hashes tenant-scoped.
+- Projetar citations como indice, source type, bucket, evidence strength,
+  presenca de label/locator e hash de source quando existe tenant confiavel.
+- Omitir hashes quando nao existe `organizationId` confiavel.
+- Reforcar testes para provar que a projecao nao contem IDs crus, URL, labels,
+  SourceReference, pergunta, query terms, excerpt, finding ou documento cru.
+
+Validacao:
+
+- `npm run test:unit` passou com 202 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou apos limpar o cache gerado `.next`, que havia falhado
+  inicialmente com erro local de readlink em arquivo gerado.
+
+Limites preservados:
+
+- Sem PubMed, revistas reais, LLM, embeddings, vector DB, banco, endpoint,
+  audit store, storage, observability sink, dado real ou segredo.

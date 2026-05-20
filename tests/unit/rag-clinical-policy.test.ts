@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   createRagClinicalSafeMetadata,
   evaluateRagClinicalSourcePolicy,
+  projectRagClinicalCoordinatorPackageForSafeSurface,
   runRagClinicalAgent,
 } from "../../src/modules/agents/rag-clinical/index.js";
 import { SAFE_METADATA_UNSAFE_STRING_REDACTION } from "../../src/modules/core/safe-metadata.js";
@@ -276,6 +277,129 @@ describe("rag clinical agent packaging", () => {
     });
   });
 
+  test("projects coordinator package into safe surface without raw RAG identifiers or source text", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_projection_fixture",
+      reference: buildReference({
+        type: "scientific_literature",
+        title: "Synthetic projection title should not appear",
+        citation: "Synthetic Projection Citation 2026 should not appear",
+        url: "https://unsafe-rag-source.example/article",
+        documentId: "doc_projection_fixture",
+        evidenceStrength: "moderate",
+      }),
+      matchedQueryTerms: ["projection", "fixture"],
+    });
+    const evidence = buildEvidenceItem({
+      evidenceId: "evidence_projection_fixture",
+      bucket: "scientific_evidence",
+      sourceType: "scientific_literature",
+      citedSourceIds: [source.sourceId],
+      sanitizedFinding: "SYNTHETIC_FINDING_SHOULD_NOT_APPEAR",
+    });
+    const result = runRagClinicalAgent(buildAgentInput({
+      retrievalResults: [source],
+      evidenceCandidates: [evidence],
+    }));
+
+    const projection = projectRagClinicalCoordinatorPackageForSafeSurface({
+      coordinatorPackage: result,
+      organizationId: FIXTURE_ORGANIZATION_ID,
+      surface: "support",
+    });
+    const serialized = JSON.stringify(projection);
+
+    assert.equal(projection.safeForDurableSurface, true);
+    assert.equal(projection.surface, "support");
+    assert.equal(projection.organizationScoped, true);
+    assert.equal(projection.queryTextIncluded, false);
+    assert.equal(projection.matchedQueryTermsIncluded, false);
+    assert.equal(projection.sanitizedExcerptIncluded, false);
+    assert.equal(projection.sanitizedFindingIncluded, false);
+    assert.equal(projection.citationLabelIncluded, false);
+    assert.equal(projection.sourceReferenceIncluded, false);
+    assert.equal(projection.rawContentIncluded, false);
+    assert.equal(projection.providerBacked, false);
+    assert.match(projection.requestIdHash ?? "", /^qvhash_v1_request_/);
+    assert.deepEqual(
+      projection.citationProjections.map((citation) => ({
+        sourceHash: citation.sourceIdHash?.startsWith("qvhash_v1_source_"),
+        labelPresent: citation.citationLabelPresent,
+        locatorPresent: citation.locatorPresent,
+        rawReferenceIncluded: citation.rawReferenceIncluded,
+      })),
+      [
+        {
+          sourceHash: true,
+          labelPresent: true,
+          locatorPresent: true,
+          rawReferenceIncluded: false,
+        },
+      ],
+    );
+    assert.equal(serialized.includes(source.sourceId), false);
+    assert.equal(serialized.includes(evidence.evidenceId), false);
+    assert.equal(serialized.includes("doc_projection_fixture"), false);
+    assert.equal(serialized.includes("unsafe-rag-source.example"), false);
+    assert.equal(serialized.includes("Synthetic projection title should not appear"), false);
+    assert.equal(serialized.includes("Synthetic Projection Citation 2026 should not appear"), false);
+    assert.equal(serialized.includes("SYNTHETIC_FINDING_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("Synthetic sanitized excerpt."), false);
+    assert.equal(serialized.includes("synthetic fixture question"), false);
+    assert.equal(serialized.includes("projection"), false);
+  });
+
+  test("omits safe surface hashes when no trusted organization scope is provided", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_projection_without_tenant_fixture",
+      reference: buildReference({
+        type: "user_document",
+        title: "Synthetic tenant document should not appear",
+        documentId: "doc_projection_without_tenant_fixture",
+        evidenceStrength: "unknown",
+      }),
+      access: {
+        organizationId: FIXTURE_ORGANIZATION_ID,
+        documentId: "doc_projection_without_tenant_fixture",
+        permittedByUpstreamPolicy: true,
+        rawContentIncluded: false,
+      },
+    });
+    const evidence = buildEvidenceItem({
+      evidenceId: "evidence_projection_without_tenant_fixture",
+      bucket: "user_document",
+      sourceType: "user_document",
+      clinicalUse: "user_document_context_only",
+      evidenceStrength: "unknown",
+      citedSourceIds: [source.sourceId],
+    });
+    const result = runRagClinicalAgent(buildAgentInput({
+      documentPermissions: {
+        ...buildDocumentPermissions(),
+        allowedDocumentIds: ["doc_projection_without_tenant_fixture"],
+      },
+      retrievalResults: [source],
+      evidenceCandidates: [evidence],
+    }));
+
+    const projection = projectRagClinicalCoordinatorPackageForSafeSurface({
+      coordinatorPackage: result,
+      surface: "audit",
+    });
+    const serialized = JSON.stringify(projection);
+
+    assert.equal(projection.organizationScoped, false);
+    assert.equal(projection.requestIdHash, undefined);
+    assert.deepEqual(projection.sourceIdHashes, []);
+    assert.deepEqual(projection.documentIdHashes, []);
+    assert.deepEqual(projection.evidenceIdHashes, []);
+    assert.equal(projection.citationProjections[0]?.sourceIdHash, undefined);
+    assert.equal(serialized.includes(source.sourceId), false);
+    assert.equal(serialized.includes(evidence.evidenceId), false);
+    assert.equal(serialized.includes("doc_projection_without_tenant_fixture"), false);
+    assert.equal(serialized.includes("Synthetic tenant document should not appear"), false);
+  });
+
   test("central RAG safe metadata redacts unsafe allowed values and drops source content", () => {
     const metadata = createRagClinicalSafeMetadata({
       agent: "rag_clinical",
@@ -317,7 +441,12 @@ describe("rag clinical agent packaging", () => {
 });
 
 function buildAgentInput(
-  overrides: Partial<Pick<RagClinicalAgentInput, "retrievalResults" | "evidenceCandidates">> = {},
+  overrides: Partial<
+    Pick<
+      RagClinicalAgentInput,
+      "documentPermissions" | "retrievalResults" | "evidenceCandidates"
+    >
+  > = {},
 ): RagClinicalAgentInput {
   return {
     query: {
@@ -337,7 +466,7 @@ function buildAgentInput(
       verificationStatus: "verified",
       mode: "professional_support",
     },
-    documentPermissions: buildDocumentPermissions(),
+    documentPermissions: overrides.documentPermissions ?? buildDocumentPermissions(),
     retrievalResults: overrides.retrievalResults ?? [],
     evidenceCandidates: overrides.evidenceCandidates ?? [],
   };

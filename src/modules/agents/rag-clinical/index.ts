@@ -20,7 +20,11 @@ export type {
   RagClinicalRetrievalStatus,
   RagClinicalSafeMetadata,
   RagClinicalSafeMetadataKey,
+  RagClinicalSafeCitationProjection,
   RagClinicalSafeLog,
+  RagClinicalSafePolicySignalProjection,
+  RagClinicalSafeSurface,
+  RagClinicalSafeSurfaceProjection,
   RagClinicalSourceAccess,
   RagClinicalSourcePolicyBlock,
   RagClinicalSourcePolicyBlockCode,
@@ -43,5 +47,6 @@ export {
   RAG_CLINICAL_NO_EXTERNAL_PROVIDER_CALLS,
   createRagClinicalAgent,
   createRagClinicalSafeMetadata,
+  projectRagClinicalCoordinatorPackageForSafeSurface,
   runRagClinicalAgent,
 } from "./rag-clinical-agent.js";

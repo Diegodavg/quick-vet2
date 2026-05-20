@@ -277,6 +277,71 @@ export interface RagClinicalSafeLog {
   readonly rawContentIncluded: false;
 }
 
+export type RagClinicalSafeSurface =
+  | "admin"
+  | "support"
+  | "audit"
+  | "export"
+  | "coordinator_boundary";
+
+export interface RagClinicalSafePolicySignalProjection {
+  readonly code: RagClinicalSourcePolicyBlockCode | RagClinicalSourcePolicyWarningCode;
+  readonly severity?: "critical" | "high";
+  readonly sourceIdHash?: TenantScopedReferenceHash["value"];
+  readonly evidenceIdHash?: TenantScopedReferenceHash["value"];
+  readonly documentIdHash?: TenantScopedReferenceHash["value"];
+}
+
+export interface RagClinicalSafeCitationProjection {
+  readonly citationIndex: number;
+  readonly sourceIdHash?: TenantScopedReferenceHash["value"];
+  readonly sourceType: ResponseSourceType;
+  readonly bucket: RagClinicalEvidenceBucket;
+  readonly evidenceStrength: EvidenceStrength;
+  readonly citationLabelPresent: boolean;
+  readonly locatorPresent: boolean;
+  readonly rawReferenceIncluded: false;
+}
+
+export interface RagClinicalSafeSurfaceProjection {
+  readonly agent: "rag_clinical";
+  readonly version: RagClinicalAgentVersion;
+  readonly surface: RagClinicalSafeSurface;
+  readonly status: RagClinicalPackageStatus;
+  readonly organizationScoped: boolean;
+  readonly safeForDurableSurface: true;
+  readonly sourcePolicyAllowed: boolean;
+  readonly sourcePolicyOutcome: RagClinicalSourcePolicyOutcome;
+  readonly retrievalStatus: RagClinicalRetrievalStatus;
+  readonly retrievalResultCount: number;
+  readonly allowedSourceCount: number;
+  readonly excludedSourceCount: number;
+  readonly evidenceItemCount: number;
+  readonly citationCount: number;
+  readonly requestIdHash?: TenantScopedReferenceHash["value"];
+  readonly sourceIdHashes: readonly TenantScopedReferenceHash["value"][];
+  readonly documentIdHashes: readonly TenantScopedReferenceHash["value"][];
+  readonly evidenceIdHashes: readonly TenantScopedReferenceHash["value"][];
+  readonly blockSignals: readonly RagClinicalSafePolicySignalProjection[];
+  readonly warningSignals: readonly RagClinicalSafePolicySignalProjection[];
+  readonly citationProjections: readonly RagClinicalSafeCitationProjection[];
+  readonly evidenceCountByBucket: Readonly<Record<RagClinicalEvidenceBucket, number>>;
+  readonly provenancePrimarySourceType: ResponseSourceType;
+  readonly provenanceReferenceCount: number;
+  readonly includesModelInference: boolean;
+  readonly queryTextIncluded: false;
+  readonly matchedQueryTermsIncluded: false;
+  readonly sanitizedExcerptIncluded: false;
+  readonly sanitizedFindingIncluded: false;
+  readonly citationLabelIncluded: false;
+  readonly sourceReferenceIncluded: false;
+  readonly rawContentIncluded: false;
+  readonly providerBacked: false;
+  readonly databaseQueryPerformed: false;
+  readonly externalApiCalled: false;
+  readonly realDataRequired: false;
+}
+
 export interface RagClinicalCoordinatorPackage {
   readonly agent: "rag_clinical";
   readonly version: RagClinicalAgentVersion;

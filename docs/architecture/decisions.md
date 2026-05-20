@@ -488,3 +488,30 @@ tenant reduz correlacao indevida e evita que texto de suporte seja usado como
 canal indireto de dados clinicos, sem conectar ferramenta de suporte real,
 banco, audit store, endpoint, storage, observability sink, provider SDK, LLM,
 embeddings, vector DB, dado real ou segredo.
+
+## ADR-0029 - Projecao segura de RAG source policy e citations
+
+Status: Aceita.
+
+Decisao: criar uma projecao provider-free dedicada para transformar
+`RagClinicalCoordinatorPackage` em uma superficie segura para admin, suporte,
+auditoria, export e fronteira do coordenador. O pacote interno continua rico e
+restrito ao fluxo RAG -> Coordenador AI -> Compliance, pois ainda precisa de
+`retrieval`, `sourcePolicy`, `evidence`, `citations`, `SourceReference` e IDs
+crus para validar fonte, evidencia e sintese.
+
+A nova projecao publica somente status, surface, contagens, outcome da policy,
+hashes tenant-scoped, codigos de blocks/warnings, severidade, source type,
+bucket, evidence strength e flags booleanas. Ela nao expõe `sourceId`,
+`documentId`, `evidenceId`, `citationId`, `SourceReference`, label de citacao,
+titulo, URL, citation string, matched query terms, pergunta sanitizada,
+excerpt, finding, prompt, chunk, texto clinico ou documento do usuario. Quando
+nao ha `organizationId` confiavel, a projecao omite hashes em vez de reutilizar
+identificadores ou criar correlacao fora do tenant.
+
+Justificativa: o RAG sera baseado em revistas cientificas, guidelines e outras
+fontes confiaveis, mas os contratos internos de validacao ainda podem carregar
+IDs e referencias sensiveis. Separar o pacote interno da projecao segura evita
+que admin, suporte, exportacao, auditoria ou observabilidade recebam dados crus
+antes de qualquer PubMed, revista real, LLM, embeddings, vector DB, banco,
+endpoint, audit store, storage, dado real ou segredo.

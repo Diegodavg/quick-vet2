@@ -1,7 +1,7 @@
 # Safe Metadata Redaction And Allow-List Helper
 
 Date: 2026-05-20
-Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator, specialist-agent, admin/support/audit-read and support-ticket hash adoption slices.
+Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator, specialist-agent, admin/support/audit-read, support-ticket hash and RAG safe-surface projection adoption slices.
 
 ## Purpose
 
@@ -240,6 +240,13 @@ booleans, enums and counters.
   tenant-scoped hashes for request/source/document/evidence references in
   `metadataRedacted`; query text, matched terms, sanitized excerpts, findings,
   source URLs, document ids and raw source/evidence ids remain omitted.
+- RAG source policy and citations can be projected for admin, support, audit,
+  export or coordinator-boundary use only through the safe surface projection.
+  That projection exposes counts, policy outcomes, block/warning codes,
+  severity, source type, bucket, evidence strength and tenant-scoped hashes. It
+  does not expose raw source/document/evidence/citation ids, source references,
+  labels, titles, URLs, query terms, excerpts, findings or user document
+  content. Without trusted tenant scope, hashes are omitted.
 - Current provider-free AI Coordinator adoption exposes decision, route, intent,
   risk, source-family and counter metadata in `metadataRedacted`; raw clinical
   text, final draft, model output, tool trace and medication instructions remain
@@ -307,8 +314,8 @@ adoption, tenant-scoped reference hash helper, audit-read cursor context
 binding, WhatsApp/files tenant-scoped hash adoption, RAG safe-log tenant-scoped
 hash adoption, billing audit metadata tenant-scoped hash adoption,
 support-ticket tenant-scoped hash adoption, architecture, ADR, acceptance,
-scorecard, operational thread and review are updated. Runtime provider
-integrations remain explicitly out of scope.
+RAG safe-surface projection, scorecard, operational thread and review are
+updated. Runtime provider integrations remain explicitly out of scope.
 
 ## Tenant-Scoped Hash Policy
 
@@ -342,9 +349,9 @@ return raw future object keys or upload ids in safe surfaces.
 
 RAG safe logs also adopt tenant-scoped hashes for request, source, document and
 evidence references. Raw identifiers may remain in internal RAG contracts used
-for source-policy validation and coordinator synthesis, but those structures are
-not safe for durable logs, admin/support views or export manifests without a
-dedicated projection.
+for source-policy validation and coordinator synthesis. Durable logs,
+admin/support views and export manifests must use the dedicated RAG safe-surface
+projection, which exposes only hashes, counts, codes and booleans.
 
 Billing safe metadata adopts tenant-scoped hashes for provider event and
 idempotency references, including last/converted provider event fields. Raw
@@ -391,8 +398,10 @@ Next executable work should add provider-free tests for:
   message references while exposing tenant-scoped hashes;
 - file upload/access contracts that omit raw upload ids, object keys, URLs,
   tokens, original names and raw content while exposing tenant-scoped hashes;
-- RAG safe logs that omit raw request ids, source ids, document ids and
-  evidence ids while exposing tenant-scoped hashes and counts only;
+- RAG safe logs and RAG safe-surface projections that omit raw request ids,
+  source ids, document ids, evidence ids, citation ids, source references,
+  labels, URLs, excerpts, findings and query terms while exposing hashes,
+  counts, codes and booleans only;
 - billing audit metadata that omits raw provider event ids, idempotency keys,
   last provider event ids and converted-by provider event ids while exposing
   tenant-scoped hashes;
