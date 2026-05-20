@@ -643,3 +643,26 @@ concentram risco operacional ainda estavam bloqueadas. Esta decisao reduz a
 lacuna antes de portas in-memory, endpoints, repositories ou observabilidade,
 mantendo Mercado Pago, WhatsApp, storage, suporte real, banco, fila, LLM,
 embeddings, vector DB, dado real e segredo fora do runtime.
+
+## ADR-0035 - Composed safe surface gate before in-memory ports
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateSafeSurfaceComposedGate` como gate composto e
+provider-free para futuras portas in-memory, repositories e endpoints. O gate
+so permite `allow_composed_gate` quando tres decisoes independentes estao
+aprovadas e coerentes: `evaluateSafeSurfaceDto`, `evaluateSafeSurfaceContract`
+e `planProviderFreeSafeSurfaceAdapter`.
+
+O gate compara surface, consumer, tenant, correlation id, adapter e operation.
+Ele tambem revalida versoes e invariantes de nao-execucao: nenhum payload
+aceito, retornado ou persistido; nenhum repository write, route handler ou
+response body criado; nenhuma chamada a DB, Prisma, auth, API externa, storage,
+fila, provider, LLM, embeddings, vector DB, rede, dado real ou segredo. Decisoes
+adulteradas com `allowed=true` mas flags inconsistentes falham com
+`deny_invalid_decision`.
+
+Justificativa: DTO, safe surface contract e fake adapter isolados ainda podem
+ser usados incorretamente por uma camada futura. O contrato composto fecha
+surface drift, consumer drift, tenant drift, correlation drift e adapter drift
+antes de qualquer porta in-memory ou runtime real existir.

@@ -574,6 +574,32 @@ Required next:
 - create in-memory port contracts only after the composed gate is passing;
 - keep real integrations blocked until separate provider-readiness gates exist.
 
+### Gate 3P - Safe Surface Composed Gate
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `evaluateSafeSurfaceComposedGate` requires DTO decision, safe surface
+  decision and fake adapter plan;
+- the composed gate compares surface, consumer, tenant, correlation id, adapter
+  and operation;
+- forged decisions are denied when versions, provider/runtime flags, payload
+  flags, route/write/response flags or consumer flags are inconsistent;
+- missing DTO, missing safe surface and missing adapter plan fail closed;
+- DTO denial, safe surface denial and adapter denial fail before composed allow;
+- mismatch tests cover surface, consumer, tenant, correlation and adapter;
+- composed decisions never accept, return, persist, write, route or create
+  response payloads;
+- `npm run test:unit` passed with 246 tests.
+
+Required next:
+
+- add a provider-free in-memory port interface that consumes only
+  `allow_composed_gate`;
+- keep all real providers and durable persistence blocked until integration
+  readiness gates are approved.
+
 ### Gate 4 - Broader Unit Tests
 
 Status: started.

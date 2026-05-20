@@ -1211,6 +1211,41 @@ Limites preservados:
   Mercado Pago real, WhatsApp real, suporte real, exportacao real,
   observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
 
+## 2026-05-20 - Safe Surface Composed Gate
+
+Rodada criada para impedir que futuras portas in-memory usem um gate isolado
+no lugar errado.
+
+Threads abertas:
+
+- Composite Gate Explorer: mapeou invariantes entre DTO, safe surface contract
+  e fake adapter plan.
+- Technical/Security Reviewer: revisou adulteracao de decisoes, mismatch de
+  surface/consumer/tenant/correlation, runtime flags e ausencia de eco.
+
+Escopo:
+
+- Criar `evaluateSafeSurfaceComposedGate`.
+- Exigir DTO aprovado, safe surface contract aprovado e fake adapter plan
+  aprovado.
+- Comparar surface, consumer, tenant, correlation, adapter e operation.
+- Negar decisoes forjadas com versao errada, flags provider/runtime verdadeiras,
+  `payloadReturned`, `payloadPersisted`, `payloadInspected=false`,
+  `routeHandlerExecuted` ou consumer flags inconsistentes.
+- Garantir que o composto nao aceita, retorna, persiste, escreve, executa rota
+  ou cria response body.
+
+Validacao:
+
+- `npm run test:unit` passou com 246 testes.
+
+Limites preservados:
+
+- Sem porta in-memory real, endpoint real, repository real, Prisma Client,
+  banco, storage, fila, Mercado Pago real, WhatsApp real, suporte real,
+  exportacao real, observabilidade, LLM, embeddings, vector DB, dado real ou
+  segredo.
+
 ## 2026-05-20 - Safe Surface DTO Schemas
 
 Rodada criada para fechar o proximo passo nao dependente do usuario: DTOs

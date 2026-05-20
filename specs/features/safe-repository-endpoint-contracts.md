@@ -123,3 +123,27 @@ They do not grant clinical access, issue storage URLs, accept webhooks in
 production, process payments, open support sessions, write audit records or
 call external providers. They only approve minimized DTO shapes for future
 repository/endpoint composition.
+
+## Composed Gate
+
+`evaluateSafeSurfaceComposedGate` is the required bridge before any future
+in-memory port, repository or endpoint boundary.
+
+It requires:
+
+- approved DTO decision;
+- approved safe surface contract decision;
+- approved fake adapter plan.
+
+It denies when:
+
+- any decision is missing or denied;
+- versions or provider-free invariants are tampered;
+- `surface`, `consumer`, tenant scope, correlation id, adapter or operation do
+  not match;
+- any decision claims payload return/persistence, repository write, route
+  execution, response body creation, provider calls, DB, storage, queue,
+  network or real data.
+
+The composed gate does not receive, return, persist or log payload. It emits
+only a provider-free decision for future port planning.

@@ -961,3 +961,32 @@ Escopo desta rodada:
 - Nao criar Mercado Pago real, WhatsApp real, storage real, suporte real,
   banco, rota, fila, observabilidade, LLM, embeddings, vector DB, dado real ou
   segredo.
+
+## Rodada 44 - Safe Surface Composed Gate
+
+Objetivo: criar o gate composto provider-free que exige DTO aprovado, safe
+surface contract aprovado e fake adapter plan aprovado antes de qualquer porta
+in-memory, repository ou endpoint futuro.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Composite Gate Explorer | Explorer | Mapear invariantes entre DTO, contract e adapter sem editar arquivos. | leitura em `src/modules/core/**`, `tests/unit/**` |
+| Technical/Security Reviewer | Explorer | Revisar adulteracao de decisoes, mismatch, tenant leak e payload echo. | leitura em `src/modules/core/**`, `docs/**`, `tests/unit/**` |
+| Builder/Tester | Main thread | Criar `safe-surface-composed-gate` e testes provider-free. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Exigir `dtoDecision.allowed`, `surfaceDecision.allowed` e
+  `adapterPlan.allowed`.
+- Comparar `surface`, `consumer`, `organizationId`, `correlationId`, adapter e
+  operation.
+- Negar decisoes adulteradas mesmo quando `allowed=true`.
+- Garantir que a saida do composto nunca aceita, retorna, persiste, escreve,
+  executa rota ou cria response body.
+- Testar missing decisions, denials de cada etapa, mismatch de surface,
+  consumer, tenant, correlation, adapter e ausencia de eco de valores
+  inseguros.
+- Nao criar porta in-memory real, repository real, endpoint real, banco,
+  storage, fila, provider, suporte, exportacao, observabilidade, LLM,
+  embeddings, vector DB, dado real ou segredo.

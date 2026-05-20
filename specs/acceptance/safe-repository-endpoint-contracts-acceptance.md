@@ -45,6 +45,14 @@ Date: 2026-05-20
 - DTO evaluation denies runtime flags true at any depth.
 - DTO decisions never return payload, unknown keys, required keys or unsafe
   values.
+- Composed gate requires DTO decision, safe surface decision and fake adapter
+  plan before allow.
+- Composed gate denies surface, consumer, tenant, correlation, adapter and
+  operation mismatches.
+- Composed gate denies forged decisions with inconsistent versions, runtime
+  flags, payload flags or execution flags.
+- Composed gate never accepts, returns, persists, writes, routes or creates
+  response payloads.
 
 ## Required Tests
 
@@ -66,6 +74,10 @@ Date: 2026-05-20
 - DTO tests cover positive billing/files/WhatsApp/support metadata, tenant and
   correlation denial for those surfaces, nested unsafe keys, unsafe values,
   runtime true flags and no echo of unsafe fixture values.
+- Composed gate tests cover provider-free boundary, happy repository path,
+  missing decisions, DTO/safe surface/adapter denials, surface mismatch,
+  consumer mismatch, tenant mismatch, correlation mismatch, adapter mismatch,
+  forged decisions and no echo of unsafe values.
 
 ## Non-Goals
 
