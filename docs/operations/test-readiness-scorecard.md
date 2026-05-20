@@ -29,6 +29,10 @@ Current blockers:
 - Files access/download/delete has provider-free contracts and unit tests; no
   real temporary URL, preview, byte download, storage path, provider deletion or
   real file is connected.
+- Admin/audit post-Phase 8 hardening has provider-free contracts and unit tests
+  for dashboard read, cross-tenant denial, support access and future redacted
+  export; no real audit store, support session, storage, URL, provider or export
+  file is connected.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -36,7 +40,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 154 tests and 154 passes;
+- `npm run test:unit` passed with 161 tests and 161 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -60,6 +64,7 @@ Current executable evidence:
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
+| Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope and operational/clinical authority separation | Medium-high for first provider-free slice | Add audit-read filter/pagination and support wrong-scope cases before endpoints, storage, support tools or audit store |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
 | Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
@@ -257,6 +262,40 @@ Required next:
 - repository/endpoint contracts that call the policies without logging object
   keys, URLs, credentials or file content;
 - integration tests with fake storage after the ADR is approved.
+
+### Gate 3G - Admin/Audit Provider-Free Hardening
+
+Status: first provider-free code/test/docs hardening slice started and passing.
+
+Covered now:
+
+- admin dashboard read contract requires actor, membership and tenant scope
+  resolved server-side;
+- audit read contract requires tenant scope before filters, redacted projection,
+  pagination and audit for sensitive reads/denials;
+- support access contract requires reason code, ticket hash, target tenant,
+  least-privilege scope, expiry, approval when elevated and append-only audit;
+- future export remains a redacted manifest/contract only, without provider,
+  storage object, bucket, object key, signed URL, download URL, byte stream, real
+  file or real job;
+- operational logs and audit metadata use allow-lists, reason codes,
+  correlation ids and no raw clinical/payment/provider/prompt/file content;
+- admin, billing, audit reader, support and security roles remain separate from
+  clinical profile validation and clinical authority;
+- unit tests cover dashboard tenant scope, cross-tenant denial without foreign
+  tenant disclosure, support role/justification/expiry/time-scope failures,
+  admin role not granting clinical authority, export runtime blocks and safe
+  metadata minimization.
+
+Required next:
+
+- provider-free unit tests for audit read filters, pagination and redaction;
+- provider-free unit tests for support grant expiry, wrong-tenant and
+  wrong-scope failures;
+- provider-free unit tests for export manifest denial variants and redaction
+  profiles;
+- central redaction/allow-list helper before any audit store, endpoint,
+  observability provider, support tool or storage/export provider.
 
 ### Gate 4 - Broader Unit Tests
 

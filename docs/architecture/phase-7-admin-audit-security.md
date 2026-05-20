@@ -39,6 +39,12 @@ Out of scope:
 
 Admin is an operational control plane, not a clinical or cross-tenant bypass.
 
+Phase 7 and the post-Phase 8 hardening pass must keep admin/audit as
+provider-free contracts. A contract may describe inputs, decisions, redacted
+outputs, audit events and failure behavior, but it must not require a real auth
+provider, database, storage provider, observability sink, support desk, export
+artifact, signed URL or tenant data.
+
 The final admin access decision must combine independent dimensions:
 
 ```text
@@ -62,6 +68,125 @@ An administrative role can manage organization resources within policy. It canno
 - read another organization's data;
 - view raw clinical, document or payment content by default;
 - edit or delete audit records silently.
+
+## Provider-Free Contract Package
+
+The admin/audit boundary is split into four contracts. Each contract must be
+implemented later behind server-side policies and tested with synthetic ids
+before any provider is connected.
+
+### Admin Dashboard Read Contract
+
+Purpose: return an operational tenant dashboard projection.
+
+Trusted inputs:
+
+- authenticated actor id resolved server-side;
+- tenant membership and role resolved server-side;
+- target organization resolved from trusted route or stored resource mapping;
+- requested dashboard sections, filters and pagination;
+- correlation id.
+
+Required decision order:
+
+1. resolve actor and active membership on the server;
+2. resolve target organization from trusted data;
+3. deny if actor tenant and target tenant do not match;
+4. evaluate operational capability, billing/trial visibility and audit-reader
+   capability independently from clinical profile;
+5. select allow-listed dashboard fields and redaction profile;
+6. return only operational metadata;
+7. append audit event for sensitive dashboard views or denials.
+
+Allowed output families:
+
+- organization status and setup readiness;
+- member counts, role counts and validation status counts;
+- billing/trial state as redacted commercial metadata;
+- WhatsApp/files/AI/RAG/FarmacoVet readiness as status codes;
+- audit and operational log counts/status summaries;
+- support access state for the current tenant.
+
+Forbidden output families:
+
+- raw clinical conversation text, messages, prompts, tool traces or model output;
+- files, images, audio, PDFs, exams, validation document content or OCR text;
+- payment instrument data, payer documents, raw Mercado Pago payloads or card
+  data;
+- raw provider payloads, tokens, cookies, secrets, storage paths or URLs;
+- data from another tenant or proof that another tenant/resource exists.
+
+### Audit Read Contract
+
+Purpose: read audit projections without exposing raw event payloads.
+
+Trusted inputs:
+
+- actor id, role and membership resolved server-side;
+- tenant scope derived from server context, not from client input;
+- audit action filters and time window;
+- support grant id only when internal support reads tenant audit;
+- correlation id.
+
+Required behavior:
+
+- tenant admins and audit readers see only their own tenant audit projection;
+- filters are applied server-side and cannot remove tenant scope;
+- result rows are paginated and redacted before return;
+- each sensitive read or denied read writes a new audit event;
+- global security audit is internal-only and cannot be exposed to tenant users.
+
+Audit read output may include action, actor id, actor role, target family,
+target id when safe, outcome, reason code, correlation id, occurred_at and
+metadata_redacted. It must not include raw clinical content, provider payloads,
+payment data, secrets, prompts, full identifiers or foreign tenant details.
+
+### Support Access Contract
+
+Purpose: allow exceptional internal support only for a defined tenant, purpose
+and time window.
+
+Support access requires all fields below before any tenant data is read:
+
+- platform support or security role resolved server-side;
+- target organization id resolved from trusted support workflow;
+- reason code from an approved allow-list;
+- ticket reference hash or approved incident reference;
+- least-privilege scope and allowed modules;
+- starts_at and expires_at;
+- approver for elevated, security or break-glass scopes;
+- correlation id;
+- append-only audit for request, open, view, deny, close and expiry.
+
+Support access must fail closed when the grant is missing, expired, closed,
+wrong-tenant, wrong-scope or not approved. Support views must be redacted and
+must not grant clinical authority, execute clinical AI, run RAG/FarmacoVet,
+change clinical validation, export raw data or browse tenants globally.
+
+### Future Export Contract
+
+Purpose: define the shape of a future export without creating a real file or
+provider dependency in this phase.
+
+Phase 7 hardening may document export requests and projected manifests only.
+It must not create real export files, storage objects, buckets, object keys,
+signed URLs, download URLs, provider jobs, network calls or byte streams.
+
+Required future controls:
+
+- tenant scope derived server-side;
+- requester permission and purpose;
+- data-subject or organization scope;
+- filters re-applied server-side;
+- redaction profile selected before job planning;
+- explicit expiry;
+- audit events for request, creation, download and expiry;
+- legal/DPO review for raw clinical, document, payment or validation proof
+  export.
+
+Default future exports are redacted metadata exports. Raw clinical content,
+documents, media, prompts, provider payloads, secrets, payment details and
+foreign tenant data are out of scope until a separate approved spec exists.
 
 ## Admin Capability Model
 

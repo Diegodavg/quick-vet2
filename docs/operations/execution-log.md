@@ -502,3 +502,37 @@ Validacao:
   `npm run check` e `npm run build` passaram.
 - `npm run check` ficou sem bloqueadores; avisos esperados permanecem para
   pnpm/yarn ausentes e referencias sensiveis documentais.
+
+## 2026-05-20 - Pos-Fase 8 Admin/Audit Provider-Free Hardening
+
+Rodada criada a partir do pedido: seguir com threads/agentes e executar marcos
+seguros que nao dependem do usuario.
+
+Threads abertas:
+
+- Admin/Audit Builder: contratos TypeScript provider-free e testes unitarios de
+  dashboard, cross-tenant, suporte interno, autoridade clinica e export futuro.
+- Admin/Audit Docs Hardening: contratos provider-free para dashboard
+  administrativo, audit read, suporte interno, export futuro e registros.
+
+Escopo desta rodada:
+
+- Restringir implementacao a contratos provider-free e testes unitarios.
+- Reforcar tenant scope derivado server-side para dashboard e audit read.
+- Separar admin operacional, billing, audit reader, support/security e
+  autoridade clinica.
+- Exigir suporte interno com justificativa, tenant alvo, escopo, expiracao e
+  auditoria append-only.
+- Tratar export futuro como manifesto/contrato redigido, sem provider, storage,
+  URL temporaria, download URL, arquivo real, byte stream ou job real.
+- Reforcar logs e auditoria minimizados por allow-list, reason code e
+  correlation id.
+- Manter banco, auth provider, storage, observabilidade, suporte real, dados
+  reais, providers, endpoint real, job real e export real fora de escopo.
+
+Validacao:
+
+- `npm run test:unit` passou com 161 testes e 161 aprovacoes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram.
+- `git diff --check` passou.

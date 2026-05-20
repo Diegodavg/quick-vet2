@@ -129,6 +129,61 @@ Audit reads are tenant-scoped by default:
 - global security audit views are internal-only and must not be exposed to tenant users;
 - cross-tenant audit queries must return denial or empty results without confirming that another tenant exists.
 
+### Provider-free audit read contract
+
+Until a future implementation task is approved, audit read remains a contract
+only. It must not connect to a production audit store, observability provider,
+storage provider, support desk, export provider or real tenant dataset.
+
+Required future inputs:
+
+- actor identity resolved by server-side auth;
+- active tenant membership or active support grant resolved on the server;
+- requested time window, action filters, target family and pagination;
+- correlation id;
+- request purpose for sensitive views or support access.
+
+Required future checks:
+
+1. derive tenant scope from membership, trusted route context, persisted target
+   mapping or approved support grant;
+2. ignore or reject client-provided `organizationId` when it is used as an
+   authority signal;
+3. deny cross-tenant reads before event rows are loaded whenever possible;
+4. apply filters after tenant scope and capability checks;
+5. select a redaction profile by event family;
+6. write a minimized audit event for sensitive read, filter use, export request
+   or denial.
+
+Allowed audit projection fields:
+
+- `auditEventId`;
+- `organizationId` for the actor's tenant only;
+- `actorUserId`;
+- `actorRole`;
+- `action`;
+- `targetType`;
+- `targetId` when safe;
+- `outcome`;
+- `reasonCode`;
+- `correlationId`;
+- `occurredAt`;
+- `metadataRedacted`.
+
+Forbidden projection fields:
+
+- raw clinical text, message body, prompt, model output or tool trace;
+- file content, image, audio, PDF, exam, laudo, OCR or transcription;
+- raw WhatsApp, Mercado Pago, auth, storage, LLM, embedding or observability
+  provider payload;
+- card data, payer document, payment method details or full provider webhook;
+- tokens, cookies, API keys, JWTs, signatures, one-time codes or secrets;
+- foreign tenant ids, names, counts, resource attributes or existence hints.
+
+Audit read must not become an export path. A future export request must use the
+separate redacted export workflow, with its own permission, purpose, expiry and
+audit trail.
+
 ## Failure policy
 
 Audit writes for sensitive actions should be part of the same transaction when practical. If a sensitive action succeeds but audit write fails, the system must either roll back the action or create a durable retry record that does not expose sensitive data.

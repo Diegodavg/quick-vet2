@@ -8,6 +8,30 @@
 - Nenhum dado real de tutor, animal, paciente, exame, imagem, audio, PDF, pagamento, WhatsApp ou documento e usado.
 - O escopo preserva apoio clinico/triagem apenas, sem diagnostico definitivo e sem prescricao autonoma.
 
+## Post-Phase 8 Hardening Acceptance
+
+- O hardening admin/audit permanece provider-free.
+- Contratos TypeScript e testes unitarios provider-free podem ser criados.
+- Nenhum endpoint, worker, migration, provider SDK, credencial,
+  storage, URL, arquivo real, observability sink ou suporte real e criado.
+- Dashboard admin, audit read, support access e export futuro possuem contratos
+  provider-free documentados.
+- Todo contrato exige tenant scope derivado server-side.
+- Client-provided `organization_id`, role, support scope, filter ou export target
+  nao e autoridade.
+- Filtros sao server-side e nao removem tenant scope.
+- Todas as projecoes administrativas e de auditoria sao redigidas por padrao.
+- Logs e auditoria usam allow-list de metadata, reason codes e correlation ids.
+- Admin operacional, billing, audit reader, support e security continuam
+  separados de autoridade clinica.
+- Suporte interno exige justificativa, tenant alvo, escopo, expiracao e auditoria
+  append-only.
+- Export futuro e redigido por padrao e nao cria arquivo, storage object, bucket,
+  object key, signed URL, download URL, provider job ou byte stream real.
+- Testes unitarios devem cobrir tenant scope, bloqueio cross-tenant,
+  justificativa/expiracao de suporte, separacao entre admin e autoridade
+  clinica, export futuro bloqueado e metadata segura.
+
 ## Admin Dashboard
 
 - Dashboard administrativo provider-free esta documentado.
@@ -42,6 +66,10 @@
 - Actions iniciais de admin, organizacao, usuario, role, audit read, support access, clinical history metadata e export futura estao documentadas.
 - Campos minimos incluem action, actor, target, outcome, reason code, correlation id, timestamp e metadata redigida.
 - Leitura de audit logs deve ser tenant-scoped e auditada quando sensivel.
+- Audit read nao pode virar caminho de exportacao, suporte amplo ou busca
+  cross-tenant.
+- Audit read nao retorna raw provider payload, prompt, texto clinico, arquivo,
+  pagamento, segredo, URL, path, bucket ou object key.
 
 ## Operational Logs
 
@@ -75,6 +103,11 @@
 - Sessoes de suporte devem ter inicio, expiracao e fechamento auditados.
 - Break-glass exige severidade alta, action propria e revisao posterior.
 - Suporte nao pode exportar dados, executar IA clinica, RAG, FarmacoVet ou reprocessamento clinico sem spec aprovada.
+- Suporte sem grant ativo, expirado, wrong-tenant, wrong-scope ou sem aprovacao
+  falha fechado.
+- Toda visualizacao sensivel por suporte deve gerar audit event minimizado.
+- Justificativa de suporte usa reason code e ticket hash; free text clinico,
+  pagamento, provider payload ou documento bruto continua proibido.
 
 ## Future Export
 
@@ -84,11 +117,14 @@
 - Arquivos futuros de export devem expirar e download deve ser auditado.
 - Export nao pode incluir segredos, tokens, payload bruto de provider, prompts completos, conteudo clinico bruto ou dados de outro tenant.
 - Export clinico bruto exige spec propria e revisao LGPD/clinica.
+- Export futuro nesta fase e apenas manifesto/contrato.
+- Export futuro nao cria storage real, provider job, URL temporaria, download URL
+  ou arquivo real.
+- Export deve registrar request, create, download e expiry como eventos futuros
+  auditaveis, mas sem executar nenhum deles nesta entrega.
 
 ## Non-Goals Enforcement
 
-- Acceptance nao exige codigo executavel.
-- Acceptance nao exige testes automatizados nesta entrega documental.
 - Acceptance nao exige banco, auth provider, APIs externas, providers reais, UI real, endpoints, jobs, workers ou export real.
 - Acceptance nao exige dados reais ou fixture derivada de dados reais.
 - Acceptance nao exige resposta clinica enviada a usuario.
@@ -115,3 +151,5 @@
 - Exportacao futura redigida e auditada documentada.
 - Sem banco real, auth real, providers reais, APIs externas, dados reais ou export real.
 - Riscos e proximos passos documentados.
+- Relatorio e review pos-Fase 8 de admin/audit registram limites, riscos,
+  comandos executados e proximos passos.

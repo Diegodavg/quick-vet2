@@ -3,14 +3,18 @@ import {
   evaluateAuditEventPolicy,
   mergeAuditSafeMetadata,
 } from "../audit/audit-policy.js";
-import type { AuditEventAction, AuditTargetType } from "../audit/types.js";
+import type { AuditEventAction, AuditSafeMetadata, AuditTargetType } from "../audit/types.js";
 import type { MembershipRole } from "../organizations/types.js";
 import type {
   AdminAction,
   AdminActionPolicyInput,
   AdminActorContext,
   AdminAuditEventCandidate,
+  AdminAuditExportContract,
+  AdminAuditExportContractInput,
   AdminCrossTenantBlock,
+  AdminClinicalAuthorityBoundary,
+  AdminClinicalAuthorityBoundaryInput,
   AdminDashboardSnapshot,
   AdminDashboardSnapshotCounts,
   AdminDashboardSnapshotInput,
@@ -29,6 +33,17 @@ export const PROVIDER_FREE_ADMIN_BOUNDARY = {
   externalApiRequired: false,
   realDataRequired: false,
   deterministicOnly: true,
+} as const;
+
+export const ADMIN_PROVIDER_FREE_EXPORT_RUNTIME = {
+  runtimeImplemented: false,
+  storageProviderConfigured: false,
+  storageObjectCreated: false,
+  signedUrlCreated: false,
+  urlReturned: false,
+  queueJobCreated: false,
+  providerCallPerformed: false,
+  exportFileCreated: false,
 } as const;
 
 export const ADMIN_ROLE_PERMISSIONS = {
@@ -105,6 +120,12 @@ const MEMBER_ACTIONS = [
   "members.remove",
 ] as const satisfies readonly AdminMemberAction[];
 
+const SUPPORT_ACCESS_ACTIONS = [
+  "support.access.open",
+  "support.access.close",
+  "support.tenant_data.view",
+] as const satisfies readonly AdminAction[];
+
 export function evaluateAdminActionPolicy(
   input: AdminActionPolicyInput,
 ): AdminPolicyDecision {
@@ -121,12 +142,18 @@ export function evaluateAdminActionPolicy(
     input.actor.activeOrganizationId &&
     input.actor.activeOrganizationId !== input.targetOrganizationId
   ) {
-    return denyAdminAction(input, permission, "active_organization_mismatch", [], [
-      "Switch to the requested organization before continuing.",
+    return denyAdminAction(input, permission, "cross_tenant_blocked", [], [
+      "Stop the request and audit security.cross_tenant_blocked with minimized metadata.",
     ]);
   }
 
   const permissions = resolveActorAdminPermissions(input.actor, input.targetOrganizationId);
+
+  if (isSupportAccessAction(input.action) && input.actor.kind !== "internal_support") {
+    return denyAdminAction(input, permission, "support_role_required", permissions, [
+      "Use an internal support actor for support access flows.",
+    ]);
+  }
 
   if (input.actor.kind === "tenant_member") {
     const membership = findAdminMembership(input.actor, input.targetOrganizationId);
@@ -202,6 +229,8 @@ export function buildAdminDashboardSnapshot(
   return {
     organizationId: input.organizationId,
     generatedAt: input.generatedAt,
+    tenantScoped: true,
+    dataScope: "single_tenant",
     counts: normalizeDashboardCounts(input.counts),
     rawClinicalContentIncluded: false,
     crossTenantDataIncluded: false,
@@ -209,6 +238,62 @@ export function buildAdminDashboardSnapshot(
     auditSafeMetadata: mergeAuditSafeMetadata(createAuditSafeMetadata(input.metadata), {
       outcome: "dashboard_snapshot",
       targetFamily: "admin_dashboard",
+    }),
+  };
+}
+
+export function createAdminAuditSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): AuditSafeMetadata {
+  return createAuditSafeMetadata(metadata);
+}
+
+export function buildAdminClinicalAuthorityBoundary(
+  input: AdminClinicalAuthorityBoundaryInput,
+): AdminClinicalAuthorityBoundary {
+  return {
+    organizationRole: input.organizationRole,
+    requestedCapability: input.requestedCapability,
+    organizationRoleGrantsClinicalAuthority: false,
+    clinicalAuthorityGranted: false,
+    autonomousPrescriptionAllowed: false,
+    definitiveDiagnosisAllowed: false,
+    requiredActions: [
+      "Validate the user's clinical profile and capability-specific guardrails outside the admin role contract.",
+    ],
+    auditSafeMetadata: createAdminAuditSafeMetadata({
+      reasonCode: "organization_role_not_clinical_authority",
+      targetFamily: "clinical_authority",
+      oldRole: input.organizationRole,
+      newRole: input.organizationRole,
+    }),
+  };
+}
+
+export function buildAdminAuditExportContract(
+  input: AdminAuditExportContractInput,
+): AdminAuditExportContract {
+  return {
+    organizationId: input.organizationId,
+    requestedByUserId: input.requestedByUserId,
+    requestedAt: input.requestedAt,
+    action: input.action,
+    format: input.format,
+    status: "future_gated_redacted_contract",
+    redactedByDefault: true,
+    tenantScoped: true,
+    providerBacked: false,
+    runtime: ADMIN_PROVIDER_FREE_EXPORT_RUNTIME,
+    requiredActions: [
+      "Keep export as a redacted future contract until storage, queue, URL issuance, retention, and authorization ADRs are approved.",
+      "Audit the export request with minimized metadata before any future provider-backed job is connected.",
+    ],
+    auditSafeMetadata: mergeAuditSafeMetadata(createAdminAuditSafeMetadata(input.metadata), {
+      adminAction: input.action,
+      targetFamily: "data_export",
+      exportFormat: input.format,
+      correlationId: input.correlationId,
+      outcome: "future_gated",
     }),
   };
 }
@@ -237,6 +322,15 @@ export function evaluateSupportAccessJustification(input: {
       reason: "raw_clinical_content_requested",
       requiredActions: ["Support access contracts must not request raw clinical content by default."],
       auditSafeMetadata: buildSupportJustificationMetadata(justification, "raw_clinical_content_requested"),
+    };
+  }
+
+  if (!justification.expiresAt || !isValidDateTime(justification.expiresAt)) {
+    return {
+      allowed: false,
+      reason: "missing_time_scope",
+      requiredActions: ["Provide a valid expiration timestamp for time-bounded support access."],
+      auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_time_scope_required"),
     };
   }
 
@@ -309,6 +403,9 @@ export function buildAdminCrossTenantBlock(input: {
     reason: "cross_tenant_blocked",
     actorOrganizationId: input.actorOrganizationId,
     targetFamily: input.targetFamily,
+    targetExistsDisclosed: false,
+    targetIdentifiersReturned: false,
+    foreignTenantMetadataReturned: false,
     userFacingMessage: "Access denied.",
     auditSafeMetadata: createAuditSafeMetadata({
       reasonCode: "cross_tenant_blocked",
@@ -328,6 +425,10 @@ export function getAdminPermissionsForRole(role: MembershipRole): readonly Admin
 
 export function isAdminMemberAction(action: AdminAction): action is AdminMemberAction {
   return (MEMBER_ACTIONS as readonly string[]).includes(action);
+}
+
+export function isSupportAccessAction(action: AdminAction): boolean {
+  return (SUPPORT_ACCESS_ACTIONS as readonly AdminAction[]).includes(action);
 }
 
 export function canTenantRoleManageRole(
@@ -390,7 +491,15 @@ function evaluateOpenSupportAccess(input: AdminActionPolicyInput): AdminPolicyDe
     ]);
   }
 
-  if (input.now && supportAccess.expiresAt && isAtOrBefore(supportAccess.expiresAt, input.now)) {
+  const expiresAt = supportAccess.expiresAt;
+
+  if (!expiresAt || !isValidDateTime(expiresAt)) {
+    return denyAdminAction(input, permission, "support_time_scope_required", permissions, [
+      "Support access must include a valid expiration timestamp before tenant data is viewed.",
+    ]);
+  }
+
+  if (input.now && isAtOrBefore(expiresAt, input.now)) {
     return denyAdminAction(input, permission, "support_access_expired", permissions, [
       "Renew support access before continuing.",
     ]);
@@ -421,7 +530,7 @@ function denyAdminAction(
     allowed: false,
     action: input.action,
     permission,
-    organizationId: input.targetOrganizationId,
+    organizationId: resolveDecisionOrganizationId(input, reason),
     actorUserId: input.actor.userId,
     permissions,
     reason,
@@ -435,6 +544,25 @@ function denyAdminAction(
       },
     ),
   };
+}
+
+function resolveDecisionOrganizationId(
+  input: AdminActionPolicyInput,
+  reason: AdminPolicyDenyReason,
+): AdminActionPolicyInput["targetOrganizationId"] {
+  if (reason === "cross_tenant_blocked" && input.actor.activeOrganizationId) {
+    return input.actor.activeOrganizationId;
+  }
+
+  if (
+    reason === "cross_tenant_blocked" &&
+    input.actor.supportAccess?.organizationId &&
+    input.actor.supportAccess.organizationId !== input.targetOrganizationId
+  ) {
+    return input.actor.supportAccess.organizationId;
+  }
+
+  return input.targetOrganizationId;
 }
 
 function buildAdminAuditSafeMetadata(
@@ -613,4 +741,8 @@ function isAtOrBefore(value: string, comparison: string): boolean {
   }
 
   return valueTimestamp <= comparisonTimestamp;
+}
+
+function isValidDateTime(value: string): boolean {
+  return !Number.isNaN(Date.parse(value));
 }

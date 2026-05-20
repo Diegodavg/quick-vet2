@@ -6,6 +6,34 @@ Definir contratos e politicas para dashboard administrativo, gestao da clinica, 
 
 A feature deve permanecer provider-free: sem banco real, sem auth provider real, sem dados reais, sem APIs externas, sem providers reais e sem runtime administrativo real nesta entrega.
 
+## Post-Phase 8 Provider-Free Hardening Scope
+
+Esta rodada endurece a Fase 7 apenas em documentos/specs/operacoes. Nao cria
+codigo, testes, banco, provider, storage, URL, arquivo real, suporte real,
+observabilidade real ou exportacao real.
+
+Contratos cobertos:
+
+- `AdminDashboardReadContract`: projecao operacional tenant-scoped e redigida;
+- `AuditReadContract`: leitura de auditoria tenant-scoped, paginada e redigida;
+- `SupportAccessGrantContract`: suporte interno com justificativa, escopo,
+  tenant alvo, expiracao e auditoria;
+- `FutureRedactedExportContract`: export futuro redigido, sem provider/storage,
+  sem URL real e sem arquivo real;
+- `OperationalAdminLogContract`: logs minimizados por allow-list e reason code.
+
+Invariantes obrigatorias:
+
+- tenant scope e sempre derivado server-side;
+- client-provided `organization_id`, role, support scope ou export target nao e
+  autoridade;
+- filtros sao aplicados depois do tenant scope e nao podem remove-lo;
+- output administrativo e metadata-first e redigido por padrao;
+- suporte interno e excepcional, justificado, time-bound e auditado;
+- export futuro e manifesto/contrato, nao artefato real;
+- role operacional nao cria autoridade clinica, nao valida perfil clinico e nao
+  executa IA clinica por si so.
+
 ## Users and Profiles
 
 | Actor | Admin access | Clinical boundary |
@@ -52,6 +80,37 @@ Campos conceituais de overview:
 - `risk_flags`;
 - `support_access_status`;
 - `correlation_id`.
+
+### Dashboard Read Decision
+
+Entradas aceitas no contrato:
+
+- `actor_user_id` resolvido no servidor;
+- `actor_membership` resolvido no servidor;
+- `target_organization_id` resolvido por rota confiavel ou recurso persistido;
+- `requested_sections`;
+- `filters`;
+- `pagination`;
+- `correlation_id`.
+
+Saida permitida:
+
+- status da organizacao;
+- readiness operacional de billing, WhatsApp, files, IA, RAG, FarmacoVet e
+  audit;
+- contadores e timestamps minimizados;
+- flags de risco como codigos;
+- status de suporte do tenant atual;
+- links conceituais para telas futuras, sem URL real de provider/storage.
+
+Saida proibida:
+
+- narrativa clinica, prompt, resposta de modelo, tool trace ou deliberacao;
+- arquivo, imagem, audio, PDF, OCR, transcricao, laudo ou documento;
+- payload bruto de provider;
+- payment method, card, payer document ou webhook bruto;
+- URL temporaria real, object key, bucket, path ou storage provider real;
+- dados de outro tenant ou sinal de que outro tenant existe.
 
 ## Organizations
 
@@ -168,6 +227,19 @@ Actions iniciais:
 - `export_redacted_future`;
 - `cross_tenant_admin_denied`;
 
+Read actions adicionais para hardening pos-Fase 8:
+
+- `admin_dashboard_read_allowed`;
+- `admin_dashboard_read_denied`;
+- `audit_read_allowed`;
+- `audit_read_denied`;
+- `audit_filter_applied_redacted`;
+- `support_access_expired`;
+- `support_access_viewed_redacted`;
+- `export_manifest_requested_future`;
+- `export_manifest_denied`;
+- `export_manifest_expired_future`;
+
 Metadata permitida por padrao:
 
 - `reasonCode`;
@@ -186,6 +258,19 @@ Metadata permitida por padrao:
 - `resourceStatus`;
 - `riskTriggerCode`;
 - `redactionApplied`;
+
+Metadata proibida em qualquer audit/admin/log:
+
+- texto clinico bruto, mensagem completa, resposta final, prompt, trace ou
+  output de modelo;
+- conteudo, caption, OCR, transcricao, imagem, audio, PDF, exame, laudo ou
+  documento;
+- payload bruto de WhatsApp, Mercado Pago, auth, storage, LLM, embeddings,
+  vector DB, observability ou suporte;
+- token, cookie, JWT, senha, one-time code, assinatura, segredo ou API key;
+- URL temporaria, object key, bucket, path, CDN URL ou provider storage ref real;
+- card, payer document, endereco, metodo de pagamento ou webhook bruto;
+- tenant estrangeiro, nome, id, contagem, atributo ou existencia.
 
 ## Operational Log Contract
 
@@ -302,6 +387,22 @@ Regras:
 - break-glass exige action propria, severidade alta e revisao posterior;
 - suporte nao pode executar IA clinica, RAG, FarmacoVet ou export bruto por padrao.
 
+### Support Grant Decision
+
+A decisao de suporte deve retornar uma destas disposicoes:
+
+- `support_grant_required`;
+- `support_grant_allowed_redacted`;
+- `support_grant_denied`;
+- `support_grant_expired`;
+- `support_grant_wrong_tenant`;
+- `support_grant_wrong_scope`;
+- `support_break_glass_review_required`.
+
+Qualquer disposicao diferente de allowed deve falhar fechada. A mensagem de erro
+deve ser generica e nao pode confirmar tenant, usuario, arquivo, evento,
+pagamento, conversa ou recurso estrangeiro.
+
 ## Future Export
 
 Exportacao futura deve ser redigida por padrao.
@@ -333,6 +434,34 @@ Requisitos futuros:
 - expiracao de arquivo;
 - download auditado;
 - trilha de quem solicitou, aprovou, gerou, baixou e expirou.
+
+Contrato de manifesto futuro:
+
+- `export_request_id`;
+- `requester_user_id`;
+- `organization_id` derivado no servidor;
+- `export_type`;
+- `purpose_code`;
+- `filters_redacted`;
+- `redaction_profile`;
+- `resource_families`;
+- `expires_at`;
+- `status`;
+- `correlation_id`;
+- `audit_event_ids`;
+
+Nao existe nesta fase:
+
+- storage provider;
+- bucket;
+- object key;
+- signed URL;
+- download URL;
+- byte stream;
+- arquivo real;
+- job em fila real;
+- provider SDK;
+- dado real exportado.
 
 ## Error and Disposition Model
 

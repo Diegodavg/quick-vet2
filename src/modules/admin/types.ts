@@ -1,6 +1,7 @@
 import type {
   AuditCorrelationId,
   AuditEventPolicyDecision,
+  AuditExportFormat,
   AuditSafeMetadata,
 } from "../audit/types.js";
 import type {
@@ -79,7 +80,7 @@ export interface AdminSupportAccessJustification {
   readonly requestedByUserId: UserId;
   readonly approvedByUserId?: UserId;
   readonly correlationId: AuditCorrelationId;
-  readonly expiresAt?: ISODateTimeString;
+  readonly expiresAt: ISODateTimeString;
   readonly includesRawClinicalContent: false;
 }
 
@@ -90,7 +91,7 @@ export interface AdminSupportAccessGrant {
   readonly status: AdminSupportAccessStatus;
   readonly openedAt?: ISODateTimeString;
   readonly closedAt?: ISODateTimeString;
-  readonly expiresAt?: ISODateTimeString;
+  readonly expiresAt: ISODateTimeString;
   readonly justification: AdminSupportAccessJustification;
 }
 
@@ -122,9 +123,11 @@ export type AdminPolicyDenyReason =
   | "permission_denied"
   | "active_organization_mismatch"
   | "cross_tenant_blocked"
+  | "support_role_required"
   | "support_justification_required"
   | "support_access_not_open"
   | "support_access_expired"
+  | "support_time_scope_required"
   | "target_role_not_manageable";
 
 export interface AdminPolicyDecision {
@@ -145,6 +148,9 @@ export interface AdminCrossTenantBlock {
   readonly reason: "cross_tenant_blocked";
   readonly actorOrganizationId?: OrganizationId;
   readonly targetFamily?: string;
+  readonly targetExistsDisclosed: false;
+  readonly targetIdentifiersReturned: false;
+  readonly foreignTenantMetadataReturned: false;
   readonly auditSafeMetadata: AuditSafeMetadata;
   readonly userFacingMessage: "Access denied.";
 }
@@ -172,6 +178,8 @@ export interface AdminDashboardSnapshotInput {
 export interface AdminDashboardSnapshot {
   readonly organizationId: OrganizationId;
   readonly generatedAt: ISODateTimeString;
+  readonly tenantScoped: true;
+  readonly dataScope: "single_tenant";
   readonly counts: Required<AdminDashboardSnapshotCounts>;
   readonly rawClinicalContentIncluded: false;
   readonly crossTenantDataIncluded: false;
@@ -181,7 +189,12 @@ export interface AdminDashboardSnapshot {
 
 export interface AdminSupportAccessJustificationDecision {
   readonly allowed: boolean;
-  readonly reason?: "missing_justification" | "raw_clinical_content_requested" | "expired" | "missing_ticket_or_approver";
+  readonly reason?:
+    | "missing_justification"
+    | "raw_clinical_content_requested"
+    | "missing_time_scope"
+    | "expired"
+    | "missing_ticket_or_approver";
   readonly requiredActions: readonly string[];
   readonly auditSafeMetadata: AuditSafeMetadata;
 }
@@ -189,4 +202,69 @@ export interface AdminSupportAccessJustificationDecision {
 export interface AdminAuditEventCandidate {
   readonly adminAction: AdminAction;
   readonly auditDecision: AuditEventPolicyDecision;
+}
+
+export type AdminClinicalAuthorityCapability =
+  | "triage"
+  | "educational_support"
+  | "professional_clinical_support"
+  | "medication_support"
+  | "definitive_diagnosis"
+  | "autonomous_prescription";
+
+export interface AdminClinicalAuthorityBoundaryInput {
+  readonly organizationRole: MembershipRole;
+  readonly requestedCapability?: AdminClinicalAuthorityCapability;
+}
+
+export interface AdminClinicalAuthorityBoundary {
+  readonly organizationRole: MembershipRole;
+  readonly requestedCapability?: AdminClinicalAuthorityCapability;
+  readonly organizationRoleGrantsClinicalAuthority: false;
+  readonly clinicalAuthorityGranted: false;
+  readonly autonomousPrescriptionAllowed: false;
+  readonly definitiveDiagnosisAllowed: false;
+  readonly requiredActions: readonly string[];
+  readonly auditSafeMetadata: AuditSafeMetadata;
+}
+
+export type AdminAuditExportAction = Extract<
+  AdminAction,
+  "audit.events.export_request" | "lgpd.export_request"
+>;
+
+export interface AdminAuditExportRuntimeBlock {
+  readonly runtimeImplemented: false;
+  readonly storageProviderConfigured: false;
+  readonly storageObjectCreated: false;
+  readonly signedUrlCreated: false;
+  readonly urlReturned: false;
+  readonly queueJobCreated: false;
+  readonly providerCallPerformed: false;
+  readonly exportFileCreated: false;
+}
+
+export interface AdminAuditExportContractInput {
+  readonly organizationId: OrganizationId;
+  readonly requestedByUserId: UserId;
+  readonly requestedAt: ISODateTimeString;
+  readonly action: AdminAuditExportAction;
+  readonly format: AuditExportFormat;
+  readonly correlationId: AuditCorrelationId;
+  readonly metadata?: Readonly<Record<string, unknown>>;
+}
+
+export interface AdminAuditExportContract {
+  readonly organizationId: OrganizationId;
+  readonly requestedByUserId: UserId;
+  readonly requestedAt: ISODateTimeString;
+  readonly action: AdminAuditExportAction;
+  readonly format: AuditExportFormat;
+  readonly status: "future_gated_redacted_contract";
+  readonly redactedByDefault: true;
+  readonly tenantScoped: true;
+  readonly providerBacked: false;
+  readonly runtime: AdminAuditExportRuntimeBlock;
+  readonly requiredActions: readonly string[];
+  readonly auditSafeMetadata: AuditSafeMetadata;
 }

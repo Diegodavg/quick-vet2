@@ -423,3 +423,30 @@ Escopo desta rodada:
   log.
 - Sem storage real, arquivos reais, dados reais, provider real, URL real ou
   delecao real.
+
+## Rodada 25 - Pos-Fase 8 Admin/Audit Provider-Free Hardening
+
+Objetivo: endurecer contratos, testes e documentos/specs/operacoes do marco
+admin/audit provider-free depois da Fase 8, sem providers, dados reais,
+endpoints reais, suporte real ou exportacao real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Admin/Audit Builder | Builder | Criar contratos TypeScript provider-free e testes unitarios para dashboard, cross-tenant, suporte interno, autoridade clinica e export futuro. | `src/modules/admin/**`, `tests/unit/admin-audit-policy.test.ts` |
+| Admin/Audit Docs Hardening | Docs/Security Reviewer | Documentar contratos provider-free de admin dashboard, audit read, support access, export futuro e logs minimizados. | `docs/architecture/phase-7-admin-audit-security.md`, `docs/architecture/audit-event-policy.md`, `docs/architecture/decisions.md`, `specs/features/phase-7-admin-audit-dashboard.md`, `specs/acceptance/phase-7-acceptance.md`, `docs/operations/post-phase-8-admin-audit-report.md`, `docs/reviews/post-phase-8-admin-audit-review.md`, `docs/operations/execution-log.md`, `docs/operations/task-threads.md`, `docs/operations/test-readiness-scorecard.md` |
+| Coordinator | Main thread | Integrar, validar, atualizar relatorios e commitar. | verificacoes e commit |
+
+Escopo desta rodada:
+
+- Tenant scope server-side para dashboard admin e audit read.
+- Support access com justificativa, tenant alvo, escopo, expiracao, aprovacao
+  quando elevada e auditoria append-only.
+- Export futuro redigido por padrao, como manifesto/contrato, sem provider,
+  storage, URL temporaria, download URL, arquivo, byte stream ou job real.
+- Operational logs e audit metadata por allow-list, reason code e correlation id.
+- Separacao explicita entre admin operacional e autoridade clinica.
+- Testes unitarios provider-free cobrem dashboard tenant-scoped, bloqueio
+  cross-tenant, suporte interno, separacao clinica, export futuro e safe
+  metadata.
+- Nenhuma edicao em endpoints, UI, scripts de provider, providers ou dados
+  reais.

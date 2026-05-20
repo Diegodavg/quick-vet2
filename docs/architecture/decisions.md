@@ -166,3 +166,27 @@ informacao sensivel. Fixar o lifecycle provider-free antes de storage real
 permite testar autorizacao, safe logs, invalidacao de downloads, retencao e
 remocao de derivados sem expor dados reais nem acoplar o produto a S3,
 Supabase Storage, CDN ou subprocessadores.
+
+## ADR-0016 - Hardening provider-free de admin, audit read, suporte e export futuro
+
+Status: Proposta.
+
+Decisao: depois da Fase 8, o marco admin/audit deve permanecer limitado a
+contratos provider-free para dashboard administrativo, leitura de auditoria,
+suporte interno e exportacao futura. Toda leitura administrativa ou de auditoria
+deve derivar tenant scope no servidor, aplicar RBAC por capacidade, devolver
+apenas projecoes redigidas e registrar auditoria minimizada. Suporte interno
+deve exigir justificativa, tenant alvo, escopo minimo, expiracao, aprovacao
+quando elevada e eventos append-only de request/open/view/deny/close/expiry.
+Exportacao futura deve ser redigida por padrao e documentada sem criar arquivo,
+storage object, bucket, object key, URL temporaria, provider job, byte stream ou
+download real. Role administrativa, billing, auditoria ou suporte nunca concede
+autoridade clinica nem permite executar IA clinica, RAG ou FarmacoVet por si so.
+
+Justificativa: admin, audit read, suporte e export concentram metadados de
+tenant, seguranca, billing, arquivos, historico clinico e investigacao. Mesmo
+sem conteudo bruto, estes dados podem revelar operacao, incidentes, uso clinico,
+pagamento e existencia de recursos de outro tenant. Manter o hardening
+provider-free antes de banco/auth/storage/observabilidade/suporte reais reduz
+risco LGPD, vazamento interno, export excessivo, URL exposta, logs sensiveis e
+confusao entre autoridade operacional e autoridade clinica.
