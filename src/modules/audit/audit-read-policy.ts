@@ -5,6 +5,10 @@ import {
   mergeAuditSafeMetadata,
 } from "./audit-policy.js";
 import { createGovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
+import {
+  createTenantScopedFingerprint,
+  stableStringify,
+} from "../core/tenant-scoped-hash.js";
 import type {
   AuditCorrelationId,
   AuditEventAction,
@@ -14,6 +18,8 @@ import type {
   AuditEventRecord,
   AuditEventSeverity,
   AuditReadActorContext,
+  AuditReadCursorAnchor,
+  AuditReadCursorBindingContract,
   AuditReadFilterInput,
   AuditReadFilterNormalizationResult,
   AuditReadPaginationContract,
@@ -42,6 +48,10 @@ export const PROVIDER_FREE_AUDIT_READ_BOUNDARY = {
 export const AUDIT_READ_DEFAULT_PAGE_LIMIT = 25;
 export const AUDIT_READ_MAX_PAGE_LIMIT = 100;
 export const AUDIT_READ_MAX_PAGE_WALK_DEPTH = 10;
+export const AUDIT_READ_CURSOR_VERSION = "audit_read_cursor_v1";
+export const AUDIT_READ_CURSOR_SALT_VERSION = "provider_free_audit_read_cursor_v1";
+export const AUDIT_READ_CURSOR_PROVIDER_FREE_SALT =
+  "quick-vet-provider-free-audit-read-cursor-contract";
 
 export const AUDIT_READ_ALLOWED_FILTER_KEYS = [
   "organizationId",
@@ -92,6 +102,17 @@ export const AUDIT_READ_DEFAULT_PROJECTION_FIELDS = [
   "appendOnly",
 ] as const satisfies readonly AuditReadProjectionField[];
 
+export const AUDIT_READ_DEFAULT_ORDER = [
+  {
+    field: "occurredAt",
+    direction: "desc",
+  },
+  {
+    field: "id",
+    direction: "desc",
+  },
+] as const satisfies readonly AuditReadPaginationContract["orderBy"][number][];
+
 export const AUDIT_READ_FORBIDDEN_SURFACE_MARKERS = [
   "authorization",
   "bearer",
@@ -131,6 +152,7 @@ type AuditReadDenyInput = {
   readonly reasons: readonly string[];
   readonly requiredActions: readonly string[];
   readonly auditEventCandidate?: AuditEventPolicyDecision;
+  readonly cursorBinding?: AuditReadCursorBindingContract;
 };
 
 export function evaluateAuditReadPolicy(
@@ -222,9 +244,41 @@ export function evaluateAuditReadPolicy(
     filters: input.filters,
     organizationId: input.requestedOrganizationId,
   });
+  const projection = buildAuditReadProjection(input.projection);
   const pagination = normalizeAuditReadPagination(input.pagination);
+  const cursorBinding = evaluateAuditReadCursorBinding({
+    input,
+    filterNormalization,
+    projection,
+    orderBy: pagination.orderBy,
+  });
 
-  if (pagination.pageWalkDepthExceeded) {
+  if (cursorBinding.requested && !cursorBinding.valid) {
+    return denyAuditRead({
+      input,
+      outcome: "deny_cursor_context_mismatch",
+      organizationId: input.requestedOrganizationId,
+      reasons: ["Audit read cursor is missing a valid binding for this actor, tenant, filters, order, projection and correlation context."],
+      requiredActions: [
+        "Discard the cursor and restart audit read pagination from the first page with a server-issued cursor.",
+      ],
+      auditEventCandidate: input.correlationId
+        ? buildAuditReadEventCandidate({
+            action: "admin.tenant_data_viewed",
+            actor: input.actor,
+            organizationId: input.requestedOrganizationId,
+            occurredAt: input.occurredAt,
+            correlationId: input.correlationId,
+            outcome: "denied",
+            reasonCode: cursorBinding.outcome,
+          })
+        : undefined,
+      cursorBinding,
+    });
+  }
+  const boundPagination = bindAuditReadCursorToPagination(pagination, cursorBinding);
+
+  if (boundPagination.pageWalkDepthExceeded) {
     const auditEventCandidate = input.correlationId
       ? buildAuditReadEventCandidate({
           action: "admin.tenant_data_viewed",
@@ -249,11 +303,10 @@ export function evaluateAuditReadPolicy(
     });
   }
 
-  const projection = buildAuditReadProjection(input.projection);
   const query = buildAuditReadQueryContract({
     organizationId: input.requestedOrganizationId,
     filterNormalization,
-    pagination,
+    pagination: boundPagination,
     projection,
   });
   const auditEventCandidate = input.correlationId
@@ -285,7 +338,7 @@ export function evaluateAuditReadPolicy(
       organizationId: input.requestedOrganizationId,
       actorUserId,
       filterNormalization,
-      pagination,
+      pagination: boundPagination,
       projection,
     }),
   };
@@ -355,20 +408,12 @@ export function normalizeAuditReadPagination(
     requestedLimit,
     maxLimit: AUDIT_READ_MAX_PAGE_LIMIT,
     limitCapped: positiveLimit > AUDIT_READ_MAX_PAGE_LIMIT,
-    cursor: normalizeShortString(input.cursor),
+    cursor: undefined,
+    cursorBinding: buildAuditReadCursorNotRequestedBinding(Boolean(normalizeAuditReadCursorString(input.cursor))),
     pageWalkDepth,
     maxPageWalkDepth: AUDIT_READ_MAX_PAGE_WALK_DEPTH,
     pageWalkDepthExceeded: pageWalkDepth > AUDIT_READ_MAX_PAGE_WALK_DEPTH,
-    orderBy: [
-      {
-        field: "occurredAt",
-        direction: "desc",
-      },
-      {
-        field: "id",
-        direction: "desc",
-      },
-    ],
+    orderBy: AUDIT_READ_DEFAULT_ORDER,
   };
 }
 
@@ -449,6 +494,41 @@ export function projectAuditReadRecord(input: {
   }
 
   return projected;
+}
+
+export function buildAuditReadCursor(input: {
+  readonly anchor: AuditReadCursorAnchor;
+  readonly actor: AuditReadActorContext;
+  readonly organizationId: AuditReadQueryFilters["organizationId"];
+  readonly correlationId?: AuditCorrelationId;
+  readonly filters?: AuditReadQueryFilters;
+  readonly projection: AuditReadProjectionContract;
+  readonly orderBy?: readonly AuditReadPaginationContract["orderBy"][number][];
+  readonly saltVersion?: string;
+  readonly saltMaterial?: string;
+}): string {
+  const orderBy = input.orderBy ?? AUDIT_READ_DEFAULT_ORDER;
+  const context = buildAuditReadCursorContext({
+    actor: input.actor,
+    organizationId: input.organizationId,
+    correlationId: input.correlationId,
+    filters: input.filters,
+    projection: input.projection,
+    orderBy,
+    saltVersion: input.saltVersion,
+    saltMaterial: input.saltMaterial,
+  });
+  const envelope = {
+    version: AUDIT_READ_CURSOR_VERSION,
+    anchor: input.anchor,
+    contextHash: context.contextHash.value,
+    filterHash: context.filterHash.value,
+    orderHash: context.orderHash.value,
+    projectionHash: context.projectionHash.value,
+    saltVersion: context.contextHash.saltVersion,
+  };
+
+  return Buffer.from(stableStringify(envelope), "utf8").toString("base64url");
 }
 
 export function buildAuditReadEventCandidate(input: {
@@ -545,6 +625,219 @@ function resolveAuditReadProjectedField(
   return record[field];
 }
 
+function evaluateAuditReadCursorBinding(input: {
+  readonly input: AuditReadPolicyInput;
+  readonly filterNormalization: AuditReadFilterNormalizationResult;
+  readonly projection: AuditReadProjectionContract;
+  readonly orderBy: AuditReadPaginationContract["orderBy"];
+}): AuditReadCursorBindingContract {
+  const rawCursor = normalizeAuditReadCursorString(input.input.pagination?.cursor);
+
+  if (!rawCursor) {
+    return buildAuditReadCursorNotRequestedBinding(false);
+  }
+
+  const envelope = parseAuditReadCursorEnvelope(rawCursor);
+  if (!envelope) {
+    return buildAuditReadCursorDeniedBinding("deny_malformed_cursor");
+  }
+
+  const context = buildAuditReadCursorContext({
+    actor: input.input.actor,
+    organizationId: input.input.requestedOrganizationId,
+    correlationId: input.input.correlationId,
+    filters: input.filterNormalization.filters,
+    projection: input.projection,
+    orderBy: input.orderBy,
+    saltVersion: envelope.saltVersion,
+  });
+
+  const valid =
+    envelope.version === AUDIT_READ_CURSOR_VERSION &&
+    envelope.contextHash === context.contextHash.value &&
+    envelope.filterHash === context.filterHash.value &&
+    envelope.orderHash === context.orderHash.value &&
+    envelope.projectionHash === context.projectionHash.value;
+
+  if (!valid) {
+    return {
+      ...buildAuditReadCursorDeniedBinding("deny_cursor_context_mismatch"),
+      anchor: envelope.anchor,
+      contextHash: context.contextHash,
+      filterHash: context.filterHash,
+      orderHash: context.orderHash,
+      projectionHash: context.projectionHash,
+    };
+  }
+
+  return {
+    requested: true,
+    valid: true,
+    outcome: "valid",
+    version: AUDIT_READ_CURSOR_VERSION,
+    anchor: envelope.anchor,
+    cursorHash: createTenantScopedFingerprint({
+      organizationId: input.input.requestedOrganizationId,
+      referenceKind: "audit_cursor",
+      value: envelope,
+      saltVersion: context.contextHash.saltVersion,
+      saltMaterial: AUDIT_READ_CURSOR_PROVIDER_FREE_SALT,
+    }),
+    contextHash: context.contextHash,
+    filterHash: context.filterHash,
+    orderHash: context.orderHash,
+    projectionHash: context.projectionHash,
+    rawCursorIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+  };
+}
+
+function bindAuditReadCursorToPagination(
+  pagination: AuditReadPaginationContract,
+  cursorBinding: AuditReadCursorBindingContract,
+): AuditReadPaginationContract {
+  return {
+    ...pagination,
+    cursor: cursorBinding.valid ? cursorBinding.cursorHash?.value : undefined,
+    cursorBinding,
+  };
+}
+
+function buildAuditReadCursorContext(input: {
+  readonly actor?: AuditReadActorContext;
+  readonly organizationId: AuditReadQueryFilters["organizationId"];
+  readonly correlationId?: AuditCorrelationId;
+  readonly filters?: AuditReadQueryFilters;
+  readonly projection: AuditReadProjectionContract;
+  readonly orderBy: AuditReadPaginationContract["orderBy"];
+  readonly saltVersion?: string;
+  readonly saltMaterial?: string;
+}) {
+  const saltVersion = input.saltVersion ?? AUDIT_READ_CURSOR_SALT_VERSION;
+  const saltMaterial = input.saltMaterial ?? AUDIT_READ_CURSOR_PROVIDER_FREE_SALT;
+  const context = {
+    actorKind: input.actor?.kind ?? "tenant_member",
+    actorUserId: input.actor?.userId,
+    correlationId: input.correlationId,
+    organizationId: input.organizationId,
+    supportGrantOrganizationId: input.actor?.supportGrant?.organizationId,
+    supportGrantScopes: input.actor?.supportGrant?.scopes,
+    supportGrantStatus: input.actor?.supportGrant?.status,
+  };
+  const projection = {
+    fields: input.projection.fields,
+    mode: input.projection.mode,
+  };
+
+  return {
+    contextHash: createTenantScopedFingerprint({
+      organizationId: input.organizationId,
+      referenceKind: "audit_read_context",
+      value: context,
+      saltVersion,
+      saltMaterial,
+    }),
+    filterHash: createTenantScopedFingerprint({
+      organizationId: input.organizationId,
+      referenceKind: "audit_read_filter",
+      value: input.filters ?? {},
+      saltVersion,
+      saltMaterial,
+    }),
+    orderHash: createTenantScopedFingerprint({
+      organizationId: input.organizationId,
+      referenceKind: "audit_read_order",
+      value: input.orderBy,
+      saltVersion,
+      saltMaterial,
+    }),
+    projectionHash: createTenantScopedFingerprint({
+      organizationId: input.organizationId,
+      referenceKind: "audit_read_projection",
+      value: projection,
+      saltVersion,
+      saltMaterial,
+    }),
+  };
+}
+
+function parseAuditReadCursorEnvelope(value: string):
+  | {
+      readonly version: typeof AUDIT_READ_CURSOR_VERSION;
+      readonly anchor: AuditReadCursorAnchor;
+      readonly contextHash: string;
+      readonly filterHash: string;
+      readonly orderHash: string;
+      readonly projectionHash: string;
+      readonly saltVersion: string;
+    }
+  | undefined {
+  try {
+    const parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8")) as Record<string, unknown>;
+    const anchor = parsed.anchor as Partial<AuditReadCursorAnchor> | undefined;
+
+    if (
+      parsed.version !== AUDIT_READ_CURSOR_VERSION ||
+      !anchor ||
+      typeof anchor.occurredAt !== "string" ||
+      typeof anchor.auditEventId !== "string" ||
+      typeof parsed.contextHash !== "string" ||
+      typeof parsed.filterHash !== "string" ||
+      typeof parsed.orderHash !== "string" ||
+      typeof parsed.projectionHash !== "string" ||
+      typeof parsed.saltVersion !== "string"
+    ) {
+      return undefined;
+    }
+
+    return {
+      version: AUDIT_READ_CURSOR_VERSION,
+      anchor: {
+        occurredAt: anchor.occurredAt,
+        auditEventId: anchor.auditEventId,
+      } as AuditReadCursorAnchor,
+      contextHash: parsed.contextHash,
+      filterHash: parsed.filterHash,
+      orderHash: parsed.orderHash,
+      projectionHash: parsed.projectionHash,
+      saltVersion: parsed.saltVersion,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+function buildAuditReadCursorNotRequestedBinding(requested: boolean): AuditReadCursorBindingContract {
+  return {
+    requested,
+    valid: !requested,
+    outcome: "not_requested",
+    rawCursorIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+  };
+}
+
+function buildAuditReadCursorDeniedBinding(
+  outcome: "deny_malformed_cursor" | "deny_cursor_context_mismatch",
+): AuditReadCursorBindingContract {
+  return {
+    requested: true,
+    valid: false,
+    outcome,
+    rawCursorIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+  };
+}
+
 function denyAuditRead(input: AuditReadDenyInput): AuditReadPolicyDecision {
   return {
     allowed: false,
@@ -561,6 +854,7 @@ function denyAuditRead(input: AuditReadDenyInput): AuditReadPolicyDecision {
       outcome: input.outcome,
       organizationId: input.organizationId ?? input.input.actor?.organizationId,
       actorUserId: input.input.actor?.userId,
+      cursorBinding: input.cursorBinding,
     }),
   };
 }
@@ -671,7 +965,10 @@ function buildAuditReadGovernanceMetadata(input: {
   readonly filterNormalization?: AuditReadFilterNormalizationResult;
   readonly pagination?: AuditReadPaginationContract;
   readonly projection?: AuditReadProjectionContract;
+  readonly cursorBinding?: AuditReadCursorBindingContract;
 }) {
+  const cursorBinding = input.cursorBinding ?? input.pagination?.cursorBinding;
+
   return createGovernanceSafeMetadata({
     surface: "audit_read",
     outcome: input.outcome,
@@ -691,6 +988,10 @@ function buildAuditReadGovernanceMetadata(input: {
     pageLimitCapped: input.pagination?.limitCapped,
     pageWalkDepth: input.pagination?.pageWalkDepth,
     pageWalkDepthExceeded: input.pagination?.pageWalkDepthExceeded,
+    cursorRequested: cursorBinding?.requested,
+    cursorValid: cursorBinding?.valid,
+    cursorOutcome: cursorBinding?.outcome,
+    cursorBound: Boolean(cursorBinding?.valid && cursorBinding.anchor),
     supportGrantStatus: input.input.actor?.supportGrant?.status,
     supportGrantScopeCount: input.input.actor?.supportGrant?.scopes.length,
     expiresAtPresent: Boolean(input.input.actor?.supportGrant?.expiresAt),
@@ -776,6 +1077,20 @@ function normalizeShortString(value: unknown): string | undefined {
   }
 
   return trimmed.length > 120 ? "[redacted:value_too_long]" : trimmed;
+}
+
+function normalizeAuditReadCursorString(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+
+  if (trimmed.length === 0 || trimmed.length > 2048) {
+    return undefined;
+  }
+
+  return trimmed;
 }
 
 function uniqueStrings<T extends string>(values: readonly T[]): readonly T[] {

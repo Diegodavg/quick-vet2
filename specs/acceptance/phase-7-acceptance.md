@@ -218,6 +218,22 @@
 - Filtros sensiveis devem ser auditados por chaves/codigos seguros, nao valores
   brutos sensiveis.
 
+## Audit Read Cursor Binding
+
+- Cursor de audit read deve ser opaco para o cliente e nao deve aparecer cru em
+  decision, query contract, metadata, logs ou projection.
+- Cursor aceito deve estar vinculado ao mesmo tenant, ator, correlation id,
+  filtros normalizados, projection e order deterministicos.
+- Cursor malformado deve falhar fechado antes de query/projection.
+- Cursor reutilizado com outro filtro, ator, tenant, projection, order ou
+  correlation id deve falhar fechado antes de query/projection.
+- Metadata segura pode expor apenas estado minimizado do cursor:
+  `cursorRequested`, `cursorValid`, `cursorOutcome` e `cursorBound`.
+- Query contract pode expor somente hash tenant-scoped do cursor, nunca envelope
+  ou conteudo decodificado.
+- A implementacao atual e provider-free; salt real, signing production-ready,
+  rotacao e storage de segredo exigem ADR/spec antes de endpoint real.
+
 ## Clinical History Metadata
 
 - Historico clinico administrativo sem conteudo bruto esta documentado.
@@ -287,3 +303,5 @@
   integracao inicial de auditoria, billing, quality, files e WhatsApp, testes
   unitarios, arquitetura, ADR, aceite, registro operacional e review de
   seguranca documentados.
+- Hash tenant-scoped e cursor seguro de audit read possuem contratos
+  provider-free, testes unitarios e documentacao de aceite.

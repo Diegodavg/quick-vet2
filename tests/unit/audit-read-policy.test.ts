@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   AUDIT_READ_MAX_PAGE_LIMIT,
   PROVIDER_FREE_AUDIT_READ_BOUNDARY,
+  buildAuditReadCursor,
   createAuditCorrelationId,
   evaluateAuditReadPolicy,
   projectAuditReadRecord,
@@ -132,7 +133,6 @@ describe("audit read provider-free policy", () => {
       readInput({
         pagination: {
           limit: AUDIT_READ_MAX_PAGE_LIMIT + 500,
-          cursor: " audit-read-cursor-fixture ",
           pageWalkDepth: 2,
         },
       }),
@@ -142,7 +142,9 @@ describe("audit read provider-free policy", () => {
     assert.equal(decision.query?.pagination.limit, AUDIT_READ_MAX_PAGE_LIMIT);
     assert.equal(decision.query?.pagination.requestedLimit, AUDIT_READ_MAX_PAGE_LIMIT + 500);
     assert.equal(decision.query?.pagination.limitCapped, true);
-    assert.equal(decision.query?.pagination.cursor, "audit-read-cursor-fixture");
+    assert.equal(decision.query?.pagination.cursor, undefined);
+    assert.equal(decision.query?.pagination.cursorBinding.requested, false);
+    assert.equal(decision.query?.pagination.cursorBinding.valid, true);
     assert.equal(decision.query?.pagination.pageWalkDepth, 2);
     assert.equal(decision.query?.pagination.pageWalkDepthExceeded, false);
     assert.deepEqual(decision.query?.pagination.orderBy, [
@@ -155,6 +157,125 @@ describe("audit read provider-free policy", () => {
         direction: "desc",
       },
     ]);
+  });
+
+  test("accepts cursor only when bound to the same actor tenant filters projection order and correlation", () => {
+    const firstPage = evaluateAuditReadPolicy(readInput());
+    assert.equal(firstPage.allowed, true);
+
+    const cursor = buildAuditReadCursor({
+      anchor: {
+        occurredAt: NOW,
+        auditEventId: "audit-read-cursor-anchor-fixture" as AuditEventId,
+      },
+      actor: actorFixture(),
+      organizationId: ORG_A,
+      correlationId: CORRELATION_ID,
+      filters: firstPage.query?.filters,
+      projection: firstPage.query!.projection,
+      orderBy: firstPage.query!.pagination.orderBy,
+    });
+    const decision = evaluateAuditReadPolicy(
+      readInput({
+        pagination: {
+          cursor,
+          pageWalkDepth: 1,
+        },
+      }),
+    );
+
+    assert.equal(decision.allowed, true);
+    assert.equal(decision.query?.pagination.cursorBinding.requested, true);
+    assert.equal(decision.query?.pagination.cursorBinding.valid, true);
+    assert.equal(decision.query?.pagination.cursorBinding.outcome, "valid");
+    assert.equal(decision.query?.pagination.cursorBinding.anchor?.auditEventId, "audit-read-cursor-anchor-fixture");
+    assert.match(decision.query?.pagination.cursor ?? "", /^qvhash_v1_audit_cursor_/);
+    assert.equal(JSON.stringify(decision).includes(cursor), false);
+    assert.equal(decision.metadataRedacted.cursorRequested, true);
+    assert.equal(decision.metadataRedacted.cursorValid, true);
+    assert.equal(decision.metadataRedacted.cursorOutcome, "valid");
+    assert.equal(decision.metadataRedacted.cursorBound, true);
+  });
+
+  test("denies cursor reuse when filters actor or tenant context changes", () => {
+    const base = evaluateAuditReadPolicy(readInput());
+    const cursor = buildAuditReadCursor({
+      anchor: {
+        occurredAt: NOW,
+        auditEventId: "audit-read-cursor-anchor-fixture" as AuditEventId,
+      },
+      actor: actorFixture(),
+      organizationId: ORG_A,
+      correlationId: CORRELATION_ID,
+      filters: base.query?.filters,
+      projection: base.query!.projection,
+      orderBy: base.query!.pagination.orderBy,
+    });
+    const filterMismatch = evaluateAuditReadPolicy(
+      readInput({
+        filters: {
+          category: "security",
+        },
+        pagination: {
+          cursor,
+        },
+      }),
+    );
+    const actorMismatch = evaluateAuditReadPolicy(
+      readInput({
+        actor: actorFixture({
+          userId: "user_audit_read_fixture_other" as UserId,
+        }),
+        pagination: {
+          cursor,
+        },
+      }),
+    );
+    const tenantMismatch = evaluateAuditReadPolicy(
+      readInput({
+        requestedOrganizationId: ORG_B,
+        pagination: {
+          cursor,
+        },
+      }),
+    );
+
+    assert.equal(filterMismatch.allowed, false);
+    assert.equal(filterMismatch.outcome, "deny_cursor_context_mismatch");
+    assert.equal(filterMismatch.query, undefined);
+    assert.equal(filterMismatch.metadataRedacted.cursorRequested, true);
+    assert.equal(filterMismatch.metadataRedacted.cursorValid, false);
+    assert.equal(filterMismatch.metadataRedacted.cursorOutcome, "deny_cursor_context_mismatch");
+    assert.equal(JSON.stringify(filterMismatch).includes(cursor), false);
+
+    assert.equal(actorMismatch.allowed, false);
+    assert.equal(actorMismatch.outcome, "deny_cursor_context_mismatch");
+    assert.equal(actorMismatch.query, undefined);
+    assert.equal(JSON.stringify(actorMismatch).includes(cursor), false);
+
+    assert.equal(tenantMismatch.allowed, false);
+    assert.equal(tenantMismatch.outcome, "deny_cross_tenant");
+    assert.equal(tenantMismatch.query, undefined);
+    assert.equal(JSON.stringify(tenantMismatch).includes(ORG_B), false);
+  });
+
+  test("denies malformed cursor before query and without exposing raw cursor", () => {
+    const rawCursor = "not-a-valid-cursor";
+    const decision = evaluateAuditReadPolicy(
+      readInput({
+        pagination: {
+          cursor: rawCursor,
+        },
+      }),
+    );
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "deny_cursor_context_mismatch");
+    assert.equal(decision.query, undefined);
+    assert.equal(decision.metadataRedacted.cursorRequested, true);
+    assert.equal(decision.metadataRedacted.cursorValid, false);
+    assert.equal(decision.metadataRedacted.cursorOutcome, "deny_malformed_cursor");
+    assert.equal(JSON.stringify(decision).includes(rawCursor), false);
   });
 
   test("minimizes projection and excludes raw payload prompt clinical payment secret and URL fields", () => {

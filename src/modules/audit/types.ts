@@ -5,6 +5,7 @@ import type {
   UserId,
 } from "../core/types.js";
 import type { GovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
+import type { TenantScopedReferenceHash } from "../core/tenant-scoped-hash.js";
 
 export type AuditEventId = Brand<string, "AuditEventId">;
 export type AuditCorrelationId = Brand<string, "AuditCorrelationId">;
@@ -347,6 +348,7 @@ export type AuditReadPolicyOutcome =
   | "deny_support_wrong_scope"
   | "deny_support_time_scope_missing"
   | "deny_support_grant_expired"
+  | "deny_cursor_context_mismatch"
   | "deny_export_like_read";
 
 export type AuditReadProjectionField =
@@ -449,12 +451,42 @@ export interface AuditReadPaginationOrder {
   readonly direction: AuditReadPaginationSortDirection;
 }
 
+export interface AuditReadCursorAnchor {
+  readonly occurredAt: ISODateTimeString;
+  readonly auditEventId: AuditEventId;
+}
+
+export type AuditReadCursorBindingOutcome =
+  | "not_requested"
+  | "valid"
+  | "deny_malformed_cursor"
+  | "deny_cursor_context_mismatch";
+
+export interface AuditReadCursorBindingContract {
+  readonly requested: boolean;
+  readonly valid: boolean;
+  readonly outcome: AuditReadCursorBindingOutcome;
+  readonly version?: "audit_read_cursor_v1";
+  readonly anchor?: AuditReadCursorAnchor;
+  readonly cursorHash?: TenantScopedReferenceHash;
+  readonly contextHash?: TenantScopedReferenceHash;
+  readonly filterHash?: TenantScopedReferenceHash;
+  readonly orderHash?: TenantScopedReferenceHash;
+  readonly projectionHash?: TenantScopedReferenceHash;
+  readonly rawCursorIncluded: false;
+  readonly providerBacked: false;
+  readonly databaseQueryPerformed: false;
+  readonly externalApiCalled: false;
+  readonly realDataRequired: false;
+}
+
 export interface AuditReadPaginationContract {
   readonly limit: number;
   readonly requestedLimit?: number;
   readonly maxLimit: number;
   readonly limitCapped: boolean;
   readonly cursor?: string;
+  readonly cursorBinding: AuditReadCursorBindingContract;
   readonly pageWalkDepth: number;
   readonly maxPageWalkDepth: number;
   readonly pageWalkDepthExceeded: boolean;

@@ -220,12 +220,35 @@ Current provider-free implementation:
   `metadataRedacted` using `governance_surface_safe`.
 - `projectAuditReadRecord` projects an already-loaded audit record and reapplies
   audit metadata redaction before returning row-level `metadataRedacted`.
+- `buildAuditReadCursor` emits an opaque provider-free cursor envelope
+  `audit_read_cursor_v1` bound to tenant, actor, correlation id, filters,
+  projection and deterministic order.
+- `evaluateAuditReadPolicy` accepts a cursor only when the envelope matches the
+  current read context; malformed or context-mismatched cursors fail before
+  query/projection and expose only safe cursor state.
+- Accepted cursors are represented in the query contract as
+  `qvhash_v1_audit_cursor_*`; raw cursor envelopes are not returned.
 - Unsafe legacy keys inside stored metadata are omitted at read time; unsafe
   allowed values such as URLs/tokens are replaced by deterministic redaction
   markers.
 - This read-time behavior is intentionally provider-free and still does not
   create endpoint, repository, audit store, support console, storage, URL,
   export file or provider job.
+
+Audit-read cursor binding:
+
+- cursor scope includes organization, actor kind/user, support grant state when
+  applicable, correlation id, normalized filters, projection mode/fields and
+  order;
+- cursor reuse across actor, tenant, filter, projection, order or correlation
+  context is treated as `deny_cursor_context_mismatch`;
+- malformed cursor is recorded as safe cursor outcome metadata and still denied
+  before query/projection;
+- cursor metadata must never include cursor bytes, decoded JSON, raw ids from a
+  foreign tenant, filter values that identify another tenant, provider payloads
+  or clinical text;
+- production cursor signing/salt storage and rotation remain future hardening
+  tasks before any real endpoint.
 
 Internal support wrong-scope behavior:
 
@@ -292,4 +315,6 @@ Clinical safety blocks, trial expirations, billing state changes, role changes, 
 - Keep a registry of allowed `targetType` values before admin UI reads are implemented.
 - Add service-level validation because nullable `organizationId` cannot express this policy by schema alone.
 - Add tests for tenant-scoped audit without `organizationId`, cross-tenant target mismatch and redacted metadata allow-listing.
+- Keep audit-read cursors bound to the exact read context and represented only
+  by tenant-scoped hashes after validation.
 - Treat audit records as append-only unless a future retention/anonymization ADR defines a controlled exception.

@@ -299,9 +299,35 @@ Current done means the shared helper, audit integration, billing integration,
 quality integration, files safe-log projection, WhatsApp safe-log projection,
 RAG clinical safe-log projection, AI Coordinator audit-safe projection, unit
 tests for FarmacoVet, triage, diagnosis and compliance `ai_agent_safe`
-projections, architecture, ADR, acceptance, scorecard, operational thread and
-review are updated. Runtime provider integrations remain explicitly out of
-scope.
+projections, admin/support/export/audit-read `governance_surface_safe`
+adoption, tenant-scoped reference hash helper, audit-read cursor context
+binding, architecture, ADR, acceptance, scorecard, operational thread and review
+are updated. Runtime provider integrations remain explicitly out of scope.
+
+## Tenant-Scoped Hash Policy
+
+Durable technical references must not be copied into logs, metadata, audit
+projection, support context or export manifests as raw strings. When a future
+module needs to persist or expose a reference to provider event id, provider
+message id, idempotency key, file id, object key, support ticket, RAG source id,
+document id or cursor, it must use a tenant-scoped hash with:
+
+- trusted `organizationId`;
+- explicit reference kind;
+- server-side salt material and salt version;
+- no raw reference in output;
+- no salt material in output;
+- no cross-tenant/global digest reuse unless a later ADR approves it.
+
+The current implementation is provider-free and uses deterministic placeholder
+salt material only for contracts/tests. Production salt storage, rotation and
+secret management remain future work.
+
+Audit-read cursor binding is the first adopter. The cursor is accepted only when
+it was issued for the same tenant, actor, correlation id, filters, projection
+and order. Cursor mismatch or malformed cursor fails before query/projection and
+surfaces only safe metadata such as `cursorRequested`, `cursorValid`,
+`cursorOutcome` and `cursorBound`.
 
 ## Risks
 
@@ -329,6 +355,9 @@ Next executable work should add provider-free tests for:
 - cross-tenant denial that does not reveal foreign tenant identity;
 - support grant wrong-tenant, wrong-scope, expired, closed and missing approval;
 - audit read re-redaction of stored metadata at read time;
+- tenant-scoped hash helper deny/allow behavior for technical references;
+- audit read cursor binding for tenant, actor, filters, projection, order and
+  correlation id, including malformed cursor and raw cursor leakage checks;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,

@@ -663,3 +663,30 @@ Escopo desta rodada:
 - Nenhum banco, audit store, endpoint, suporte real, export real, storage,
   fila, observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB,
   dado real ou segredo e conectado.
+
+## Rodada 33 - Tenant-Scoped Hash and Audit Cursor Contracts
+
+Objetivo: reduzir risco de identificadores duraveis crus em logs/auditoria e
+vincular cursores de audit read ao contexto exato de leitura antes de qualquer
+endpoint, banco ou audit store real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Cursor/Audit Explorer | Explorer | Mapear riscos de cursor em audit read sem editar arquivos. | leitura em `src/modules/audit/**`, `tests/unit/audit-read-policy.test.ts`, `docs/architecture/audit-event-policy.md` |
+| Hash Policy Explorer | Explorer | Mapear ids tecnicos que precisam de hash tenant-scoped sem editar arquivos. | leitura em `src/modules/**`, `tests/unit/**`, `docs/architecture/safe-metadata-redaction.md` |
+| Builder/Tester | Main thread | Criar helper `tenant-scoped-hash`, vincular cursor ao contexto e reforcar testes. | `src/modules/core/**`, `src/modules/audit/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, acceptance, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Criar hash provider-free HMAC-SHA256 escopado por tenant, kind e salt version.
+- Falhar fechado para referencia sem tenant, kind, salt, valor ou com sinais de
+  URL, token, payload, texto clinico, conteudo de arquivo ou valor livre.
+- Criar fingerprint interno para contratos estruturados determinicos.
+- Criar cursor `audit_read_cursor_v1` vinculado a tenant, ator, correlation id,
+  filtros, projection e order.
+- Expor somente `qvhash_v1_audit_cursor_*` apos cursor valido.
+- Adicionar metadata segura de cursor sem cursor bruto.
+- Nenhum banco, endpoint, audit store, suporte real, export real, storage,
+  observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado
+  real ou segredo e conectado.

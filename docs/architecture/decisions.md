@@ -363,3 +363,28 @@ risco porque podem agrupar eventos clinicos, billing, arquivos, WhatsApp e
 seguranca. A adocao central reduz risco de bypass antes de qualquer audit store,
 endpoint, suporte real, export provider, storage, URL assinada, banco,
 observability sink ou dado real.
+
+## ADR-0024 - Hash tenant-scoped e cursor seguro para audit read
+
+Status: Aceita.
+
+Decisao: criar o helper provider-free `tenant-scoped-hash` para mascarar
+referencias tecnicas com HMAC-SHA256 escopado por tenant, tipo de referencia e
+versao de salt. O helper falha fechado quando falta tenant, tipo, salt,
+referencia tecnica ou quando a entrada aparenta ser URL, token, payload, texto
+clinico, conteudo de arquivo ou valor livre. O helper tambem oferece
+fingerprint interno deterministico para contratos estruturados que nao saem do
+servidor, como contexto de audit read.
+
+Audit read passa a usar cursor envelope `audit_read_cursor_v1` vinculado ao
+tenant, ator, correlation id, filtros normalizados, projection e order. Cursor
+malformado ou reutilizado com outro contexto falha antes de query/projection,
+sem expor cursor bruto em decision, metadata, logs ou projection. A saida
+persistivel recebe somente `qvhash_v1_audit_cursor_*` e metadata booleana de
+estado do cursor.
+
+Justificativa: provider ids, file ids, tickets, idempotency keys e cursores
+podem virar identificadores duraveis sensiveis se forem persistidos crus ou
+compartilhados entre tenants. O contrato tenant-scoped reduz correlacao
+indevida antes de banco, audit store, endpoint, suporte real, exportacao, RAG
+real, storage, WhatsApp, Mercado Pago ou observability provider.

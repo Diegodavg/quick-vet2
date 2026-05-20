@@ -803,3 +803,46 @@ Limites preservados:
 - Sem banco, audit store, endpoint, suporte real, export real, storage object,
   signed URL, fila, observability sink, provider SDK, WhatsApp, Mercado Pago,
   LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-20 - Tenant-Scoped Hash and Audit Cursor Contracts
+
+Rodada criada para fechar o proximo marco provider-free de seguranca antes de
+qualquer endpoint/audit store real: referencias tecnicas deixam de depender de
+ids crus e audit read passa a aceitar cursor somente quando vinculado ao mesmo
+contexto.
+
+Threads abertas:
+
+- Cursor/Audit Explorer: mapeou riscos de cursor, filtros, projection, actor,
+  tenant e correlation id sem editar arquivos.
+- Hash Policy Explorer: mapeou provider ids, file ids, idempotency keys,
+  tickets, fontes/documentos RAG e cursores que precisam de politica de hash
+  tenant-scoped sem editar arquivos.
+
+Escopo:
+
+- Criar `src/modules/core/tenant-scoped-hash.ts`.
+- Adicionar testes unitarios para hash tenant-scoped provider-free,
+  determinismo, separacao por tenant/kind/salt e fail-closed contra URLs,
+  tokens, payloads, texto clinico e base64 grande.
+- Adicionar cursor `audit_read_cursor_v1` em audit read, vinculado a tenant,
+  ator, correlation id, filtros normalizados, projection e order.
+- Denegar cursor malformado ou reutilizado com outro contexto antes de
+  query/projection.
+- Expor somente hash do cursor aceito e metadata segura de cursor.
+
+Validacao:
+
+- `npm run test:unit` passou com 196 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem banco, audit store, endpoint, suporte real, export real, storage,
+  observability sink, provider SDK, WhatsApp, Mercado Pago, LLM, embeddings,
+  vector DB, dado real ou segredo.

@@ -346,12 +346,41 @@ Covered now:
 
 Required next:
 
-- tenant-scoped hash/salt tests for durable refs and provider ids;
-- cursor signing/context binding tests for audit read;
 - negative tests for forbidden key/value injection in future adapters;
 - support/export bypass tests around future repository/endpoint layers;
 - provider-free purity tests proving no DB, storage, queue, network, provider,
   LLM, embedding or vector call is possible from the helper.
+
+### Gate 3I - Tenant-Scoped Hash and Audit Cursor Binding
+
+Status: executable provider-free contracts added.
+
+Covered now:
+
+- tenant-scoped hash helper with provider-free boundary and deterministic HMAC
+  contract;
+- fail-closed behavior for missing tenant, reference kind, salt and reference;
+- unsafe reference rejection for URLs, tokens, payloads, raw clinical/free-text
+  and large base64-like values;
+- audit-read cursor `audit_read_cursor_v1` bound to tenant, actor, correlation
+  id, normalized filters, projection and deterministic order;
+- malformed cursor and context-mismatched cursor deny before query/projection;
+- accepted cursor appears only as `qvhash_v1_audit_cursor_*`, never as raw
+  envelope in decision/query/metadata;
+- safe cursor metadata uses only `cursorRequested`, `cursorValid`,
+  `cursorOutcome` and `cursorBound`;
+- 196 unit tests currently cover these contracts plus prior clinical, RAG,
+  WhatsApp, billing, files, admin and audit safety slices.
+
+Required next:
+
+- adopt tenant-scoped hashes in WhatsApp provider ids, file ids/object keys,
+  support ticket references, RAG source/document references and billing
+  idempotency surfaces where durable persistence is needed;
+- replace placeholder provider-free salt material with production secret
+  management, rotation and ADR before real endpoints;
+- add integration tests once audit repository, database and endpoint layers
+  exist.
 
 ### Gate 4 - Broader Unit Tests
 

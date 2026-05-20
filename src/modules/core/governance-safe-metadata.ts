@@ -38,6 +38,10 @@ export type GovernanceSafeMetadataKey =
   | "pageLimitCapped"
   | "pageWalkDepth"
   | "pageWalkDepthExceeded"
+  | "cursorRequested"
+  | "cursorValid"
+  | "cursorOutcome"
+  | "cursorBound"
   | "exportFormat"
   | "exportRuntimeImplemented"
   | "storageObjectCreated"
@@ -92,6 +96,10 @@ export const GOVERNANCE_SAFE_METADATA_ALLOWED_KEYS = [
   "pageLimitCapped",
   "pageWalkDepth",
   "pageWalkDepthExceeded",
+  "cursorRequested",
+  "cursorValid",
+  "cursorOutcome",
+  "cursorBound",
   "exportFormat",
   "exportRuntimeImplemented",
   "storageObjectCreated",
