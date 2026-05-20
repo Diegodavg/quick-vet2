@@ -1,14 +1,17 @@
 import {
+  createAuditSafeMetadata,
   evaluateAuditEventPolicy,
   isForbiddenAuditMetadataKey,
   mergeAuditSafeMetadata,
 } from "./audit-policy.js";
+import { createGovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
 import type {
   AuditCorrelationId,
   AuditEventAction,
   AuditEventCategory,
   AuditEventOutcome,
   AuditEventPolicyDecision,
+  AuditEventRecord,
   AuditEventSeverity,
   AuditReadActorContext,
   AuditReadFilterInput,
@@ -17,6 +20,7 @@ import type {
   AuditReadPaginationInput,
   AuditReadPolicyDecision,
   AuditReadPolicyInput,
+  AuditReadProjectedRecord,
   AuditReadProjectionContract,
   AuditReadProjectionField,
   AuditReadProjectionInput,
@@ -275,6 +279,15 @@ export function evaluateAuditReadPolicy(
     reasons: ["same_tenant_allowed"],
     limitations: buildAuditReadLimitations(filterNormalization, pagination, projection),
     requiredActions: [],
+    metadataRedacted: buildAuditReadGovernanceMetadata({
+      input,
+      outcome: "allow",
+      organizationId: input.requestedOrganizationId,
+      actorUserId,
+      filterNormalization,
+      pagination,
+      projection,
+    }),
   };
 }
 
@@ -399,7 +412,43 @@ export function buildAuditReadProjection(
     urlIncluded: false,
     droppedFields: uniqueStrings(droppedFields),
     forbiddenFields: uniqueStrings(forbiddenFields),
+    metadataRedacted: createGovernanceSafeMetadata({
+      surface: "audit_read_projection",
+      projectionMode: "minimized_redacted",
+      projectionFieldCount: (fields.length > 0 ? uniqueStrings(fields) : AUDIT_READ_DEFAULT_PROJECTION_FIELDS).length,
+      droppedFieldCount: uniqueStrings(droppedFields).length,
+      forbiddenFieldCount: uniqueStrings(forbiddenFields).length,
+      rawPayloadIncluded: false,
+      promptIncluded: false,
+      clinicalContentIncluded: false,
+      paymentDataIncluded: false,
+      secretIncluded: false,
+      urlIncluded: false,
+      rawClinicalContentIncluded: false,
+      redactedByDefault: true,
+      providerBacked: false,
+      databaseQueryPerformed: false,
+      externalApiCalled: false,
+      realDataRequired: false,
+    }),
   };
+}
+
+export function projectAuditReadRecord(input: {
+  readonly record: AuditEventRecord;
+  readonly projection?: AuditReadProjectionInput | AuditReadProjectionContract;
+}): AuditReadProjectedRecord {
+  const projection =
+    input.projection && "mode" in input.projection
+      ? input.projection
+      : buildAuditReadProjection(input.projection);
+  const projected: Partial<Record<AuditReadProjectionField, unknown>> = {};
+
+  for (const field of projection.fields) {
+    projected[field] = resolveAuditReadProjectedField(input.record, field);
+  }
+
+  return projected;
 }
 
 export function buildAuditReadEventCandidate(input: {
@@ -473,6 +522,29 @@ function buildAuditReadQueryContract(input: {
   };
 }
 
+function resolveAuditReadProjectedField(
+  record: AuditEventRecord,
+  field: AuditReadProjectionField,
+): unknown {
+  if (field === "targetType") {
+    return record.target?.type;
+  }
+
+  if (field === "targetId") {
+    return record.target?.id;
+  }
+
+  if (field === "targetFamily") {
+    return record.metadataRedacted.targetFamily;
+  }
+
+  if (field === "metadataRedacted") {
+    return createAuditSafeMetadata(record.metadataRedacted);
+  }
+
+  return record[field];
+}
+
 function denyAuditRead(input: AuditReadDenyInput): AuditReadPolicyDecision {
   return {
     allowed: false,
@@ -484,6 +556,12 @@ function denyAuditRead(input: AuditReadDenyInput): AuditReadPolicyDecision {
     reasons: input.reasons,
     limitations: ["Audit read was denied before query or projection construction."],
     requiredActions: input.requiredActions,
+    metadataRedacted: buildAuditReadGovernanceMetadata({
+      input: input.input,
+      outcome: input.outcome,
+      organizationId: input.organizationId ?? input.input.actor?.organizationId,
+      actorUserId: input.input.actor?.userId,
+    }),
   };
 }
 
@@ -583,6 +661,70 @@ function buildAuditReadLimitations(
   }
 
   return limitations;
+}
+
+function buildAuditReadGovernanceMetadata(input: {
+  readonly input: AuditReadPolicyInput;
+  readonly outcome: AuditReadPolicyDecision["outcome"];
+  readonly organizationId?: AuditReadPolicyDecision["organizationId"];
+  readonly actorUserId?: AuditReadPolicyDecision["actorUserId"];
+  readonly filterNormalization?: AuditReadFilterNormalizationResult;
+  readonly pagination?: AuditReadPaginationContract;
+  readonly projection?: AuditReadProjectionContract;
+}) {
+  return createGovernanceSafeMetadata({
+    surface: "audit_read",
+    outcome: input.outcome,
+    organizationId: input.organizationId,
+    actorUserId: input.actorUserId,
+    correlationId: input.input.correlationId,
+    tenantScoped: Boolean(input.organizationId),
+    projectionMode: input.projection?.mode,
+    projectionFieldCount: input.projection?.fields.length,
+    filterCount: countActiveAuditReadFilters(input.filterNormalization?.filters),
+    forbiddenFieldCount: input.projection?.forbiddenFields.length,
+    forbiddenFilterCount: input.filterNormalization?.forbiddenFilterKeys.length,
+    droppedFieldCount: input.projection?.droppedFields.length,
+    droppedFilterCount: input.filterNormalization?.droppedFilterKeys.length,
+    ignoredTenantFilter: Boolean(input.filterNormalization?.ignoredFilterKeys.includes("organizationId")),
+    pageLimit: input.pagination?.limit,
+    pageLimitCapped: input.pagination?.limitCapped,
+    pageWalkDepth: input.pagination?.pageWalkDepth,
+    pageWalkDepthExceeded: input.pagination?.pageWalkDepthExceeded,
+    supportGrantStatus: input.input.actor?.supportGrant?.status,
+    supportGrantScopeCount: input.input.actor?.supportGrant?.scopes.length,
+    expiresAtPresent: Boolean(input.input.actor?.supportGrant?.expiresAt),
+    timeScoped: Boolean(input.input.actor?.supportGrant?.expiresAt),
+    redactedByDefault: true,
+    rawClinicalContentIncluded: false,
+    clinicalContentIncluded: false,
+    rawPayloadIncluded: false,
+    promptIncluded: false,
+    paymentDataIncluded: false,
+    secretIncluded: false,
+    urlIncluded: false,
+    crossTenantDataIncluded: false,
+    targetExistsDisclosed: false,
+    foreignTenantMetadataReturned: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+  });
+}
+
+function countActiveAuditReadFilters(filters?: AuditReadQueryFilters): number | undefined {
+  if (!filters) {
+    return undefined;
+  }
+
+  return Object.values(filters).filter((value) => {
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+
+    return value !== undefined;
+  }).length;
 }
 
 function normalizeStringArray<T extends string>(value: unknown): readonly T[] | undefined {

@@ -1,7 +1,7 @@
 # Safe Metadata Redaction And Allow-List Helper
 
 Date: 2026-05-20
-Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator and specialist-agent adoption slices.
+Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator, specialist-agent and admin/support/audit-read adoption slices.
 
 ## Purpose
 
@@ -117,8 +117,15 @@ Profiles can be split later, but no module should create its own ad hoc
 allow-list when a central profile exists. The current code slices implement the
 shared helper in `src/modules/core/safe-metadata.ts` and migrate audit, billing,
 quality, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage,
-diagnosis and compliance metadata redaction through it. Admin projections,
-support/export and future persisted reads remain future adoption work.
+diagnosis, compliance, admin projections, support access, future export
+manifests and persisted audit-read projections through it.
+
+The admin/support/audit-read slice is implemented as
+`governance_surface_safe`, with the `surface` key distinguishing
+`admin_dashboard`, `admin_projection`, `support_access`,
+`future_export_manifest`, `audit_read` and `audit_read_projection`. It stores
+only booleans, counts, reason codes, action/permission codes, tenant-safe ids
+and provider-free runtime flags.
 
 ## Data Forbidden By Default
 
@@ -170,6 +177,18 @@ booleans, enums and counters.
   ticket hash, not free text.
 - Admin, billing, audit reader, support or security roles do not grant clinical
   authority.
+- Current provider-free admin/support/audit-read adoption adds
+  `metadataRedacted` to dashboard snapshots, admin decisions, clinical-authority
+  boundaries, support justification decisions, cross-tenant blocks and future
+  export contracts; audit read decisions and projections also receive
+  minimized governance metadata.
+- Persisted audit rows are projected through `projectAuditReadRecord`, which
+  reapplies audit metadata redaction at read time before `metadataRedacted`
+  leaves the boundary.
+- Support ticket references are no longer persisted as free text in audit/admin
+  metadata; the current provider-free contract stores only
+  `supportTicketIdPresent`. Tenant-scoped ticket hashes remain a required future
+  hardening step before support tooling or provider-backed audit storage.
 
 ### WhatsApp
 

@@ -6,8 +6,11 @@ import {
   PROVIDER_FREE_AUDIT_READ_BOUNDARY,
   createAuditCorrelationId,
   evaluateAuditReadPolicy,
+  projectAuditReadRecord,
 } from "../../src/modules/audit/index.js";
 import type {
+  AuditEventId,
+  AuditEventRecord,
   AuditReadActorContext,
   AuditReadPolicyInput,
   AuditReadProjectionField,
@@ -63,6 +66,14 @@ describe("audit read provider-free policy", () => {
     assert.equal(decision.auditEventCandidate?.allowed, true);
     assert.equal(decision.auditEventCandidate?.event?.action, "admin.tenant_data_viewed");
     assert.equal(decision.auditEventCandidate?.event?.correlationId, CORRELATION_ID);
+    assert.equal(decision.metadataRedacted.surface, "audit_read");
+    assert.equal(decision.metadataRedacted.outcome, "allow");
+    assert.equal(decision.metadataRedacted.tenantScoped, true);
+    assert.equal(decision.metadataRedacted.projectionMode, "minimized_redacted");
+    assert.equal(decision.metadataRedacted.rawClinicalContentIncluded, false);
+    assert.equal(decision.query?.projection.metadataRedacted.surface, "audit_read_projection");
+    assertSafeGovernanceMetadata(decision.metadataRedacted);
+    assertSafeGovernanceMetadata(decision.query?.projection.metadataRedacted ?? {});
   });
 
   test("blocks cross-tenant reads before projection and without foreign tenant leakage", () => {
@@ -84,6 +95,10 @@ describe("audit read provider-free policy", () => {
     assert.equal(decision.auditEventCandidate?.event?.action, "security.cross_tenant_blocked");
     assert.equal(decision.auditEventCandidate?.event?.organizationId, ORG_A);
     assert.equal(JSON.stringify(decision).includes(ORG_B), false);
+    assert.equal(decision.metadataRedacted.outcome, "deny_cross_tenant");
+    assert.equal(decision.metadataRedacted.targetExistsDisclosed, false);
+    assert.equal(decision.metadataRedacted.foreignTenantMetadataReturned, false);
+    assertSafeGovernanceMetadata(decision.metadataRedacted);
   });
 
   test("keeps server tenant scope even when filters try to remove or replace it", () => {
@@ -169,11 +184,50 @@ describe("audit read provider-free policy", () => {
     assert.equal(projection?.paymentDataIncluded, false);
     assert.equal(projection?.secretIncluded, false);
     assert.equal(projection?.urlIncluded, false);
+    assert.equal(projection?.metadataRedacted.projectionFieldCount, 3);
+    assert.equal(projection?.metadataRedacted.forbiddenFieldCount, UNSAFE_FIELD_NAMES.length);
+    assert.equal(projection?.metadataRedacted.rawPayloadIncluded, false);
+    assert.equal(projection?.metadataRedacted.clinicalContentIncluded, false);
 
     for (const unsafeField of UNSAFE_FIELD_NAMES) {
       assert.equal(fields.includes(unsafeField as AuditReadProjectionField), false);
       assert.ok(projection?.forbiddenFields.includes(unsafeField));
     }
+  });
+
+  test("re-redacts persisted audit metadata before record projection", () => {
+    const record = auditRecordFixture({
+      metadataRedacted: {
+        reasonCode: "audit_read_allowed",
+        targetFamily: "audit",
+        provider: "https://unsafe-provider.example/audit",
+        supportTicketId: "ticket-raw-fixture-should-not-leak",
+        clinicalNarrative: "animal with synthetic clinical fixture",
+        paymentPayload: "synthetic payment fixture",
+      } as unknown as AuditEventRecord["metadataRedacted"],
+    });
+
+    const projected = projectAuditReadRecord({
+      record,
+      projection: {
+        fields: ["id", "targetId", "targetFamily", "metadataRedacted"],
+      },
+    });
+    const metadata = projected.metadataRedacted as Readonly<Record<string, unknown>>;
+    const serialized = JSON.stringify(projected);
+
+    assert.equal(projected.id, record.id);
+    assert.equal(projected.targetId, "audit-target-fixture");
+    assert.equal(projected.targetFamily, "audit");
+    assert.equal(metadata.reasonCode, "audit_read_allowed");
+    assert.equal(metadata.targetFamily, "audit");
+    assert.equal(metadata.provider, "[redacted:unsafe_string]");
+    assert.equal("supportTicketId" in metadata, false);
+    assert.equal("clinicalNarrative" in metadata, false);
+    assert.equal("paymentPayload" in metadata, false);
+    assert.equal(serialized.includes("ticket-raw-fixture-should-not-leak"), false);
+    assert.equal(serialized.includes("animal with synthetic clinical fixture"), false);
+    assert.equal(serialized.includes("synthetic payment fixture"), false);
   });
 
   test("requires correlation id for sensitive audit reads before projection", () => {
@@ -188,6 +242,8 @@ describe("audit read provider-free policy", () => {
     assert.equal(decision.query, undefined);
     assert.equal(decision.auditEventCandidate, undefined);
     assert.equal(decision.projectionEvaluated, false);
+    assert.equal(decision.metadataRedacted.surface, "audit_read");
+    assert.equal(decision.metadataRedacted.outcome, "deny_missing_correlation_id");
     assert.ok(
       decision.requiredActions.includes(
         "Attach a server-generated correlation id before projecting audit events.",
@@ -218,6 +274,8 @@ describe("audit read provider-free policy", () => {
     assert.equal(decision.organizationId, ORG_A);
     assert.equal(decision.query, undefined);
     assert.equal(decision.projectionEvaluated, false);
+    assert.equal(decision.metadataRedacted.supportGrantStatus, "open");
+    assert.equal(decision.metadataRedacted.supportGrantScopeCount, 1);
     assert.ok(
       decision.requiredActions.includes(
         "Request an explicit audit.read_redacted support scope before audit projection.",
@@ -271,6 +329,7 @@ describe("audit read provider-free policy", () => {
     assert.equal(decision.projectionEvaluated, false);
     assert.equal(decision.auditEventCandidate?.allowed, true);
     assert.equal(decision.auditEventCandidate?.event?.reasonCode, "audit_read_export_like_denied");
+    assert.equal(decision.metadataRedacted.pageWalkDepth, undefined);
   });
 });
 
@@ -295,4 +354,51 @@ function actorFixture(
     permissions: ["audit.read"],
     ...overrides,
   };
+}
+
+function auditRecordFixture(
+  overrides: Partial<AuditEventRecord> = {},
+): AuditEventRecord {
+  return {
+    id: "audit-read-record-fixture-001" as AuditEventId,
+    action: "admin.tenant_data_viewed",
+    category: "admin",
+    severity: "high",
+    scope: {
+      kind: "tenant",
+      organizationId: ORG_A,
+      source: "session",
+    },
+    organizationId: ORG_A,
+    actorUserId: USER_A,
+    target: {
+      type: "admin_view",
+      id: "audit-target-fixture",
+      organizationId: ORG_A,
+    },
+    outcome: "success",
+    reasonCode: "audit_read_allowed",
+    occurredAt: NOW,
+    persistedAt: NOW,
+    correlationId: CORRELATION_ID,
+    metadataRedacted: {
+      reasonCode: "audit_read_allowed",
+      targetFamily: "audit",
+      appendOnly: true,
+    },
+    appendOnly: true,
+    ...overrides,
+  };
+}
+
+function assertSafeGovernanceMetadata(metadata: Readonly<Record<string, unknown>>): void {
+  const serialized = JSON.stringify(metadata);
+
+  for (const unsafeField of UNSAFE_FIELD_NAMES) {
+    assert.equal(unsafeField in metadata, false);
+  }
+
+  assert.equal(serialized.includes("https://"), false);
+  assert.equal(serialized.includes("synthetic clinical fixture"), false);
+  assert.equal(serialized.includes("synthetic payment fixture"), false);
 }

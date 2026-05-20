@@ -4,6 +4,7 @@ import {
   mergeAuditSafeMetadata,
 } from "../audit/audit-policy.js";
 import type { AuditEventAction, AuditSafeMetadata, AuditTargetType } from "../audit/types.js";
+import { createGovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
 import type { MembershipRole } from "../organizations/types.js";
 import type {
   AdminAction,
@@ -220,6 +221,7 @@ export function evaluateAdminActionPolicy(
     requiredActions: [],
     limitations: buildAdminLimitations(input),
     auditSafeMetadata: buildAdminAuditSafeMetadata(input, permission, "allowed"),
+    metadataRedacted: buildAdminGovernanceSafeMetadata(input, permission, "allowed"),
   };
 }
 
@@ -238,6 +240,19 @@ export function buildAdminDashboardSnapshot(
     auditSafeMetadata: mergeAuditSafeMetadata(createAuditSafeMetadata(input.metadata), {
       outcome: "dashboard_snapshot",
       targetFamily: "admin_dashboard",
+    }),
+    metadataRedacted: createGovernanceSafeMetadata({
+      ...input.metadata,
+      surface: "admin_dashboard",
+      organizationId: input.organizationId,
+      outcome: "dashboard_snapshot",
+      targetFamily: "admin_dashboard",
+      tenantScoped: true,
+      dataScope: "single_tenant",
+      rawClinicalContentIncluded: false,
+      crossTenantDataIncluded: false,
+      providerBacked: false,
+      realDataRequired: false,
     }),
   };
 }
@@ -267,6 +282,16 @@ export function buildAdminClinicalAuthorityBoundary(
       oldRole: input.organizationRole,
       newRole: input.organizationRole,
     }),
+    metadataRedacted: createGovernanceSafeMetadata({
+      surface: "clinical_authority",
+      outcome: "denied",
+      reasonCode: "organization_role_not_clinical_authority",
+      targetFamily: "clinical_authority",
+      rawClinicalContentIncluded: false,
+      clinicalContentIncluded: false,
+      providerBacked: false,
+      realDataRequired: false,
+    }),
   };
 }
 
@@ -295,6 +320,33 @@ export function buildAdminAuditExportContract(
       correlationId: input.correlationId,
       outcome: "future_gated",
     }),
+    metadataRedacted: createGovernanceSafeMetadata({
+      ...input.metadata,
+      surface: "future_export_manifest",
+      action: input.action,
+      organizationId: input.organizationId,
+      actorUserId: input.requestedByUserId,
+      correlationId: input.correlationId,
+      outcome: "future_gated",
+      targetFamily: "data_export",
+      exportFormat: input.format,
+      redactedByDefault: true,
+      tenantScoped: true,
+      providerBacked: false,
+      exportRuntimeImplemented: false,
+      storageObjectCreated: false,
+      signedUrlCreated: false,
+      queueJobCreated: false,
+      providerCallPerformed: false,
+      rawClinicalContentIncluded: false,
+      clinicalContentIncluded: false,
+      rawPayloadIncluded: false,
+      promptIncluded: false,
+      paymentDataIncluded: false,
+      secretIncluded: false,
+      urlIncluded: false,
+      realDataRequired: false,
+    }),
   };
 }
 
@@ -313,6 +365,13 @@ export function evaluateSupportAccessJustification(input: {
       auditSafeMetadata: createAuditSafeMetadata({
         reasonCode: "missing_support_justification",
       }),
+      metadataRedacted: createGovernanceSafeMetadata({
+        surface: "support_access",
+        outcome: "denied",
+        reasonCode: "missing_support_justification",
+        rawClinicalContentIncluded: false,
+        clinicalContentIncluded: false,
+      }),
     };
   }
 
@@ -322,6 +381,11 @@ export function evaluateSupportAccessJustification(input: {
       reason: "raw_clinical_content_requested",
       requiredActions: ["Support access contracts must not request raw clinical content by default."],
       auditSafeMetadata: buildSupportJustificationMetadata(justification, "raw_clinical_content_requested"),
+      metadataRedacted: buildSupportJustificationGovernanceMetadata(
+        justification,
+        "raw_clinical_content_requested",
+        "denied",
+      ),
     };
   }
 
@@ -331,6 +395,11 @@ export function evaluateSupportAccessJustification(input: {
       reason: "missing_time_scope",
       requiredActions: ["Provide a valid expiration timestamp for time-bounded support access."],
       auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_time_scope_required"),
+      metadataRedacted: buildSupportJustificationGovernanceMetadata(
+        justification,
+        "support_time_scope_required",
+        "denied",
+      ),
     };
   }
 
@@ -340,6 +409,11 @@ export function evaluateSupportAccessJustification(input: {
       reason: "expired",
       requiredActions: ["Create a new time-bounded support access justification."],
       auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_justification_expired"),
+      metadataRedacted: buildSupportJustificationGovernanceMetadata(
+        justification,
+        "support_justification_expired",
+        "denied",
+      ),
     };
   }
 
@@ -349,6 +423,11 @@ export function evaluateSupportAccessJustification(input: {
       reason: "missing_ticket_or_approver",
       requiredActions: ["Attach a support ticket id or explicit approver before internal support access."],
       auditSafeMetadata: buildSupportJustificationMetadata(justification, "missing_ticket_or_approver"),
+      metadataRedacted: buildSupportJustificationGovernanceMetadata(
+        justification,
+        "missing_ticket_or_approver",
+        "denied",
+      ),
     };
   }
 
@@ -356,6 +435,11 @@ export function evaluateSupportAccessJustification(input: {
     allowed: true,
     requiredActions: [],
     auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_justification_accepted"),
+    metadataRedacted: buildSupportJustificationGovernanceMetadata(
+      justification,
+      "support_justification_accepted",
+      "allowed",
+    ),
   };
 }
 
@@ -411,6 +495,21 @@ export function buildAdminCrossTenantBlock(input: {
       reasonCode: "cross_tenant_blocked",
       outcome: "blocked",
       targetFamily: input.targetFamily,
+    }),
+    metadataRedacted: createGovernanceSafeMetadata({
+      surface: "admin_cross_tenant_block",
+      outcome: "blocked",
+      reasonCode: "cross_tenant_blocked",
+      targetFamily: input.targetFamily,
+      organizationId: input.actorOrganizationId,
+      tenantScoped: true,
+      targetExistsDisclosed: false,
+      foreignTenantMetadataReturned: false,
+      crossTenantDataIncluded: false,
+      rawClinicalContentIncluded: false,
+      clinicalContentIncluded: false,
+      providerBacked: false,
+      realDataRequired: false,
     }),
   };
 }
@@ -515,6 +614,7 @@ function evaluateOpenSupportAccess(input: AdminActionPolicyInput): AdminPolicyDe
     requiredActions: [],
     limitations: buildAdminLimitations(input),
     auditSafeMetadata: buildAdminAuditSafeMetadata(input, permission, "allowed"),
+    metadataRedacted: buildAdminGovernanceSafeMetadata(input, permission, "allowed"),
   };
 }
 
@@ -543,6 +643,7 @@ function denyAdminAction(
         reasonCode: reason,
       },
     ),
+    metadataRedacted: buildAdminGovernanceSafeMetadata(input, permission, "denied", reason),
   };
 }
 
@@ -578,7 +679,7 @@ function buildAdminAuditSafeMetadata(
     newRole: input.targetRole,
     targetFamily: resolveAdminTargetFamily(input.action),
     supportAccessReasonCode: input.supportJustification?.reasonCode ?? input.actor.supportAccess?.justification.reasonCode,
-    supportTicketId: input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId,
+    supportTicketIdPresent: Boolean(input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId),
     correlationId: input.correlationId,
   });
 }
@@ -590,8 +691,68 @@ function buildSupportJustificationMetadata(
   return createAuditSafeMetadata({
     reasonCode,
     supportAccessReasonCode: justification.reasonCode,
-    supportTicketId: justification.ticketId,
+    supportTicketIdPresent: Boolean(justification.ticketId),
     correlationId: justification.correlationId,
+  });
+}
+
+function buildAdminGovernanceSafeMetadata(
+  input: AdminActionPolicyInput,
+  permission: AdminPermission,
+  outcome: "allowed" | "denied",
+  reasonCode?: AdminPolicyDenyReason,
+) {
+  return createGovernanceSafeMetadata({
+    surface: resolveAdminGovernanceSurface(input.action),
+    action: input.action,
+    permission,
+    outcome,
+    reasonCode,
+    organizationId: resolveDecisionOrganizationId(input, reasonCode ?? "permission_denied"),
+    actorUserId: input.actor.userId,
+    correlationId: input.correlationId,
+    targetFamily: resolveAdminTargetFamily(input.action),
+    tenantScoped: true,
+    supportAccessReasonCode: input.supportJustification?.reasonCode ?? input.actor.supportAccess?.justification.reasonCode,
+    supportTicketIdPresent: Boolean(input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId),
+    supportGrantStatus: input.actor.supportAccess?.status,
+    expiresAtPresent: Boolean(input.actor.supportAccess?.expiresAt ?? input.supportJustification?.expiresAt),
+    timeScoped: Boolean(input.actor.supportAccess?.expiresAt ?? input.supportJustification?.expiresAt),
+    rawClinicalContentIncluded: false,
+    clinicalContentIncluded: false,
+    rawPayloadIncluded: false,
+    promptIncluded: false,
+    paymentDataIncluded: false,
+    secretIncluded: false,
+    urlIncluded: false,
+    crossTenantDataIncluded: false,
+    providerBacked: false,
+    realDataRequired: false,
+  });
+}
+
+function buildSupportJustificationGovernanceMetadata(
+  justification: AdminSupportAccessJustification,
+  reasonCode: string,
+  outcome: "allowed" | "denied",
+) {
+  return createGovernanceSafeMetadata({
+    surface: "support_access",
+    outcome,
+    reasonCode,
+    supportAccessReasonCode: justification.reasonCode,
+    supportTicketIdPresent: Boolean(justification.ticketId),
+    correlationId: justification.correlationId,
+    expiresAtPresent: Boolean(justification.expiresAt),
+    timeScoped: Boolean(justification.expiresAt),
+    rawClinicalContentIncluded: false,
+    clinicalContentIncluded: false,
+    rawPayloadIncluded: false,
+    promptIncluded: false,
+    secretIncluded: false,
+    urlIncluded: false,
+    providerBacked: false,
+    realDataRequired: false,
   });
 }
 
@@ -730,6 +891,22 @@ function resolveAdminTargetFamily(action: AdminAction): string {
   }
 
   return "admin_dashboard";
+}
+
+function resolveAdminGovernanceSurface(action: AdminAction): string {
+  if (action.startsWith("support.")) {
+    return "support_access";
+  }
+
+  if (action === "audit.events.export_request" || action === "lgpd.export_request") {
+    return "future_export_manifest";
+  }
+
+  if (action.startsWith("audit.") || action.startsWith("security.")) {
+    return "audit_read";
+  }
+
+  return "admin_projection";
 }
 
 function isAtOrBefore(value: string, comparison: string): boolean {

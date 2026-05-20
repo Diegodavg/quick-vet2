@@ -338,3 +338,28 @@ legados mantem arrays e metadados estruturais para testes e coordenacao interna.
 Adicionar a projecao central permite que futura auditoria/persistencia use a
 versao minimizada antes de qualquer LLM, RAG real, base medicamentosa, WhatsApp,
 storage, banco ou observabilidade real.
+
+## ADR-0023 - Adocao do Safe Metadata Helper em admin, suporte, export e audit read
+
+Status: Aceita.
+
+Decisao: criar o perfil central provider-free `governance_surface_safe` e
+aplica-lo aos contratos de dashboard/admin projection, suporte interno,
+manifesto futuro de export e audit read. As estruturas continuam aditivas:
+`auditSafeMetadata` permanece para compatibilidade com eventos de auditoria,
+mas `metadataRedacted` passa a existir em decisoes admin, snapshot de dashboard,
+boundary de autoridade clinica, justificativa de suporte, cross-tenant block,
+contrato de export futuro, decisao de audit read e projection de audit read.
+
+Audit read tambem passa a ter `projectAuditReadRecord`, uma funcao provider-free
+que reaplica redaction em `metadataRedacted` no momento da leitura, mesmo quando
+o registro persistido declara que ja estava redigido. Referencias de ticket de
+suporte deixam de ser copiadas como texto livre em metadata de auditoria/admin;
+o contrato atual usa apenas `supportTicketIdPresent` ate existir politica de
+hash/salt por tenant.
+
+Justificativa: admin, suporte, exportacao e audit read sao caminhos de alto
+risco porque podem agrupar eventos clinicos, billing, arquivos, WhatsApp e
+seguranca. A adocao central reduz risco de bypass antes de qualquer audit store,
+endpoint, suporte real, export provider, storage, URL assinada, banco,
+observability sink ou dado real.

@@ -212,6 +212,21 @@ Projection redaction:
 - result rows must not expose full identifiers when a stable masked or opaque id
   is enough for investigation.
 
+Current provider-free implementation:
+
+- `evaluateAuditReadPolicy` builds only a tenant-scoped query contract and does
+  not execute database reads.
+- `buildAuditReadProjection` returns a minimized projection contract plus
+  `metadataRedacted` using `governance_surface_safe`.
+- `projectAuditReadRecord` projects an already-loaded audit record and reapplies
+  audit metadata redaction before returning row-level `metadataRedacted`.
+- Unsafe legacy keys inside stored metadata are omitted at read time; unsafe
+  allowed values such as URLs/tokens are replaced by deterministic redaction
+  markers.
+- This read-time behavior is intentionally provider-free and still does not
+  create endpoint, repository, audit store, support console, storage, URL,
+  export file or provider job.
+
 Internal support wrong-scope behavior:
 
 - a support grant for one tenant cannot read another tenant;

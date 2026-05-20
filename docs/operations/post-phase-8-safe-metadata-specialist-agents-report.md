@@ -68,8 +68,8 @@ de tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
 
 - Safe logs legados ainda carregam arrays e campos estruturais para
   compatibilidade; futura persistencia deve escolher `metadataRedacted`.
-- Admin projection, support/export e persisted audit read ainda precisam de
-  adocao central dedicada.
+- Admin projection, support/export e persisted audit read receberam adocao
+  central dedicada em marco posterior.
 - Hash/salt tenant-scoped ainda nao foi definido para source ids, provider ids,
   file ids e idempotency keys.
 - FarmacoVet ainda nao usa base medicamentosa real; qualquer base futura exige
@@ -77,12 +77,10 @@ de tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
 
 ## Next Steps
 
-1. Migrar admin projection, support/export e persisted audit read para perfis
-   centrais.
-2. Definir hash escopado por tenant para source ids, provider ids, file ids e
+1. Definir hash escopado por tenant para source ids, provider ids, file ids e
    idempotency keys antes de providers reais.
-3. Planejar adapters fake/provider-free para scientific retrieval ranking e
+2. Planejar adapters fake/provider-free para scientific retrieval ranking e
    medication source readiness.
-4. Manter LLM, embeddings, vector DB, storage, WhatsApp, Mercado Pago, base
+3. Manter LLM, embeddings, vector DB, storage, WhatsApp, Mercado Pago, base
    medicamentosa e dados reais fora de escopo ate credenciais, ADRs e revisoes
    LGPD/clinicas.

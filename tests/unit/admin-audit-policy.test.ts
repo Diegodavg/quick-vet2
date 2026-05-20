@@ -104,6 +104,12 @@ describe("admin audit provider-free policy", () => {
     assert.equal(snapshot.counts.totalMembers, 4);
     assert.equal(snapshot.counts.billingAlerts, 0);
     assertSafeMetadata(snapshot.auditSafeMetadata);
+    assert.equal(snapshot.metadataRedacted.surface, "admin_dashboard");
+    assert.equal(snapshot.metadataRedacted.outcome, "dashboard_snapshot");
+    assert.equal(snapshot.metadataRedacted.tenantScoped, true);
+    assert.equal(snapshot.metadataRedacted.rawClinicalContentIncluded, false);
+    assert.equal(snapshot.metadataRedacted.providerBacked, false);
+    assertGovernanceMetadata(snapshot.metadataRedacted);
   });
 
   test("blocks cross-tenant admin attempts without confirming foreign tenant existence", () => {
@@ -119,7 +125,12 @@ describe("admin audit provider-free policy", () => {
     assert.equal(decision.reason, "cross_tenant_blocked");
     assert.equal(decision.organizationId, ORG_A);
     assert.equal(JSON.stringify(decision.auditSafeMetadata).includes(ORG_B), false);
+    assert.equal(JSON.stringify(decision.metadataRedacted).includes(ORG_B), false);
+    assert.equal(decision.metadataRedacted.surface, "audit_read");
+    assert.equal(decision.metadataRedacted.outcome, "denied");
+    assert.equal(decision.metadataRedacted.reasonCode, "cross_tenant_blocked");
     assertSafeMetadata(decision.auditSafeMetadata);
+    assertGovernanceMetadata(decision.metadataRedacted);
 
     const block = buildAdminCrossTenantBlock({
       actorOrganizationId: ORG_A,
@@ -133,6 +144,9 @@ describe("admin audit provider-free policy", () => {
     assert.equal(block.foreignTenantMetadataReturned, false);
     assert.equal(JSON.stringify(block).includes(ORG_B), false);
     assertSafeMetadata(block.auditSafeMetadata);
+    assert.equal(block.metadataRedacted.targetExistsDisclosed, false);
+    assert.equal(block.metadataRedacted.foreignTenantMetadataReturned, false);
+    assertGovernanceMetadata(block.metadataRedacted);
   });
 
   test("keeps operational admin role separate from clinical authority", () => {
@@ -153,6 +167,10 @@ describe("admin audit provider-free policy", () => {
     assert.equal(boundary.autonomousPrescriptionAllowed, false);
     assert.equal(boundary.definitiveDiagnosisAllowed, false);
     assertSafeMetadata(boundary.auditSafeMetadata);
+    assert.equal(boundary.metadataRedacted.surface, "clinical_authority");
+    assert.equal(boundary.metadataRedacted.reasonCode, "organization_role_not_clinical_authority");
+    assert.equal(boundary.metadataRedacted.clinicalContentIncluded, false);
+    assertGovernanceMetadata(boundary.metadataRedacted);
   });
 
   test("requires internal support role, justification, and time scope for support access", () => {
@@ -194,6 +212,10 @@ describe("admin audit provider-free policy", () => {
     assert.equal(missingTimeScope.allowed, false);
     assert.equal(missingTimeScope.reason, "missing_time_scope");
     assertSafeMetadata(missingTimeScope.auditSafeMetadata);
+    assert.equal(missingTimeScope.metadataRedacted.surface, "support_access");
+    assert.equal(missingTimeScope.metadataRedacted.reasonCode, "support_time_scope_required");
+    assert.equal(missingTimeScope.metadataRedacted.supportTicketIdPresent, true);
+    assertGovernanceMetadata(missingTimeScope.metadataRedacted);
 
     const missingGrantTimeScope = evaluateAdminActionPolicy({
       actor: internalSupportActor({
@@ -237,6 +259,12 @@ describe("admin audit provider-free policy", () => {
     assert.equal(allowedGrant.allowed, true);
     assert.equal(allowedGrant.permission, "admin.support.tenant_data_view");
     assertSafeMetadata(allowedGrant.auditSafeMetadata);
+    assert.equal(allowedGrant.auditSafeMetadata.supportTicketIdPresent, true);
+    assert.equal(allowedGrant.metadataRedacted.surface, "support_access");
+    assert.equal(allowedGrant.metadataRedacted.supportTicketIdPresent, true);
+    assert.equal(allowedGrant.metadataRedacted.rawClinicalContentIncluded, false);
+    assert.equal(JSON.stringify(allowedGrant.metadataRedacted).includes("ticket-admin-audit-fixture-001"), false);
+    assertGovernanceMetadata(allowedGrant.metadataRedacted);
   });
 
   test("keeps future audit export redacted and blocks storage url queue and provider runtime", () => {
@@ -265,6 +293,15 @@ describe("admin audit provider-free policy", () => {
     assert.equal("storageUrl" in contract, false);
     assert.equal("signedUrl" in contract, false);
     assertSafeMetadata(contract.auditSafeMetadata);
+    assert.equal(contract.auditSafeMetadata.supportTicketIdPresent, undefined);
+    assert.equal(contract.metadataRedacted.surface, "future_export_manifest");
+    assert.equal(contract.metadataRedacted.redactedByDefault, true);
+    assert.equal(contract.metadataRedacted.storageObjectCreated, false);
+    assert.equal(contract.metadataRedacted.signedUrlCreated, false);
+    assert.equal(contract.metadataRedacted.queueJobCreated, false);
+    assert.equal(contract.metadataRedacted.providerCallPerformed, false);
+    assert.equal(contract.metadataRedacted.urlIncluded, false);
+    assertGovernanceMetadata(contract.metadataRedacted);
   });
 
   test("builds audit events from minimized metadata only", () => {
@@ -398,9 +435,33 @@ function assertSafeMetadata(metadata: AuditSafeMetadata): void {
 
   for (const key of Object.keys(metadata)) {
     assert.equal(
-      /clinical|payload|prompt|payment|secret|phone|email/i.test(key),
+      /clinical|payload|prompt|payment|secret|phone|email/i.test(key) || key === "supportTicketId",
       false,
       `unsafe metadata key leaked: ${key}`,
     );
+  }
+}
+
+function assertGovernanceMetadata(metadata: Readonly<Record<string, unknown>>): void {
+  const serialized = JSON.stringify(metadata);
+
+  for (const value of Object.values(UNSAFE_VALUES)) {
+    assert.equal(serialized.includes(value), false, `unsafe fixture value leaked: ${value}`);
+  }
+
+  assert.equal(serialized.includes("ticket-admin-audit-fixture-001"), false);
+  assert.equal("supportTicketId" in metadata, false);
+
+  for (const key of [
+    "clinicalNarrative",
+    "rawPayload",
+    "providerPayload",
+    "modelPrompt",
+    "paymentPayload",
+    "secretToken",
+    "phoneNumber",
+    "tutorEmail",
+  ]) {
+    assert.equal(key in metadata, false, `unsafe governance metadata key leaked: ${key}`);
   }
 }

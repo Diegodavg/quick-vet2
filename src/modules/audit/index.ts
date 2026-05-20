@@ -32,6 +32,7 @@ export type {
   AuditReadPolicyDecision,
   AuditReadPolicyInput,
   AuditReadPolicyOutcome,
+  AuditReadProjectedRecord,
   AuditReadProjectionContract,
   AuditReadProjectionField,
   AuditReadProjectionInput,
@@ -88,4 +89,5 @@ export {
   isForbiddenAuditReadSurfaceKey,
   normalizeAuditReadFilters,
   normalizeAuditReadPagination,
+  projectAuditReadRecord,
 } from "./audit-read-policy.js";

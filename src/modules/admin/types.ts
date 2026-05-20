@@ -9,6 +9,7 @@ import type {
   OrganizationId,
   UserId,
 } from "../core/types.js";
+import type { GovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
 import type { MembershipRole, MembershipStatus } from "../organizations/types.js";
 
 export type AdminPermission =
@@ -141,6 +142,7 @@ export interface AdminPolicyDecision {
   readonly requiredActions: readonly string[];
   readonly limitations: readonly string[];
   readonly auditSafeMetadata: AuditSafeMetadata;
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }
 
 export interface AdminCrossTenantBlock {
@@ -152,6 +154,7 @@ export interface AdminCrossTenantBlock {
   readonly targetIdentifiersReturned: false;
   readonly foreignTenantMetadataReturned: false;
   readonly auditSafeMetadata: AuditSafeMetadata;
+  readonly metadataRedacted: GovernanceSafeMetadata;
   readonly userFacingMessage: "Access denied.";
 }
 
@@ -185,6 +188,7 @@ export interface AdminDashboardSnapshot {
   readonly crossTenantDataIncluded: false;
   readonly providerBacked: false;
   readonly auditSafeMetadata: AuditSafeMetadata;
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }
 
 export interface AdminSupportAccessJustificationDecision {
@@ -197,6 +201,7 @@ export interface AdminSupportAccessJustificationDecision {
     | "missing_ticket_or_approver";
   readonly requiredActions: readonly string[];
   readonly auditSafeMetadata: AuditSafeMetadata;
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }
 
 export interface AdminAuditEventCandidate {
@@ -226,6 +231,7 @@ export interface AdminClinicalAuthorityBoundary {
   readonly definitiveDiagnosisAllowed: false;
   readonly requiredActions: readonly string[];
   readonly auditSafeMetadata: AuditSafeMetadata;
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }
 
 export type AdminAuditExportAction = Extract<
@@ -267,4 +273,5 @@ export interface AdminAuditExportContract {
   readonly runtime: AdminAuditExportRuntimeBlock;
   readonly requiredActions: readonly string[];
   readonly auditSafeMetadata: AuditSafeMetadata;
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }

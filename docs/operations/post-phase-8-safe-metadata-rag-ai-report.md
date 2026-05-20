@@ -44,7 +44,7 @@ Esta rodada nao criou:
 | Area | Provider-free decision | Future alignment needed |
 | --- | --- | --- |
 | RAG clinical metadata | Safe log recebe `metadataRedacted` com status, retrieval status, source/evidence/citation counts, source policy outcome e bucket counts. | Definir hash tenant-scoped para source ids e document ids antes de retrieval real. |
-| AI Coordinator metadata | Audit-safe metadata recebe `metadataRedacted` com canal, tipo, contagens, intencao, risco, rota, agentes, disclaimers, source families e estado. | Integracao dos agentes especialistas foi concluida em marco posterior; falta admin/support/export. |
+| AI Coordinator metadata | Audit-safe metadata recebe `metadataRedacted` com canal, tipo, contagens, intencao, risco, rota, agentes, disclaimers, source families e estado. | Integracao dos agentes especialistas e admin/support/audit-read foi concluida em marcos posteriores. |
 | Public API | Campos legados foram preservados; `metadataRedacted` foi adicionado. | Futura persistencia deve preferir `metadataRedacted` e nao objetos estruturais completos. |
 | Scientific RAG boundary | Literatura cientifica continua base primaria documentada, mas sem connector real nesta rodada. | PubMed/revistas reais so depois de adapters, licencas, vetting clinico e politica de citacao aprovados. |
 
@@ -72,16 +72,14 @@ de tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
   futura deve escolher `metadataRedacted`.
 - FarmacoVet, triagem, diagnostico e compliance ja receberam
   `metadataRedacted` em marco posterior.
-- Admin projection, support/export e persisted audit read ainda precisam de
-  adocao dedicada.
+- Admin projection, support/export e persisted audit read receberam adocao
+  dedicada em marco posterior.
 
 ## Next Steps
 
-1. Migrar admin projection, support/export e persisted audit read para perfis
-   centrais.
-2. Definir hash escopado por tenant para source ids, document ids, provider ids,
+1. Definir hash escopado por tenant para source ids, document ids, provider ids,
    file ids e idempotency keys antes de providers reais.
-3. Criar adapters fake/provider-free para ranking de retrieval cientifico antes
+2. Criar adapters fake/provider-free para ranking de retrieval cientifico antes
    de conectar PubMed, PubMed Central ou revistas reais.
 4. Manter LLM, embeddings, vector DB, storage, WhatsApp, Mercado Pago e dados
    reais fora de escopo ate credenciais, ADRs e revisoes LGPD/clinicas.

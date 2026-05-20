@@ -77,16 +77,15 @@ de tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
   tenant-scoped; o slice usa presenca/contadores para evitar exposicao.
 - Safe logs legados continuam existindo para compatibilidade; persistencia
   futura deve escolher `metadataRedacted`.
-- RAG clinico, AI Coordinator e agentes especialistas ja migraram para perfis
-  centrais em marcos posteriores; admin projection ainda precisa migrar.
+- RAG clinico, AI Coordinator, agentes especialistas, admin projection,
+  support/export e persisted audit read ja migraram para perfis centrais em
+  marcos posteriores.
 - Se futuros campos forem adicionados em files/WhatsApp sem atualizar perfil e
   testes, eles serao removidos por fail-closed.
 
 ## Next Steps
 
-1. Migrar admin projection, support/export e persisted audit read para perfis
-   centrais quando o contrato de leitura/persistencia for consolidado.
-3. Definir hash escopado por tenant para provider ids, file ids, source ids e
+1. Definir hash escopado por tenant para provider ids, file ids, source ids e
    idempotency keys antes de providers reais.
-4. Manter storage, WhatsApp, audit store, observability, LLM, embeddings e vector
+2. Manter storage, WhatsApp, audit store, observability, LLM, embeddings e vector
    DB fora de escopo ate credenciais, ADRs e revisoes LGPD/clinicas.

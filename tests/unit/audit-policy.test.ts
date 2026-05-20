@@ -161,7 +161,7 @@ describe("audit policy", () => {
       },
       metadata: {
         targetFamily: "organization",
-        supportTicketId: "ticket-fixture-001",
+        supportTicketIdPresent: true,
         targetTenantName: "synthetic foreign tenant",
       },
     });
@@ -171,7 +171,7 @@ describe("audit policy", () => {
     assert.equal(deniedAttempt.event, undefined);
     assert.deepEqual(deniedAttempt.metadata.metadataRedacted, {
       targetFamily: "organization",
-      supportTicketId: "ticket-fixture-001",
+      supportTicketIdPresent: true,
       correlationId: FIXTURE_CORRELATION_ID,
     });
     assert.deepEqual(deniedAttempt.metadata.forbiddenKeys, ["targetTenantName"]);

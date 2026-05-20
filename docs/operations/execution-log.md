@@ -757,3 +757,49 @@ Limites preservados:
 
 - Sem LLM, RAG real, base medicamentosa real, banco, storage, fila, WhatsApp,
   Mercado Pago, observability sink, provider SDK, dado real ou segredo.
+
+## 2026-05-20 - Safe Metadata Admin/Support/Audit-Read Adoption
+
+Rodada criada para fechar o proximo slice de metadados seguros que nao depende
+do usuario: admin projection, suporte interno, export futuro e audit read
+persistido, mantendo tudo provider-free.
+
+Threads abertas:
+
+- Admin/Audit Explorer: mapeou contratos de admin, audit read, suporte e export
+  sem editar arquivos.
+- Docs Explorer: mapeou lacunas em safe metadata, Phase 7, acceptance,
+  scorecard e task threads sem editar arquivos.
+
+Escopo:
+
+- Criar `src/modules/core/governance-safe-metadata.ts` com perfil
+  `governance_surface_safe`.
+- Adicionar `metadataRedacted` a admin decisions, dashboard snapshot,
+  clinical-authority boundary, support justification, cross-tenant block e
+  future export contract.
+- Adicionar `metadataRedacted` a audit read decisions e projections.
+- Criar `projectAuditReadRecord` para re-redigir metadata persistida no momento
+  da leitura.
+- Trocar ticket de suporte livre por `supportTicketIdPresent` ate haver politica
+  de hash/salt tenant-scoped.
+- Reforcar testes para admin/support/export/audit-read contra vazamento de
+  texto clinico, payload, prompt, pagamento, segredo, URL, signed URL, storage
+  object, provider runtime e ticket livre.
+
+Validacao:
+
+- `npm run test:unit` passou com 188 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou.
+- `npm run build` passou.
+- `npm run check` manteve apenas avisos nao bloqueantes ja conhecidos de
+  tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+
+Limites preservados:
+
+- Sem banco, audit store, endpoint, suporte real, export real, storage object,
+  signed URL, fila, observability sink, provider SDK, WhatsApp, Mercado Pago,
+  LLM, embeddings, vector DB, dado real ou segredo.

@@ -4,6 +4,7 @@ import type {
   OrganizationId,
   UserId,
 } from "../core/types.js";
+import type { GovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
 
 export type AuditEventId = Brand<string, "AuditEventId">;
 export type AuditCorrelationId = Brand<string, "AuditCorrelationId">;
@@ -194,7 +195,7 @@ export type AuditMetadataAllowedKey =
   | "targetFamily"
   | "adminAction"
   | "supportAccessReasonCode"
-  | "supportTicketId"
+  | "supportTicketIdPresent"
   | "retentionPolicyCode"
   | "exportFormat"
   | "appendOnly"
@@ -471,7 +472,10 @@ export interface AuditReadProjectionContract {
   readonly urlIncluded: false;
   readonly droppedFields: readonly string[];
   readonly forbiddenFields: readonly string[];
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }
+
+export type AuditReadProjectedRecord = Readonly<Partial<Record<AuditReadProjectionField, unknown>>>;
 
 export interface AuditReadQueryContract {
   readonly organizationId: OrganizationId;
@@ -496,4 +500,5 @@ export interface AuditReadPolicyDecision {
   readonly reasons: readonly string[];
   readonly limitations: readonly string[];
   readonly requiredActions: readonly string[];
+  readonly metadataRedacted: GovernanceSafeMetadata;
 }

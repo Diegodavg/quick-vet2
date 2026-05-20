@@ -94,6 +94,20 @@
   provider-free; sintomas, resumo clinico, achados, medicamentos, dose,
   protocolo, prescription text, field names, draft final, model output e tool
   trace ficam proibidos.
+- Admin dashboard, admin decisions, support access, cross-tenant blocks and
+  future export contracts usam `metadataRedacted` provider-free com
+  `governance_surface_safe`, expondo somente surface, action, permissao, outcome,
+  reason codes, contagens, flags e estado de runtime provider-free.
+- Audit read decisions e projections usam `metadataRedacted` provider-free com
+  contagens de projection/filtros, page limit, page walking, support grant
+  status/scope count e flags que confirmam ausencia de raw payload, prompt,
+  conteudo clinico, pagamento, segredo, URL, provider, banco e dado real.
+- Leitura de registro persistido deve passar por `projectAuditReadRecord` ou
+  contrato equivalente que reaplique redaction no tempo de leitura antes de
+  expor `metadataRedacted`.
+- Ticket de suporte nao pode ser persistido como texto livre em metadata de
+  admin/audit; ate existir hash tenant-scoped aprovado, o contrato provider-free
+  usa apenas `supportTicketIdPresent`.
 - Quality registra gate id, result, blocker codes, severity, provider-free flag
   e approval state; raw eval transcript, prompt, model output, provider
   credential e dado clinico real ficam proibidos.

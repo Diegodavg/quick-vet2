@@ -66,15 +66,13 @@ Validacao final desta rodada passou antes do commit:
 
 - Provider event id ainda e string segura no contrato atual; antes de webhook
   real, o projeto deve definir hash/salt tenant-scoped.
-- RAG clinico, AI Coordinator e agentes especialistas ja migraram para perfis
-  centrais em marcos posteriores; admin projections, support/export e futuras
-  leituras persistidas ainda precisam migrar.
+- RAG clinico, AI Coordinator, agentes especialistas, admin projections,
+  support/export e futuras leituras persistidas ja migraram para perfis
+  centrais em marcos posteriores.
 - Se futuros campos forem adicionados em billing/quality sem atualizar perfil e
   testes, eles serao removidos por fail-closed.
 
 ## Next Steps
 
-1. Migrar admin projections, support/export e leituras persistidas restantes
-   para perfis centrais.
-2. Definir hash escopado por tenant para provider ids, file ids e message ids
+1. Definir hash escopado por tenant para provider ids, file ids e message ids
    antes de providers reais.

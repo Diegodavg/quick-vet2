@@ -317,6 +317,21 @@ request support grant
 
 Support free text is high risk and should be avoided in Phase 7. If a future workflow needs notes, it must use a redacted case-note policy and must not store clinical narratives, payment details or provider payload fragments in audit metadata.
 
+Current provider-free safe metadata adoption:
+
+- dashboard snapshots, admin decisions, support decisions, cross-tenant blocks
+  and future export contracts expose a `metadataRedacted` projection with
+  `governance_surface_safe`;
+- audit read decisions and projection contracts expose minimized governance
+  metadata with projection/filter counts and provider-free flags;
+- persisted audit row projection uses `projectAuditReadRecord` to re-redact
+  stored `metadataRedacted` at read time;
+- support ticket text is not copied into admin/audit metadata; the current
+  contract stores only `supportTicketIdPresent` until tenant-scoped ticket hash
+  policy is approved;
+- no database, endpoint, support console, export job, storage object, signed URL
+  or provider call is created by this slice.
+
 ## Audit Architecture
 
 Audit is append-only by default.

@@ -630,3 +630,36 @@ Escopo desta rodada:
 - Nenhum LLM, RAG real, base medicamentosa real, banco, storage, fila, WhatsApp,
   Mercado Pago, observability sink, provider SDK, dado real ou segredo e
   conectado.
+
+## Rodada 32 - Safe Metadata Admin/Support/Audit-Read Adoption
+
+Objetivo: aplicar metadata segura central a admin projection, suporte interno,
+export futuro e audit read persistido, mantendo tudo provider-free e sem criar
+endpoint, audit store, suporte real, export real, storage, URL ou provider.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Admin/Audit Explorer | Explorer | Mapear contratos admin, audit read, suporte e export sem editar arquivos. | leitura em `src/modules/admin/**`, `src/modules/audit/**`, `tests/unit/admin-audit-policy.test.ts`, `tests/unit/audit-read-policy.test.ts` |
+| Docs Explorer | Explorer | Mapear lacunas documentais de safe metadata, Phase 7 e acceptance sem editar arquivos. | leitura em `docs/**`, `specs/**` |
+| Builder/Tester | Main thread | Criar `governance_surface_safe`, adicionar `metadataRedacted`, read-time projection e testes negativos. | `src/modules/core/**`, `src/modules/admin/**`, `src/modules/audit/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, acceptance, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `governance_surface_safe` cobre surface, action, permissao, outcome, reason
+  code, tenant-safe ids, contagens, support grant status/scope count e flags
+  provider-free.
+- Dashboard/admin projection, support access, cross-tenant blocks e future
+  export manifest recebem `metadataRedacted`.
+- Audit read decision/projection recebe `metadataRedacted` com contagens de
+  filtros, projection, page limit e page walking.
+- `projectAuditReadRecord` reaplica redaction em metadata persistida antes de
+  devolver linhas.
+- Ticket de suporte livre nao e persistido em metadata; somente
+  `supportTicketIdPresent` e permitido ate existir hash/salt tenant-scoped.
+- Texto clinico, prompt, payload, pagamento, segredo, URL, signed URL, storage
+  object, provider runtime, file path, export rows e dado real continuam
+  proibidos.
+- Nenhum banco, audit store, endpoint, suporte real, export real, storage,
+  fila, observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB,
+  dado real ou segredo e conectado.

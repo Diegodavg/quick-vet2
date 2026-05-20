@@ -105,11 +105,12 @@ No-go for:
 ## Residual Risks
 
 - Runtime enforcement exists for the helper, audit-policy, billing, quality,
-  files, WhatsApp, RAG clinical, AI Coordinator and specialist-agent
-  provider-free slices.
-- Existing module-level helpers may still diverge until the central helper is
-  adopted by admin projections, support/export and future persisted reads.
-- Provider-free unit tests for every documented profile are still pending.
+  files, WhatsApp, RAG clinical, AI Coordinator, specialist-agent and
+  admin/support/audit-read provider-free slices.
+- Remaining divergence risk moved to future endpoint/repository/provider layers,
+  tenant-scoped hash policy and cursor binding.
+- Provider-free unit tests for hash/cursor/provider-backed adapters are still
+  pending.
 - Endpoint, repository, middleware, queue and sink enforcement remain future
   work.
 - Legal/DPO review is still required before external observability, support
@@ -123,8 +124,9 @@ Prioritize provider-free tests for:
 
 - all profiles documented in `docs/architecture/safe-metadata-redaction.md`;
 - forbidden key/value injection across every module family;
-- admin projection, support/export and persisted audit-read adoption of central
-  profiles;
+- tenant-scoped hash/salt for support refs, provider ids, source ids, file ids
+  and manifest ids;
+- cursor signing/context binding for audit read;
 - unknown profile/key fail-closed behavior;
 - missing correlation id and missing tenant scope;
 - cross-tenant denial without foreign tenant disclosure;
