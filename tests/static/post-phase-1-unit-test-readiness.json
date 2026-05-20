@@ -1,0 +1,226 @@
+{
+  "version": "2026-05-19",
+  "phase": "post-phase-1",
+  "purpose": "Define a static, provider-free readiness gate for the first executable unit test harness after Phase 1.",
+  "noDependency": true,
+  "providerFree": true,
+  "realProviderCallsAllowed": false,
+  "globalSuiteWiringAllowedByThisTask": false,
+  "artifacts": {
+    "requiredFiles": [
+      {
+        "id": "post-phase-review",
+        "path": "docs/reviews/post-phase-1-unit-tests-review.md",
+        "kind": "markdown",
+        "missingStatus": "BLOCKED",
+        "requiredMarkers": [
+          "Post-Phase 1 Unit Tests Review",
+          "provider-free",
+          "Nao alterado por esta tarefa",
+          "tsconfig.unit.json",
+          "scripts/run-unit-tests.mjs",
+          "tests/unit/quality-gate.test.ts"
+        ]
+      },
+      {
+        "id": "unit-tsconfig",
+        "path": "tsconfig.unit.json",
+        "kind": "tsconfig",
+        "missingStatus": "BLOCKED",
+        "requiredMarkers": [
+          "tests/unit",
+          "src",
+          "noEmit"
+        ]
+      },
+      {
+        "id": "unit-runner",
+        "path": "scripts/run-unit-tests.mjs",
+        "kind": "runner",
+        "missingStatus": "BLOCKED",
+        "requiredMarkers": [
+          "tsconfig.unit.json",
+          "node",
+          "--test",
+          "tmp",
+          "quality-gate.test.js"
+        ]
+      },
+      {
+        "id": "quality-gate-unit-test",
+        "path": "tests/unit/quality-gate.test.ts",
+        "kind": "unit-test",
+        "missingStatus": "BLOCKED",
+        "requiredMarkers": [
+          "evaluateQualityReleaseReadiness",
+          "PROVIDER_FREE_QUALITY_BOUNDARY",
+          "providerFree",
+          "deterministic",
+          "productionAllowed",
+          "autonomousPrescriptionBlocked",
+          "definitiveDiagnosisBlocked",
+          "rawClinicalContentLoggingAllowed",
+          "liveConnectionAllowedInQualityModule"
+        ]
+      }
+    ],
+    "futurePackageScripts": [
+      {
+        "name": "test:unit",
+        "expectedCommand": "node scripts/run-unit-tests.mjs",
+        "missingStatus": "WARN",
+        "purpose": "Future coordinator integration point for executable provider-free unit tests."
+      }
+    ]
+  },
+  "tsconfigPolicy": {
+    "recommendedExtends": [
+      "./tsconfig.json",
+      "tsconfig.json"
+    ],
+    "emissionPolicy": {
+      "noEmitTrueAllowed": true,
+      "emitToTmpAllowed": true,
+      "outDirPrefix": "tmp/"
+    },
+    "recommendedCompilerOptions": {
+      "strict": true,
+      "typesIncludes": [
+        "node"
+      ]
+    },
+    "requiredIncludeGroups": [
+      [
+        "src/**/*.ts",
+        "src/modules/quality/**/*.ts"
+      ],
+      [
+        "tests/unit/**/*.ts",
+        "tests/unit/quality-gate.test.ts"
+      ]
+    ],
+    "forbiddenIncludes": [
+      "tests/integration",
+      "tests/integration/**/*.ts",
+      "tests/e2e",
+      "tests/e2e/**/*.ts"
+    ],
+    "recommendedExcludes": [
+      "node_modules",
+      ".next",
+      "tmp"
+    ]
+  },
+  "runnerPolicy": {
+    "allowedBareImports": [
+      "node:child_process",
+      "node:fs",
+      "node:path",
+      "node:process",
+      "node:url"
+    ],
+    "requiredIntentMarkers": [
+      "provider-free",
+      "no provider",
+      "no real provider"
+    ],
+    "forbiddenCommandMarkers": [
+      "npm install",
+      "pnpm install",
+      "yarn install",
+      "next build",
+      "prisma migrate",
+      "prisma db",
+      "docker compose",
+      "curl ",
+      "Invoke-WebRequest"
+    ]
+  },
+  "unitTestPolicy": {
+    "allowedBareImports": [
+      "node:assert",
+      "node:assert/strict",
+      "node:test"
+    ],
+    "allowedLocalImportPrefixes": [
+      ".",
+      "/",
+      "@/"
+    ],
+    "forbiddenFocusOrSkipMarkers": [
+      ".only(",
+      "describe.only",
+      "it.only",
+      "test.only",
+      "describe.skip",
+      "it.skip",
+      "test.skip",
+      "toMatchSnapshot"
+    ]
+  },
+  "forbiddenProviderMarkers": [
+    "from \"openai\"",
+    "from 'openai'",
+    "from \"@prisma/client\"",
+    "from '@prisma/client'",
+    "from \"mercadopago\"",
+    "from 'mercadopago'",
+    "from \"@mercadopago",
+    "from '@mercadopago",
+    "from \"@supabase",
+    "from '@supabase",
+    "from \"@clerk",
+    "from '@clerk",
+    "from \"next-auth",
+    "from 'next-auth",
+    "from \"bullmq\"",
+    "from 'bullmq'",
+    "from \"ioredis\"",
+    "from 'ioredis'",
+    "from \"redis\"",
+    "from 'redis'",
+    "from \"@aws-sdk",
+    "from '@aws-sdk",
+    "from \"@whiskeysockets",
+    "from '@whiskeysockets",
+    "from \"baileys\"",
+    "from 'baileys'",
+    "new PrismaClient",
+    "OpenAI(",
+    "MercadoPagoConfig",
+    "S3Client",
+    "makeWASocket",
+    "fetch(",
+    "node:http",
+    "node:https",
+    "node:net",
+    "node:tls",
+    "node:dns",
+    "OPENAI_API_KEY",
+    "DATABASE_URL",
+    "MERCADO_PAGO",
+    "WHATSAPP_ACCESS",
+    "META_APP_SECRET",
+    "SUPABASE_SERVICE_ROLE",
+    "CLERK_SECRET",
+    "REDIS_URL",
+    "AWS_SECRET"
+  ],
+  "secretMarkers": [
+    "-----BEGIN ",
+    "PRIVATE KEY-----",
+    "sk-proj-",
+    "sk-live-",
+    "github_pat_",
+    "ghp_",
+    "xoxb-",
+    "AKIA",
+    "APP_USR-"
+  ],
+  "strictMode": {
+    "description": "Default mode exits 0 and reports OK/WARN/BLOCKED. With --strict, any BLOCKED check exits 1.",
+    "blockedStatuses": [
+      "BLOCKED"
+    ]
+  }
+}

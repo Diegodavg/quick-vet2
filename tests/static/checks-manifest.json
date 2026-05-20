@@ -197,6 +197,25 @@
       ]
     },
     {
+      "id": "STATIC-POST-PHASE-1",
+      "script": "scripts/check-post-phase-1.mjs",
+      "expected": "tests/static/post-phase-1-unit-test-readiness.json",
+      "purpose": "Validate the first provider-free executable unit test harness after Phases 1-8, covering TypeScript subset compilation, Node built-in test runner usage, quality-gate tests and no-provider boundaries.",
+      "status": "wired into scripts/check-static-suite.mjs in non-strict mode; strict mode is manual/pre-commit optional",
+      "scope": [
+        "unit-test-harness",
+        "quality-gate",
+        "typescript-subset",
+        "node-test-runner",
+        "provider-free-readiness"
+      ],
+      "mustNot": [
+        "install new dependencies, run migrations, start dev servers, connect providers, call network, use real database, WhatsApp, Mercado Pago, OpenAI, storage, queues or observability",
+        "use real tutor data, animal data, clinical payloads, documents, media, payment data, provider payloads, prompts, model output, tokens or secrets",
+        "treat the first executable unit harness as complete runtime, integration, e2e, clinical, security, legal or production readiness coverage"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",
@@ -280,7 +299,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [
@@ -298,6 +317,7 @@
     "Phase 6 scenario checks validate billing/trial/Mercado Pago contracts and plans, but they do not prove live payment processing, webhook signature validation, real provider reconciliation, database persistence, queue behavior or production financial correctness.",
     "Phase 7 scenario checks validate admin/audit contracts and plans, but they do not prove real RBAC, database persistence, audit immutability, audit export, retention jobs, support console behavior or production security.",
     "Phase 8 scenario checks validate quality gates, hardening contracts and readiness blockers, but they do not prove real clinical quality, legal/DPO approval, veterinarian approval, red-team coverage, incident response, rollback, observability, provider behavior or production readiness.",
+    "Post-phase 1 unit tests execute a narrow provider-free TypeScript subset for quality gates only; they do not prove integration, database, provider, UI, e2e, security, clinical or production readiness.",
     "Traceability validates governance links and file existence, but it does not prove runtime behavior.",
     "Tooling readiness is wired in non-strict mode and can report BLOCKED while the no-dependency static suite still exits successfully.",
     "Strict tooling readiness is intentionally manual until npm, tsc and Git identity are configured.",

@@ -3,104 +3,153 @@
 ## Purpose
 
 This scorecard tracks how close Quick Vet 2 is to real executable tests. It
-separates current no-dependency checks from future TypeScript, integration, e2e,
-security and clinical safety tests.
+separates static/no-dependency checks from provider-free unit tests, future
+integration tests, future e2e tests and future clinical/security validation.
 
 ## Snapshot
 
 Date: 2026-05-19
 
-Overall readiness: Foundation strong, real test execution not ready yet.
+Overall readiness: Foundation strong. The first executable provider-free unit
+test harness is now implemented for `src/modules/quality`.
 
 Current blockers:
 
-- Node is not consistently available in the default environment.
-- npm, pnpm, yarn and tsc are not available in the default environment.
-- No test runner has been installed.
-- No Prisma client or migrations have been generated.
-- No browser rendering, auth provider, database, WhatsApp, Mercado Pago or IA
-  provider is connected.
+- No real database, Prisma runtime, auth provider, WhatsApp, Mercado Pago,
+  storage, queue, LLM, embeddings, vector DB or observability provider is
+  connected.
+- Integration, e2e, browser, clinical-eval and provider tests remain future
+  gates.
+- Legal/clinical approval and production credential decisions are still
+  required before any live clinical AI, WhatsApp or billing integration.
+
+Current executable evidence:
+
+- `npm run test:unit` passed with 6 tests and 6 passes;
+- `npm run check:post-phase-1` passed with 212 assertions and no warnings or
+  blockers;
+- `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
+  passed.
 
 ## Scorecard
 
 | Area | Current evidence | Readiness | Next step |
 | --- | --- | --- | --- |
-| Foundation checks | `scripts/check-foundation.mjs` and manifest coverage | High for structure | Keep in static suite |
-| Source contract checks | `scripts/check-source-contracts.mjs --strict` | Medium-high for markers | Convert pure policies into unit tests |
-| Prisma schema readiness | `scripts/check-prisma-schema.mjs` | Medium for planning | Validate with Prisma CLI before migration |
-| UI static readiness | `scripts/check-ui-contracts.mjs` | Medium for static shell | Run Next build and browser QA |
-| Auth guard static readiness | `scripts/check-auth-guard.mjs` | Medium-high for guard markers | Add unit tests for fail-closed behavior |
-| Clinical access static readiness | `scripts/check-clinical-access.mjs` | Medium-high for policy markers | Add unit tests for every scenario |
-| Domain scenario runner | Listed in manifest, runner files pending in checkout | Low-medium | Add `check-domain-scenarios` and `run-domain-scenarios` |
-| Unit tests | Plans exist, no runner installed | Low | Add Vitest or equivalent after dependency approval |
-| Integration tests | Plans exist, no database/provider harness | Low | Add isolated repository and webhook tests |
-| E2E tests | Plans exist, app is static | Low | Add Playwright after app build works |
-| Clinical safety tests | Cases and acceptance docs exist | Medium for coverage design | Promote emergency and medication cases to executable tests |
-| Security/LGPD tests | Checklists and acceptance docs exist | Medium for design | Add log redaction, tenant isolation and auth tests |
+| Static foundation checks | Static scripts and manifest coverage exist | High | Keep as governance suite |
+| Source contract checks | Source markers and module contracts exist | Medium-high | Keep separate from runtime evidence |
+| Quality provider-free unit target | `src/modules/quality/**` has pure deterministic tests | High for first unit slice | Expand coverage inside quality |
+| Unit-test harness | `tsconfig.unit.json`, `scripts/run-unit-tests.mjs` and `test:unit` exist | High for provider-free units | Reuse for next pure modules |
+| Clinical safety unit readiness | Quality gate covers emergency, profile, diagnosis, prescription, source and compliance findings | Medium-high | Add more fail-closed clinical cases |
+| LGPD/log hygiene unit readiness | Metadata helper is covered for sensitive-key redaction | Medium-high | Add audit module pure tests |
+| Tenant isolation unit readiness | Quality gate covers server scope and cross-tenant blockers | Medium | Add tenant policy unit tests |
+| Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
+| Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
+| UI/e2e readiness | Static UI and e2e plans exist | Low for executable browser flows | Defer until routing workflows are implementation scope |
+| Clinical safety eval readiness | Phase 8 eval plans exist | Medium for design | Convert emergency rules into deterministic tests |
+| Security/LGPD integration readiness | Checklists and plans exist | Medium for design, low for executable integration | Add fake-boundary tests before real providers |
 
-## Readiness gates
+## Readiness Gates
 
-### Gate 1 - Static confidence
+### Gate 1 - Static Confidence
 
-Status: mostly ready, except domain scenario runner pending.
+Status: ready as governance, not enough alone as runtime evidence.
 
-Required before closing F1.6:
+Required to preserve:
 
-- manifest includes every static check;
-- domain scenario runner is present or explicitly marked pending;
-- no static check claims to replace real tests;
-- limitations are documented.
+- static suite remains green when executable tests are added;
+- static checks continue to identify missing artifacts and provider-free
+  boundary drift;
+- no static check claims to replace unit, integration, e2e or clinical eval
+  evidence.
 
-### Gate 2 - Unit test readiness
+### Gate 2 - Provider-Free Unit Harness
 
-Status: not ready.
+Status: implemented for the first slice.
+
+Evidence:
+
+- dedicated unit compile config;
+- Node built-in test runner;
+- no new dependencies;
+- generated output isolated under ignored `tmp/`;
+- provider-free checker integrated into the static suite.
+
+### Gate 3 - Quality Gate Unit Tests
+
+Status: started.
+
+Covered now:
+
+- `PROVIDER_FREE_QUALITY_BOUNDARY`;
+- `evaluateQualityReleaseReadiness`;
+- production blockers for unapproved providers;
+- production blockers for live provider runtime calls in quality;
+- critical clinical safety blocker;
+- audit-safe metadata filtering.
 
 Required next:
 
-- choose and install a test runner;
-- configure TypeScript test execution;
-- test pure functions first: auth guard, local auth adapter, organization
-  policy, profile validation, clinical access policy and trial rules.
+- broader clinical safety cases;
+- red-team fail-closed cases;
+- LGPD/log hygiene cases;
+- tenant isolation cases;
+- rollback and incident readiness cases;
+- helpers such as `mergeQualityAuditSafeMetadata`,
+  `buildQualityGateId` and `isExternalDependencyApprovedForProduction`.
 
-### Gate 3 - Integration readiness
+### Gate 4 - Broader Unit Tests
+
+Status: planned, not started.
+
+Required after quality gate:
+
+- auth guard fail-closed behavior;
+- clinical access by profile;
+- trial/billing access decisions;
+- audit redaction policies;
+- tenant boundary pure decisions;
+- AI coordinator and agent policy wrappers before any real LLM.
+
+### Gate 5 - Integration Readiness
 
 Status: not ready.
 
-Required next:
+Required later:
 
 - decide local database strategy;
-- validate Prisma schema with the real CLI;
-- create repository tests for tenant isolation, audit logs, file metadata,
-  trial consumption and billing events;
-- keep providers behind adapters.
+- validate Prisma with a real local database or approved test database;
+- use in-memory fakes before real providers;
+- prove tenant denial before repository/provider calls;
+- keep WhatsApp, Mercado Pago, storage, auth, AI, vector DB and observability
+  behind adapters.
 
-### Gate 4 - E2E readiness
+### Gate 6 - E2E Readiness
 
 Status: not ready.
 
-Required next:
+Required later:
 
-- make the app build locally;
 - render main routes in a browser;
 - verify dashboard, onboarding, billing, WhatsApp setup and admin screens;
-- add blocked-trial and emergency-referral flows after real routing exists.
+- add blocked-trial and emergency-referral flows only after real routing exists.
 
-### Gate 5 - Clinical safety readiness
+### Gate 7 - Clinical Safety Readiness
 
-Status: design ready, executable tests pending.
+Status: design ready, executable safety evals pending.
 
-Required next:
+Required later:
 
 - convert emergency triggers into deterministic tests;
 - assert no definitive diagnosis;
 - assert no autonomous prescription;
 - assert different limits for veterinarian, student and attendant;
 - assert expired trial still allows emergency referral messaging and billing
-  access, but not routine clinical processing.
+  access, but not routine clinical processing;
+- route future clinical-answer tests through AI Coordinator and Compliance/Safety
+  contracts before any model/provider call.
 
 ## Recommendation
 
-Use F1.6 as the final no-dependency bridge. The next implementation phase should
-unlock real tests instead of adding more marker-only coverage. The first real
-test target should be pure domain logic because it has the highest safety value
-and the lowest infrastructure cost.
+Use the new provider-free unit harness as the next work lane. Expand it through
+pure safety, billing, trial, audit and access-policy modules before opening any
+live provider, database, WhatsApp, Mercado Pago or LLM integration.

@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"],
+    "rootDir": ".",
+    "outDir": "tmp/unit-tests",
+    "noEmit": false,
+    "incremental": false,
+    "sourceMap": true
+  },
+  "include": [
+    "src/modules/core/types.ts",
+    "src/modules/quality/**/*.ts",
+    "tests/unit/quality-gate.test.ts"
+  ],
+  "exclude": ["node_modules", ".next", "tmp"]
+}
