@@ -49,11 +49,11 @@ Esta rodada nao criou:
 
 | Area | Provider-free decision | Future alignment needed |
 | --- | --- | --- |
-| Helper central | Um perfil allow-list decide chaves permitidas e remove/redige o resto. | Criar perfis nomeados para billing, files, WhatsApp, RAG, AI, quality e admin projection. |
+| Helper central | Um perfil allow-list decide chaves permitidas e remove/redige o resto. | Criar perfis restantes para RAG, AI, admin projection, support/export e futuras leituras persistidas. |
 | Chaves proibidas | Corpus central bloqueia raw, clinical, prompt, payment, file, URL, provider payload, token, secret, cookie e similares. | Evoluir para registry versionado por modulo antes de observability/export. |
 | Valores perigosos | URL, bearer token, assinatura e private-key-like strings sao redigidos mesmo em chave permitida. | Adicionar testes com hashes escopados, base64 e object-key patterns. |
 | Auditoria | `audit-policy` usa o helper central preservando allow-list e contratos existentes. | Adotar read-time re-redaction por familia de evento quando houver audit store. |
-| Merge seguro | `mergeSafeMetadata` reaplica perfil e nao reintroduz campos perigosos. | Substituir merges locais em billing/quality/files/WhatsApp por perfis centrais. |
+| Merge seguro | `mergeSafeMetadata` reaplica perfil e nao reintroduz campos perigosos. | Substituir novos merges locais por perfis centrais sempre que surgirem. |
 
 ## Verification
 
@@ -69,8 +69,8 @@ Validacao final desta rodada passou antes do commit:
 
 ## Risks
 
-- Perfis de billing, files, WhatsApp, RAG, AI, quality e admin projection ainda
-  podem divergir ate serem migrados para o helper.
+- Perfis de RAG, AI, admin projection, support/export e futuras leituras
+  persistidas ainda podem divergir ate serem migrados para o helper.
 - O helper atual redige por marcadores simples; futuras regras de hash
   tenant-scoped e object-key/base64 precisam de testes dedicados.
 - Uma camada futura de endpoint/repositorio pode tentar bypassar o helper se a
@@ -80,8 +80,8 @@ Validacao final desta rodada passou antes do commit:
 
 ## Next Steps
 
-1. Migrar billing e Mercado Pago contracts para perfis centrais.
-2. Migrar files e WhatsApp safe logs para perfis centrais.
-3. Adicionar perfil RAG/AI para source metadata e safety metadata.
-4. Reaplicar redaction em audit read quando houver audit store fake/real.
-5. Criar testes de hash escopado, base64, object key e cross-tenant denial.
+1. Adicionar perfil RAG/AI para source metadata e safety metadata.
+2. Reaplicar redaction em audit read quando houver audit store fake/real.
+3. Criar testes de hash escopado, base64, object key e cross-tenant denial.
+4. Consolidar perfis de admin projection, support e export antes de qualquer
+   sink real.

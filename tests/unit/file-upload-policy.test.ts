@@ -6,6 +6,7 @@ import {
   FILE_UPLOAD_SIZE_LIMITS_BYTES,
   PROVIDER_FREE_FILE_UPLOAD_BOUNDARY,
   createFileUploadId,
+  createFileUploadSafeMetadata,
   decideClinicalFileUpload,
 } from "../../src/modules/files/index.js";
 import type {
@@ -202,7 +203,33 @@ describe("provider-free clinical file upload policy", () => {
     assert.equal(decision.safeLog.base64ContentPresent, true);
     assert.equal(decision.safeLog.externalUrlPresent, true);
     assert.equal(decision.safeLog.tokenPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.rawContentPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.base64ContentPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.externalUrlPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.tokenPresent, true);
     assertSafeLogExcludesUnsafeValues(decision);
+  });
+
+  test("creates central safe metadata for upload intake without file details", () => {
+    const metadata = createFileUploadSafeMetadata({
+      source: "https://files.example.test/upload",
+      outcome: "accept",
+      tokenPresent: true,
+      reasonCodeCount: 1,
+      originalFileName: ORIGINAL_FILE_NAME,
+      externalUrl: EXTERNAL_URL,
+      base64Content: BASE64_CONTENT,
+      rawClinicalText: RAW_CLINICAL_CONTENT,
+      nestedPayload: { unsafe: true },
+    });
+
+    assert.deepEqual(metadata, {
+      source: "[redacted:unsafe_string]",
+      outcome: "accept",
+      tokenPresent: true,
+      reasonCodeCount: 1,
+    });
+    assertSafeMetadataExcludesUnsafeValues(metadata);
   });
 
   test("rejects upload when sensitive data consent is missing", () => {
@@ -270,4 +297,14 @@ function assertSafeLogExcludesUnsafeValues(decision: FileUploadPolicyDecision): 
   assert.equal(safeLogJson.includes(BASE64_CONTENT), false);
   assert.equal(safeLogJson.includes(EXTERNAL_URL), false);
   assert.equal(safeLogJson.includes(OPAQUE_CREDENTIAL_VALUE), false);
+}
+
+function assertSafeMetadataExcludesUnsafeValues(metadata: unknown): void {
+  const metadataJson = JSON.stringify(metadata);
+
+  assert.equal(metadataJson.includes(RAW_CLINICAL_CONTENT), false);
+  assert.equal(metadataJson.includes(ORIGINAL_FILE_NAME), false);
+  assert.equal(metadataJson.includes(BASE64_CONTENT), false);
+  assert.equal(metadataJson.includes(EXTERNAL_URL), false);
+  assert.equal(metadataJson.includes(OPAQUE_CREDENTIAL_VALUE), false);
 }

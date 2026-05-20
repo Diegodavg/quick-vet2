@@ -4,6 +4,7 @@ import type {
   OrganizationId,
   UserId,
 } from "../core/types.js";
+import type { SafeMetadata } from "../core/safe-metadata.js";
 
 export type FileUploadId = Brand<string, "FileUploadId">;
 
@@ -95,7 +96,38 @@ export interface FileUploadSafeLogStorageSummary {
   readonly originalFileNameStored: false;
 }
 
+export type FileUploadSafeMetadataKey =
+  | "organizationIdPresent"
+  | "actorUserIdPresent"
+  | "uploadIdPresent"
+  | "source"
+  | "declaredMediaKind"
+  | "resolvedMediaKind"
+  | "normalizedMimeType"
+  | "normalizedExtension"
+  | "sizeBytes"
+  | "checksumSha256Present"
+  | "originalFileNamePresent"
+  | "rawContentPresent"
+  | "base64ContentPresent"
+  | "externalUrlPresent"
+  | "tokenPresent"
+  | "sensitivity"
+  | "outcome"
+  | "initialLifecycleStatus"
+  | "clinicalProcessingAllowed"
+  | "securityScanRequired"
+  | "reasonCodeCount"
+  | "futureStorageReferencePlanned"
+  | "providerConfigured"
+  | "permanentPublicUrlAllowed"
+  | "signedUrlRequired"
+  | "originalFileNameStored";
+
+export type FileUploadSafeMetadata = SafeMetadata<FileUploadSafeMetadataKey>;
+
 export interface FileUploadSafeLogSummary {
+  readonly metadataRedacted: FileUploadSafeMetadata;
   readonly organizationIdPresent: boolean;
   readonly actorUserIdPresent: boolean;
   readonly uploadIdPresent: boolean;
@@ -198,7 +230,35 @@ export interface FileAccessSafeLogUrlSummary {
   readonly permanentPublicUrlAllowed: false;
 }
 
+export type FileAccessSafeMetadataKey =
+  | "action"
+  | "outcome"
+  | "actorUserIdPresent"
+  | "actorOrganizationIdPresent"
+  | "fileIdPresent"
+  | "fileOrganizationIdPresent"
+  | "ownerUserIdPresent"
+  | "lifecycle"
+  | "sensitivity"
+  | "sameTenant"
+  | "crossTenantAttempt"
+  | "reasonCodeCount"
+  | "objectKeyPresent"
+  | "originalFileNamePresent"
+  | "urlPresent"
+  | "tokenPresent"
+  | "rawContentPresent"
+  | "temporaryUrlPlanned"
+  | "providerConfigured"
+  | "providerCallPerformed"
+  | "urlReturned"
+  | "tokenReturned"
+  | "permanentPublicUrlAllowed";
+
+export type FileAccessSafeMetadata = SafeMetadata<FileAccessSafeMetadataKey>;
+
 export interface FileAccessSafeLogSummary {
+  readonly metadataRedacted: FileAccessSafeMetadata;
   readonly action: FileAccessAction;
   readonly outcome: FileAccessDecisionOutcome;
   readonly actorUserIdPresent: boolean;

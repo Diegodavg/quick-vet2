@@ -642,3 +642,42 @@ Limites preservados:
 - Sem Mercado Pago real, checkout, webhook real, observability sink, banco,
   storage, fila, provider SDK, rede, WhatsApp, LLM, embeddings, vector DB, dado
   real ou segredo.
+
+## 2026-05-20 - Safe Metadata Files/WhatsApp Adoption
+
+Rodada criada a partir do heartbeat de continuidade para seguir as fases que nao
+dependem do usuario.
+
+Threads abertas:
+
+- Files Explorer: mapeou upload/access/delete safe logs, tipos e testes sem
+  editar arquivos.
+- WhatsApp Explorer: mapeou normalizacao, webhook security, tipos e testes sem
+  editar arquivos.
+
+Escopo:
+
+- Adicionar `metadataRedacted` aos safe logs de file upload e file access,
+  usando `files_intake_safe` e `files_access_safe`.
+- Adicionar `metadataRedacted` aos safe logs de WhatsApp ingestion e webhook
+  security, usando `whatsapp_ingestion_safe`.
+- Manter contratos publicos legados de safe log para evitar quebra em
+  normalizadores, testes e futuras camadas.
+- Reforcar testes para valores perigosos em chaves permitidas e para campos
+  proibidos como raw content, filename, URL, token, payload, phone e headers.
+- Registrar ADR, task thread, scorecard e relatorio do marco.
+
+Validacao:
+
+- `npm run typecheck` passou na validacao inicial.
+- `npm run test:unit` passou com 182 testes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram na validacao final.
+- `npm run check` manteve apenas avisos nao bloqueantes ja conhecidos de
+  tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+
+Limites preservados:
+
+- Sem storage real, WhatsApp real, webhook real, provider SDK, banco, fila,
+  observability sink, rede, Mercado Pago, LLM, embeddings, vector DB, dado real
+  ou segredo.

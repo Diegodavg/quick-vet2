@@ -36,10 +36,10 @@
 
 ## Safe Metadata Central Helper Acceptance
 
-- O marco Safe Metadata Central Helper permanece provider-free: o primeiro slice
-  implementa helper compartilhado, integracao de auditoria, billing e quality,
-  e testes unitarios, sem provider real, banco, storage, fila, observabilidade
-  ou dados reais.
+- O marco Safe Metadata Central Helper permanece provider-free: os slices atuais
+  implementam helper compartilhado, integracao de auditoria, billing, quality,
+  files e WhatsApp, e testes unitarios, sem provider real, banco, storage, fila,
+  observabilidade ou dados reais.
 - `docs/architecture/safe-metadata-redaction.md` documenta perfis de redaction
   e allow-list para logs, auditoria, admin projection, audit read, suporte,
   WhatsApp, files, billing, RAG, AI/agents, qualidade e export futuro.
@@ -61,10 +61,16 @@
 - WhatsApp registra somente provider/profile, message id hash, idempotency hash,
   media family, size bucket, status e signature state; numero, nome, mensagem,
   caption, header, signature value e payload bruto ficam proibidos.
+- WhatsApp usa o helper central para produzir `metadataRedacted` em ingestion e
+  webhook security, redigindo token/URL/assinatura mesmo quando tentarem entrar
+  por chave permitida.
 - Files registra somente file id, kind, mime family, size bucket, lifecycle,
   consent/purpose flags, retention/deletion codes e URL contract state; bytes,
   URL, path, object key, filename livre, OCR/transcricao e preview ficam
   proibidos.
+- Files usa o helper central para produzir `metadataRedacted` em upload/intake,
+  access/download/delete, mantendo object key, URL, nome original, base64, token
+  e conteudo bruto fora da projecao persistivel.
 - Billing registra provider, event id hash, status/plano seguro,
   duplicate/stale flags e trial counters; payer data, checkout URL, payment
   details, webhook secret e payload bruto ficam proibidos.
@@ -249,6 +255,6 @@
 - Relatorio e review pos-Fase 8 de admin/audit registram limites, riscos,
   comandos executados e proximos passos.
 - Safe Metadata Central Helper possui helper provider-free compartilhado,
-  integracao inicial de auditoria, billing e quality, testes unitarios,
-  arquitetura, ADR, aceite, registro operacional e review de seguranca
-  documentados.
+  integracao inicial de auditoria, billing, quality, files e WhatsApp, testes
+  unitarios, arquitetura, ADR, aceite, registro operacional e review de
+  seguranca documentados.

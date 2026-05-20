@@ -1,4 +1,6 @@
 import type { ISODateTimeString } from "../core/types.js";
+import { createSafeMetadata } from "../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../core/safe-metadata.js";
 import {
   buildWhatsAppContractError,
   buildWhatsAppIdempotencyKey,
@@ -10,6 +12,8 @@ import type {
   WhatsAppDeliveryStatus,
   WhatsAppInboundEvent,
   WhatsAppInboundEventType,
+  WhatsAppIngestionSafeMetadata,
+  WhatsAppIngestionSafeMetadataKey,
   WhatsAppMediaContentRef,
   WhatsAppMediaMetadata,
   WhatsAppNormalizationResult,
@@ -31,6 +35,42 @@ interface ExtractedInboundCandidate {
   readonly mediaContentRef?: WhatsAppMediaContentRef;
   readonly status?: WhatsAppStatusUpdate;
   readonly warnings: readonly string[];
+}
+
+const WHATSAPP_INGESTION_SAFE_METADATA_ALLOWED_KEYS = [
+  "provider",
+  "eventType",
+  "idempotencyKeyPresent",
+  "providerEventIdPresent",
+  "providerMessageIdPresent",
+  "organizationIdPresent",
+  "receivedAt",
+  "hasText",
+  "textCharacterCount",
+  "hasMedia",
+  "mediaEventType",
+  "mediaMimeType",
+  "mediaSizeBytes",
+  "fileNamePresent",
+  "providerMediaIdPresent",
+  "sha256Present",
+  "status",
+  "trialGateState",
+  "subscriptionGateState",
+  "profileGateState",
+  "warningCount",
+] as const satisfies readonly WhatsAppIngestionSafeMetadataKey[];
+
+const WHATSAPP_INGESTION_SAFE_METADATA_PROFILE = {
+  profileName: "whatsapp_ingestion_safe",
+  allowedKeys: WHATSAPP_INGESTION_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<WhatsAppIngestionSafeMetadataKey>;
+
+export function createWhatsAppIngestionSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): WhatsAppIngestionSafeMetadata {
+  return createSafeMetadata(metadata, WHATSAPP_INGESTION_SAFE_METADATA_PROFILE);
 }
 
 export function normalizeWhatsAppInboundEvent(
@@ -157,7 +197,35 @@ export function buildAuditSafeLogSummary(input: {
   readonly gateStates?: WhatsAppAuditSafeLogSummary["gateStates"];
   readonly warnings?: readonly string[];
 }): WhatsAppAuditSafeLogSummary {
+  const content = {
+    hasText: typeof input.text === "string" && input.text.length > 0,
+    textCharacterCount: input.text?.length,
+    hasMedia: Boolean(input.media),
+    mediaEventType: input.media?.eventType,
+    mediaMimeType: input.media?.mimeType,
+    mediaSizeBytes: input.media?.sizeBytes,
+    fileNamePresent: Boolean(input.media?.fileName),
+    providerMediaIdPresent: Boolean(input.media?.providerMediaId),
+    sha256Present: Boolean(input.media?.sha256),
+    status: input.status?.status,
+  } as const;
+  const metadataRedacted = createWhatsAppIngestionSafeMetadata({
+    provider: input.envelope.provider,
+    eventType: input.eventType,
+    idempotencyKeyPresent: input.idempotencyKey !== undefined,
+    providerEventIdPresent: input.providerEventId !== undefined,
+    providerMessageIdPresent: input.providerMessageId !== undefined,
+    organizationIdPresent: input.envelope.organizationId !== undefined,
+    receivedAt: input.envelope.receivedAt,
+    ...content,
+    trialGateState: input.gateStates?.trial,
+    subscriptionGateState: input.gateStates?.subscription,
+    profileGateState: input.gateStates?.profile,
+    warningCount: input.warnings?.length ?? 0,
+  });
+
   return {
+    metadataRedacted,
     provider: input.envelope.provider,
     eventType: input.eventType,
     idempotencyKey: input.idempotencyKey,
@@ -165,18 +233,7 @@ export function buildAuditSafeLogSummary(input: {
     providerMessageId: input.providerMessageId,
     organizationId: input.envelope.organizationId,
     receivedAt: input.envelope.receivedAt,
-    content: {
-      hasText: typeof input.text === "string" && input.text.length > 0,
-      textCharacterCount: input.text?.length,
-      hasMedia: Boolean(input.media),
-      mediaEventType: input.media?.eventType,
-      mediaMimeType: input.media?.mimeType,
-      mediaSizeBytes: input.media?.sizeBytes,
-      fileNamePresent: Boolean(input.media?.fileName),
-      providerMediaIdPresent: Boolean(input.media?.providerMediaId),
-      sha256Present: Boolean(input.media?.sha256),
-      status: input.status?.status,
-    },
+    content,
     gateStates: input.gateStates,
     warnings: input.warnings ?? [],
   };

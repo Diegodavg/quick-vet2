@@ -104,9 +104,11 @@ No-go for:
 
 ## Residual Risks
 
-- Runtime enforcement exists only for the helper and audit-policy first slice.
+- Runtime enforcement exists for the helper, audit-policy, billing, quality,
+  files and WhatsApp provider-free slices.
 - Existing module-level helpers may still diverge until the central helper is
-  adopted by billing, files, WhatsApp, RAG, AI, admin projections and quality.
+  adopted by RAG, AI, admin projections, support/export and future persisted
+  reads.
 - Provider-free unit tests for every documented profile are still pending.
 - Endpoint, repository, middleware, queue and sink enforcement remain future
   work.

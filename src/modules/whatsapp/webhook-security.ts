@@ -1,3 +1,8 @@
+import { createSafeMetadata } from "../core/safe-metadata.js";
+import type {
+  SafeMetadata,
+  SafeMetadataProfile,
+} from "../core/safe-metadata.js";
 import {
   buildWhatsAppContractError,
   getWhatsAppProviderProfile,
@@ -27,6 +32,31 @@ export type WhatsAppWebhookHttpMethod =
   | "DELETE"
   | "UNKNOWN";
 
+export type WhatsAppWebhookSafeMetadataKey =
+  | "provider"
+  | "method"
+  | "accepted"
+  | "headerNameCount"
+  | "queryKeyCount"
+  | "bodySizeBytes";
+
+export type WhatsAppWebhookSafeMetadata = SafeMetadata<WhatsAppWebhookSafeMetadataKey>;
+
+export interface WhatsAppWebhookSafeLogSummary {
+  readonly metadataRedacted: WhatsAppWebhookSafeMetadata;
+  readonly provider: WhatsAppProviderType;
+  readonly method: WhatsAppWebhookHttpMethod;
+  readonly accepted: boolean;
+  readonly headerNamesPresent: readonly string[];
+  readonly queryKeysPresent: readonly string[];
+  readonly bodySizeBytes?: number;
+}
+
+type WhatsAppWebhookSafeLogBase = Omit<
+  WhatsAppWebhookSafeLogSummary,
+  "accepted" | "metadataRedacted"
+>;
+
 export interface WhatsAppWebhookSecurityInput {
   readonly provider: WhatsAppProviderType;
   readonly method: WhatsAppWebhookHttpMethod;
@@ -49,14 +79,28 @@ export interface WhatsAppWebhookSecurityDecision {
   readonly error?: WhatsAppContractError;
   readonly requiredActions: readonly string[];
   readonly warnings: readonly string[];
-  readonly safeLog: {
-    readonly provider: WhatsAppProviderType;
-    readonly method: WhatsAppWebhookHttpMethod;
-    readonly accepted: boolean;
-    readonly headerNamesPresent: readonly string[];
-    readonly queryKeysPresent: readonly string[];
-    readonly bodySizeBytes?: number;
-  };
+  readonly safeLog: WhatsAppWebhookSafeLogSummary;
+}
+
+const WHATSAPP_WEBHOOK_SAFE_METADATA_ALLOWED_KEYS = [
+  "provider",
+  "method",
+  "accepted",
+  "headerNameCount",
+  "queryKeyCount",
+  "bodySizeBytes",
+] as const satisfies readonly WhatsAppWebhookSafeMetadataKey[];
+
+const WHATSAPP_WEBHOOK_SAFE_METADATA_PROFILE = {
+  profileName: "whatsapp_ingestion_safe",
+  allowedKeys: WHATSAPP_WEBHOOK_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<WhatsAppWebhookSafeMetadataKey>;
+
+export function createWhatsAppWebhookSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): WhatsAppWebhookSafeMetadata {
+  return createSafeMetadata(metadata, WHATSAPP_WEBHOOK_SAFE_METADATA_PROFILE);
 }
 
 export function decideWhatsAppWebhookAcceptance(
@@ -154,7 +198,7 @@ export function decideWhatsAppWebhookAcceptance(
 function decideChallenge(
   input: WhatsAppWebhookSecurityInput,
   mode: WhatsAppWebhookSecurityMode,
-  safeLogBase: Omit<WhatsAppWebhookSecurityDecision["safeLog"], "accepted">,
+  safeLogBase: WhatsAppWebhookSafeLogBase,
 ): WhatsAppWebhookSecurityDecision {
   const challenge = input.query?.["hub.challenge"] ?? input.query?.challenge;
   const hasVerifyToken = Boolean(input.query?.["hub.verify_token"] ?? input.query?.verify_token);
@@ -192,7 +236,7 @@ function accept(input: {
   readonly challenge?: string;
   readonly requiredActions: readonly string[];
   readonly warnings: readonly string[];
-  readonly safeLogBase: Omit<WhatsAppWebhookSecurityDecision["safeLog"], "accepted">;
+  readonly safeLogBase: WhatsAppWebhookSafeLogBase;
 }): WhatsAppWebhookSecurityDecision {
   return {
     accepted: true,
@@ -204,10 +248,7 @@ function accept(input: {
     challenge: input.challenge,
     requiredActions: input.requiredActions,
     warnings: input.warnings,
-    safeLog: {
-      ...input.safeLogBase,
-      accepted: true,
-    },
+    safeLog: buildWhatsAppWebhookSafeLog(input.safeLogBase, true),
   };
 }
 
@@ -216,7 +257,7 @@ function reject(input: {
   readonly mode: WhatsAppWebhookSecurityMode;
   readonly reason: string;
   readonly requiredActions: readonly string[];
-  readonly safeLogBase: Omit<WhatsAppWebhookSecurityDecision["safeLog"], "accepted">;
+  readonly safeLogBase: WhatsAppWebhookSafeLogBase;
 }): WhatsAppWebhookSecurityDecision {
   return {
     accepted: false,
@@ -234,10 +275,25 @@ function reject(input: {
     }),
     requiredActions: input.requiredActions,
     warnings: [],
-    safeLog: {
-      ...input.safeLogBase,
-      accepted: false,
-    },
+    safeLog: buildWhatsAppWebhookSafeLog(input.safeLogBase, false),
+  };
+}
+
+function buildWhatsAppWebhookSafeLog(
+  safeLogBase: WhatsAppWebhookSafeLogBase,
+  accepted: boolean,
+): WhatsAppWebhookSafeLogSummary {
+  return {
+    ...safeLogBase,
+    accepted,
+    metadataRedacted: createWhatsAppWebhookSafeMetadata({
+      provider: safeLogBase.provider,
+      method: safeLogBase.method,
+      accepted,
+      headerNameCount: safeLogBase.headerNamesPresent.length,
+      queryKeyCount: safeLogBase.queryKeysPresent.length,
+      bodySizeBytes: safeLogBase.bodySizeBytes,
+    }),
   };
 }
 

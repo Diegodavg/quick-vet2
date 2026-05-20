@@ -1,7 +1,7 @@
 # Safe Metadata Redaction And Allow-List Helper
 
 Date: 2026-05-20
-Status: provider-free helper first slice implemented; broader profile adoption remains future work.
+Status: provider-free helper implemented with audit, billing, quality, files and WhatsApp adoption slices.
 
 ## Purpose
 
@@ -115,8 +115,8 @@ violation means the event can no longer be audited safely.
 
 Profiles can be split later, but no module should create its own ad hoc
 allow-list when a central profile exists. The current code slices implement the
-shared helper in `src/modules/core/safe-metadata.ts` and migrate audit, billing
-and quality metadata redaction through it; files, WhatsApp, RAG, AI/agents and
+shared helper in `src/modules/core/safe-metadata.ts` and migrate audit, billing,
+quality, files and WhatsApp metadata redaction through it; RAG, AI/agents and
 admin projections remain future adoption work.
 
 ## Data Forbidden By Default
@@ -174,6 +174,10 @@ booleans, enums and counters.
 
 - WhatsApp logs and audit entries must use provider id hashes, idempotency key
   hashes, normalized media families and status codes.
+- Current provider-free WhatsApp adoption exposes only provider/profile codes,
+  presence flags, counters, gate states and media/status metadata in
+  `metadataRedacted`; stable scoped hashes for provider ids are deferred until a
+  tenant hash policy is approved.
 - Phone number, contact name, message body, caption, raw webhook payload,
   signature value and provider headers are forbidden.
 - Unknown or invalid provider shape must fail before AI, RAG, billing consumption
@@ -184,6 +188,9 @@ booleans, enums and counters.
 - File intake uses `files_intake_safe`; access/download/delete uses
   `files_access_safe`.
 - Quarantine, retention and deletion states are allowed as codes.
+- Current provider-free files adoption exposes booleans, counters, lifecycle,
+  media/mime summary and future URL/storage contract state in
+  `metadataRedacted`; object keys, URLs, names and content remain omitted.
 - URL/path/object key/file content are forbidden in logs, audit, admin and export
   manifests.
 - Future deletion plans can list derivative classes to remove, but not provider
@@ -256,9 +263,10 @@ all items below are true:
   logs, docs examples or tests.
 
 Current done means the shared helper, audit integration, billing integration,
-quality integration, unit tests, architecture, ADR, acceptance, scorecard,
-operational thread and review are updated. Runtime provider integrations remain
-explicitly out of scope.
+quality integration, files safe-log projection, WhatsApp safe-log projection,
+unit tests, architecture, ADR, acceptance, scorecard, operational thread and
+review are updated. Runtime provider integrations remain explicitly out of
+scope.
 
 ## Risks
 

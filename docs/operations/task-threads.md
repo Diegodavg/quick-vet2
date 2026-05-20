@@ -536,3 +536,36 @@ Escopo desta rodada:
   mesmo quando entram em chave permitida.
 - Nenhuma chamada real a provider, banco, storage, fila, rede, observabilidade,
   Mercado Pago, WhatsApp, LLM, embeddings ou vector DB.
+
+## Rodada 29 - Safe Metadata Files/WhatsApp Adoption
+
+Objetivo: migrar os safe logs provider-free de files e WhatsApp para perfis
+centrais de metadata segura, preservando os contratos publicos e sem ligar
+storage real, WhatsApp real, webhook real, provider SDK, banco, fila,
+observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Files Explorer | Explorer | Mapear safe logs de upload, access, download e delete sem editar arquivos. | leitura em `src/modules/files/**`, `tests/unit/file-*.test.ts` |
+| WhatsApp Explorer | Explorer | Mapear safe logs de normalizacao e webhook security sem editar arquivos. | leitura em `src/modules/whatsapp/**`, `tests/unit/whatsapp*.test.ts` |
+| Builder/Tester | Main thread | Adicionar `metadataRedacted` aos safe logs existentes e testes de redaction central. | `src/modules/files/**`, `src/modules/whatsapp/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, acceptance, scorecard, execution log e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `files_intake_safe` cobre flags de tenant/ator/upload, origem, midia, MIME,
+  tamanho, sensibilidade, lifecycle, security scan, reason count e futuro
+  storage contract.
+- `files_access_safe` cobre action, outcome, lifecycle, sensibilidade,
+  same/cross tenant flags, reason count, flags de objeto/URL/token/conteudo e
+  futuro temporary URL contract.
+- `whatsapp_ingestion_safe` cobre provider, event type, presenca de ids,
+  presenca de tenant, timestamp recebido, flags/counts de conteudo, midia,
+  status, gate states e warning count.
+- Webhook security usa o mesmo perfil para provider, metodo, accepted, contagem
+  de headers/query keys e tamanho do body, sem valores de header/query.
+- Texto clinico, caption, phone, contact name, payload bruto, provider headers,
+  signature values, verify token, URL, filename, object key, base64 e bytes
+  continuam proibidos.
+- Provider ids e file ids ainda nao viram hash persistivel; esta rodada usa
+  presenca/contadores ate haver politica de hash/salt por tenant.

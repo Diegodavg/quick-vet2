@@ -5,6 +5,7 @@ import type {
   SubscriptionStatus,
   UserId,
 } from "../core/types.js";
+import type { SafeMetadata } from "../core/safe-metadata.js";
 import type { MembershipRole } from "../organizations/types.js";
 import type {
   ClinicalAccessMode,
@@ -174,7 +175,34 @@ export interface WhatsAppAuditSafeContentSummary {
   readonly status?: WhatsAppDeliveryStatus;
 }
 
+export type WhatsAppIngestionSafeMetadataKey =
+  | "provider"
+  | "eventType"
+  | "idempotencyKeyPresent"
+  | "providerEventIdPresent"
+  | "providerMessageIdPresent"
+  | "organizationIdPresent"
+  | "receivedAt"
+  | "hasText"
+  | "textCharacterCount"
+  | "hasMedia"
+  | "mediaEventType"
+  | "mediaMimeType"
+  | "mediaSizeBytes"
+  | "fileNamePresent"
+  | "providerMediaIdPresent"
+  | "sha256Present"
+  | "status"
+  | "trialGateState"
+  | "subscriptionGateState"
+  | "profileGateState"
+  | "warningCount";
+
+export type WhatsAppIngestionSafeMetadata =
+  SafeMetadata<WhatsAppIngestionSafeMetadataKey>;
+
 export interface WhatsAppAuditSafeLogSummary {
+  readonly metadataRedacted: WhatsAppIngestionSafeMetadata;
   readonly provider: WhatsAppProviderType;
   readonly eventType?: WhatsAppInboundEventType;
   readonly idempotencyKey?: WhatsAppIdempotencyKey;

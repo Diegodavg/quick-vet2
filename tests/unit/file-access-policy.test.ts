@@ -6,6 +6,7 @@ import {
   FILE_DELETION_DERIVATIVE_KINDS,
   FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS,
   PROVIDER_FREE_FILE_ACCESS_BOUNDARY,
+  createFileAccessSafeMetadata,
   createFileUploadId,
   decideFileAccess,
   planProviderFreeFileDeletion,
@@ -198,9 +199,37 @@ describe("provider-free file access policy", () => {
     assert.equal(decision.safeLog.urlPresent, true);
     assert.equal(decision.safeLog.tokenPresent, true);
     assert.equal(decision.safeLog.rawContentPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.objectKeyPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.urlPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.tokenPresent, true);
+    assert.equal(decision.safeLog.metadataRedacted.rawContentPresent, true);
     assertSafeLogExcludesUnsafeValues(decision);
     assert.equal(JSON.stringify(decision.temporaryUrlContract).includes(TEMPORARY_URL), false);
     assert.equal(JSON.stringify(decision.temporaryUrlContract).includes(OPAQUE_DOWNLOAD_CREDENTIAL), false);
+  });
+
+  test("creates central safe metadata for file access without storage details", () => {
+    const metadata = createFileAccessSafeMetadata({
+      action: "https://storage.example.test/download",
+      outcome: "allow",
+      urlPresent: true,
+      tokenPresent: true,
+      reasonCodeCount: 1,
+      objectKey: FULL_OBJECT_KEY,
+      originalFileName: ORIGINAL_FILE_NAME,
+      currentUrl: TEMPORARY_URL,
+      accessToken: OPAQUE_DOWNLOAD_CREDENTIAL,
+      rawContentPreview: RAW_CLINICAL_CONTENT,
+    });
+
+    assert.deepEqual(metadata, {
+      action: "[redacted:unsafe_string]",
+      outcome: "allow",
+      urlPresent: true,
+      tokenPresent: true,
+      reasonCodeCount: 1,
+    });
+    assertSafeMetadataExcludesUnsafeValues(metadata);
   });
 });
 
@@ -253,4 +282,14 @@ function assertSafeLogExcludesUnsafeValues(decision: FileAccessPolicyDecision): 
   assert.equal(safeLogJson.includes(TEMPORARY_URL), false);
   assert.equal(safeLogJson.includes(OPAQUE_DOWNLOAD_CREDENTIAL), false);
   assert.equal(safeLogJson.includes(RAW_CLINICAL_CONTENT), false);
+}
+
+function assertSafeMetadataExcludesUnsafeValues(metadata: unknown): void {
+  const metadataJson = JSON.stringify(metadata);
+
+  assert.equal(metadataJson.includes(FULL_OBJECT_KEY), false);
+  assert.equal(metadataJson.includes(ORIGINAL_FILE_NAME), false);
+  assert.equal(metadataJson.includes(TEMPORARY_URL), false);
+  assert.equal(metadataJson.includes(OPAQUE_DOWNLOAD_CREDENTIAL), false);
+  assert.equal(metadataJson.includes(RAW_CLINICAL_CONTENT), false);
 }

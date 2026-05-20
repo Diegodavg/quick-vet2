@@ -66,15 +66,15 @@ Validacao final desta rodada passou antes do commit:
 
 - Provider event id ainda e string segura no contrato atual; antes de webhook
   real, o projeto deve definir hash/salt tenant-scoped.
-- Files, WhatsApp, RAG, AI/admin projections ainda precisam migrar para perfis
-  centrais.
+- RAG, AI/admin projections, support/export e futuras leituras persistidas ainda
+  precisam migrar para perfis centrais.
 - Se futuros campos forem adicionados em billing/quality sem atualizar perfil e
   testes, eles serao removidos por fail-closed.
 
 ## Next Steps
 
-1. Migrar files safe logs para perfis centrais.
-2. Migrar WhatsApp safe logs para perfis centrais.
-3. Criar perfil RAG/AI para source metadata e safety metadata.
-4. Definir hash escopado por tenant para provider ids, file ids e message ids
+1. Criar perfil RAG/AI para source metadata e safety metadata.
+2. Migrar admin projections, support/export e leituras persistidas restantes
+   para perfis centrais.
+3. Definir hash escopado por tenant para provider ids, file ids e message ids
    antes de providers reais.

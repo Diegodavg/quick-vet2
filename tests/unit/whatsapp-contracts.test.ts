@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 
 import {
   buildWhatsAppIdempotencyKey,
+  createWhatsAppIngestionSafeMetadata,
   decideWhatsAppWebhookAcceptance,
   getWhatsAppProviderProfile,
   normalizeWhatsAppInboundEvent,
@@ -49,6 +50,16 @@ describe("WhatsApp provider-free contracts", () => {
     assert.equal(
       JSON.stringify(normalized.event.auditSafeLog).includes(SYNTHETIC_TEXT),
       false,
+    );
+    assert.equal(normalized.event.auditSafeLog.metadataRedacted.provider, "official_cloud_api");
+    assert.equal(normalized.event.auditSafeLog.metadataRedacted.hasText, true);
+    assert.equal(
+      normalized.event.auditSafeLog.metadataRedacted.textCharacterCount,
+      SYNTHETIC_TEXT.length,
+    );
+    assert.equal(
+      normalized.event.auditSafeLog.metadataRedacted.providerEventIdPresent,
+      true,
     );
   });
 
@@ -197,6 +208,32 @@ describe("WhatsApp provider-free contracts", () => {
         warning.includes("intentionally not validated"),
       ),
     );
+  });
+
+  test("creates central safe metadata for WhatsApp ingestion without payload values", () => {
+    const metadata = createWhatsAppIngestionSafeMetadata({
+      provider: "official_cloud_api",
+      eventType: "text",
+      hasText: true,
+      textCharacterCount: SYNTHETIC_TEXT.length,
+      warningCount: 1,
+      status: "Bearer synthetic-token",
+      phoneNumber: "+5500000000000",
+      messageBody: SYNTHETIC_TEXT,
+      rawPayload: JSON.stringify(officialTextPayload()),
+      callbackUrl: "https://whatsapp.example.test/callback",
+    });
+
+    assert.deepEqual(metadata, {
+      provider: "official_cloud_api",
+      eventType: "text",
+      hasText: true,
+      textCharacterCount: SYNTHETIC_TEXT.length,
+      warningCount: 1,
+      status: "[redacted:unsafe_string]",
+    });
+    assert.equal(JSON.stringify(metadata).includes(SYNTHETIC_TEXT), false);
+    assert.equal(JSON.stringify(metadata).includes("+5500000000000"), false);
   });
 
   test("marks official provider production-ready and Baileys lab outside production", () => {

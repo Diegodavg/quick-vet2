@@ -10,6 +10,8 @@ export type {
   WhatsAppInboundEvent,
   WhatsAppInboundEventType,
   WhatsAppInboundRiskFlags,
+  WhatsAppIngestionSafeMetadata,
+  WhatsAppIngestionSafeMetadataKey,
   WhatsAppIngressGateDecision,
   WhatsAppIngressGateName,
   WhatsAppIngressGateState,
@@ -49,15 +51,22 @@ export {
 
 export {
   buildAuditSafeLogSummary,
+  createWhatsAppIngestionSafeMetadata,
   normalizeWhatsAppInboundEvent,
 } from "./inbound-normalizer.js";
 
 export type {
   WhatsAppWebhookHttpMethod,
   WhatsAppWebhookRuntimeEnvironment,
+  WhatsAppWebhookSafeLogSummary,
+  WhatsAppWebhookSafeMetadata,
+  WhatsAppWebhookSafeMetadataKey,
   WhatsAppWebhookSecurityDecision,
   WhatsAppWebhookSecurityInput,
   WhatsAppWebhookSecurityMode,
 } from "./webhook-security.js";
 
-export { decideWhatsAppWebhookAcceptance } from "./webhook-security.js";
+export {
+  createWhatsAppWebhookSafeMetadata,
+  decideWhatsAppWebhookAcceptance,
+} from "./webhook-security.js";

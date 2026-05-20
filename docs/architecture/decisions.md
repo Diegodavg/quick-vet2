@@ -263,3 +263,28 @@ checkout, payload de pagamento, provider credentials, transcripts de avaliacao,
 prompts e dados clinicos reais. Usar o helper central preserva o contrato
 publico atual e reduz superficie de vazamento antes de ligar Mercado Pago,
 observabilidade, suporte, exportacao ou providers de IA.
+
+## ADR-0020 - Adocao do Safe Metadata Helper em files e WhatsApp
+
+Status: Aceita.
+
+Decisao: migrar os safe logs provider-free de files e WhatsApp para carregar uma
+projecao `metadataRedacted` gerada pelo helper central, preservando os contratos
+publicos existentes. Files passa a usar os perfis `files_intake_safe` e
+`files_access_safe` para intake, acesso, download e delecao provider-free.
+WhatsApp passa a usar o perfil `whatsapp_ingestion_safe` para normalizacao de
+entrada e decisao de webhook. A migracao permanece aditiva: safe logs continuam
+expondo flags e estruturas legadas, mas qualquer futura persistencia/auditoria
+deve preferir `metadataRedacted`.
+
+O slice atual usa flags de presenca, contadores, codigos, familia de midia,
+estado de gates e estado futuro de URL/storage. Hashes estaveis para provider
+ids, file ids, idempotency keys e tenant scoped identifiers ficam adiados ate
+uma politica de hash/salt por tenant ser aprovada. Nenhum storage, WhatsApp,
+webhook real, provider SDK, banco, fila, rede, observability sink, LLM,
+embeddings, vector DB, dado real ou segredo e conectado.
+
+Justificativa: files e WhatsApp sao fronteiras de alto risco porque recebem
+PDFs, imagens, audio, texto clinico, payloads de provider, nomes de arquivo,
+URLs, tokens e identificadores de contato. A adocao centralizada reduz drift e
+prepara audit/log persistence sem ampliar o contrato para providers reais.

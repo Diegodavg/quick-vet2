@@ -1,8 +1,12 @@
 import type { OrganizationId } from "../core/types.js";
+import { createSafeMetadata } from "../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../core/safe-metadata.js";
 import type {
   FileAccessPolicyDecision,
   FileAccessPolicyInput,
   FileAccessReasonCode,
+  FileAccessSafeMetadata,
+  FileAccessSafeMetadataKey,
   FileAccessSafeLogSummary,
   FileDeletionDerivativeKind,
   FileDeletionPlan,
@@ -17,6 +21,8 @@ import type {
   FileUploadMediaKind,
   FileUploadPolicyDecision,
   FileUploadPolicyInput,
+  FileUploadSafeMetadata,
+  FileUploadSafeMetadataKey,
   FileUploadSafeLogSummary,
   FileUploadSensitivity,
 } from "./types.js";
@@ -156,8 +162,87 @@ const DOWNLOAD_BLOCKED_LIFECYCLES = new Set<FileLifecycleStatus>([
   "expired",
 ]);
 
+const FILE_UPLOAD_SAFE_METADATA_ALLOWED_KEYS = [
+  "organizationIdPresent",
+  "actorUserIdPresent",
+  "uploadIdPresent",
+  "source",
+  "declaredMediaKind",
+  "resolvedMediaKind",
+  "normalizedMimeType",
+  "normalizedExtension",
+  "sizeBytes",
+  "checksumSha256Present",
+  "originalFileNamePresent",
+  "rawContentPresent",
+  "base64ContentPresent",
+  "externalUrlPresent",
+  "tokenPresent",
+  "sensitivity",
+  "outcome",
+  "initialLifecycleStatus",
+  "clinicalProcessingAllowed",
+  "securityScanRequired",
+  "reasonCodeCount",
+  "futureStorageReferencePlanned",
+  "providerConfigured",
+  "permanentPublicUrlAllowed",
+  "signedUrlRequired",
+  "originalFileNameStored",
+] as const satisfies readonly FileUploadSafeMetadataKey[];
+
+const FILE_UPLOAD_SAFE_METADATA_PROFILE = {
+  profileName: "files_intake_safe",
+  allowedKeys: FILE_UPLOAD_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<FileUploadSafeMetadataKey>;
+
+const FILE_ACCESS_SAFE_METADATA_ALLOWED_KEYS = [
+  "action",
+  "outcome",
+  "actorUserIdPresent",
+  "actorOrganizationIdPresent",
+  "fileIdPresent",
+  "fileOrganizationIdPresent",
+  "ownerUserIdPresent",
+  "lifecycle",
+  "sensitivity",
+  "sameTenant",
+  "crossTenantAttempt",
+  "reasonCodeCount",
+  "objectKeyPresent",
+  "originalFileNamePresent",
+  "urlPresent",
+  "tokenPresent",
+  "rawContentPresent",
+  "temporaryUrlPlanned",
+  "providerConfigured",
+  "providerCallPerformed",
+  "urlReturned",
+  "tokenReturned",
+  "permanentPublicUrlAllowed",
+] as const satisfies readonly FileAccessSafeMetadataKey[];
+
+const FILE_ACCESS_SAFE_METADATA_PROFILE = {
+  profileName: "file_access_safe",
+  allowedKeys: FILE_ACCESS_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<FileAccessSafeMetadataKey>;
+
 export function createFileUploadId(value: string): FileUploadId {
   return value as FileUploadId;
+}
+
+export function createFileUploadSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): FileUploadSafeMetadata {
+  return createSafeMetadata(metadata, FILE_UPLOAD_SAFE_METADATA_PROFILE);
+}
+
+export function createFileAccessSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): FileAccessSafeMetadata {
+  return createSafeMetadata(metadata, FILE_ACCESS_SAFE_METADATA_PROFILE);
 }
 
 export function decideClinicalFileUpload(
@@ -404,8 +489,37 @@ function buildFileAccessSafeLog(input: {
     actorOrganizationId !== undefined &&
     fileOrganizationId !== undefined &&
     actorOrganizationId !== fileOrganizationId;
+  const temporaryUrl = {
+    temporaryUrlPlanned: input.temporaryUrlPlanned,
+    providerConfigured: false,
+    providerCallPerformed: false,
+    urlReturned: false,
+    tokenReturned: false,
+    permanentPublicUrlAllowed: false,
+  } as const;
+  const metadataRedacted = createFileAccessSafeMetadata({
+    action: input.input.action,
+    outcome: input.outcome,
+    actorUserIdPresent: input.input.actor?.userId !== undefined,
+    actorOrganizationIdPresent: actorOrganizationId !== undefined,
+    fileIdPresent: input.input.file !== undefined,
+    fileOrganizationIdPresent: fileOrganizationId !== undefined,
+    ownerUserIdPresent: input.input.file?.owner?.userId !== undefined,
+    lifecycle: input.input.file?.lifecycle,
+    sensitivity: input.input.file?.sensitivity,
+    sameTenant,
+    crossTenantAttempt,
+    reasonCodeCount: input.reasons.length,
+    objectKeyPresent: input.input.file?.objectKey !== undefined,
+    originalFileNamePresent: input.input.file?.originalFileName !== undefined,
+    urlPresent: input.input.file?.currentUrl !== undefined,
+    tokenPresent: input.input.file?.accessToken !== undefined,
+    rawContentPresent: input.input.file?.rawContentPreview !== undefined,
+    ...temporaryUrl,
+  });
 
   return {
+    metadataRedacted,
     action: input.input.action,
     outcome: input.outcome,
     actorUserIdPresent: input.input.actor?.userId !== undefined,
@@ -423,14 +537,7 @@ function buildFileAccessSafeLog(input: {
     urlPresent: input.input.file?.currentUrl !== undefined,
     tokenPresent: input.input.file?.accessToken !== undefined,
     rawContentPresent: input.input.file?.rawContentPreview !== undefined,
-    temporaryUrl: {
-      temporaryUrlPlanned: input.temporaryUrlPlanned,
-      providerConfigured: false,
-      providerCallPerformed: false,
-      urlReturned: false,
-      tokenReturned: false,
-      permanentPublicUrlAllowed: false,
-    },
+    temporaryUrl,
   };
 }
 
@@ -572,7 +679,42 @@ function buildFileUploadSafeLog(input: {
   readonly sensitivity: FileUploadSensitivity;
   readonly storageReferencePlanned: boolean;
 }): FileUploadSafeLogSummary {
+  const storage = {
+    futureStorageReferencePlanned: input.storageReferencePlanned,
+    providerConfigured: false,
+    permanentPublicUrlAllowed: false,
+    signedUrlRequired: true,
+    originalFileNameStored: false,
+  } as const;
+  const metadataRedacted = createFileUploadSafeMetadata({
+    organizationIdPresent: input.input.organizationId !== undefined,
+    actorUserIdPresent: input.input.actorUserId !== undefined,
+    uploadIdPresent: input.input.uploadId !== undefined,
+    source: input.input.source,
+    declaredMediaKind: input.input.declaredMediaKind,
+    resolvedMediaKind: input.mediaKind,
+    normalizedMimeType: input.normalizedMimeType,
+    normalizedExtension: input.normalizedExtension,
+    sizeBytes: input.input.sizeBytes,
+    checksumSha256Present: input.input.checksumSha256 !== undefined,
+    originalFileNamePresent: input.input.originalFileName !== undefined,
+    rawContentPresent:
+      input.input.unsafeContentProbe?.rawBytes !== undefined ||
+      input.input.unsafeContentProbe?.rawText !== undefined,
+    base64ContentPresent: input.input.unsafeContentProbe?.base64Content !== undefined,
+    externalUrlPresent: input.input.unsafeContentProbe?.externalUrl !== undefined,
+    tokenPresent: input.input.unsafeContentProbe?.accessToken !== undefined,
+    sensitivity: input.sensitivity,
+    outcome: input.outcome,
+    initialLifecycleStatus: input.initialLifecycleStatus,
+    clinicalProcessingAllowed: false,
+    securityScanRequired: input.securityScanRequired,
+    reasonCodeCount: input.reasons.length,
+    ...storage,
+  });
+
   return {
+    metadataRedacted,
     organizationIdPresent: input.input.organizationId !== undefined,
     actorUserIdPresent: input.input.actorUserId !== undefined,
     uploadIdPresent: input.input.uploadId !== undefined,
@@ -596,13 +738,7 @@ function buildFileUploadSafeLog(input: {
     clinicalProcessingAllowed: false,
     securityScanRequired: input.securityScanRequired,
     reasonCodes: input.reasons,
-    storage: {
-      futureStorageReferencePlanned: input.storageReferencePlanned,
-      providerConfigured: false,
-      permanentPublicUrlAllowed: false,
-      signedUrlRequired: true,
-      originalFileNameStored: false,
-    },
+    storage,
   };
 }
 

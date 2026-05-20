@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  createWhatsAppWebhookSafeMetadata,
   decideWhatsAppWebhookAcceptance,
   getWhatsAppProviderProfile,
 } from "../../src/modules/whatsapp/index.js";
@@ -33,6 +34,14 @@ describe("WhatsApp webhook security provider profiles", () => {
       "x-fixture-trace",
     ]);
     assert.equal(decision.safeLog.bodySizeBytes, 256);
+    assert.deepEqual(decision.safeLog.metadataRedacted, {
+      provider: "evolution_cloud_api",
+      method: "POST",
+      accepted: false,
+      headerNameCount: 2,
+      queryKeyCount: 0,
+      bodySizeBytes: 256,
+    });
     assertSafeJsonExcludes(decision.safeLog, TRACE_HEADER_VALUE);
   });
 
@@ -182,6 +191,31 @@ describe("WhatsApp webhook security provider profiles", () => {
     assert.equal(baileys.productionAllowed, false);
     assert.equal(baileys.requiresWebhookSignature, false);
     assert.equal(baileys.supportsOfficialTemplates, false);
+  });
+
+  test("creates central safe metadata for webhook checks without secret values", () => {
+    const metadata = createWhatsAppWebhookSafeMetadata({
+      provider: "official_cloud_api",
+      method: "GET",
+      accepted: true,
+      headerNameCount: 2,
+      queryKeyCount: 3,
+      authorization: "Bearer synthetic-auth-secret",
+      signature: "sha256=synthetic-signature-secret",
+      webhookUrl: "https://webhook.example.test/whatsapp",
+      verifyToken: VERIFY_TOKEN_VALUE,
+    });
+
+    assert.deepEqual(metadata, {
+      provider: "official_cloud_api",
+      method: "GET",
+      accepted: true,
+      headerNameCount: 2,
+      queryKeyCount: 3,
+    });
+    assertSafeJsonExcludes(metadata, "Bearer synthetic-auth-secret");
+    assertSafeJsonExcludes(metadata, "sha256=synthetic-signature-secret");
+    assertSafeJsonExcludes(metadata, VERIFY_TOKEN_VALUE);
   });
 });
 
