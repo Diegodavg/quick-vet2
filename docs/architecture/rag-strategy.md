@@ -4,16 +4,30 @@
 
 Responder com apoio em evidencias veterinarias confiaveis, citando fontes quando usadas e diferenciando evidencia cientifica de inferencia do modelo.
 
+O RAG clinico deve usar literatura cientifica veterinaria como base primaria:
+revistas cientificas revisadas por pares, guidelines, consensos, revisoes e
+artigos indexados. Documentos internos, laudos enviados, historico autorizado e
+casos praticos podem ajudar o contexto, mas nao substituem a base cientifica.
+
 ## Fontes
 
+### Fontes primarias
+
+- Revistas cientificas veterinarias revisadas por pares.
+- Guidelines e consensos veterinarios.
+- Revisoes sistematicas, revisoes narrativas confiaveis e artigos indexados.
 - PubMed.
 - PubMed Central.
-- Guidelines e consensos veterinarios.
 - Bases cientificas veterinarias.
+
+### Fontes complementares
+
 - Banco de medicamentos.
+- Bases diagnosticas.
 - Documentos internos autorizados.
 - Laudos, exames e PDFs enviados.
 - Historico de conversa autorizado.
+- Casos e relatos de campo.
 
 ## Classificacao de fonte
 
@@ -30,7 +44,12 @@ Recomendacao: pgvector/Supabase Vector no MVP, por proximidade com PostgreSQL, m
 
 ## Regras
 
+- Priorizar fonte cientifica revisada por pares e guideline quando houver
+  conflito com caso pratico, documento interno ou inferencia do modelo.
 - Nao inventar fontes.
 - Citar referencias sempre que o RAG for usado.
-- Indicar quando a evidencia for fraca ou indireta.
+- Indicar quando a evidencia for fraca, indireta, nao revisada por pares ou
+  insuficiente.
 - Respeitar tenant e permissoes.
+- Nao apresentar documento de usuario, historico de conversa ou relato de campo
+  como evidencia cientifica.

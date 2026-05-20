@@ -328,3 +328,23 @@ Escopo desta rodada:
 - Manter Baileys como `lab_only`.
 - Nao conectar WhatsApp real, Evolution real, Baileys real, credenciais,
   storage, banco, filas, IA/RAG ou Mercado Pago.
+
+## Rodada 21 - Pos-Fase 6 RAG Cientifico e Frases Clinicas
+
+Objetivo: reforcar que o RAG clinico usa literatura cientifica como base
+primaria e ampliar testes de reconhecimento deterministico de sinais graves.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Post-F6-A | Clinical Phrase Safety Tester | Cobrir variantes de frases criticas, acentos, caixa e multiplos sinais. | `tests/unit/clinical-safety-phrase-variants.test.ts` |
+| Post-F6-B | RAG Evidence Edge Tester | Cobrir evidencia fraca, caso pratico, historico, user document e bucket mismatch. | `tests/unit/rag-clinical-evidence-edge.test.ts` |
+| Coordinator | Main thread | Registrar politica de revistas cientificas, revisar, validar, documentar e commitar. | `docs/**`, `specs/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Priorizar revistas cientificas, guidelines, consensos, revisoes e artigos
+  indexados como base primaria do RAG.
+- Bloquear promocao de caso pratico, documento interno ou historico para
+  consenso cientifico.
+- Manter tudo provider-free, sem RAG real, PubMed real, LLM, embeddings, vector
+  DB, banco, storage, WhatsApp ou Mercado Pago.

@@ -398,3 +398,18 @@ Escopo desta rodada:
 - Garantir que Baileys continue laboratorio/prototipo e fora de producao.
 - Verificar que safe logs nao registram valores de headers, query, caption, URL ou payload bruto.
 - Manter Meta, Evolution, Baileys, WhatsApp real, credenciais, banco, storage, filas, IA/RAG e Mercado Pago fora de escopo.
+
+## 2026-05-20 - Pos-Fase 6 RAG Cientifico e Frases Clinicas
+
+Rodada criada a partir do pedido: seguir rapido e explicitar que o RAG usa revistas cientificas como base.
+
+Threads abertas:
+
+- Post-F6-A Clinical Phrase Safety Tester: variacoes de frases criticas com acento, caixa e multiplos sinais.
+- Post-F6-B RAG Evidence Edge Tester: evidencia fraca, casos praticos, historico, documentos de usuario e bucket mismatch.
+
+Escopo desta rodada:
+
+- Documentar revistas cientificas, guidelines e consensos como base primaria do RAG clinico.
+- Manter documentos internos, laudos, historico e casos praticos como contexto complementar.
+- Expandir testes unitarios provider-free de seguranca clinica e RAG sem conectar PubMed, revistas reais, LLM, embeddings, vector DB, banco, storage, WhatsApp ou Mercado Pago.

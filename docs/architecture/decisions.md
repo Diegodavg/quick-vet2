@@ -87,3 +87,23 @@ Status: Proposta.
 Decisao: preparar testes clinicos de seguranca, avaliacao de qualidade, hardening e readiness de producao por gates provider-free antes de qualquer release real, IA real, WhatsApp real, Mercado Pago real, banco real, observabilidade externa, dados reais ou provider real. A Fase 8 deve exigir safety eval gates para emergencia, diagnostico, prescricao, limites por perfil, source integrity, prompt injection, tenant isolation, LGPD/logs, billing/trial, observabilidade segura, rollback e aprovacoes externas. Golden scenarios, red-team, release readiness, rollback e incident response devem usar fixtures sinteticas e bloquear producao quando houver falha critica ou ausencia de aprovacao legal/DPO e clinica.
 
 Justificativa: antes de producao, o maior risco do Quick Vet 2 nao e apenas integrar providers, mas liberar um fluxo clinico que diagnostica, prescreve, ignora emergencia, vaza dados sensiveis, mistura tenants, aceita prompt injection, registra conteudo bruto ou nao consegue ser desligado com seguranca. Gates provider-free e aprovacao externa reduzem risco clinico, LGPD, seguranca, operacional e reputacional antes de conectar modelos, canais, pagamentos, banco, observabilidade ou dados reais.
+
+## ADR-0012 - Literatura cientifica como base primaria do RAG clinico
+
+Status: Proposta.
+
+Decisao: o RAG clinico deve usar revistas cientificas veterinarias revisadas
+por pares, guidelines, consensos, revisoes e artigos indexados como base
+primaria para respostas clinicas. PubMed, PubMed Central e bases cientificas
+veterinarias devem ser os conectores prioritarios quando providers reais forem
+aprovados. Documentos internos, laudos, PDFs enviados, historico autorizado e
+casos praticos podem ser usados como contexto complementar ou dado do caso, mas
+nao podem ser apresentados como consenso cientifico nem substituir citacao de
+literatura quando a resposta exigir evidencia.
+
+Justificativa: o produto atua em apoio ao raciocinio clinico e triagem. Usar
+literatura cientifica como base primaria reduz risco de falsa autoridade,
+alucinacao, promocao de relato anedotico como evidencia, vies de documentos
+internos e condutas sem sustentacao. A separacao entre fonte cientifica,
+documento do usuario, caso pratico e inferencia do modelo precisa existir antes
+de conectar RAG real, embeddings, vector DB, PubMed ou qualquer LLM.

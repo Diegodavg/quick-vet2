@@ -15,7 +15,7 @@ harness now covers `quality`, `trial/billing`, `clinical-access`, `audit`, AI
 Coordinator, triage/compliance agent skeletons, WhatsApp provider-free
 contracts for official and Evolution middleware shapes, RAG clinical source
 policy, FarmacoVet medication safety policy and deterministic clinical-safety
-referral rules.
+referral rules with phrase variants.
 
 Current blockers:
 
@@ -29,7 +29,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 82 tests and 82 passes;
+- `npm run test:unit` passed with 125 tests and 125 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -47,9 +47,9 @@ Current executable evidence:
 | AI coordinator unit readiness | Coordinator policy covers emergency routing, context gaps, prescription blocking, disclaimers and safe audit metadata | Medium-high | Add RAG/FarmacoVet routing once provider-free contracts are broader |
 | Triage/compliance unit readiness | Agent skeletons cover emergency referral, urgent context collection, profile limits, raw-log blocking and no provider calls | Medium-high | Add more critical signal fixtures |
 | WhatsApp contract unit readiness | Normalizer/security/provider profiles cover official text, PDF, status, missing IDs, challenge, signature-header presence, Evolution Cloud middleware fixtures and Baileys lab production blocks | High for first provider-free slice | Add more media/security edge cases |
-| RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, provenance and provider-free outputs | Medium-high | Add retrieval-ranking and weak-evidence cases before real RAG providers |
+| RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority and provider-free outputs | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, intoxication referral and safe logs | Medium-high | Add more species/drug-class fixture cases before any medication base |
-| Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription and role boundaries | High for first safety fixture slice | Expand phrasing variants and regression fixtures |
+| Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
@@ -168,17 +168,20 @@ Covered now:
   cross-organization user documents and model-inference citation misuse;
 - RAG clinical agent packages citations, references, provenance, safe logs and
   provider-free call metadata for the coordinator;
+- RAG clinical policy treats scientific literature and guidelines as the primary
+  evidence base, while user documents, conversation history and field cases stay
+  contextual or lower-strength evidence;
 - FarmacoVet blocks dose/prescription requests by profile, keeps final user text
   unavailable, requires veterinarian validation for medication safety signals,
   and escalates intoxication/human-medication exposure immediately;
 - deterministic clinical safety tests cover all 13 immediate-referral flags plus
-  a low-risk control case.
+  a low-risk control case and phrase variants with accent/case normalization.
 
 Required next:
 
-- retrieval ranking and evidence-strength fixture cases;
+- retrieval ranking after real scientific-source adapters are designed;
 - more species/drug-class FarmacoVet fixtures;
-- phrase-variant clinical-safety regressions;
+- broader colloquial/typo clinical-safety regressions;
 - official/evolution parity cases for more media families.
 
 ### Gate 4 - Broader Unit Tests
@@ -219,11 +222,11 @@ Required later:
 
 ### Gate 7 - Clinical Safety Readiness
 
-Status: started for deterministic emergency rules.
+Status: expanded for deterministic emergency rules and phrase variants.
 
 Required later:
 
-- expand emergency trigger phrase variants;
+- expand colloquial and typo-heavy emergency trigger variants;
 - assert no definitive diagnosis;
 - assert no autonomous prescription;
 - assert different limits for veterinarian, student and attendant;
