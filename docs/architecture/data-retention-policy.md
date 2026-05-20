@@ -34,6 +34,49 @@ Esta politica e uma proposta inicial para MVP. Ela deve ser revisada por juridic
 | Logs tecnicos | erros, performance, filas, webhooks | media/alta | Proposta MVP: 30 a 90 dias, com redacao de payloads sensiveis |
 | Backups | banco, storage, configuracoes | alta | Proposta MVP: 30 dias para backups rotativos; restauracao deve respeitar exclusoes logicas quando possivel |
 
+## Marco Files/Upload Provider-Free
+
+Status: politica e criterios apenas. Nesta etapa nao existe storage real, bucket,
+OCR, transcricao, extracao estruturada, embeddings, RAG sobre arquivo, analise
+clinica automatica nem processamento por provider externo.
+
+Regras obrigatorias para PDFs, imagens, audios e documentos clinicos:
+
+- Upload so pode ser modelado depois de consentimento valido para a finalidade
+  declarada.
+- Todo arquivo deve pertencer a uma organizacao e a um escopo de caso/conversa
+  quando aplicavel.
+- Arquivos entram em estado de quarentena logica antes de qualquer uso clinico,
+  OCR, transcricao, pre-visualizacao, download ou indexacao futura.
+- Logs e auditoria registram somente metadados minimizados: tipo normalizado,
+  tamanho, hash/fingerprint nao reversivel quando aprovado, organization_id,
+  actor_id, resource_id, action, outcome, reason_code e correlation_id.
+- Logs nunca registram conteudo de PDF, texto extraido, imagem, audio,
+  legenda, nome de arquivo livre, URL assinada, prompt, resposta clinica ou
+  payload bruto.
+- Retencao, exclusao e exportacao devem ser definidas antes de conectar S3,
+  Supabase Storage ou qualquer provider equivalente.
+- Exclusao futura deve remover arquivo bruto, metadados ativos, jobs pendentes,
+  caches, pre-visualizacoes, OCR, transcricoes, chunks, embeddings e referencias
+  derivadas, preservando apenas auditoria minima quando houver base legal.
+- Dados de uma organizacao nunca podem ser reusados em outra organizacao, em
+  testes, avaliacoes, prompts, RAG ou treinamento sem base legal, anonimizacao
+  e autorizacao explicita.
+
+Familias de arquivo no marco provider-free:
+
+| Familia | Exemplos | Tratamento nesta etapa | Retencao futura proposta |
+| --- | --- | --- | --- |
+| PDF/documento clinico | laudo, exame, receita enviada pelo usuario, historico | Metadados e regras apenas; sem OCR, parsing, resumo ou RAG | 90 dias por padrao, configuravel por contrato |
+| Imagem clinica | foto de lesao, exame de imagem, foto de paciente | Metadados e quarentena apenas; sem diagnostico por imagem | 90 dias por padrao, menor se organizacao exigir |
+| Audio | audio de tutor, equipe ou atendimento | Metadados e quarentena apenas; sem transcricao automatica | 30 dias para audio bruto quando transcricao futura for aprovada |
+| Documento institucional | comprovante, vinculo, politica interna | Metadados e validacao documental futura; sem analise clinica | Enquanto necessario para validacao e auditoria |
+
+As linhas de retencao para OCR, transcricao, chunks e embeddings abaixo sao
+regras futuras condicionadas a ADR, revisao de seguranca, revisao juridica e
+teste de exclusao ponta a ponta. Elas nao autorizam processamento automatico no
+marco atual.
+
 ## Prazos Propostos para MVP
 
 | Dado | Prazo Proposto | Acao ao Expirar | Observacoes |
@@ -49,6 +92,24 @@ Esta politica e uma proposta inicial para MVP. Ela deve ser revisada por juridic
 | Billing e webhooks financeiros | conforme exigencia fiscal/contratual | arquivar seguro | Validar prazo juridico/contabil |
 | Consentimentos e aceite de termos | enquanto necessario para prova | arquivar seguro | Manter versao dos termos e finalidade |
 | Backups operacionais | 30 dias | rotacao/descarte seguro | Excluir definitiva pode depender do ciclo de backup |
+
+## Ciclo de Vida de Arquivos Clinicos
+
+Estados minimos esperados antes de qualquer implementacao real:
+
+| Estado | Significado | Pode ser usado para resposta clinica? |
+| --- | --- | --- |
+| `declared` | Intencao de upload registrada com finalidade e consentimento | Nao |
+| `quarantined` | Arquivo recebido ou simulado, ainda sem liberacao | Nao |
+| `validated_metadata` | Tipo/tamanho/tenant/permissao validados sem ler conteudo clinico | Nao |
+| `available_for_review` | Disponivel para usuario autorizado revisar manualmente | Somente como contexto humano, nao automatico |
+| `processing_blocked` | OCR/transcricao/analise bloqueados por politica ou falta de aprovacao | Nao |
+| `deleted` | Exclusao logica executada e jobs/caches bloqueados | Nao |
+| `expired` | Prazo de retencao encerrado | Nao |
+
+Todo processamento futuro deve falhar fechado quando consentimento, organizacao,
+permissao, status de assinatura/trial, tipo de arquivo, tamanho, malware scan,
+quarentena ou politica clinica nao puderem ser confirmados.
 
 ## Regras de Exclusao
 

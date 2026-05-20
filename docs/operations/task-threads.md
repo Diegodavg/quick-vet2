@@ -366,3 +366,31 @@ Escopo desta rodada:
 - Exigir fonte medicamentosa curada, versionada e aprovada antes de runtime.
 - Bloquear dose, prescricao, via, intervalo, duracao, protocolo, antidoto,
   emese, descontaminacao e ajuste terapeutico autonomos.
+
+## Rodada 23 - Pos-Fase 8 Files/Upload Provider-Free
+
+Objetivo: fechar o primeiro marco provider-free do files/upload para PDFs,
+imagens, audios e documentos clinicos, ainda sem storage real, OCR,
+transcricao, analise clinica automatica, embeddings ou RAG de arquivo.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Post-F8-Files-A | Explorer | Mapear lacunas do modulo, specs, LGPD/logs e comandos de validacao. | leitura apenas |
+| Post-F8-Files-B | Files Builder | Criar contratos TypeScript provider-free e testes unitarios de intake seguro. | `src/modules/files/**`, `tests/unit/file-upload-policy.test.ts` |
+| Post-F8-Files-C | Docs/Security Reviewer | Atualizar retencao, seguranca/compliance, spec, aceite, revisao, relatorio e registros operacionais. | `docs/**`, `specs/**` |
+| Coordinator | Main thread | Integrar contratos, alinhar docs, validar e commitar. | verificacoes e commit |
+
+Escopo desta rodada:
+
+- Consentimento e finalidade antes de tratamento sensivel.
+- Segregacao por organizacao em todos os metadados e acessos futuros.
+- Quarentena como estado padrao para arquivos clinicos.
+- Safe logs sem conteudo, caption, URL, payload bruto, OCR, transcricao, prompt
+  ou resposta clinica.
+- Retencao e exclusao cobrindo derivados futuros.
+- Contratos provider-free de aceite para intake seguro, quarentena/rejeicao,
+  lifecycle inicial e safe log.
+- Testes unitarios para PDF, texto, imagem, audio, mismatch, executavel, tipo
+  desconhecido, consentimento ausente, tenant/user ausentes e safe log.
+- Sem storage real, dados reais, providers, OCR, transcricao, analise clinica
+  automatica ou RAG de arquivo.

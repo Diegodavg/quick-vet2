@@ -428,3 +428,40 @@ Escopo desta rodada:
 - Fortalecer FarmacoVet como pacote de seguranca sem base medicamentosa real.
 - Bloquear dose, prescricao, protocolo, antidoto, emese e conduta medicamentosa autonoma.
 - Manter LLM, RAG, DB medicamentosa, banco, rede, WhatsApp, Mercado Pago, storage, fila, dados reais e credenciais fora de escopo.
+
+## 2026-05-20 - Pos-Fase 8 Files/Upload Provider-Free
+
+Rodada criada a partir do pedido: criar threads, designar agentes e seguir
+rapido em marcos que nao dependem do usuario.
+
+Threads abertas:
+
+- Post-F8-Files-A Explorer: lacunas do modulo, specs, LGPD/logs e comandos de
+  validacao.
+- Post-F8-Files-B Files Builder: contratos TypeScript provider-free e testes
+  unitarios de intake seguro.
+- Post-F8-Files-C Docs/Security Reviewer: retencao, seguranca, spec, aceite,
+  revisao, relatorio, execution log, task thread e scorecard.
+
+Escopo desta rodada:
+
+- Documentar regras provider-free para PDFs, imagens, audios e documentos
+  clinicos.
+- Reforcar consentimento, segregacao por organizacao, safe logs, quarentena,
+  retencao e exclusao.
+- Explicitar que nao ha storage real nesta etapa.
+- Bloquear OCR, transcricao, analise clinica automatica, embeddings e RAG de
+  arquivo.
+- Criar contrato provider-free de aceite para intake seguro, quarentena,
+  rejeicao, lifecycle inicial, safe log minimizado e referencia futura de
+  storage.
+- Manter providers reais, dados reais, banco, filas, WhatsApp, Mercado Pago,
+  LLM e storage fora de escopo.
+
+Validacao:
+
+- `npm run test:unit` passou com 146 testes e 146 aprovacoes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram.
+- `npm run check` ficou sem bloqueadores; avisos esperados permanecem para
+  pnpm/yarn ausentes e referencias sensiveis documentais.

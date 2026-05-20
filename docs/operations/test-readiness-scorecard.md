@@ -22,6 +22,9 @@ Current blockers:
 - No real database, Prisma runtime, auth provider, WhatsApp, Mercado Pago,
   storage, queue, LLM, embeddings, vector DB or observability provider is
   connected.
+- Files/upload has provider-free intake contracts and unit tests; no real
+  storage, OCR, transcription, automatic clinical analysis, embeddings or
+  file-based RAG is connected.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -29,7 +32,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 135 tests and 135 passes;
+- `npm run test:unit` passed with 146 tests and 146 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -51,6 +54,7 @@ Current executable evidence:
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries and safe logs | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
+| Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add download/access/deletion lifecycle contracts |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
 | Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
@@ -187,6 +191,34 @@ Required next:
 - broader colloquial/typo clinical-safety regressions;
 - official/evolution parity cases for more media families.
 
+### Gate 3E - Files/Upload Security Policy
+
+Status: first provider-free intake slice started and passing.
+
+Covered now:
+
+- provider-free boundary for PDFs, images, audio and clinical documents;
+- consent and declared purpose before sensitive processing;
+- organization scope and tenant isolation for all metadata;
+- accept/quarantine/reject decisions for safe intake without clinical
+  processing;
+- quarantine as the default lifecycle status for accepted intake;
+- safe log rules excluding content, caption, URL, raw payload, OCR,
+  transcription, prompts and clinical responses;
+- retention and deletion expectations for future derived artifacts;
+- unit tests for PDF, text, image, audio, mismatch, executable, unknown type,
+  consent missing, tenant/user missing and safe log minimization;
+- explicit block on real storage, OCR, transcription, automatic clinical
+  analysis, embeddings and file-based RAG.
+
+Required next:
+
+- provider-free download/access/deletion lifecycle contracts;
+- unit tests for cross-tenant file access, temporary URL contract, retention and
+  deletion;
+- ADR for storage provider and subprocessors;
+- malware scan, EXIF stripping, DLP and incident runbook before real files.
+
 ### Gate 4 - Broader Unit Tests
 
 Status: started.
@@ -241,6 +273,6 @@ Required later:
 ## Recommendation
 
 Use the expanded provider-free unit harness as the next work lane. Continue
-with phrase-variant clinical-safety fixtures, deeper RAG/FarmacoVet evidence
-cases and provider-free file/admin policy tests before opening any live
-provider, database, WhatsApp, Mercado Pago or LLM integration.
+with file access/deletion contracts, admin policy tests and broader
+clinical-safety variants before opening any live provider, database, storage,
+WhatsApp, Mercado Pago or LLM integration.

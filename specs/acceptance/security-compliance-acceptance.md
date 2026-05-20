@@ -46,6 +46,26 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 - Buckets/objetos sensiveis sao privados por padrao.
 - Downloads usam autorizacao e URLs temporarias quando aplicavel.
 - Arquivos excluidos deixam de aparecer em buscas, historico permitido, RAG e embeddings.
+- No marco provider-free de files/upload nao existe storage real, bucket, OCR,
+  transcricao, analise clinica automatica, embeddings ou RAG de arquivo.
+- PDFs, imagens, audios e documentos clinicos exigem consentimento valido,
+  organization_id, finalidade, tipo/tamanho normalizados e correlation_id antes
+  de qualquer tratamento sensivel.
+- Aceite de intake de arquivo nao equivale a liberacao clinica: o contrato deve
+  manter `clinicalProcessingAllowed=false` ate scan, storage, permissao e
+  revisoes futuras.
+- Todo arquivo clinico nasce em quarentena e nao pode ser usado em resposta
+  clinica, RAG, OCR, transcricao, preview publico ou download sem autorizacao.
+- Safe logs de arquivo contem somente metadados minimizados e nunca conteudo,
+  caption, texto extraido, transcricao, prompt, URL assinada, path interno ou
+  payload bruto.
+- Exclusao de arquivo deve bloquear jobs pendentes e remover storage, caches,
+  thumbnails, OCR, transcricoes, chunks, embeddings e referencias derivadas
+  quando esses componentes existirem.
+- Arquivo ou documento de usuario nao pode ser promovido a evidencia cientifica
+  sem classificacao, origem e politica de citacao aprovadas.
+- Conteudo de PDF, imagem, audio ou documento deve ser tratado como nao
+  confiavel contra malware, prompt injection e dados excessivos.
 - RAG sempre filtra por tenant/document collection antes de recuperar dados privados.
 - Resposta com RAG informa origem da informacao: base cientifica, base medicamentosa, caso pratico, documento do usuario ou inferencia do modelo.
 - Fonte cientifica inexistente, fraca ou nao encontrada nao pode ser apresentada como evidencia forte.
@@ -97,7 +117,7 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 | --- | --- |
 | Auth/organizations | acesso cross-tenant bloqueado, papel sem permissao bloqueado, mudanca de role auditada |
 | WhatsApp | webhook invalido rejeitado, evento duplicado idempotente, payload sensivel fora dos logs |
-| Files | upload invalido rejeitado, arquivo privado, exclusao remove storage e RAG |
+| Files | upload/metadado invalido rejeitado, consentimento ausente bloqueado, arquivo nasce em quarentena, safe log sem conteudo, exclusao remove derivados futuros |
 | AI clinical | emergencia encaminha, prescricao bloqueada, diagnostico definitivo reformulado, resposta por perfil |
 | RAG | filtro por tenant, fonte inexistente nao citada, origem da informacao informada |
 | Billing/trial | 7 dias ou 30 mensagens bloqueiam, pagamento valido reativa, webhook falso nao altera estado |

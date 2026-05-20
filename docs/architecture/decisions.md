@@ -127,3 +127,21 @@ dano direto se virar conduta remota automatica. Antes de conectar provider,
 database, LLM ou RAG medicamentoso, o sistema precisa provar bloqueio por perfil,
 encaminhamento em toxicidade/intoxicacao, safe logs, separacao de fonte e
 revisao veterinaria obrigatoria.
+
+## ADR-0014 - Files/upload provider-free antes de storage real
+
+Status: Proposta.
+
+Decisao: o modulo `files` deve comecar como contrato provider-free de intake
+seguro antes de S3, Supabase Storage, CDN, URL assinada real, OCR, transcricao,
+malware scan real, embeddings, RAG de arquivo ou processamento clinico
+automatico. O contrato pode aceitar metadados sinteticos de PDFs, textos,
+imagens e audios para classificar aceite, quarentena ou rejeicao, mas qualquer
+arquivo aceito nasce com lifecycle `quarantined`, `clinicalProcessingAllowed`
+falso e safe log minimizado. Nomes originais, conteudo bruto, base64, URL,
+token, caption, OCR/transcricao, prompt e resposta clinica ficam fora dos logs.
+
+Justificativa: arquivos clinicos concentram dados pessoais e sensiveis, alem de
+risco de malware, prompt injection, vazamento cross-tenant e retencao indevida.
+Separar intake seguro de processamento clinico reduz risco LGPD e operacional
+antes de conectar storage real, IA, RAG, OCR/STT, downloads ou dados reais.

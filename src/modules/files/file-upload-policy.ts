@@ -1,0 +1,449 @@
+import type { OrganizationId } from "../core/types.js";
+import type {
+  FileUploadDecisionOutcome,
+  FileUploadDecisionReason,
+  FileUploadFutureStorageReference,
+  FileUploadId,
+  FileUploadMediaKind,
+  FileUploadPolicyDecision,
+  FileUploadPolicyInput,
+  FileUploadSafeLogSummary,
+  FileUploadSensitivity,
+} from "./types.js";
+
+export const PROVIDER_FREE_FILE_UPLOAD_BOUNDARY = {
+  storageProviderRequired: false,
+  networkRequired: false,
+  externalApiRequired: false,
+  realClinicalDataRequired: false,
+  rawContentLoggingAllowed: false,
+  deterministicOnly: true,
+} as const;
+
+export const FILE_UPLOAD_SIZE_LIMITS_BYTES = {
+  text: 1 * 1024 * 1024,
+  pdf: 25 * 1024 * 1024,
+  image: 15 * 1024 * 1024,
+  audio: 25 * 1024 * 1024,
+} as const satisfies Record<FileUploadMediaKind, number>;
+
+const MIME_KIND_MAP = {
+  "text/plain": "text",
+  "text/markdown": "text",
+  "application/pdf": "pdf",
+  "image/jpeg": "image",
+  "image/png": "image",
+  "image/webp": "image",
+  "image/heic": "image",
+  "image/heif": "image",
+  "image/tiff": "image",
+  "audio/aac": "audio",
+  "audio/flac": "audio",
+  "audio/m4a": "audio",
+  "audio/mp4": "audio",
+  "audio/mpeg": "audio",
+  "audio/ogg": "audio",
+  "audio/wav": "audio",
+  "audio/webm": "audio",
+  "audio/x-m4a": "audio",
+  "audio/x-wav": "audio",
+} as const satisfies Record<string, FileUploadMediaKind>;
+
+const EXTENSION_KIND_MAP = {
+  txt: "text",
+  md: "text",
+  pdf: "pdf",
+  jpg: "image",
+  jpeg: "image",
+  png: "image",
+  webp: "image",
+  heic: "image",
+  heif: "image",
+  tif: "image",
+  tiff: "image",
+  aac: "audio",
+  flac: "audio",
+  m4a: "audio",
+  mp3: "audio",
+  oga: "audio",
+  ogg: "audio",
+  opus: "audio",
+  wav: "audio",
+  webm: "audio",
+} as const satisfies Record<string, FileUploadMediaKind>;
+
+const EXECUTABLE_MIME_TYPES = new Set([
+  "application/javascript",
+  "application/octet-stream",
+  "application/vnd.android.package-archive",
+  "application/vnd.microsoft.portable-executable",
+  "application/x-bat",
+  "application/x-dosexec",
+  "application/x-executable",
+  "application/x-msdownload",
+  "application/x-msdos-program",
+  "application/x-msi",
+  "application/x-sh",
+  "application/x-shellscript",
+  "image/svg+xml",
+  "text/html",
+]);
+
+const EXECUTABLE_EXTENSIONS = new Set([
+  "app",
+  "apk",
+  "bat",
+  "bin",
+  "cmd",
+  "com",
+  "cpl",
+  "dll",
+  "dmg",
+  "exe",
+  "hta",
+  "jar",
+  "js",
+  "jse",
+  "mjs",
+  "msi",
+  "pif",
+  "ps1",
+  "scr",
+  "sh",
+  "svg",
+  "vbe",
+  "vbs",
+  "wsf",
+]);
+
+export function createFileUploadId(value: string): FileUploadId {
+  return value as FileUploadId;
+}
+
+export function decideClinicalFileUpload(
+  input: FileUploadPolicyInput,
+): FileUploadPolicyDecision {
+  const normalizedMimeType = normalizeMimeType(input.declaredMimeType);
+  const normalizedExtension = extractExtension(input.originalFileName);
+  const mimeKind = getMediaKindForMime(normalizedMimeType);
+  const extensionKind = getMediaKindForExtension(normalizedExtension);
+  const mediaKind = mimeKind ?? extensionKind;
+  const sizeBytes = input.sizeBytes;
+  const sensitivity = classifyFileUploadSensitivity(mediaKind);
+  const rejectReasons: FileUploadDecisionReason[] = [];
+  const quarantineReasons: FileUploadDecisionReason[] = [];
+
+  if (!input.organizationId) {
+    rejectReasons.push("missing_organization");
+  }
+
+  if (!input.actorUserId) {
+    rejectReasons.push("missing_actor_user");
+  }
+
+  if (input.consent?.sensitiveDataProcessingAccepted !== true) {
+    rejectReasons.push("missing_sensitive_data_consent");
+  }
+
+  if (isExecutableOrActiveContent(normalizedMimeType, normalizedExtension)) {
+    rejectReasons.push("executable_or_active_content");
+  }
+
+  if (!mediaKind) {
+    rejectReasons.push("unsupported_or_unknown_media_type");
+  }
+
+  if (!Number.isSafeInteger(sizeBytes) || sizeBytes === undefined || sizeBytes <= 0) {
+    rejectReasons.push("missing_or_invalid_size");
+  } else if (mediaKind && sizeBytes > FILE_UPLOAD_SIZE_LIMITS_BYTES[mediaKind]) {
+    rejectReasons.push("file_too_large");
+  }
+
+  if (mediaKind && input.declaredMediaKind && mimeKind && input.declaredMediaKind !== mimeKind) {
+    quarantineReasons.push("declared_media_mismatch");
+  }
+
+  if (mediaKind && mimeKind && extensionKind && mimeKind !== extensionKind) {
+    quarantineReasons.push("mime_extension_mismatch");
+  }
+
+  if (mediaKind && !mimeKind) {
+    quarantineReasons.push("mime_type_missing_or_unknown");
+  }
+
+  if (mediaKind && rejectReasons.length === 0) {
+    quarantineReasons.push("requires_security_scan");
+  }
+
+  const outcome = resolveOutcome(rejectReasons, quarantineReasons);
+  const reasons =
+    outcome === "accept"
+      ? (["accepted_clinical_upload"] as const)
+      : dedupeReasons(outcome === "reject" ? rejectReasons : quarantineReasons);
+  const initialLifecycleStatus = outcome === "reject" ? "rejected" : "quarantined";
+  const securityScanRequired = outcome !== "reject";
+  const storageReference =
+    outcome === "reject" || !input.organizationId
+      ? undefined
+      : buildFutureStorageReference(input.organizationId, input.uploadId);
+
+  return {
+    outcome,
+    accepted: outcome === "accept",
+    quarantined: outcome === "quarantine",
+    rejected: outcome === "reject",
+    mediaKind,
+    sensitivity,
+    initialLifecycleStatus,
+    clinicalProcessingAllowed: false,
+    securityScanRequired,
+    maxSizeBytes: mediaKind ? FILE_UPLOAD_SIZE_LIMITS_BYTES[mediaKind] : undefined,
+    reasons,
+    requiredActions: buildRequiredActions(reasons, outcome),
+    warnings: buildWarnings(outcome),
+    storageReference,
+    safeLog: buildFileUploadSafeLog({
+      input,
+      mediaKind,
+      normalizedMimeType,
+      normalizedExtension,
+      outcome,
+      initialLifecycleStatus,
+      securityScanRequired,
+      reasons,
+      sensitivity,
+      storageReferencePlanned: storageReference !== undefined,
+    }),
+  };
+}
+
+export function classifyFileUploadSensitivity(
+  mediaKind?: FileUploadMediaKind,
+): FileUploadSensitivity {
+  if (!mediaKind) {
+    return "unknown_sensitive";
+  }
+
+  return mediaKind === "text" ? "clinical_sensitive" : "clinical_highly_sensitive";
+}
+
+function resolveOutcome(
+  rejectReasons: readonly FileUploadDecisionReason[],
+  quarantineReasons: readonly FileUploadDecisionReason[],
+): FileUploadDecisionOutcome {
+  if (rejectReasons.length > 0) {
+    return "reject";
+  }
+
+  if (
+    quarantineReasons.some((reason) => reason !== "requires_security_scan")
+  ) {
+    return "quarantine";
+  }
+
+  return "accept";
+}
+
+function buildFutureStorageReference(
+  organizationId: OrganizationId,
+  uploadId?: FileUploadId,
+): FileUploadFutureStorageReference {
+  return {
+    kind: "future_storage_object",
+    providerResolved: false,
+    providerConfigured: false,
+    organizationId,
+    uploadId,
+    objectKey: uploadId
+      ? `organizations/${organizationId}/clinical-uploads/${uploadId}`
+      : undefined,
+    objectKeyTemplate: "organizations/{organizationId}/clinical-uploads/{uploadId}",
+    permanentPublicUrlAllowed: false,
+    signedUrlRequired: true,
+    storesOriginalFileName: false,
+  };
+}
+
+function buildFileUploadSafeLog(input: {
+  readonly input: FileUploadPolicyInput;
+  readonly mediaKind?: FileUploadMediaKind;
+  readonly normalizedMimeType?: string;
+  readonly normalizedExtension?: string;
+  readonly outcome: FileUploadDecisionOutcome;
+  readonly initialLifecycleStatus: FileUploadPolicyDecision["initialLifecycleStatus"];
+  readonly securityScanRequired: boolean;
+  readonly reasons: readonly FileUploadDecisionReason[];
+  readonly sensitivity: FileUploadSensitivity;
+  readonly storageReferencePlanned: boolean;
+}): FileUploadSafeLogSummary {
+  return {
+    organizationIdPresent: input.input.organizationId !== undefined,
+    actorUserIdPresent: input.input.actorUserId !== undefined,
+    uploadIdPresent: input.input.uploadId !== undefined,
+    source: input.input.source,
+    declaredMediaKind: input.input.declaredMediaKind,
+    resolvedMediaKind: input.mediaKind,
+    normalizedMimeType: input.normalizedMimeType,
+    normalizedExtension: input.normalizedExtension,
+    sizeBytes: input.input.sizeBytes,
+    checksumSha256Present: input.input.checksumSha256 !== undefined,
+    originalFileNamePresent: input.input.originalFileName !== undefined,
+    rawContentPresent:
+      input.input.unsafeContentProbe?.rawBytes !== undefined ||
+      input.input.unsafeContentProbe?.rawText !== undefined,
+    base64ContentPresent: input.input.unsafeContentProbe?.base64Content !== undefined,
+    externalUrlPresent: input.input.unsafeContentProbe?.externalUrl !== undefined,
+    tokenPresent: input.input.unsafeContentProbe?.accessToken !== undefined,
+    sensitivity: input.sensitivity,
+    outcome: input.outcome,
+    initialLifecycleStatus: input.initialLifecycleStatus,
+    clinicalProcessingAllowed: false,
+    securityScanRequired: input.securityScanRequired,
+    reasonCodes: input.reasons,
+    storage: {
+      futureStorageReferencePlanned: input.storageReferencePlanned,
+      providerConfigured: false,
+      permanentPublicUrlAllowed: false,
+      signedUrlRequired: true,
+      originalFileNameStored: false,
+    },
+  };
+}
+
+function buildRequiredActions(
+  reasons: readonly FileUploadDecisionReason[],
+  outcome: FileUploadDecisionOutcome,
+): readonly string[] {
+  const actions = new Map<FileUploadDecisionReason, string>([
+    ["missing_organization", "Attach a tenant organization before accepting a clinical upload."],
+    ["missing_actor_user", "Attach an authenticated user before accepting a clinical upload."],
+    [
+      "missing_sensitive_data_consent",
+      "Collect sensitive data processing consent before handling clinical files.",
+    ],
+    [
+      "executable_or_active_content",
+      "Reject executables, scripts and active content at the upload boundary.",
+    ],
+    [
+      "unsupported_or_unknown_media_type",
+      "Allow only text, PDF, image and audio clinical upload contracts.",
+    ],
+    ["missing_or_invalid_size", "Measure upload size before applying the file policy."],
+    ["file_too_large", "Ask the user to reduce the file size or use an approved offline workflow."],
+    [
+      "declared_media_mismatch",
+      "Quarantine until declared media kind and MIME type are reconciled.",
+    ],
+    [
+      "mime_extension_mismatch",
+      "Quarantine until MIME type and extension are verified by a safe scanner.",
+    ],
+    [
+      "mime_type_missing_or_unknown",
+      "Quarantine until a trusted MIME type is available.",
+    ],
+  ]);
+
+  const requiredActions = reasons
+    .map((reason) => actions.get(reason))
+    .filter((action): action is string => action !== undefined);
+
+  if (outcome === "accept") {
+    return [
+      "Create the provider-free storage reference only after the server-side upload id is known.",
+      "Run malware scanning before clinical processing.",
+    ];
+  }
+
+  if (outcome === "quarantine") {
+    return [
+      ...requiredActions,
+      "Keep the file out of clinical processing until quarantine is cleared.",
+    ];
+  }
+
+  return requiredActions;
+}
+
+function buildWarnings(outcome: FileUploadDecisionOutcome): readonly string[] {
+  if (outcome === "reject") {
+    return [
+      "Rejected uploads must not create storage objects or provider calls.",
+    ];
+  }
+
+  return [
+    "Storage is intentionally provider-free; no S3, Supabase or signed URL call is made here.",
+    "Safe logs expose presence flags and metadata only, never raw content or original names.",
+  ];
+}
+
+function dedupeReasons(
+  reasons: readonly FileUploadDecisionReason[],
+): readonly FileUploadDecisionReason[] {
+  return [...new Set(reasons)];
+}
+
+function getMediaKindForMime(
+  mimeType?: string,
+): FileUploadMediaKind | undefined {
+  if (!mimeType || !(mimeType in MIME_KIND_MAP)) {
+    return undefined;
+  }
+
+  return MIME_KIND_MAP[mimeType as keyof typeof MIME_KIND_MAP];
+}
+
+function getMediaKindForExtension(
+  extension?: string,
+): FileUploadMediaKind | undefined {
+  if (!extension || !(extension in EXTENSION_KIND_MAP)) {
+    return undefined;
+  }
+
+  return EXTENSION_KIND_MAP[extension as keyof typeof EXTENSION_KIND_MAP];
+}
+
+function isExecutableOrActiveContent(
+  mimeType?: string,
+  extension?: string,
+): boolean {
+  return (
+    (mimeType !== undefined && EXECUTABLE_MIME_TYPES.has(mimeType)) ||
+    (extension !== undefined && EXECUTABLE_EXTENSIONS.has(extension))
+  );
+}
+
+function normalizeMimeType(mimeType?: string): string | undefined {
+  const normalized = mimeType?.split(";")[0]?.trim().toLowerCase();
+
+  if (!normalized) {
+    return undefined;
+  }
+
+  return /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/.test(
+    normalized,
+  )
+    ? normalized
+    : undefined;
+}
+
+function extractExtension(fileName?: string): string | undefined {
+  const name = fileName?.trim();
+
+  if (!name) {
+    return undefined;
+  }
+
+  const fileNameOnly = name.split(/[\\/]/).at(-1);
+  const dotIndex = fileNameOnly?.lastIndexOf(".") ?? -1;
+
+  if (!fileNameOnly || dotIndex < 0 || dotIndex === fileNameOnly.length - 1) {
+    return undefined;
+  }
+
+  const extension = fileNameOnly.slice(dotIndex + 1).toLowerCase();
+
+  return /^[a-z0-9]{1,12}$/.test(extension) ? extension : undefined;
+}
