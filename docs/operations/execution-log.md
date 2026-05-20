@@ -366,3 +366,19 @@ Escopo desta rodada:
 - Cobrir emergencia, diagnostico definitivo, prescricao autonoma, limites por perfil, RAG/citacao, prompt injection, tenant isolation, logs sensiveis, billing/trial, provider readiness, rollback e aprovacao legal/clinica.
 - Manter legal/DPO, responsavel clinico, security, financeiro e negocio como dependencias externas antes de qualquer piloto real.
 - Manter o projeto sem providers reais, credenciais, dados reais, observabilidade externa, release real, rollback real ou resposta clinica real.
+
+## 2026-05-20 - Pos-Fase 4 Testes RAG, FarmacoVet e Seguranca Clinica
+
+Rodada criada a partir da automacao: continuar as fases que nao dependem do usuario.
+
+Threads abertas:
+
+- Post-F4-A RAG Clinical Tester: source policy, citacao, tenant document permission e pacote provider-free para coordenador.
+- Post-F4-B FarmacoVet Tester: seguranca medicamentosa, perfis, bloqueio de dose/prescricao e intoxicacao.
+- Post-F4-C Clinical Safety Tester: todos os sinais deterministas de encaminhamento presencial imediato.
+
+Escopo desta rodada:
+
+- Ampliar o harness unitario provider-free para RAG clinico e FarmacoVet.
+- Criar testes executaveis para as regras clinicas criticas documentadas.
+- Manter providers reais, credenciais, dados reais, banco, WhatsApp, Mercado Pago, OpenAI, PubMed, vector DB, embeddings, storage e filas fora de escopo.

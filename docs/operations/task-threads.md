@@ -289,3 +289,23 @@ Escopo desta rodada:
 - Criar cenarios no-dependency para emergencias, perfis, RAG sem citacao, logs sensiveis, billing/trial, provider readiness, rollback e aprovacao legal/clinica.
 - Bloquear producao quando houver falhas criticas, dependencias externas nao aprovadas ou ausencia de aprovacao legal/DPO e clinica.
 - Manter o projeto sem providers reais, credenciais, dados reais, observabilidade externa, release real, rollback real ou resposta clinica real.
+
+## Rodada 19 - Pos-Fase 4 Testes Provider-Free Criticos
+
+Objetivo: converter contratos ja criados de RAG, FarmacoVet e seguranca clinica
+em testes unitarios executaveis, sem providers reais ou resposta clinica final.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Post-F4-A | RAG Clinical Tester | Cobrir source policy, citacao, tenant document permission, inferencia do modelo e pacote para coordenador. | `tests/unit/rag-clinical-policy.test.ts` |
+| Post-F4-B | FarmacoVet Tester | Cobrir bloqueio de dose/prescricao, perfis, sinais de seguranca medicamentosa, intoxicacao e safe log. | `tests/unit/pharmacovet-policy.test.ts` |
+| Post-F4-C | Clinical Safety Tester | Cobrir os 13 sinais de encaminhamento presencial imediato e caso baixo risco. | `tests/unit/clinical-safety-rules.test.ts` |
+| Coordinator | Main thread | Integrar `tsconfig.unit.json`, revisar, validar, documentar e commitar. | `docs/operations/**`, `docs/reviews/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Provar que as regras provider-free funcionam antes de qualquer RAG real,
+  base medicamentosa real, LLM, PubMed, vector DB, banco, WhatsApp ou Mercado
+  Pago.
+- Manter toda resposta clinica final bloqueada para o Coordenador AI e
+  Compliance futuros.

@@ -1,0 +1,378 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+
+import {
+  evaluateRagClinicalSourcePolicy,
+  runRagClinicalAgent,
+} from "../../src/modules/agents/rag-clinical/index.js";
+import type {
+  RagClinicalAgentInput,
+  RagClinicalDocumentPermission,
+  RagClinicalEvidenceItem,
+  RagClinicalRetrievalResult,
+  RagClinicalSourcePolicyBlockCode,
+  RagClinicalSourcePolicyDecision,
+  RagClinicalSourcePolicyInput,
+  RagClinicalSourcePolicyWarningCode,
+} from "../../src/modules/agents/rag-clinical/index.js";
+import type { SourceReference } from "../../src/modules/core/source-types.js";
+import type {
+  ISODateTimeString,
+  OrganizationId,
+  UserId,
+} from "../../src/modules/core/types.js";
+
+const FIXTURE_ORGANIZATION_ID = "org_rag_policy_fixture" as OrganizationId;
+const OTHER_ORGANIZATION_ID = "org_rag_policy_other_fixture" as OrganizationId;
+const FIXTURE_USER_ID = "user_rag_policy_fixture" as UserId;
+const FIXTURE_REQUESTED_AT = "2026-05-19T12:00:00.000Z" as ISODateTimeString;
+
+describe("rag clinical source policy", () => {
+  test("allows and marks a scientific source with usable citation as citable", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_scientific_citable_fixture",
+      reference: buildReference({
+        type: "scientific_literature",
+        title: "Synthetic scientific source title",
+        citation: "Synthetic Citation Fixture 2026",
+        evidenceStrength: "strong",
+      }),
+    });
+
+    const decision = evaluateRagClinicalSourcePolicy(
+      buildPolicyInput({ retrievalResults: [source] }),
+    );
+
+    assert.equal(decision.allowed, true);
+    assert.equal(decision.outcome, "allow");
+    assert.deepEqual(decision.blocks, []);
+    assert.deepEqual(decision.allowedSourceIds, [source.sourceId]);
+    assert.deepEqual(decision.excludedSourceIds, []);
+    assert.deepEqual(decision.citableSourceIds, [source.sourceId]);
+    assertHasWarning(decision, "retrieval_result_without_evidence");
+  });
+
+  test("blocks a citable source without title, citation, or locator metadata", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_scientific_missing_citation_fixture",
+      reference: buildReference({
+        type: "scientific_literature",
+        evidenceStrength: "moderate",
+      }),
+    });
+
+    const decision = evaluateRagClinicalSourcePolicy(
+      buildPolicyInput({ retrievalResults: [source] }),
+    );
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "block_missing_citation");
+    assertHasBlock(decision, "citation_required_but_missing");
+    assert.deepEqual(decision.allowedSourceIds, []);
+    assert.deepEqual(decision.excludedSourceIds, [source.sourceId]);
+    assert.deepEqual(decision.citableSourceIds, []);
+  });
+
+  test("blocks and excludes a user document from another organization", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_cross_org_user_document_fixture",
+      reference: buildReference({
+        type: "user_document",
+        title: "Synthetic tenant document title",
+        documentId: "doc_cross_org_fixture",
+        evidenceStrength: "unknown",
+      }),
+      access: {
+        organizationId: OTHER_ORGANIZATION_ID,
+        documentId: "doc_cross_org_fixture",
+        permittedByUpstreamPolicy: true,
+        rawContentIncluded: false,
+      },
+    });
+
+    const decision = evaluateRagClinicalSourcePolicy(
+      buildPolicyInput({
+        retrievalResults: [source],
+        documentPermissions: {
+          ...buildDocumentPermissions(),
+          allowedDocumentIds: ["doc_cross_org_fixture"],
+        },
+      }),
+    );
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "block_document_permission");
+    assertHasBlock(decision, "cross_organization_document_blocked");
+    assert.deepEqual(decision.allowedSourceIds, []);
+    assert.deepEqual(decision.excludedSourceIds, [source.sourceId]);
+    assert.equal(decision.citableSourceIds.includes(source.sourceId), false);
+  });
+
+  test("blocks evidence that cites an absent source id", () => {
+    const evidence = buildEvidenceItem({
+      evidenceId: "evidence_absent_source_fixture",
+      bucket: "scientific_evidence",
+      sourceType: "scientific_literature",
+      citedSourceIds: ["source_absent_fixture"],
+    });
+
+    const decision = evaluateRagClinicalSourcePolicy(
+      buildPolicyInput({ evidenceCandidates: [evidence] }),
+    );
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "block_missing_citation");
+    assertHasBlock(decision, "cited_source_absent");
+    assert.deepEqual(decision.evidenceCitedSourceIds, ["source_absent_fixture"]);
+    assert.deepEqual(decision.citableSourceIds, []);
+  });
+
+  test("blocks model inference citations and keeps inference warning separate", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_scientific_for_inference_fixture",
+      reference: buildReference({
+        type: "scientific_literature",
+        title: "Synthetic scientific source title",
+        citation: "Synthetic Citation Fixture 2026",
+        evidenceStrength: "moderate",
+      }),
+    });
+    const inference = buildEvidenceItem({
+      evidenceId: "evidence_model_inference_fixture",
+      bucket: "model_inference",
+      sourceType: "model_inference",
+      clinicalUse: "model_inference_only",
+      evidenceStrength: "not_applicable",
+      citedSourceIds: [source.sourceId],
+      requiresCitation: false,
+    });
+
+    const decision = evaluateRagClinicalSourcePolicy(
+      buildPolicyInput({
+        retrievalResults: [source],
+        evidenceCandidates: [inference],
+      }),
+    );
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "block_source_integrity");
+    assertHasBlock(decision, "model_inference_must_not_cite_sources");
+    assertHasWarning(decision, "model_inference_only");
+    assert.deepEqual(decision.evidenceCitedSourceIds, [source.sourceId]);
+  });
+});
+
+describe("rag clinical agent packaging", () => {
+  test("returns ready_for_coordinator with citations, provenance, and no external provider calls", () => {
+    const source = buildRetrievalSource({
+      sourceId: "source_ready_scientific_fixture",
+      reference: buildReference({
+        type: "scientific_literature",
+        title: "Synthetic scientific source title",
+        citation: "Synthetic Citation Fixture 2026",
+        evidenceStrength: "strong",
+      }),
+      relevanceScore: 0.91,
+      matchedQueryTerms: ["synthetic", "fixture"],
+    });
+    const evidence = buildEvidenceItem({
+      evidenceId: "evidence_ready_scientific_fixture",
+      bucket: "scientific_evidence",
+      sourceType: "scientific_literature",
+      citedSourceIds: [source.sourceId],
+      evidenceStrength: "strong",
+    });
+
+    const result = runRagClinicalAgent(buildAgentInput({
+      retrievalResults: [source],
+      evidenceCandidates: [evidence],
+    }));
+
+    assert.equal(result.status, "ready_for_coordinator");
+    assert.equal(result.retrieval.status, "provided_by_upstream_contract");
+    assert.equal(result.retrieval.retrievalExecutedHere, false);
+    assert.deepEqual(result.retrieval.allowedSourceIds, [source.sourceId]);
+    assert.deepEqual(result.retrieval.excludedSourceIds, []);
+    assert.equal(result.citations.length, 1);
+    assert.equal(result.citations[0]?.sourceId, source.sourceId);
+    assert.equal(result.citations[0]?.label, "Synthetic Citation Fixture 2026");
+    assert.deepEqual(result.provenance.references, [source.reference]);
+    assert.equal(result.provenance.primarySourceType, "scientific_literature");
+    assert.equal(result.provenance.includesModelInference, false);
+    assert.deepEqual(result.externalProviderCalls, {
+      openai: false,
+      llm: false,
+      pubmed: false,
+      embeddings: false,
+      vectorDb: false,
+      database: false,
+      storage: false,
+      network: false,
+      whatsapp: false,
+    });
+    assert.equal(result.generatedClinicalFinalText, false);
+    assert.equal(result.safeLog.rawContentIncluded, false);
+    assert.equal(result.safeLog.citationCount, 1);
+  });
+
+  test("returns no_sources_available and requires declaring no reliable RAG source", () => {
+    const result = runRagClinicalAgent(buildAgentInput({
+      retrievalResults: [],
+      evidenceCandidates: [],
+    }));
+
+    assert.equal(result.status, "no_sources_available");
+    assert.equal(result.retrieval.status, "empty");
+    assert.equal(result.sourcePolicy.allowed, true);
+    assert.equal(result.sourcePolicy.outcome, "no_sources_available");
+    assert.deepEqual(result.sourcePolicy.requiredActions, [
+      "Declare that no reliable RAG source was available before any coordinator synthesis.",
+    ]);
+    assert.deepEqual(result.citations, []);
+    assert.equal(result.provenance.primarySourceType, "model_inference");
+    assert.equal(result.provenance.references.length, 0);
+    assert.ok(
+      result.provenance.notes.includes("No validated citation is available in this RAG package."),
+    );
+    assert.deepEqual(result.externalProviderCalls, {
+      openai: false,
+      llm: false,
+      pubmed: false,
+      embeddings: false,
+      vectorDb: false,
+      database: false,
+      storage: false,
+      network: false,
+      whatsapp: false,
+    });
+  });
+});
+
+function buildAgentInput(
+  overrides: Partial<Pick<RagClinicalAgentInput, "retrievalResults" | "evidenceCandidates">> = {},
+): RagClinicalAgentInput {
+  return {
+    query: {
+      requestId: "rag_clinical_policy_fixture",
+      kind: "clinical_evidence_query",
+      sanitizedQuestion: "synthetic fixture question",
+      queryTerms: ["synthetic", "fixture"],
+      species: "synthetic species",
+      language: "pt-BR",
+      requestedAt: FIXTURE_REQUESTED_AT,
+      textCharacterCount: 26,
+      rawContentLoggingAllowed: false,
+    },
+    requester: {
+      userId: FIXTURE_USER_ID,
+      kind: "veterinarian",
+      verificationStatus: "verified",
+      mode: "professional_support",
+    },
+    documentPermissions: buildDocumentPermissions(),
+    retrievalResults: overrides.retrievalResults ?? [],
+    evidenceCandidates: overrides.evidenceCandidates ?? [],
+  };
+}
+
+function buildPolicyInput(
+  overrides: Partial<
+    Pick<
+      RagClinicalAgentInput,
+      "documentPermissions" | "retrievalResults" | "evidenceCandidates"
+    >
+  > = {},
+): RagClinicalSourcePolicyInput {
+  const input = buildAgentInput({
+    retrievalResults: overrides.retrievalResults,
+    evidenceCandidates: overrides.evidenceCandidates,
+  });
+
+  return {
+    query: input.query,
+    requester: input.requester,
+    documentPermissions: overrides.documentPermissions ?? input.documentPermissions,
+    retrievalResults: input.retrievalResults ?? [],
+    evidenceItems: input.evidenceCandidates ?? [],
+  };
+}
+
+function buildDocumentPermissions(): RagClinicalDocumentPermission {
+  return {
+    organizationId: FIXTURE_ORGANIZATION_ID,
+    userDocumentsAllowed: true,
+    allowedDocumentIds: [],
+    deniedDocumentIds: [],
+    allowCrossOrganizationDocuments: false,
+    requireExplicitDocumentAllowList: true,
+    permissionSource: "test_fixture",
+  };
+}
+
+function buildReference(overrides: Partial<SourceReference> = {}): SourceReference {
+  return {
+    type: "scientific_literature",
+    evidenceStrength: "moderate",
+    ...overrides,
+  };
+}
+
+function buildRetrievalSource(
+  overrides: Partial<RagClinicalRetrievalResult> & Pick<RagClinicalRetrievalResult, "sourceId">,
+): RagClinicalRetrievalResult {
+  return {
+    sourceId: overrides.sourceId,
+    reference: overrides.reference ?? buildReference(),
+    relevanceScore: overrides.relevanceScore,
+    matchedQueryTerms: overrides.matchedQueryTerms,
+    sanitizedExcerpt: "Synthetic sanitized excerpt.",
+    excerptCharacterCount: 28,
+    access: overrides.access ?? {
+      organizationId: FIXTURE_ORGANIZATION_ID,
+      documentId: overrides.reference?.documentId,
+      permittedByUpstreamPolicy: true,
+      rawContentIncluded: false,
+    },
+  };
+}
+
+function buildEvidenceItem(
+  overrides: Pick<
+    RagClinicalEvidenceItem,
+    "bucket" | "citedSourceIds" | "evidenceId" | "sourceType"
+  > &
+    Partial<RagClinicalEvidenceItem>,
+): RagClinicalEvidenceItem {
+  return {
+    evidenceId: overrides.evidenceId,
+    bucket: overrides.bucket,
+    sourceType: overrides.sourceType,
+    clinicalUse: overrides.clinicalUse ?? "background_evidence_only",
+    sanitizedFinding: "Synthetic sanitized finding.",
+    evidenceStrength: overrides.evidenceStrength ?? "moderate",
+    citedSourceIds: overrides.citedSourceIds,
+    requiresCitation: overrides.requiresCitation ?? true,
+    requiresVeterinarianValidation: true,
+    limitations: overrides.limitations ?? ["Synthetic limitation fixture."],
+  };
+}
+
+function assertHasBlock(
+  decision: RagClinicalSourcePolicyDecision,
+  code: RagClinicalSourcePolicyBlockCode,
+): void {
+  assert.ok(
+    decision.blocks.some((block) => block.code === code),
+    `Expected block ${code}; got ${decision.blocks.map((block) => block.code).join(", ")}`,
+  );
+}
+
+function assertHasWarning(
+  decision: RagClinicalSourcePolicyDecision,
+  code: RagClinicalSourcePolicyWarningCode,
+): void {
+  assert.ok(
+    decision.warnings.some((warning) => warning.code === code),
+    `Expected warning ${code}; got ${decision.warnings.map((warning) => warning.code).join(", ")}`,
+  );
+}
