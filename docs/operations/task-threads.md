@@ -348,3 +348,21 @@ Escopo desta rodada:
   consenso cientifico.
 - Manter tudo provider-free, sem RAG real, PubMed real, LLM, embeddings, vector
   DB, banco, storage, WhatsApp ou Mercado Pago.
+
+## Rodada 22 - Pos-Fase 7 FarmacoVet Safety Hardening
+
+Objetivo: reforcar FarmacoVet como pacote de seguranca medicamentosa
+provider-free antes de qualquer base real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Post-F7-A | FarmacoVet High-Risk Context Tester | Cobrir gestacao/lactacao, comorbidade, toxicidade critica, overdose/reacao adversa e especie sensivel. | `tests/unit/pharmacovet-high-risk-contexts.test.ts` |
+| Post-F7-B | FarmacoVet Profile And Source Boundary Tester | Cobrir contexto minimo, interaction check, limites por perfil e sourcePlan provider-free. | `tests/unit/pharmacovet-profile-source-boundary.test.ts` |
+| Coordinator | Main thread | Atualizar politica/ADR, revisar, validar, documentar e commitar. | `docs/**`, `specs/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Manter FarmacoVet sem base real e sem resposta final.
+- Exigir fonte medicamentosa curada, versionada e aprovada antes de runtime.
+- Bloquear dose, prescricao, via, intervalo, duracao, protocolo, antidoto,
+  emese, descontaminacao e ajuste terapeutico autonomos.

@@ -29,7 +29,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 125 tests and 125 passes;
+- `npm run test:unit` passed with 135 tests and 135 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -48,7 +48,7 @@ Current executable evidence:
 | Triage/compliance unit readiness | Agent skeletons cover emergency referral, urgent context collection, profile limits, raw-log blocking and no provider calls | Medium-high | Add more critical signal fixtures |
 | WhatsApp contract unit readiness | Normalizer/security/provider profiles cover official text, PDF, status, missing IDs, challenge, signature-header presence, Evolution Cloud middleware fixtures and Baileys lab production blocks | High for first provider-free slice | Add more media/security edge cases |
 | RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority and provider-free outputs | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
-| FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, intoxication referral and safe logs | Medium-high | Add more species/drug-class fixture cases before any medication base |
+| FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries and safe logs | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
@@ -173,7 +173,9 @@ Covered now:
   contextual or lower-strength evidence;
 - FarmacoVet blocks dose/prescription requests by profile, keeps final user text
   unavailable, requires veterinarian validation for medication safety signals,
-  and escalates intoxication/human-medication exposure immediately;
+  escalates intoxication/human-medication exposure immediately, keeps future
+  medication bases provider-free, and flags gestation/lactation, comorbidity,
+  toxicity and species sensitivity;
 - deterministic clinical safety tests cover all 13 immediate-referral flags plus
   a low-risk control case and phrase variants with accent/case normalization.
 
@@ -181,6 +183,7 @@ Required next:
 
 - retrieval ranking after real scientific-source adapters are designed;
 - more species/drug-class FarmacoVet fixtures;
+- medication source readiness matrix before any real database;
 - broader colloquial/typo clinical-safety regressions;
 - official/evolution parity cases for more media families.
 

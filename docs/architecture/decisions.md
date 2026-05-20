@@ -107,3 +107,23 @@ alucinacao, promocao de relato anedotico como evidencia, vies de documentos
 internos e condutas sem sustentacao. A separacao entre fonte cientifica,
 documento do usuario, caso pratico e inferencia do modelo precisa existir antes
 de conectar RAG real, embeddings, vector DB, PubMed ou qualquer LLM.
+
+## ADR-0013 - FarmacoVet como pacote de seguranca antes de base medicamentosa real
+
+Status: Proposta.
+
+Decisao: FarmacoVet deve permanecer provider-free e retornar somente pacote
+estruturado de risco, contexto minimo, bloqueios, flags e handoff para
+Coordenador AI/Compliance ate que uma base medicamentosa real seja aprovada. A
+base futura precisa ter fonte licenciada/curada, versao, data de revisao,
+responsavel tecnico, cobertura por especie, interacoes, contraindicacoes,
+toxicidade, gestacao/lactacao, comorbidades, update cadence e testes clinicos.
+Mesmo com base real, o sistema nao deve gerar prescricao autonoma, dose, via,
+intervalo, duracao, antidoto, inducao de emese, descontaminacao ou protocolo
+terapeutico sem politica aprovada e validacao profissional.
+
+Justificativa: informacao medicamentosa tem risco clinico alto e pode causar
+dano direto se virar conduta remota automatica. Antes de conectar provider,
+database, LLM ou RAG medicamentoso, o sistema precisa provar bloqueio por perfil,
+encaminhamento em toxicidade/intoxicacao, safe logs, separacao de fonte e
+revisao veterinaria obrigatoria.

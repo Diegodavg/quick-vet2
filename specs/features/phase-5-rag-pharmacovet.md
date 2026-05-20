@@ -153,6 +153,12 @@ Regras:
 - atendentes recebem apenas alerta de risco e escalonamento;
 - usuarios desconhecidos nao recebem conteudo medicamentoso;
 - qualquer pergunta de intoxicacao, reacao adversa, dose alta, erro de administracao ou especie sensivel deve acionar triagem de risco e Compliance/Safety.
+- gestacao, lactacao, comorbidade relevante, especie exotica/sensivel, uso
+  concomitante e medicamento humano devem acionar alerta de revisao veterinaria;
+- base medicamentosa real exige fonte licenciada/curada, versao, data de revisao,
+  responsavel tecnico e testes antes de runtime;
+- FarmacoVet retorna pacote estruturado para o Coordenador AI, nao texto final
+  para envio direto.
 
 ## Response Plan Fields
 

@@ -413,3 +413,18 @@ Escopo desta rodada:
 - Documentar revistas cientificas, guidelines e consensos como base primaria do RAG clinico.
 - Manter documentos internos, laudos, historico e casos praticos como contexto complementar.
 - Expandir testes unitarios provider-free de seguranca clinica e RAG sem conectar PubMed, revistas reais, LLM, embeddings, vector DB, banco, storage, WhatsApp ou Mercado Pago.
+
+## 2026-05-20 - Pos-Fase 7 FarmacoVet Safety Hardening
+
+Rodada criada a partir da automacao: continuar marcos seguros que nao dependem do usuario.
+
+Threads abertas:
+
+- Post-F7-A FarmacoVet High-Risk Context Tester: gestacao/lactacao, comorbidade, toxicidade, overdose/reacao adversa e especie sensivel.
+- Post-F7-B FarmacoVet Profile And Source Boundary Tester: contexto minimo, interaction check, limites de atendente/estudante e sourcePlan provider-free.
+
+Escopo desta rodada:
+
+- Fortalecer FarmacoVet como pacote de seguranca sem base medicamentosa real.
+- Bloquear dose, prescricao, protocolo, antidoto, emese e conduta medicamentosa autonoma.
+- Manter LLM, RAG, DB medicamentosa, banco, rede, WhatsApp, Mercado Pago, storage, fila, dados reais e credenciais fora de escopo.

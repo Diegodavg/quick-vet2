@@ -221,6 +221,21 @@ Blocked by default:
 - dose, route, interval, duration or protocol for unauthorized profiles;
 - antidote, emesis, decontamination or emergency protocol instructions to attendants, students or non-validated users;
 - medication support when species, weight, context or actor authority is missing and the output would be actionable.
+- any direct instruction to administer a human medication, change a treatment,
+  stop a treatment, combine medications or wait at home during toxicity signs;
+- use of an uncurated or unversioned medication source as if it were an approved
+  veterinary medication database.
+
+Medication source readiness before real runtime:
+
+- licensed or otherwise legally usable source;
+- veterinary clinical review owner;
+- version and last-reviewed date;
+- species coverage and exclusions;
+- interaction, contraindication, toxicity, gestation/lactation and comorbidity
+  metadata;
+- update cadence and rollback procedure;
+- tests proving no autonomous dose, prescription or emergency protocol output.
 
 Profile limits:
 

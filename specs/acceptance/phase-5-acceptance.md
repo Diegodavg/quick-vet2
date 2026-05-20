@@ -49,6 +49,12 @@
 - FarmacoVet nao substitui validacao profissional.
 - Perguntas de dose, intoxicacao, reacao adversa, erro de administracao ou especie sensivel exigem triagem de risco e Compliance/Safety.
 - A spec bloqueia conteudo medicamentoso para atendente, usuario desconhecido e perfil nao autorizado.
+- Gestacao, lactacao, comorbidades, uso concomitante, medicamento humano e
+  toxicidade critica exigem flags de seguranca e revisao veterinaria.
+- Base medicamentosa real continua bloqueada ate fonte, licenca, curadoria,
+  versao, data de revisao, responsavel tecnico e testes serem aprovados.
+- FarmacoVet nao entrega resposta final direta ao usuario; ele entrega pacote ao
+  Coordenador AI e Compliance/Safety.
 
 ## Profile Limits
 
