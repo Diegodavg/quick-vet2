@@ -5,6 +5,7 @@ import {
 } from "../audit/audit-policy.js";
 import type { AuditEventAction, AuditSafeMetadata, AuditTargetType } from "../audit/types.js";
 import { createGovernanceSafeMetadata } from "../core/governance-safe-metadata.js";
+import { evaluateTenantScopedReferenceHash } from "../core/tenant-scoped-hash.js";
 import type { MembershipRole } from "../organizations/types.js";
 import type {
   AdminAction,
@@ -46,6 +47,10 @@ export const ADMIN_PROVIDER_FREE_EXPORT_RUNTIME = {
   providerCallPerformed: false,
   exportFileCreated: false,
 } as const;
+
+export const ADMIN_SUPPORT_TICKET_SALT_VERSION = "provider_free_support_ticket_v1";
+export const ADMIN_SUPPORT_TICKET_PROVIDER_FREE_SALT =
+  "quick-vet-provider-free-support-ticket-contract";
 
 export const ADMIN_ROLE_PERMISSIONS = {
   owner: [
@@ -189,6 +194,7 @@ export function evaluateAdminActionPolicy(
       justification: input.supportJustification ?? input.actor.supportAccess?.justification,
       now: input.now,
       requireTicketOrApprover: input.actor.kind !== "tenant_member",
+      organizationId: input.targetOrganizationId,
     });
 
     if (!justificationDecision.allowed) {
@@ -354,6 +360,7 @@ export function evaluateSupportAccessJustification(input: {
   readonly justification?: AdminSupportAccessJustification;
   readonly now?: AdminActionPolicyInput["now"];
   readonly requireTicketOrApprover?: boolean;
+  readonly organizationId?: AdminActionPolicyInput["targetOrganizationId"];
 }): AdminSupportAccessJustificationDecision {
   const justification = input.justification;
 
@@ -380,11 +387,16 @@ export function evaluateSupportAccessJustification(input: {
       allowed: false,
       reason: "raw_clinical_content_requested",
       requiredActions: ["Support access contracts must not request raw clinical content by default."],
-      auditSafeMetadata: buildSupportJustificationMetadata(justification, "raw_clinical_content_requested"),
+      auditSafeMetadata: buildSupportJustificationMetadata({
+        justification,
+        reasonCode: "raw_clinical_content_requested",
+        organizationId: input.organizationId,
+      }),
       metadataRedacted: buildSupportJustificationGovernanceMetadata(
         justification,
         "raw_clinical_content_requested",
         "denied",
+        input.organizationId,
       ),
     };
   }
@@ -394,11 +406,16 @@ export function evaluateSupportAccessJustification(input: {
       allowed: false,
       reason: "missing_time_scope",
       requiredActions: ["Provide a valid expiration timestamp for time-bounded support access."],
-      auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_time_scope_required"),
+      auditSafeMetadata: buildSupportJustificationMetadata({
+        justification,
+        reasonCode: "support_time_scope_required",
+        organizationId: input.organizationId,
+      }),
       metadataRedacted: buildSupportJustificationGovernanceMetadata(
         justification,
         "support_time_scope_required",
         "denied",
+        input.organizationId,
       ),
     };
   }
@@ -408,11 +425,16 @@ export function evaluateSupportAccessJustification(input: {
       allowed: false,
       reason: "expired",
       requiredActions: ["Create a new time-bounded support access justification."],
-      auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_justification_expired"),
+      auditSafeMetadata: buildSupportJustificationMetadata({
+        justification,
+        reasonCode: "support_justification_expired",
+        organizationId: input.organizationId,
+      }),
       metadataRedacted: buildSupportJustificationGovernanceMetadata(
         justification,
         "support_justification_expired",
         "denied",
+        input.organizationId,
       ),
     };
   }
@@ -422,11 +444,16 @@ export function evaluateSupportAccessJustification(input: {
       allowed: false,
       reason: "missing_ticket_or_approver",
       requiredActions: ["Attach a support ticket id or explicit approver before internal support access."],
-      auditSafeMetadata: buildSupportJustificationMetadata(justification, "missing_ticket_or_approver"),
+      auditSafeMetadata: buildSupportJustificationMetadata({
+        justification,
+        reasonCode: "missing_ticket_or_approver",
+        organizationId: input.organizationId,
+      }),
       metadataRedacted: buildSupportJustificationGovernanceMetadata(
         justification,
         "missing_ticket_or_approver",
         "denied",
+        input.organizationId,
       ),
     };
   }
@@ -434,11 +461,16 @@ export function evaluateSupportAccessJustification(input: {
   return {
     allowed: true,
     requiredActions: [],
-    auditSafeMetadata: buildSupportJustificationMetadata(justification, "support_justification_accepted"),
+    auditSafeMetadata: buildSupportJustificationMetadata({
+      justification,
+      reasonCode: "support_justification_accepted",
+      organizationId: input.organizationId,
+    }),
     metadataRedacted: buildSupportJustificationGovernanceMetadata(
       justification,
       "support_justification_accepted",
       "allowed",
+      input.organizationId,
     ),
   };
 }
@@ -671,6 +703,9 @@ function buildAdminAuditSafeMetadata(
   permission: AdminPermission,
   outcome: "allowed" | "denied",
 ) {
+  const supportTicketId =
+    input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId;
+
   return createAuditSafeMetadata({
     adminAction: input.action,
     permission,
@@ -679,20 +714,29 @@ function buildAdminAuditSafeMetadata(
     newRole: input.targetRole,
     targetFamily: resolveAdminTargetFamily(input.action),
     supportAccessReasonCode: input.supportJustification?.reasonCode ?? input.actor.supportAccess?.justification.reasonCode,
-    supportTicketIdPresent: Boolean(input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId),
+    supportTicketIdPresent: Boolean(supportTicketId),
+    supportTicketIdHash: buildSupportTicketHash({
+      organizationId: input.targetOrganizationId,
+      ticketId: supportTicketId,
+    }),
     correlationId: input.correlationId,
   });
 }
 
-function buildSupportJustificationMetadata(
-  justification: AdminSupportAccessJustification,
-  reasonCode: string,
-) {
+function buildSupportJustificationMetadata(input: {
+  readonly justification: AdminSupportAccessJustification;
+  readonly reasonCode: string;
+  readonly organizationId?: AdminActionPolicyInput["targetOrganizationId"];
+}) {
   return createAuditSafeMetadata({
-    reasonCode,
-    supportAccessReasonCode: justification.reasonCode,
-    supportTicketIdPresent: Boolean(justification.ticketId),
-    correlationId: justification.correlationId,
+    reasonCode: input.reasonCode,
+    supportAccessReasonCode: input.justification.reasonCode,
+    supportTicketIdPresent: Boolean(input.justification.ticketId),
+    supportTicketIdHash: buildSupportTicketHash({
+      organizationId: input.organizationId,
+      ticketId: input.justification.ticketId,
+    }),
+    correlationId: input.justification.correlationId,
   });
 }
 
@@ -702,6 +746,9 @@ function buildAdminGovernanceSafeMetadata(
   outcome: "allowed" | "denied",
   reasonCode?: AdminPolicyDenyReason,
 ) {
+  const supportTicketId =
+    input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId;
+
   return createGovernanceSafeMetadata({
     surface: resolveAdminGovernanceSurface(input.action),
     action: input.action,
@@ -714,7 +761,11 @@ function buildAdminGovernanceSafeMetadata(
     targetFamily: resolveAdminTargetFamily(input.action),
     tenantScoped: true,
     supportAccessReasonCode: input.supportJustification?.reasonCode ?? input.actor.supportAccess?.justification.reasonCode,
-    supportTicketIdPresent: Boolean(input.supportJustification?.ticketId ?? input.actor.supportAccess?.justification.ticketId),
+    supportTicketIdPresent: Boolean(supportTicketId),
+    supportTicketIdHash: buildSupportTicketHash({
+      organizationId: input.targetOrganizationId,
+      ticketId: supportTicketId,
+    }),
     supportGrantStatus: input.actor.supportAccess?.status,
     expiresAtPresent: Boolean(input.actor.supportAccess?.expiresAt ?? input.supportJustification?.expiresAt),
     timeScoped: Boolean(input.actor.supportAccess?.expiresAt ?? input.supportJustification?.expiresAt),
@@ -735,6 +786,7 @@ function buildSupportJustificationGovernanceMetadata(
   justification: AdminSupportAccessJustification,
   reasonCode: string,
   outcome: "allowed" | "denied",
+  organizationId?: AdminActionPolicyInput["targetOrganizationId"],
 ) {
   return createGovernanceSafeMetadata({
     surface: "support_access",
@@ -742,6 +794,10 @@ function buildSupportJustificationGovernanceMetadata(
     reasonCode,
     supportAccessReasonCode: justification.reasonCode,
     supportTicketIdPresent: Boolean(justification.ticketId),
+    supportTicketIdHash: buildSupportTicketHash({
+      organizationId,
+      ticketId: justification.ticketId,
+    }),
     correlationId: justification.correlationId,
     expiresAtPresent: Boolean(justification.expiresAt),
     timeScoped: Boolean(justification.expiresAt),
@@ -754,6 +810,25 @@ function buildSupportJustificationGovernanceMetadata(
     providerBacked: false,
     realDataRequired: false,
   });
+}
+
+function buildSupportTicketHash(input: {
+  readonly organizationId?: AdminActionPolicyInput["targetOrganizationId"];
+  readonly ticketId?: string;
+}): string | undefined {
+  if (!input.organizationId || !input.ticketId) {
+    return undefined;
+  }
+
+  const decision = evaluateTenantScopedReferenceHash({
+    organizationId: input.organizationId,
+    referenceKind: "support_ticket",
+    rawReference: input.ticketId,
+    saltVersion: ADMIN_SUPPORT_TICKET_SALT_VERSION,
+    saltMaterial: ADMIN_SUPPORT_TICKET_PROVIDER_FREE_SALT,
+  });
+
+  return decision.allowed ? decision.hash.value : undefined;
 }
 
 function buildAdminLimitations(input: AdminActionPolicyInput): readonly string[] {

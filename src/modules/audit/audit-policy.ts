@@ -67,6 +67,7 @@ export const AUDIT_ALLOWED_METADATA_KEYS = [
   "adminAction",
   "supportAccessReasonCode",
   "supportTicketIdPresent",
+  "supportTicketIdHash",
   "retentionPolicyCode",
   "exportFormat",
   "appendOnly",

@@ -323,6 +323,7 @@ describe("audit read provider-free policy", () => {
         targetFamily: "audit",
         provider: "https://unsafe-provider.example/audit",
         supportTicketId: "ticket-raw-fixture-should-not-leak",
+        supportTicketIdHash: "qvhash_v1_support_ticket_fixture",
         clinicalNarrative: "animal with synthetic clinical fixture",
         paymentPayload: "synthetic payment fixture",
       } as unknown as AuditEventRecord["metadataRedacted"],
@@ -344,6 +345,7 @@ describe("audit read provider-free policy", () => {
     assert.equal(metadata.targetFamily, "audit");
     assert.equal(metadata.provider, "[redacted:unsafe_string]");
     assert.equal("supportTicketId" in metadata, false);
+    assert.equal(metadata.supportTicketIdHash, "qvhash_v1_support_ticket_fixture");
     assert.equal("clinicalNarrative" in metadata, false);
     assert.equal("paymentPayload" in metadata, false);
     assert.equal(serialized.includes("ticket-raw-fixture-should-not-leak"), false);

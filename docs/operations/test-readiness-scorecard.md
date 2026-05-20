@@ -41,8 +41,10 @@ Current blockers:
   review, shared provider-free helper code, audit, billing, quality, files,
   WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis and
   compliance, admin projection, support/export and persisted audit-read
-  projection integration and unit tests for the current adoption slices; tenant
-  scoped hash/salt and cursor signing remain future hardening work.
+  projection integration and unit tests for the current adoption slices;
+  tenant-scoped hash adoption now covers audit cursor, WhatsApp, files, RAG
+  safe logs, billing safe metadata and support-ticket metadata. Production salt
+  management and repository/provider integration remain future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -50,16 +52,16 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 188 tests and 188 passes;
+- `npm run test:unit` passed with 200 tests and 200 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-This Safe Metadata Admin/Support/Audit-Read update adds executable evidence for
-shared helper adoption in provider-free dashboard/admin projections, support
-access, future export contracts and read-time audit record projection. Full
-product validation is recorded in the milestone report.
+The latest support-ticket hash update adds executable evidence that support
+metadata exposes only presence flags or tenant-scoped ticket hashes, while audit
+read re-redaction removes raw `supportTicketId`. Full product validation is
+recorded in the milestone report.
 
 ## Scorecard
 
@@ -76,11 +78,11 @@ product validation is recorded in the milestone report.
 | RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority, provider-free outputs and central `rag_source_safe` projection | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries, safe logs and central `ai_agent_safe` projection | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
-| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export and audit-read projection metadata redaction helpers are covered | High for current provider-free slices | Add tenant-scoped hash/salt and cursor-context binding before providers |
-| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for hash/cursor/provider-backed persistence | Define tenant-scoped hash/salt, cursor signing and read repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
+| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection and tenant-scoped hash adoption slices are covered | High for current provider-free slices | Add safe RAG coordinator projections and production salt management before providers |
+| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, support-ticket hash integration, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for provider-backed persistence | Define production salt storage/rotation and read repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
-| Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope, operational/clinical authority separation, governance metadata, support ticket presence-only metadata and read-time audit record re-redaction | High for current provider-free slices | Add cursor signing/context binding, closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
+| Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope, operational/clinical authority separation, governance metadata, support ticket presence/hash metadata and read-time audit record re-redaction | High for current provider-free slices | Add closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
 | Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
@@ -380,13 +382,14 @@ Covered now:
 - billing audit metadata exposes tenant-scoped hashes for provider event,
   idempotency, last provider event and converted-by provider event references,
   while internal idempotency contracts still keep raw ids out of safe metadata;
-- 198 unit tests currently cover these contracts plus prior clinical, RAG,
+- support/admin metadata exposes tenant-scoped hashes for technical support
+  ticket references, falls back to presence-only for unsafe ticket text and
+  audit-read re-redaction preserves only `supportTicketIdHash`;
+- 200 unit tests currently cover these contracts plus prior clinical, RAG,
   WhatsApp, billing, files, admin and audit safety slices.
 
 Required next:
 
-- adopt tenant-scoped hashes in support ticket references where durable
-  persistence is needed;
 - add safe projections for RAG source policy/citations before admin, support,
   export or durable audit displays these internal objects;
 - replace placeholder provider-free salt material with production secret

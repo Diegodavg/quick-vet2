@@ -207,14 +207,23 @@ describe("admin audit provider-free policy", () => {
       } as unknown as AdminSupportAccessJustification,
       now: NOW,
       requireTicketOrApprover: true,
+      organizationId: ORG_A,
     });
 
     assert.equal(missingTimeScope.allowed, false);
     assert.equal(missingTimeScope.reason, "missing_time_scope");
     assertSafeMetadata(missingTimeScope.auditSafeMetadata);
+    assertHashValue(
+      missingTimeScope.auditSafeMetadata.supportTicketIdHash,
+      "qvhash_v1_support_ticket_",
+    );
     assert.equal(missingTimeScope.metadataRedacted.surface, "support_access");
     assert.equal(missingTimeScope.metadataRedacted.reasonCode, "support_time_scope_required");
     assert.equal(missingTimeScope.metadataRedacted.supportTicketIdPresent, true);
+    assertHashValue(
+      missingTimeScope.metadataRedacted.supportTicketIdHash,
+      "qvhash_v1_support_ticket_",
+    );
     assertGovernanceMetadata(missingTimeScope.metadataRedacted);
 
     const missingGrantTimeScope = evaluateAdminActionPolicy({
@@ -260,11 +269,42 @@ describe("admin audit provider-free policy", () => {
     assert.equal(allowedGrant.permission, "admin.support.tenant_data_view");
     assertSafeMetadata(allowedGrant.auditSafeMetadata);
     assert.equal(allowedGrant.auditSafeMetadata.supportTicketIdPresent, true);
+    assertHashValue(
+      allowedGrant.auditSafeMetadata.supportTicketIdHash,
+      "qvhash_v1_support_ticket_",
+    );
     assert.equal(allowedGrant.metadataRedacted.surface, "support_access");
     assert.equal(allowedGrant.metadataRedacted.supportTicketIdPresent, true);
+    assertHashValue(
+      allowedGrant.metadataRedacted.supportTicketIdHash,
+      "qvhash_v1_support_ticket_",
+    );
     assert.equal(allowedGrant.metadataRedacted.rawClinicalContentIncluded, false);
+    assert.equal(JSON.stringify(allowedGrant.auditSafeMetadata).includes("ticket-admin-audit-fixture-001"), false);
     assert.equal(JSON.stringify(allowedGrant.metadataRedacted).includes("ticket-admin-audit-fixture-001"), false);
     assertGovernanceMetadata(allowedGrant.metadataRedacted);
+  });
+
+  test("keeps unsafe support ticket text presence-only without durable hash", () => {
+    const unsafeTicket = "animal com dor intensa e vomito persistente";
+    const decision = evaluateSupportAccessJustification({
+      justification: validJustification({
+        ticketId: unsafeTicket,
+      }),
+      now: NOW,
+      requireTicketOrApprover: true,
+      organizationId: ORG_A,
+    });
+
+    assert.equal(decision.allowed, true);
+    assert.equal(decision.auditSafeMetadata.supportTicketIdPresent, true);
+    assert.equal(decision.auditSafeMetadata.supportTicketIdHash, undefined);
+    assert.equal(decision.metadataRedacted.supportTicketIdPresent, true);
+    assert.equal(decision.metadataRedacted.supportTicketIdHash, undefined);
+    assert.equal(JSON.stringify(decision.auditSafeMetadata).includes(unsafeTicket), false);
+    assert.equal(JSON.stringify(decision.metadataRedacted).includes(unsafeTicket), false);
+    assertSafeMetadata(decision.auditSafeMetadata);
+    assertGovernanceMetadata(decision.metadataRedacted);
   });
 
   test("keeps future audit export redacted and blocks storage url queue and provider runtime", () => {
@@ -464,4 +504,12 @@ function assertGovernanceMetadata(metadata: Readonly<Record<string, unknown>>): 
   ]) {
     assert.equal(key in metadata, false, `unsafe governance metadata key leaked: ${key}`);
   }
+}
+
+function assertHashValue(value: unknown, prefix: string): void {
+  if (typeof value !== "string") {
+    assert.fail(`Expected hash value with prefix ${prefix}.`);
+  }
+
+  assert.match(value, new RegExp(`^${prefix}`));
 }

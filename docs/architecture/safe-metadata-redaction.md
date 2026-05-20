@@ -1,7 +1,7 @@
 # Safe Metadata Redaction And Allow-List Helper
 
 Date: 2026-05-20
-Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator, specialist-agent and admin/support/audit-read adoption slices.
+Status: provider-free helper implemented with audit, billing, quality, files, WhatsApp, RAG clinical, AI Coordinator, specialist-agent, admin/support/audit-read and support-ticket hash adoption slices.
 
 ## Purpose
 
@@ -186,18 +186,19 @@ booleans, enums and counters.
   reapplies audit metadata redaction at read time before `metadataRedacted`
   leaves the boundary.
 - Support ticket references are no longer persisted as free text in audit/admin
-  metadata; the current provider-free contract stores only
-  `supportTicketIdPresent`. Tenant-scoped ticket hashes remain a required future
-  hardening step before support tooling or provider-backed audit storage.
+  metadata; the provider-free contract stores `supportTicketIdPresent` and,
+  when a trusted tenant and technical ticket reference exist,
+  `supportTicketIdHash`. Unsafe ticket-like text falls back to presence-only and
+  is not copied into durable metadata.
 
 ### WhatsApp
 
 - WhatsApp logs and audit entries must use provider id hashes, idempotency key
   hashes, normalized media families and status codes.
-- Current provider-free WhatsApp adoption exposes only provider/profile codes,
-  presence flags, counters, gate states and media/status metadata in
-  `metadataRedacted`; stable scoped hashes for provider ids are deferred until a
-  tenant hash policy is approved.
+- Current provider-free WhatsApp adoption exposes provider/profile codes,
+  presence flags, counters, gate states, media/status metadata and
+  tenant-scoped hashes for idempotency, provider event and provider message
+  references in `metadataRedacted`.
 - Phone number, contact name, message body, caption, raw webhook payload,
   signature value and provider headers are forbidden.
 - Unknown or invalid provider shape must fail before AI, RAG, billing consumption
@@ -209,8 +210,9 @@ booleans, enums and counters.
   `files_access_safe`.
 - Quarantine, retention and deletion states are allowed as codes.
 - Current provider-free files adoption exposes booleans, counters, lifecycle,
-  media/mime summary and future URL/storage contract state in
-  `metadataRedacted`; object keys, URLs, names and content remain omitted.
+  media/mime summary, future URL/storage contract state and tenant-scoped hashes
+  for file/upload/storage references in `metadataRedacted`; object keys, URLs,
+  names and content remain omitted.
 - URL/path/object key/file content are forbidden in logs, audit, admin and export
   manifests.
 - Future deletion plans can list derivative classes to remove, but not provider
@@ -303,9 +305,10 @@ tests for FarmacoVet, triage, diagnosis and compliance `ai_agent_safe`
 projections, admin/support/export/audit-read `governance_surface_safe`
 adoption, tenant-scoped reference hash helper, audit-read cursor context
 binding, WhatsApp/files tenant-scoped hash adoption, RAG safe-log tenant-scoped
-hash adoption, billing audit metadata tenant-scoped hash adoption, architecture,
-ADR, acceptance, scorecard, operational thread and review are updated. Runtime
-provider integrations remain explicitly out of scope.
+hash adoption, billing audit metadata tenant-scoped hash adoption,
+support-ticket tenant-scoped hash adoption, architecture, ADR, acceptance,
+scorecard, operational thread and review are updated. Runtime provider
+integrations remain explicitly out of scope.
 
 ## Tenant-Scoped Hash Policy
 
@@ -349,6 +352,12 @@ provider event ids and idempotency keys may remain in internal webhook and
 idempotency contracts, but durable audit/admin/support/export surfaces must use
 the hash fields.
 
+Support access metadata adopts tenant-scoped hashes for technical support ticket
+references. Raw `supportTicketId` may remain in internal support justification
+contracts while access is evaluated, but durable audit/admin/support/export and
+audit-read projections must use `supportTicketIdHash` or presence-only metadata
+when the value is unsafe for hashing.
+
 ## Risks
 
 | Risk | Impact | Mitigation |
@@ -387,6 +396,9 @@ Next executable work should add provider-free tests for:
 - billing audit metadata that omits raw provider event ids, idempotency keys,
   last provider event ids and converted-by provider event ids while exposing
   tenant-scoped hashes;
+- support access metadata that omits raw ticket ids while exposing
+  tenant-scoped ticket hashes, and falls back to presence-only for unsafe ticket
+  text;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,

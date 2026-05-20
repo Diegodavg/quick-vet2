@@ -197,6 +197,7 @@ export type AuditMetadataAllowedKey =
   | "adminAction"
   | "supportAccessReasonCode"
   | "supportTicketIdPresent"
+  | "supportTicketIdHash"
   | "retentionPolicyCode"
   | "exportFormat"
   | "appendOnly"

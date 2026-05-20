@@ -771,3 +771,33 @@ Escopo desta rodada:
   `organizationId`.
 - Nenhum checkout, webhook real, Mercado Pago SDK/API, banco, fila, rede, dado
   real ou segredo e conectado.
+
+## Rodada 37 - Tenant-Scoped Hash Adoption in Support References
+
+Objetivo: aplicar a politica de hash tenant-scoped a tickets de suporte nas
+superficies seguras de admin, suporte e audit read, sem conectar ferramenta de
+suporte real, endpoint, audit store ou banco.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Support/Admin Explorer | Explorer | Mapear `ticketId`, grants de suporte e metadata segura sem editar arquivos. | leitura em `src/modules/admin/**`, `src/modules/audit/**`, `tests/unit/admin-audit-policy.test.ts`, `tests/unit/audit-read-policy.test.ts` |
+| RAG Projection Explorer | Explorer | Mapear IDs internos de RAG que ainda precisam de projecao segura dedicada, sem editar arquivos. | leitura em `src/modules/agents/rag-clinical/**`, `tests/unit/rag-*` |
+| Builder/Tester | Main thread | Aplicar hash em `supportTicketIdHash`, preservar presence-only quando ticket parece texto inseguro e reforcar testes. | `src/modules/admin/**`, `src/modules/audit/**`, `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, safe metadata, scorecard, execution log, review e relatorio. | `docs/**` |
+
+Escopo desta rodada:
+
+- `supportTicketId` permanece contrato interno/transiente da justificativa de
+  suporte.
+- `auditSafeMetadata` e `metadataRedacted` expoem somente
+  `supportTicketIdPresent` e `supportTicketIdHash` quando existe tenant
+  confiavel e ticket tecnico.
+- Ticket com aparencia de texto clinico, URL, token, payload ou valor livre nao
+  recebe hash duravel e nao vaza em metadata.
+- Audit read preserva `supportTicketIdHash` persistido e remove
+  `supportTicketId` cru ao reprojetar metadata.
+- RAG source policy/citations internas ficam fora do slice e exigem projecao
+  segura propria antes de admin/support/export.
+- Nenhuma ferramenta de suporte, banco, audit store, endpoint, storage,
+  observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado
+  real ou segredo e conectado.

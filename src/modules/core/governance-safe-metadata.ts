@@ -21,6 +21,7 @@ export type GovernanceSafeMetadataKey =
   | "dataScope"
   | "supportAccessReasonCode"
   | "supportTicketIdPresent"
+  | "supportTicketIdHash"
   | "supportGrantStatus"
   | "supportGrantScopeCount"
   | "expiresAtPresent"
@@ -79,6 +80,7 @@ export const GOVERNANCE_SAFE_METADATA_ALLOWED_KEYS = [
   "dataScope",
   "supportAccessReasonCode",
   "supportTicketIdPresent",
+  "supportTicketIdHash",
   "supportGrantStatus",
   "supportGrantScopeCount",
   "expiresAtPresent",

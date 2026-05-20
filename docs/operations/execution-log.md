@@ -965,3 +965,45 @@ Limites preservados:
 
 - Sem checkout, webhook real, Mercado Pago SDK/API, banco, fila, rede, dado real
   ou segredo.
+
+## 2026-05-20 - Tenant-Scoped Hash Adoption in Support References
+
+Rodada criada para fechar o proximo hardening provider-free de suporte/admin:
+ticket de suporte pode continuar existindo como contrato interno, mas nao deve
+aparecer cru em metadata segura, auditoria, admin/support ou audit read.
+
+Threads abertas:
+
+- Support/Admin Explorer: mapeou `ticketId`, grants de suporte,
+  `auditSafeMetadata`, `metadataRedacted` e chaves permitidas em admin/audit.
+- RAG Projection Explorer: mapeou IDs internos de RAG que ainda exigem uma
+  projecao segura separada antes de aparecerem em admin/support/export.
+
+Escopo:
+
+- Adicionar `supportTicketIdHash` as allow-lists seguras de governance e audit.
+- Criar hash provider-free de ticket de suporte escopado por tenant no modulo
+  admin.
+- Expor apenas `supportTicketIdPresent` e `supportTicketIdHash` quando o ticket
+  parece referencia tecnica segura.
+- Manter ticket com aparencia de texto clinico/payload/URL/token como
+  presence-only, sem hash duravel e sem copiar valor bruto.
+- Reforcar audit read para preservar `supportTicketIdHash` persistido e remover
+  `supportTicketId` cru na reprojecao.
+- Reforcar testes unitarios do helper tenant-scoped para suporte.
+
+Validacao:
+
+- `npm run test:unit` passou com 200 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem ferramenta de suporte real, banco, audit store, endpoint, storage,
+  observability sink, WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado
+  real ou segredo.

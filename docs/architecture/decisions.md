@@ -463,3 +463,28 @@ Justificativa: eventos de pagamento e idempotency keys podem se tornar
 rastreadores duraveis entre tenants, suporte, exportacoes e logs. A adocao de
 hash reduz risco LGPD e prepara Mercado Pago recorrente sem conectar checkout,
 webhook real, provider SDK, banco, fila, rede, dado real ou segredo.
+
+## ADR-0028 - Adocao de hash tenant-scoped em referencias de suporte
+
+Status: Aceita.
+
+Decisao: aplicar o helper `tenant-scoped-hash` a referencias tecnicas de ticket
+de suporte nas superficies seguras de admin, suporte interno, governance
+metadata e leitura de auditoria. `supportTicketId` continua sendo um dado
+interno/transiente da justificativa de suporte, mas `auditSafeMetadata` e
+`metadataRedacted` passam a expor apenas `supportTicketIdPresent` e
+`supportTicketIdHash` quando existe tenant confiavel e o ticket parece uma
+referencia tecnica.
+
+Quando o valor informado como ticket aparenta ser texto clinico, URL, token,
+payload ou valor livre, o contrato falha para hash duravel e preserva somente a
+flag de presenca, sem copiar o valor bruto. A leitura de auditoria tambem
+preserva `supportTicketIdHash` ja persistido e remove `supportTicketId` cru ao
+reprojetar `metadataRedacted`.
+
+Justificativa: tickets de suporte podem virar identificadores duraveis entre
+admin, suporte, auditoria, exportacoes e observabilidade. O hash escopado por
+tenant reduz correlacao indevida e evita que texto de suporte seja usado como
+canal indireto de dados clinicos, sem conectar ferramenta de suporte real,
+banco, audit store, endpoint, storage, observability sink, provider SDK, LLM,
+embeddings, vector DB, dado real ou segredo.

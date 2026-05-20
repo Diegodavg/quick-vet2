@@ -87,6 +87,29 @@ describe("tenant-scoped reference hash", () => {
     assert.notEqual(base.value, otherSalt.value);
   });
 
+  test("creates tenant-scoped hashes for support ticket technical references", () => {
+    const first = createTenantScopedReferenceHash({
+      organizationId: ORG_A,
+      referenceKind: "support_ticket",
+      rawReference: "ticket-fixture-001",
+      saltVersion: SALT_VERSION,
+      saltMaterial: SALT,
+    });
+    const otherTenant = createTenantScopedReferenceHash({
+      organizationId: ORG_B,
+      referenceKind: "support_ticket",
+      rawReference: "ticket-fixture-001",
+      saltVersion: SALT_VERSION,
+      saltMaterial: SALT,
+    });
+
+    assert.match(first.value, /^qvhash_v1_support_ticket_/);
+    assert.equal(first.referenceKind, "support_ticket");
+    assert.equal(first.rawReferenceIncluded, false);
+    assert.equal(JSON.stringify(first).includes("ticket-fixture-001"), false);
+    assert.notEqual(first.value, otherTenant.value);
+  });
+
   test("fails closed without tenant kind salt or reference", () => {
     assert.equal(
       evaluateTenantScopedReferenceHash({
