@@ -309,3 +309,22 @@ Escopo desta rodada:
   Pago.
 - Manter toda resposta clinica final bloqueada para o Coordenador AI e
   Compliance futuros.
+
+## Rodada 20 - Pos-Fase 5 Testes WhatsApp Evolution Middleware
+
+Objetivo: reforcar contratos unitarios de WhatsApp para Evolution Cloud como
+middleware controlado e Baileys como laboratorio, sem provider real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Post-F5-A | Evolution Cloud Tester | Cobrir normalizacao de texto, documento/PDF, status e warnings Baileys lab. | `tests/unit/whatsapp-evolution-contracts.test.ts` |
+| Post-F5-B | WhatsApp Security/Provider Tester | Cobrir header contratual, safe log, rejeicao em producao e perfis de provider. | `tests/unit/whatsapp-security-provider.test.ts` |
+| Coordinator | Main thread | Revisar, validar, documentar e commitar. | `docs/operations/**`, `docs/reviews/**`, verificacoes |
+
+Escopo desta rodada:
+
+- Manter Evolution Cloud como middleware nao aprovado para producao ate ADR e
+  aceite formal de risco.
+- Manter Baileys como `lab_only`.
+- Nao conectar WhatsApp real, Evolution real, Baileys real, credenciais,
+  storage, banco, filas, IA/RAG ou Mercado Pago.

@@ -382,3 +382,19 @@ Escopo desta rodada:
 - Ampliar o harness unitario provider-free para RAG clinico e FarmacoVet.
 - Criar testes executaveis para as regras clinicas criticas documentadas.
 - Manter providers reais, credenciais, dados reais, banco, WhatsApp, Mercado Pago, OpenAI, PubMed, vector DB, embeddings, storage e filas fora de escopo.
+
+## 2026-05-20 - Pos-Fase 5 Testes WhatsApp Evolution Middleware
+
+Rodada criada a partir da automacao: continuar as fases que nao dependem do usuario.
+
+Threads abertas:
+
+- Post-F5-A Evolution Cloud Tester: normalizacao provider-free de texto, documento/PDF, status e Baileys lab.
+- Post-F5-B WhatsApp Security/Provider Tester: header contratual, safe log e limites de producao por provider.
+
+Escopo desta rodada:
+
+- Exercitar Evolution Cloud API como middleware controlado, sem provider real.
+- Garantir que Baileys continue laboratorio/prototipo e fora de producao.
+- Verificar que safe logs nao registram valores de headers, query, caption, URL ou payload bruto.
+- Manter Meta, Evolution, Baileys, WhatsApp real, credenciais, banco, storage, filas, IA/RAG e Mercado Pago fora de escopo.

@@ -13,8 +13,9 @@ Date: 2026-05-20
 Overall readiness: Foundation strong. The executable provider-free unit test
 harness now covers `quality`, `trial/billing`, `clinical-access`, `audit`, AI
 Coordinator, triage/compliance agent skeletons, WhatsApp provider-free
-contracts, RAG clinical source policy, FarmacoVet medication safety policy and
-deterministic clinical-safety referral rules.
+contracts for official and Evolution middleware shapes, RAG clinical source
+policy, FarmacoVet medication safety policy and deterministic clinical-safety
+referral rules.
 
 Current blockers:
 
@@ -28,7 +29,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 72 tests and 72 passes;
+- `npm run test:unit` passed with 82 tests and 82 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -45,7 +46,7 @@ Current executable evidence:
 | Trial/billing unit readiness | Core trial and billing policies have provider-free unit tests | Medium-high | Add more payment state-transition cases |
 | AI coordinator unit readiness | Coordinator policy covers emergency routing, context gaps, prescription blocking, disclaimers and safe audit metadata | Medium-high | Add RAG/FarmacoVet routing once provider-free contracts are broader |
 | Triage/compliance unit readiness | Agent skeletons cover emergency referral, urgent context collection, profile limits, raw-log blocking and no provider calls | Medium-high | Add more critical signal fixtures |
-| WhatsApp contract unit readiness | Normalizer/security/provider profiles cover official text, PDF, status, missing IDs, challenge and signature header presence | Medium-high | Add Evolution Cloud middleware fixtures without Baileys production use |
+| WhatsApp contract unit readiness | Normalizer/security/provider profiles cover official text, PDF, status, missing IDs, challenge, signature-header presence, Evolution Cloud middleware fixtures and Baileys lab production blocks | High for first provider-free slice | Add more media/security edge cases |
 | RAG clinical unit readiness | Source policy and agent packaging cover citations, absent sources, cross-tenant documents, model inference boundaries, provenance and provider-free outputs | Medium-high | Add retrieval-ranking and weak-evidence cases before real RAG providers |
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, intoxication referral and safe logs | Medium-high | Add more species/drug-class fixture cases before any medication base |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription and role boundaries | High for first safety fixture slice | Expand phrasing variants and regression fixtures |
@@ -146,11 +147,15 @@ Covered now:
   content logging, and downgrades attendant advanced requests;
 - WhatsApp official text/PDF/status normalization, missing ID failure, GET
   challenge shape, signature-header presence check and provider profile
-  production boundaries.
+  production boundaries;
+- Evolution Cloud text/document/status normalization, middleware warnings,
+  safe media metadata, stable idempotency, header presence check, non-production
+  controlled acceptance and production rejection;
+- Baileys lab profile and payload warnings keep it outside production clinical
+  traffic.
 
 Required next:
 
-- Evolution Cloud API middleware fixtures without Baileys production use;
 - additional media/security edge cases.
 
 ### Gate 3D - RAG, FarmacoVet And Deterministic Clinical-Safety Unit Tests
@@ -174,7 +179,7 @@ Required next:
 - retrieval ranking and evidence-strength fixture cases;
 - more species/drug-class FarmacoVet fixtures;
 - phrase-variant clinical-safety regressions;
-- Evolution Cloud middleware fixtures without Baileys production use.
+- official/evolution parity cases for more media families.
 
 ### Gate 4 - Broader Unit Tests
 
@@ -230,6 +235,6 @@ Required later:
 ## Recommendation
 
 Use the expanded provider-free unit harness as the next work lane. Continue
-through RAG/FarmacoVet, source policy and deterministic clinical-safety fixtures
-before opening any live provider, database, WhatsApp, Mercado Pago or LLM
-integration.
+with phrase-variant clinical-safety fixtures, deeper RAG/FarmacoVet evidence
+cases and provider-free file/admin policy tests before opening any live
+provider, database, WhatsApp, Mercado Pago or LLM integration.
