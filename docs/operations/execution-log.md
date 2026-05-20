@@ -1088,3 +1088,42 @@ Limites preservados:
 
 - Sem secret manager real, `.env`, banco, endpoint, storage, fila, provider,
   WhatsApp, Mercado Pago, LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-20 - Safe Repository And Endpoint Surface Contracts
+
+Rodada criada para fechar o proximo hardening provider-free: antes de qualquer
+repository, endpoint, queue, suporte, exportacao ou observabilidade real, a
+fronteira deve aceitar apenas superficies seguras.
+
+Threads abertas:
+
+- Repository/Endpoint Explorer: mapeou superficies seguras existentes em admin,
+  audit, files, billing, WhatsApp e RAG.
+- Docs/Acceptance Explorer: mapeou ADR, safe metadata, persistence, acceptance,
+  scorecard, task threads, report e review a atualizar.
+
+Escopo:
+
+- Criar `safe-surface-contract` em core.
+- Exigir tenant/correlation antes de aceitar payload.
+- Expor `safeForRepository` e `safeForEndpoint` separados.
+- Negar payload cru, texto clinico, provider payload, prompt, URL, segredo,
+  pagamento, IDs crus de RAG, dados cross-tenant e flags provider/DB/storage/
+  queue/export.
+- Reforcar testes unitarios e documentacao de arquitetura/aceite.
+
+Validacao:
+
+- `npm run test:unit` passou com 215 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
+  provider, suporte real, exportacao real, observabilidade, dado real ou
+  segredo.

@@ -235,6 +235,10 @@
   rotacao e storage de segredo exigem ADR/spec antes de endpoint real. O gate
   provider-free de salt readiness deve negar producao enquanto houver salt
   placeholder, manager desconhecido ou politica de rotacao ausente.
+- Endpoint ou repository futuro de admin/audit deve validar safe surface
+  contract antes de retornar ou persistir payload. Payload cru, IDs crus de
+  RAG, provider payload, prompt, URL, segredo, flags de provider runtime e
+  ausencia de tenant/correlation devem falhar fechado.
 
 ## Clinical History Metadata
 

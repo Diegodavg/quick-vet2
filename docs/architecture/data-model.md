@@ -247,3 +247,7 @@ Idempotency anchors:
 - The first executable persistence task should be schema validation plus a migration plan, not a production migration.
 - Any repository/service layer must require tenant scope for private resources.
 - Any future model that stores conversation, RAG chunks or AI events must repeat the same tenant and minimization rules.
+- Any repository/endpoint adapter must accept safe DTOs only. Internal packages,
+  provider payloads, RAG source references, prompt/model outputs, URLs, secrets
+  and file contents must pass through a safe surface contract before reaching
+  Prisma/runtime boundaries.

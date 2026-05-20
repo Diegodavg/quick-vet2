@@ -13,6 +13,7 @@ O dominio deve conseguir evoluir de fixtures locais para repositories persistent
 ```text
 Use case
   -> Policy/Service de dominio
+  -> Safe surface contract
   -> Repository port
   -> Adapter local/in-memory agora
   -> Prisma/Postgres adapter futuro
@@ -84,6 +85,12 @@ export interface AuditRepository {
   listForOrganization(input: ListAuditEventsInput): Promise<readonly SafeAuditEvent[]>;
 }
 ```
+
+Repository ports must receive safe DTOs only. Before any repository accepts a
+payload, the future adapter must validate a safe surface contract with
+server-resolved `organizationId`, `correlationId`, no raw content flags and no
+provider runtime flags. Internal rich packages from RAG, WhatsApp, files,
+billing, support or audit read are not persistence DTOs.
 
 ### Trial
 
@@ -162,7 +169,9 @@ Antes de criar schema Prisma, confirmar:
 7. profile validation separa dado declarado, status e revisao;
 8. trial e billing nao dependem de frontend para liberar acesso;
 9. migrations futuras nao incluem dados reais de pacientes;
-10. seeds usam somente fixtures falsas.
+10. seeds usam somente fixtures falsas;
+11. JSON/redacted fields sao alimentados por contratos seguros, nao por payload
+    cru ou dumps de provider.
 
 ## Estrategia de adapter
 
@@ -197,6 +206,7 @@ Antes de criar schema Prisma, confirmar:
 | Falta de transaction boundary gerar estado quebrado | Definir operacoes atomicas antes de implementar |
 | Cross-tenant por ausencia de `organizationId` | Exigir `organizationId` em todas as entidades tenant-scoped |
 | Audit log virar dump de payload | Usar `SafeAuditEvent` e lista de campos permitidos |
+| Repository persistir pacote interno rico | Exigir safe surface contract antes de qualquer adapter Prisma/in-memory |
 | Trial duplicar consumo por retry | Definir chave idempotente desde ja |
 | Seed conter dado sensivel real | Usar fixtures falsas e revisar antes de commit |
 

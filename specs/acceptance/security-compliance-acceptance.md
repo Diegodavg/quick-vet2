@@ -114,6 +114,11 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 - Salt material de hashes tenant-scoped possui readiness aprovado antes de
   producao: source server-side, versionamento, manager confiavel, politica de
   rotacao e ausencia de placeholder provider-free.
+- Qualquer repository, endpoint, queue, suporte, exportacao ou observabilidade
+  futura recebe somente payload validado por safe surface contract com tenant e
+  correlation id. Payload cru, IDs crus de RAG, provider payload, prompt, URL,
+  segredo, dados cross-tenant e flags de runtime provider/DB/storage/queue/
+  export sao bloqueados.
 
 ## Evidencias Minimas de Pronto
 
@@ -151,3 +156,5 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 - Ausencia de processo de resposta a incidente e contato do encarregado/DPO.
 - Uso de salt provider-free, hardcoded, sem manager confiavel ou sem rotacao em
   qualquer hash tenant-scoped de producao.
+- Repository/endpoint real aceitando payload interno rico sem safe surface
+  contract.

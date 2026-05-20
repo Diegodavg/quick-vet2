@@ -234,6 +234,11 @@ Current provider-free implementation:
 - This read-time behavior is intentionally provider-free and still does not
   create endpoint, repository, audit store, support console, storage, URL,
   export file or provider job.
+- Future audit write/read repositories and endpoints must first validate the
+  payload with the safe surface contract. A rich internal package, raw provider
+  payload, prompt, raw clinical text, raw RAG ID/reference, URL, storage object,
+  export job or support note must be denied before audit persistence or HTTP
+  response construction.
 
 Audit-read cursor binding:
 

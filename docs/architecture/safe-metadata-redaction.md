@@ -318,7 +318,9 @@ RAG safe-surface projection, scorecard, operational thread and review are
 updated. Salt readiness now has a provider-free production boundary that
 allows placeholders only outside production and fails closed for production
 without reviewed secret management and rotation. Runtime provider integrations
-remain explicitly out of scope.
+remain explicitly out of scope. Safe repository/endpoint surface contracts now
+require tenant scope, correlation id and safe projections before future
+persistence, HTTP, queue, support, export or observability boundaries.
 
 ## Tenant-Scoped Hash Policy
 
@@ -383,6 +385,7 @@ when the value is unsafe for hashing.
 | Export manifests become real exports too early | Bulk leakage | Keep manifest-only until export ADR/spec/tests/legal review |
 | Observability provider receives raw metadata | Subprocessor/LGPD exposure | Helper before external sink, provider DPA and retention review before integration |
 | RAG metadata includes chunks or prompts | Private knowledge or prompt injection leak | Store only source codes, ids/hashes, evidence class and citation counts |
+| Repository or endpoint accepts internal rich packages | Raw clinical/provider/RAG data leaks at persistence or HTTP boundary | Gate future payloads through safe surface contracts |
 
 ## Next Tests
 
@@ -416,6 +419,10 @@ Next executable work should add provider-free tests for:
 - tenant-scoped salt readiness that allows placeholder material only outside
   production, denies production without trusted manager/rotation and never
   serializes raw salt material;
+- safe surface contracts that require tenant scope and correlation id, allow
+  only safe projections for repository/endpoint consumers and deny raw clinical
+  text, provider payloads, prompts, URLs, secrets, raw RAG IDs/references,
+  cross-tenant flags and provider runtime flags;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,

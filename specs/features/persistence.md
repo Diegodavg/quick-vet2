@@ -172,4 +172,7 @@ The next implementation thread should:
 3. run Prisma schema formatting and validation;
 4. create a migration plan;
 5. add repository tests for tenant isolation before production migrations;
-6. keep migrations reversible while the product model is still evolving.
+6. require safe surface contract validation before repository adapters accept
+   redacted JSON, audit payloads, RAG projections, provider references or export
+   manifests;
+7. keep migrations reversible while the product model is still evolving.

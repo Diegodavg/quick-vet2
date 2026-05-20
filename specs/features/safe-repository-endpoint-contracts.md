@@ -1,0 +1,66 @@
+# Feature Spec - Safe Repository And Endpoint Contracts
+
+Status: provider-free post-Phase 8 hardening.
+Date: 2026-05-20
+
+## Goal
+
+Define a reusable gate for future repositories, endpoints, queues, support
+views, exports and observability sinks so they consume only safe surfaces, not
+internal rich packages or raw provider/clinical payloads.
+
+## In Scope
+
+- Provider-free evaluator for safe surface payloads.
+- Consumers: repository, endpoint, queue, support, export and observability.
+- Surfaces: admin dashboard, admin support access, audit event draft, audit
+  read query, future export manifest, RAG safe projection, billing/files/
+  WhatsApp safe metadata.
+- Tenant scope and correlation id requirements.
+- Runtime denial for raw content, cross-tenant flags, provider/DB/storage/queue/
+  export activity and raw RAG identifiers/references.
+
+## Out Of Scope
+
+- Real HTTP route handlers.
+- Real repositories or Prisma Client.
+- Database reads/writes.
+- Storage, queue, provider, observability or support tooling.
+- Real user, clinical, billing, file or provider data.
+
+## Functional Contract
+
+`evaluateSafeSurfaceContract` accepts:
+
+- surface name;
+- intended consumer;
+- server-resolved `organizationId`;
+- server-generated `correlationId`;
+- payload already projected by a domain-specific safe surface.
+
+It returns:
+
+- allow/deny outcome;
+- `safeForRepository` or `safeForEndpoint` when consumer-specific approval
+  matches;
+- violation codes and counts;
+- provider-free flags proving no payload was persisted, returned or sent to a
+  provider;
+- `metadataRedacted` safe for audit/governance.
+
+## Safety Rules
+
+- Missing tenant scope denies before payload use.
+- Missing correlation id denies before payload use.
+- Raw clinical text, provider payloads, prompts, URLs, secrets, file content,
+  payment payloads and raw RAG IDs/references deny.
+- Flags that claim provider, DB, storage, queue, signed URL, export file or real
+  data activity deny.
+- `allowed=true` is not enough: repository code must check `safeForRepository`;
+  endpoint code must check `safeForEndpoint`.
+
+## Handoff
+
+The next implementation slice may create fake adapters that accept only
+decisions from this contract. It must still avoid real database, route handler,
+provider SDK, storage, queue, observability and real data.

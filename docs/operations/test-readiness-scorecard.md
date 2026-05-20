@@ -46,8 +46,10 @@ Current blockers:
   safe logs, billing safe metadata and support-ticket metadata. RAG source
   policy/citation safe-surface projection is now covered by provider-free unit
   tests. Salt readiness now has provider-free production-boundary tests that
-  block placeholder salts in production; real secret storage and
-  repository/provider integration remain future hardening work.
+  block placeholder salts in production. Safe repository/endpoint surface
+  contracts now have provider-free tests for tenant/correlation gates, consumer
+  flags and raw payload denial; real secret storage and provider integration
+  remain future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -55,16 +57,16 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 209 tests and 209 passes;
+- `npm run test:unit` passed with 215 tests and 215 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest salt readiness update adds executable evidence that placeholder salt
-material remains provider-free/test-only and fails closed in production without
-trusted management and rotation. Full product validation is recorded in the
-milestone report.
+The latest safe repository/endpoint update adds executable evidence that future
+persistence/HTTP boundaries can deny raw payloads before any DB, endpoint,
+provider, storage, queue, support or export runtime is connected. Full product
+validation is recorded in the milestone report.
 
 ## Scorecard
 
@@ -81,8 +83,8 @@ milestone report.
 | RAG clinical unit readiness | Source policy, agent packaging, safe logs and safe-surface projection cover citations, absent sources, cross-tenant documents, model inference boundaries, weak evidence warnings, practical-case separation, user-document permissions, scientific-literature priority, provider-free outputs and no raw source/reference leakage | High for first evidence-policy slice | Add retrieval-ranking cases after real source adapters are designed |
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries, safe logs and central `ai_agent_safe` projection | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
-| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection, tenant-scoped hash adoption, RAG safe-surface projection and salt readiness slices are covered | High for current provider-free slices | Add real secret storage and salt provider boundary before providers |
-| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, support-ticket hash integration, salt readiness, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for provider-backed persistence | Define production salt provider and read repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
+| LGPD/log hygiene unit readiness | Quality, billing, audit, files, WhatsApp, RAG clinical, AI Coordinator, FarmacoVet, triage, diagnosis, compliance, admin/support/export, audit-read projection, tenant-scoped hash adoption, RAG safe-surface projection, salt readiness and safe repository/endpoint contracts are covered | High for current provider-free slices | Add typed fake adapters before real repositories/providers |
+| Safe metadata central helper readiness | Shared provider-free helper, audit integration, billing integration, quality integration, files integration, WhatsApp integration, RAG clinical integration, AI Coordinator integration, specialist-agent integration, admin/support/export integration, audit-read projection integration, support-ticket hash integration, salt readiness, safe surface contracts, unit tests, architecture, ADR, acceptance and review define central redaction profiles for logs, audit, admin, WhatsApp, files, billing, RAG, AI and quality | High for current provider-free adoption slices; lower for provider-backed persistence | Define production salt provider and typed repository adapters before any audit store, observability sink, support tool, export provider or live AI provider |
 | Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
 | Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
 | Admin/audit hardening readiness | Post-Phase 8 docs/specs and unit tests cover provider-free dashboard read, cross-tenant denial, support grant expiry, redacted export manifest, minimized metadata, server-side tenant scope, operational/clinical authority separation, governance metadata, support ticket presence/hash metadata and read-time audit record re-redaction | High for current provider-free slices | Add closed/wrong-tenant support grant cases and repository/endpoint adapters only after audit store and auth design are approved |
@@ -459,6 +461,34 @@ Required next:
   wiring;
 - define rotation/dual-read behavior for durable hashes before persistence.
 
+### Gate 3L - Safe Repository/Endpoint Surface Contracts
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `evaluateSafeSurfaceContract` is provider-free and performs no DB, Prisma,
+  auth, API, storage, queue, network, provider, LLM, embedding or vector call;
+- repository and endpoint consumers require `organizationId` and
+  `correlationId`;
+- accepted decisions never return or persist inspected payloads;
+- repository consumers must check `safeForRepository`; endpoint consumers must
+  check `safeForEndpoint`;
+- raw clinical text, provider payloads, prompts, URLs, secrets, payment payloads
+  and raw RAG IDs/references are denied;
+- cross-tenant, provider-backed, DB query, external API, storage object, signed
+  URL, queue job, provider call, export file and real-data flags are denied;
+- 215 unit tests currently cover these contracts plus prior clinical, RAG,
+  WhatsApp, billing, files, admin and audit safety slices.
+
+Required next:
+
+- create typed fake repository/endpoint adapters that consume this decision;
+- add per-surface typed DTO tests so deny-list inspection is not the only
+  defense;
+- keep real database, route handlers, providers, support tools, export jobs and
+  observability sinks blocked until adapter contracts are approved.
+
 ### Gate 4 - Broader Unit Tests
 
 Status: started.
@@ -481,7 +511,7 @@ Required later:
 - decide local database strategy;
 - validate Prisma with a real local database or approved test database;
 - use in-memory fakes before real providers;
-- prove tenant denial before repository/provider calls;
+- prove tenant and safe-surface denial before repository/provider calls;
 - keep WhatsApp, Mercado Pago, storage, auth, AI, vector DB and observability
   behind adapters.
 

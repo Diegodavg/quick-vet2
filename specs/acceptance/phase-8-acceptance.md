@@ -76,6 +76,10 @@
 - Texto clinico bruto, mensagem completa, prompt completo, chain-of-thought, tool trace, model output, RAG chunks, midias, documentos, payload bruto, segredos e dados de pagamento sao proibidos.
 - Alertas futuros devem carregar reason code, severity, modulo, correlation id e runbook, nao conteudo sensivel.
 - Observabilidade externa futura exige revisao security/LGPD antes de ativacao real.
+- Repositories, endpoints, queues, suporte, exportacao e observabilidade
+  futuros devem aceitar apenas superficies seguras validadas por contrato
+  provider-free. Payload cru, prompt, provider payload, URL, segredo, IDs crus
+  de RAG e flags de runtime provider/DB/storage/queue/export bloqueiam release.
 
 ## Tenant Isolation
 
@@ -141,3 +145,5 @@
 - Aprovacoes legal/DPO, clinica, security, financeiro e negocio documentadas como dependencias externas.
 - Sem banco real, auth real, providers reais, APIs externas, IA real, dados reais, observabilidade real, rollback real ou release real.
 - Riscos e proximos passos documentados.
+- Safe repository/endpoint surface contract possui teste provider-free antes de
+  qualquer runtime real.

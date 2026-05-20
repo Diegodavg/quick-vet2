@@ -557,4 +557,10 @@ Um contrato de modulo esta pronto para implementacao quando:
 - eventos de auditoria foram definidos;
 - testes obrigatorios estao listados;
 - dependencias externas foram isoladas por adapter;
+- futuras portas de repository/endpoint aceitam somente superficies seguras
+  com `organizationId`, `correlationId`, hashes/codigos/contagens/flags e
+  `metadataRedacted`;
+- payload interno rico, texto clinico bruto, provider payload, prompt, URL,
+  segredo, IDs crus de RAG e flags de runtime provider/DB/storage/queue/export
+  sao bloqueados antes da fronteira;
 - riscos clinicos e LGPD foram revisados quando aplicavel.

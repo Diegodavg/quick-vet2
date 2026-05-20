@@ -94,4 +94,6 @@ Before real providers are connected:
    runtime wiring;
 4. update Prisma/repository contracts where raw provider references are no
    longer required;
-5. run security review with legal/LGPD production blockers still open.
+5. keep repository/endpoint adapters behind safe surface contracts until salt
+   provider boundaries are reviewed;
+6. run security review with legal/LGPD production blockers still open.

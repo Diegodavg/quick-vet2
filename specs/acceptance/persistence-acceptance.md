@@ -84,6 +84,12 @@ These criteria validate the persistence planning deliverable for F1.2-C. They do
 - Audit log supports actor, target, correlation id and redacted metadata.
 - Documentation prohibits raw clinical text, provider payloads, prompts, tokens and payment data in audit logs.
 - Tenant-scoped audit events must include organization id.
+- Repository ports must accept safe DTOs only, validated by a safe surface
+  contract before any future Prisma/in-memory adapter persists or returns
+  payload.
+- Safe repository contracts must deny missing tenant scope, missing correlation
+  id, raw clinical/provider/prompt/URL/secret/payment fields, raw RAG IDs or
+  references, cross-tenant flags and provider runtime flags.
 
 ## Review Criteria
 
@@ -101,4 +107,6 @@ The deliverable is ready for the next persistence builder only when:
 3. schema and docs mention multi-tenant boundaries;
 4. schema and docs mention sensitive-data minimization;
 5. no migration or generated client exists;
-6. known open decisions are documented.
+6. known open decisions are documented;
+7. future repository payloads are documented as safe surfaces, not raw internal
+   packages.

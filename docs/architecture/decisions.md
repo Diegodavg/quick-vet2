@@ -537,3 +537,29 @@ auditoria, suporte, observabilidade, RAG cientifico ou banco real, cada
 superficie precisa de salt server-side, ownership, rotacao e rollback
 documentados. O contrato atual transforma esse risco em gate testavel sem
 conectar credenciais reais.
+
+## ADR-0031 - Safe repository and endpoint surface contracts
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateSafeSurfaceContract` como gate provider-free antes de
+qualquer repository, endpoint, queue, suporte, exportacao ou observabilidade
+consumir payload persistivel. O contrato exige `organizationId` resolvido no
+servidor e `correlationId`, inspeciona a superficie recebida, nunca retorna nem
+persiste o payload, e nega chaves/valores associados a texto clinico bruto,
+payload de provider, prompt, URL, segredo, conteudo de arquivo, IDs crus de RAG,
+dados de pagamento, dados cross-tenant e flags de runtime provider/DB/storage/
+queue/export.
+
+`allowed=true` nao e permissao generica: consumers devem checar tambem
+`safeForRepository` ou `safeForEndpoint` conforme a fronteira. A saida segura
+do contrato contem apenas outcome, codigos de violacao, contagens,
+`metadataRedacted` e flags provider-free. Neste marco nao ha endpoint real,
+repository real, Prisma Client, banco, storage, fila, provider, dado real ou
+segredo.
+
+Justificativa: as fases anteriores criaram superficies seguras para audit,
+admin, suporte, export, RAG, billing, files e WhatsApp, mas uma futura camada
+de repository/endpoint poderia acidentalmente aceitar o pacote interno rico ou
+payload cru. Este gate torna essa fronteira testavel antes de abrir banco,
+rotas, audit store, observability sink, suporte real ou exportacao real.

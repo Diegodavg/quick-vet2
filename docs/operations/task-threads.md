@@ -855,3 +855,27 @@ Escopo desta rodada:
 - Garantir que decisoes de readiness nunca serializem salt material bruto.
 - Manter o marco sem secret manager real, `.env`, banco, endpoint, storage,
   fila, provider, LLM, embeddings, vector DB, dado real ou segredo.
+
+## Rodada 40 - Safe Repository And Endpoint Surface Contracts
+
+Objetivo: criar um gate provider-free para garantir que futuros repositories,
+endpoints, queues, suporte, exportacao e observabilidade consumam apenas
+superficies seguras, nao pacotes internos ricos ou payloads crus.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Repository/Endpoint Explorer | Explorer | Mapear superficies seguras existentes e pontos de encaixe sem editar arquivos. | leitura em `src/modules/**`, `tests/unit/**` |
+| Docs/Acceptance Explorer | Explorer | Mapear ADR, specs, scorecard, reports e riscos documentais. | leitura em `docs/**`, `specs/**` |
+| Builder/Tester | Main thread | Criar `safe-surface-contract` e testes provider-free. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Exigir `organizationId` e `correlationId` antes de aceitar payload para
+  repository/endpoint.
+- Diferenciar `safeForRepository` e `safeForEndpoint`.
+- Deny-list runtime para payload cru, prompt, provider payload, URL, segredo,
+  pagamento, IDs crus de RAG, cross-tenant e flags provider/DB/storage/queue/
+  export.
+- Nao criar endpoint real, repository real, Prisma Client, banco, storage, fila,
+  provider, observabilidade, dado real ou segredo.
