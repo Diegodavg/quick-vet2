@@ -879,3 +879,29 @@ Escopo desta rodada:
   export.
 - Nao criar endpoint real, repository real, Prisma Client, banco, storage, fila,
   provider, observabilidade, dado real ou segredo.
+
+## Rodada 41 - Safe Surface Fake Adapters
+
+Objetivo: criar adapters fake e provider-free para future repository/endpoint,
+consumindo somente decisoes aprovadas pelo safe surface gate e sem executar
+rota, repository, provider, banco, storage, fila ou retorno real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Technical Reviewer | Explorer | Revisar contratos e risco de regressao sem editar arquivos. | leitura em `src/modules/core/safe-surface-adapters.ts`, `src/modules/core/safe-surface-contract.ts`, `tests/unit/safe-surface-adapters.test.ts` |
+| Clinical/Security Reviewer | Explorer | Revisar LGPD, payload sensivel, logs seguros e limites provider-free sem editar arquivos. | leitura em `src/modules/core/**`, `tests/unit/safe-surface-adapters.test.ts` |
+| Builder/Tester | Main thread | Criar `safe-surface-adapters` e testes de adapter, consumer, operacao e ausencia de payload. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `fake_repository` aceita somente decisoes com `safeForRepository=true`.
+- `fake_endpoint` aceita somente decisoes com `safeForEndpoint=true`.
+- Operacoes de repository e endpoint sao segregadas e operacao incompativel
+  falha fechada com `deny_wrong_operation`.
+- O adapter nunca aceita, retorna, persiste ou executa payload.
+- A saida contem apenas plano, flags provider-free, motivos, acoes exigidas e
+  `metadataRedacted`.
+- Nenhum endpoint real, repository real, Prisma Client, banco, storage, fila,
+  provider, observabilidade, suporte, exportacao, dado real ou segredo e
+  conectado.

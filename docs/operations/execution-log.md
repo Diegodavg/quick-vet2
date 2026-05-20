@@ -1127,3 +1127,48 @@ Limites preservados:
 - Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
   provider, suporte real, exportacao real, observabilidade, dado real ou
   segredo.
+
+## 2026-05-20 - Safe Surface Fake Adapters
+
+Rodada criada para transformar o gate de repository/endpoint em uma ponte
+provider-free para adapters futuros, sem abrir banco, rota, provider, storage,
+fila, suporte, exportacao ou observabilidade.
+
+Threads abertas:
+
+- Technical Reviewer: revisao tecnica de contratos e regressao em
+  `safe-surface-adapters`.
+- Clinical/Security Reviewer: revisao LGPD, payload sensivel, logs seguros,
+  tenant scope e limites provider-free.
+
+Escopo:
+
+- Criar `planProviderFreeSafeSurfaceAdapter` em core.
+- Criar boundary `PROVIDER_FREE_SAFE_SURFACE_ADAPTER_BOUNDARY`.
+- Exigir decisao previa de `evaluateSafeSurfaceContract`.
+- Permitir `fake_repository` somente com `safeForRepository=true`.
+- Permitir `fake_endpoint` somente com `safeForEndpoint=true`.
+- Negar operacoes incompativeis com o adapter usando
+  `deny_wrong_operation`.
+- Garantir que o plano nunca aceita, retorna, persiste, executa repository,
+  executa route handler ou cria response body.
+- Reforcar testes unitarios para consumer correto, operacao correta, payload
+  negado e ausencia de eco de dado inseguro.
+
+Validacao:
+
+- `npm run test:unit` passou com 223 testes.
+- `npm run test:unit` passou novamente com 225 testes apos correcao do finding
+  de chave sensivel composta.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
+  provider, suporte real, exportacao real, observabilidade, LLM, embeddings,
+  vector DB, dado real ou segredo.

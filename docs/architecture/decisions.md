@@ -563,3 +563,29 @@ admin, suporte, export, RAG, billing, files e WhatsApp, mas uma futura camada
 de repository/endpoint poderia acidentalmente aceitar o pacote interno rico ou
 payload cru. Este gate torna essa fronteira testavel antes de abrir banco,
 rotas, audit store, observability sink, suporte real ou exportacao real.
+
+## ADR-0032 - Safe surface fake adapters provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `planProviderFreeSafeSurfaceAdapter` como adapter fake e
+deterministico para futuras fronteiras de repository e endpoint. O adapter nao
+executa rota, repository, Prisma Client, banco, storage, fila, provider,
+observabilidade, suporte, exportacao, LLM, embeddings ou vector DB. Ele aceita
+apenas uma decisao previa de `evaluateSafeSurfaceContract`, exige que o
+consumer correto esteja aprovado (`safeForRepository` ou `safeForEndpoint`) e
+tambem nega operacoes incompativeis com o adapter, como endpoint tentando
+`append_audit_event` ou repository tentando `return_safe_status`.
+
+A saida do adapter e somente um plano seguro: `payloadAccepted=false`,
+`payloadReturned=false`, `payloadPersisted=false`, `repositoryWriteExecuted=false`,
+`routeHandlerExecuted=false`, `responseBodyCreated=false`,
+`providerBacked=false` e metadata redigida. O plano nunca inclui payload
+inspecionado, texto clinico, provider payload, prompt, URL, segredo, dado de
+pagamento, arquivo, dado real ou identificador cru.
+
+Justificativa: depois do gate de superficies seguras, a proxima falha provavel
+seria uma camada de adapter futura usar uma decisao certa no lugar errado ou
+transformar o plano em execucao prematura. Este contrato cria uma ponte
+testavel entre policy e implementacao real sem abrir banco, rota, provider ou
+dado sensivel.

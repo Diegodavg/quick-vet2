@@ -20,6 +20,16 @@ Date: 2026-05-20
 - Denied decisions expose only violation codes, counts, safe metadata and
   required actions, never the raw unsafe value.
 - Accepted decisions expose only provider-free flags and safe metadata.
+- Compound sensitive keys such as `secretToken`, `providerSecret`,
+  `clinicalMessageText` and `paymentReceiptUrl` are denied even when their
+  values look harmless.
+- Fake repository adapters allow planning only from repository-safe decisions.
+- Fake endpoint adapters allow planning only from endpoint-safe decisions.
+- Fake adapters deny operation/adapter mismatches.
+- Fake adapters deny tampered safe surface decisions before any execution plan
+  is allowed.
+- Fake adapters never accept, return, persist, write, route or create response
+  payloads.
 
 ## Required Tests
 
@@ -28,7 +38,12 @@ Date: 2026-05-20
 - Audit read query contract is accepted for endpoint consumer.
 - Missing tenant and missing correlation deny.
 - Raw coordinator/RAG-like payload denies without echoing unsafe values.
+- Compound sensitive keys deny without echoing unsafe values.
 - Raw content, cross-tenant and provider runtime flags deny.
+- Fake adapter boundary flags prove provider-free non-executing behavior.
+- Fake adapters cover allowed repository plan, allowed endpoint plan, wrong
+  consumer, wrong operation, invalid decision, denied surface and missing
+  decision.
 
 ## Non-Goals
 

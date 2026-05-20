@@ -188,6 +188,33 @@ describe("safe surface repository and endpoint contracts", () => {
     }
   });
 
+  test("denies compound sensitive keys even when values look safe", () => {
+    const safeLookingValues = {
+      secretToken: "alpha-safe-looking-value",
+      providerSecret: "bravo-safe-looking-value",
+      clinicalMessageText: "charlie-safe-looking-value",
+      paymentReceiptUrl: "delta-safe-looking-value",
+    } as const;
+
+    const decision = evaluateSafeSurfaceContract({
+      surface: "rag_safe_surface_projection",
+      consumer: "repository",
+      organizationId: ORG_A,
+      correlationId: CORRELATION_ID,
+      payload: safeLookingValues,
+    });
+    const serialized = JSON.stringify(decision);
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "deny_forbidden_key");
+    assert.ok(decision.violationCodes.includes("forbidden_key"));
+    assert.equal(decision.forbiddenKeyCount, 4);
+
+    for (const safeLookingValue of Object.values(safeLookingValues)) {
+      assert.equal(serialized.includes(safeLookingValue), false);
+    }
+  });
+
   test("denies surfaces that declare raw content cross-tenant data or provider runtime", () => {
     const rawContentDecision = evaluateSafeSurfaceContract({
       surface: "audit_event_draft",

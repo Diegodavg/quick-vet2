@@ -478,16 +478,44 @@ Covered now:
   and raw RAG IDs/references are denied;
 - cross-tenant, provider-backed, DB query, external API, storage object, signed
   URL, queue job, provider call, export file and real-data flags are denied;
-- 215 unit tests currently cover these contracts plus prior clinical, RAG,
+- 225 unit tests currently cover these contracts plus prior clinical, RAG,
   WhatsApp, billing, files, admin and audit safety slices.
 
 Required next:
 
-- create typed fake repository/endpoint adapters that consume this decision;
 - add per-surface typed DTO tests so deny-list inspection is not the only
   defense;
 - keep real database, route handlers, providers, support tools, export jobs and
   observability sinks blocked until adapter contracts are approved.
+
+### Gate 3M - Safe Surface Fake Adapters
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `planProviderFreeSafeSurfaceAdapter` consumes only safe surface decisions and
+  remains DB-free, route-free, provider-free, storage-free, queue-free,
+  network-free and real-data-free;
+- `fake_repository` requires `safeForRepository=true`;
+- `fake_endpoint` requires `safeForEndpoint=true`;
+- adapter operations are segregated and wrong adapter/operation combinations
+  deny with `deny_wrong_operation`;
+- tampered safe surface decisions deny before any plan is allowed;
+- compound sensitive keys such as `secretToken`, `providerSecret`,
+  `clinicalMessageText` and `paymentReceiptUrl` deny at the safe surface gate;
+- adapter plans never accept, return, persist, write, route or create response
+  payloads;
+- 225 unit tests cover these contracts plus prior clinical, RAG, WhatsApp,
+  billing, files, admin and audit safety slices.
+
+Required next:
+
+- add per-surface typed DTO tests so marker inspection is not the only defense;
+- create in-memory repository/endpoint ports only after DTO contracts exist;
+- keep real database, route handlers, providers, support tools, export jobs and
+  observability sinks blocked until a separate integration-readiness gate is
+  approved.
 
 ### Gate 4 - Broader Unit Tests
 

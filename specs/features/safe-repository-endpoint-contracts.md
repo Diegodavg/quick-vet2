@@ -61,6 +61,27 @@ It returns:
 
 ## Handoff
 
-The next implementation slice may create fake adapters that accept only
-decisions from this contract. It must still avoid real database, route handler,
-provider SDK, storage, queue, observability and real data.
+The next implementation slice may create typed DTOs per safe surface. It must
+still avoid real database, route handler, provider SDK, storage, queue,
+observability and real data.
+
+## Provider-Free Fake Adapters
+
+`planProviderFreeSafeSurfaceAdapter` turns a safe surface decision into a
+non-executing plan for future repository or endpoint boundaries.
+
+Rules:
+
+- `fake_repository` requires `safeForRepository=true`.
+- `fake_endpoint` requires `safeForEndpoint=true`.
+- repository operations (`append_audit_event`, `store_admin_snapshot`,
+  `store_safe_projection`) cannot run through endpoint adapters;
+- endpoint operations (`plan_export_manifest`, `return_safe_projection`,
+  `return_safe_status`) cannot run through repository adapters;
+- adapter plans never accept, return, persist or execute payloads;
+- adapter plans re-check safe decision invariants, including contract version,
+  tenant scope, correlation id, provider-free flags and raw-content flags.
+
+The fake adapters are not repositories, endpoints or fakes over real providers.
+They are a contract bridge that proves future implementation layers cannot skip
+the safe surface decision.

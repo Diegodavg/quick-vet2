@@ -159,6 +159,89 @@ const FORBIDDEN_EXACT_KEYS = [
   "url",
 ] as const;
 
+const FORBIDDEN_COMPOSITE_KEY_MARKERS = [
+  "authorization",
+  "body",
+  "caption",
+  "citation",
+  "clinical",
+  "content",
+  "cookie",
+  "document",
+  "email",
+  "evidence",
+  "exam",
+  "excerpt",
+  "finding",
+  "header",
+  "image",
+  "laudo",
+  "message",
+  "model",
+  "password",
+  "payload",
+  "payment",
+  "phone",
+  "prompt",
+  "provider",
+  "query",
+  "raw",
+  "reference",
+  "secret",
+  "signed",
+  "source",
+  "storage",
+  "text",
+  "token",
+  "transcript",
+  "url",
+] as const;
+
+const SAFE_COMPOSITE_KEY_SUFFIXES = [
+  "bucket",
+  "buckets",
+  "code",
+  "codes",
+  "count",
+  "counts",
+  "families",
+  "family",
+  "hash",
+  "hashes",
+  "mode",
+  "modes",
+  "outcome",
+  "outcomes",
+  "severity",
+  "status",
+  "statuses",
+  "strength",
+  "type",
+  "types",
+] as const;
+
+const SAFE_COMPOSITE_EXACT_KEYS = [
+  "allowed",
+  "clinicalsafetyblocks",
+  "databasequeryperformed",
+  "externalapicalled",
+  "payloadinspected",
+  "payloadpersisted",
+  "payloadreturned",
+  "providerbacked",
+  "queuedjobcreated",
+  "queuejobcreated",
+  "realdaterequired",
+  "realdatarequired",
+  "redactedbydefault",
+  "repositorywriteexecuted",
+  "responsebodycreated",
+  "routehandlerexecuted",
+  "storageprovidercalled",
+  "tenantscoped",
+  "version",
+] as const;
+
 const RAW_CONTENT_FLAG_KEYS = [
   "rawClinicalContentIncluded",
   "clinicalContentIncluded",
@@ -174,6 +257,7 @@ const RAW_CONTENT_FLAG_KEYS = [
   "queryTextIncluded",
   "citationLabelIncluded",
   "rawContentIncluded",
+  "rawCursorIncluded",
 ] as const;
 
 const PROVIDER_RUNTIME_FLAG_CODES = {
@@ -316,7 +400,7 @@ function inspectSafeSurfacePayload(payload: Readonly<Record<string, unknown>>): 
   walkPayload(payload, (key, value) => {
     const normalizedKey = normalizeSurfaceKey(key);
 
-    if (isForbiddenSurfaceKey(normalizedKey)) {
+    if (isForbiddenSurfaceKey(key, normalizedKey)) {
       forbiddenKeyCount += 1;
       violationCodes.push("forbidden_key");
     }
@@ -449,8 +533,30 @@ function buildSafeSurfaceDecision(
   };
 }
 
-function isForbiddenSurfaceKey(normalizedKey: string): boolean {
-  return FORBIDDEN_EXACT_KEYS.some((forbiddenKey) => normalizeSurfaceKey(forbiddenKey) === normalizedKey);
+function isForbiddenSurfaceKey(key: string, normalizedKey: string): boolean {
+  if (FORBIDDEN_EXACT_KEYS.some((forbiddenKey) => normalizeSurfaceKey(forbiddenKey) === normalizedKey)) {
+    return true;
+  }
+
+  if (RAW_CONTENT_FLAG_KEYS.includes(key as (typeof RAW_CONTENT_FLAG_KEYS)[number])) {
+    return false;
+  }
+
+  if (isProviderRuntimeFlagKey(key)) {
+    return false;
+  }
+
+  if (SAFE_COMPOSITE_EXACT_KEYS.includes(normalizedKey as (typeof SAFE_COMPOSITE_EXACT_KEYS)[number])) {
+    return false;
+  }
+
+  if (
+    SAFE_COMPOSITE_KEY_SUFFIXES.some((suffix) => normalizedKey.endsWith(suffix))
+  ) {
+    return false;
+  }
+
+  return FORBIDDEN_COMPOSITE_KEY_MARKERS.some((marker) => normalizedKey.includes(marker));
 }
 
 function isProviderRuntimeFlagKey(
