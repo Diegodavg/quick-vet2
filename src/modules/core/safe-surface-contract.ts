@@ -57,8 +57,10 @@ export type SafeSurfaceContractViolationCode =
   | "provider_backed"
   | "database_query_performed"
   | "external_api_called"
+  | "storage_provider_configured"
   | "storage_object_created"
   | "signed_url_created"
+  | "url_returned"
   | "queue_job_created"
   | "provider_call_performed"
   | "export_file_created"
@@ -264,8 +266,10 @@ const PROVIDER_RUNTIME_FLAG_CODES = {
   providerBacked: "provider_backed",
   databaseQueryPerformed: "database_query_performed",
   externalApiCalled: "external_api_called",
+  storageProviderConfigured: "storage_provider_configured",
   storageObjectCreated: "storage_object_created",
   signedUrlCreated: "signed_url_created",
+  urlReturned: "url_returned",
   queueJobCreated: "queue_job_created",
   providerCallPerformed: "provider_call_performed",
   exportFileCreated: "export_file_created",

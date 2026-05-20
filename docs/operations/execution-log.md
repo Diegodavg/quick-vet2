@@ -1292,3 +1292,39 @@ Limites preservados:
 - Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
   provider, suporte real, exportacao real, observabilidade, LLM, embeddings,
   vector DB, dado real ou segredo.
+
+## 2026-05-20 - Safe Surface In-Memory Port
+
+Rodada criada para abrir a proxima fatia nao dependente do usuario: uma porta
+in-memory provider-free que so planeja repository/endpoint futuro quando o gate
+composto ja aprovou DTO, safe surface contract e fake adapter plan.
+
+Threads abertas:
+
+- Port Boundary Explorer: mapeou invariantes de consumer, adapter, operation,
+  surface, flags provider-free e ausencia de storage em memoria real.
+- LGPD/Technical Reviewer: revisou riscos de tenant leak, decisao forjada,
+  cache acidental, pseudo-persistencia e provider drift.
+
+Escopo:
+
+- Criar `planProviderFreeInMemorySafeSurfacePort`.
+- Exigir `allow_composed_gate` antes de qualquer plano.
+- Separar porta de repository e porta de endpoint.
+- Negar gate ausente, gate negado, gate adulterado, consumer errado, adapter
+  errado, surface errada e operation errada.
+- Manter todas as flags runtime como falsas: sem payload aceito, retornado ou
+  persistido; sem storage em memoria; sem write; sem rota; sem response body;
+  sem DB, storage, fila, provider, rede ou dado real.
+- Ajustar flags `storageProviderConfigured` e `urlReturned` para serem seguras
+  quando falsas e bloqueadas quando verdadeiras.
+
+Validacao:
+
+- `npm run test:unit` passou com 253 testes.
+
+Limites preservados:
+
+- Sem repository real, endpoint real, Prisma Client, banco, storage, fila,
+  Mercado Pago real, WhatsApp real, suporte real, exportacao real,
+  observabilidade, LLM, embeddings, vector DB, dado real ou segredo.

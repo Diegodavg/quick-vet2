@@ -600,6 +600,37 @@ Required next:
 - keep all real providers and durable persistence blocked until integration
   readiness gates are approved.
 
+### Gate 3Q - Safe Surface In-Memory Port
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- `planProviderFreeInMemorySafeSurfacePort` consumes only composed gate
+  decisions and remains DB-free, route-free, provider-free, storage-free,
+  queue-free, network-free and real-data-free;
+- `in_memory_repository_port` requires `consumer=repository` and
+  `adapter=fake_repository`;
+- `in_memory_endpoint_port` requires `consumer=endpoint` and
+  `adapter=fake_endpoint`;
+- optional `expectedSurface` and `expectedOperation` must match the approved
+  composed gate;
+- missing, denied and forged composed gates fail closed before port planning;
+- port plans never create in-memory storage, accept payload, return payload,
+  persist, write, route or create response payloads;
+- `storageProviderConfigured=true` and `urlReturned=true` are now explicit
+  safe-surface runtime violations, while false flags in future manifests remain
+  admissible;
+- `npm run test:unit` passed with 253 tests.
+
+Required next:
+
+- add a typed local fake adapter implementation only after this plan is used as
+  a mandatory precondition;
+- keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
+  observability, support tools and AI providers blocked until readiness gates
+  are approved.
+
 ### Gate 4 - Broader Unit Tests
 
 Status: started.

@@ -990,3 +990,31 @@ Escopo desta rodada:
 - Nao criar porta in-memory real, repository real, endpoint real, banco,
   storage, fila, provider, suporte, exportacao, observabilidade, LLM,
   embeddings, vector DB, dado real ou segredo.
+
+## Rodada 45 - Safe Surface In-Memory Port
+
+Objetivo: criar um plano de porta in-memory provider-free que consome somente
+decisoes `allow_composed_gate`, sem transformar o contrato em runtime real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Port Boundary Explorer | Explorer | Mapear invariantes para repository/endpoint port sem editar arquivos. | leitura em `src/modules/core/**`, `tests/unit/**` |
+| LGPD/Technical Reviewer | Explorer | Revisar riscos de cache em memoria, tenant leak, decisao forjada e provider drift. | leitura em `src/modules/core/**`, `docs/**`, `tests/unit/**` |
+| Builder/Tester | Main thread | Criar `safe-surface-in-memory-port` e testes provider-free. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Exigir gate composto aprovado antes de qualquer plano de porta.
+- Separar `in_memory_repository_port` de `in_memory_endpoint_port`.
+- Negar consumer, adapter, surface e operation errados.
+- Negar decisoes compostas ausentes, negadas ou forjadas.
+- Garantir que a porta nao cria armazenamento em memoria, nao aceita payload,
+  nao retorna payload, nao persiste, nao escreve, nao executa rota e nao cria
+  response body.
+- Ajustar o safe surface contract para aceitar `storageProviderConfigured=false`
+  e `urlReturned=false` em manifestos futuros, bloqueando essas flags quando
+  verdadeiras.
+- Nao criar repository real, endpoint real, Prisma Client, banco, storage,
+  fila, provider, suporte, exportacao, observabilidade, LLM, embeddings,
+  vector DB, dado real ou segredo.

@@ -666,3 +666,36 @@ Justificativa: DTO, safe surface contract e fake adapter isolados ainda podem
 ser usados incorretamente por uma camada futura. O contrato composto fecha
 surface drift, consumer drift, tenant drift, correlation drift e adapter drift
 antes de qualquer porta in-memory ou runtime real existir.
+
+## ADR-0036 - Provider-free in-memory port plan after composed gate
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `planProviderFreeInMemorySafeSurfacePort` como plano de porta
+in-memory nao executavel para futuras fronteiras de repository e endpoint. A
+porta aceita somente uma decisao composta com `allowed=true` e
+`outcome=allow_composed_gate`, produzida pelo gate que ja validou DTO, safe
+surface contract e fake adapter plan.
+
+O plano exige que `in_memory_repository_port` consuma apenas gates com
+`consumer=repository` e `adapter=fake_repository`, e que
+`in_memory_endpoint_port` consuma apenas gates com `consumer=endpoint` e
+`adapter=fake_endpoint`. Quando informados, `expectedSurface` e
+`expectedOperation` tambem precisam bater com a decisao composta.
+
+A porta revalida versao, outcome, surface/consumer/adapter/operation e todos os
+invariantes provider-free e non-executing. Decisoes forjadas com
+`payloadPersisted`, `providerBacked`, `responseBodyCreated`, provider calls, DB,
+storage, fila ou dado real sao negadas antes de qualquer planejamento.
+
+Tambem foi ajustado o safe surface contract para tratar
+`storageProviderConfigured` e `urlReturned` como flags runtime explicitas:
+quando falsas, elas podem existir em manifestos futuros; quando verdadeiras,
+geram violacoes `storage_provider_configured` e `url_returned`.
+
+Justificativa: a porta in-memory e o primeiro ponto em que um implementador
+poderia transformar contrato em pseudo-runtime. Por isso ela permanece sem
+storage em memoria, sem payload aceito, sem payload retornado, sem escrita,
+sem rota, sem response body, sem banco, sem provider, sem rede e sem dado real.
+Ela e apenas uma prova mecanica de que a futura implementacao tera de passar
+pelo gate composto antes de abrir qualquer runtime.

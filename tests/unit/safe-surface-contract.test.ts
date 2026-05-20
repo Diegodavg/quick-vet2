@@ -253,8 +253,10 @@ describe("safe surface repository and endpoint contracts", () => {
       correlationId: CORRELATION_ID,
       payload: {
         runtimeImplemented: true,
+        storageProviderConfigured: true,
         storageObjectCreated: true,
         signedUrlCreated: true,
+        urlReturned: true,
         queueJobCreated: true,
         providerCallPerformed: true,
         exportFileCreated: true,
@@ -263,8 +265,10 @@ describe("safe surface repository and endpoint contracts", () => {
 
     assert.equal(providerDecision.allowed, false);
     assert.equal(providerDecision.outcome, "deny_provider_runtime_flag");
+    assert.ok(providerDecision.violationCodes.includes("storage_provider_configured"));
     assert.ok(providerDecision.violationCodes.includes("storage_object_created"));
     assert.ok(providerDecision.violationCodes.includes("signed_url_created"));
+    assert.ok(providerDecision.violationCodes.includes("url_returned"));
     assert.ok(providerDecision.violationCodes.includes("queue_job_created"));
     assert.ok(providerDecision.violationCodes.includes("provider_call_performed"));
     assert.ok(providerDecision.violationCodes.includes("export_file_created"));

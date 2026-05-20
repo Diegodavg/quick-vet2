@@ -147,3 +147,34 @@ It denies when:
 
 The composed gate does not receive, return, persist or log payload. It emits
 only a provider-free decision for future port planning.
+
+## In-Memory Port Plan
+
+`planProviderFreeInMemorySafeSurfacePort` is the first allowed consumer after
+the composed gate. It is still a plan, not a repository, endpoint, route,
+cache, database adapter or provider adapter.
+
+It requires:
+
+- `gateDecision.allowed=true`;
+- `gateDecision.outcome=allow_composed_gate`;
+- current composed gate version;
+- all provider-free and non-executing flags false.
+
+Port mapping:
+
+- `in_memory_repository_port` requires `consumer=repository` and
+  `adapter=fake_repository`;
+- `in_memory_endpoint_port` requires `consumer=endpoint` and
+  `adapter=fake_endpoint`;
+- `expectedSurface` and `expectedOperation`, when provided, must match the
+  composed gate.
+
+The port plan never accepts payload, returns payload, persists payload, creates
+in-memory storage, writes repository data, executes route handlers, creates
+response bodies, calls providers, queries DB, calls storage, creates queue jobs
+or requires real data.
+
+Future manifest runtime flags such as `storageProviderConfigured` and
+`urlReturned` are safe only when false. If true, they must deny before a port
+plan can be allowed.

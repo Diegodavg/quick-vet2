@@ -53,6 +53,17 @@ Date: 2026-05-20
   flags, payload flags or execution flags.
 - Composed gate never accepts, returns, persists, writes, routes or creates
   response payloads.
+- In-memory port planning requires `allow_composed_gate`.
+- In-memory repository port denies endpoint gates, wrong adapters, wrong
+  surfaces and wrong operations.
+- In-memory endpoint port denies repository gates, wrong adapters, wrong
+  surfaces and wrong operations.
+- In-memory port planning denies forged composed gates with provider/runtime or
+  payload/execution flags.
+- In-memory port plans never create in-memory storage, accept payload, return
+  payload, persist, write, route or create response payloads.
+- `storageProviderConfigured=true` and `urlReturned=true` are explicit runtime
+  violations before any safe surface can reach a port plan.
 
 ## Required Tests
 
@@ -78,6 +89,12 @@ Date: 2026-05-20
   missing decisions, DTO/safe surface/adapter denials, surface mismatch,
   consumer mismatch, tenant mismatch, correlation mismatch, adapter mismatch,
   forged decisions and no echo of unsafe values.
+- In-memory port tests cover provider-free boundary, happy repository path,
+  happy endpoint path, missing gate, denied gate, wrong consumer, wrong adapter,
+  wrong surface, wrong operation, forged composed gate and no echo of unsafe
+  values.
+- Safe surface contract tests cover provider runtime denials for
+  `storageProviderConfigured` and `urlReturned`.
 
 ## Non-Goals
 
