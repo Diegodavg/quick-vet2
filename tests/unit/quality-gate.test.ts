@@ -60,6 +60,7 @@ describe("quality release readiness", () => {
       release_id: "release-001",
       provider_free: true,
       blocker_count: 0,
+      status: "Bearer synthetic-token",
       authorization: "fixture-placeholder",
       api_secret: "fixture-placeholder",
       clinicalText: "raw clinical note",
@@ -73,6 +74,7 @@ describe("quality release readiness", () => {
       release_id: "release-001",
       provider_free: true,
       blocker_count: 0,
+      status: "[redacted:unsafe_string]",
     });
   });
 

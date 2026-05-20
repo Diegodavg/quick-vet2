@@ -243,3 +243,23 @@ audit read, WhatsApp, files, billing, RAG e quality. Um helper central reduz
 vazamento de dado clinico, pagamento, provider payload, prompt, arquivo, segredo
 e metadado cross-tenant antes de conectar providers reais, audit store,
 observabilidade, suporte ou exportacao.
+
+## ADR-0019 - Adocao incremental do Safe Metadata Helper em billing e quality
+
+Status: Aceita.
+
+Decisao: migrar `billing-policy` e `quality-gate` para o helper central de
+safe metadata mantendo as funcoes publicas existentes. Billing passa a usar o
+perfil `billing_event_safe` para metadados de trial, subscription, Mercado Pago
+contract-only, idempotencia e acesso clinico. Quality passa a usar o perfil
+`quality_gate_safe` para release readiness, blockers, findings, dependencia
+externa e gates. A migracao continua provider-free e nao adiciona credenciais,
+checkout, webhook real, observability sink, provider SDK, banco, storage, fila,
+LLM, embeddings, vector DB ou dados reais.
+
+Justificativa: billing e quality ja tinham helpers locais de redaction. Manter
+essas regras separadas aumenta risco de drift, especialmente para URL de
+checkout, payload de pagamento, provider credentials, transcripts de avaliacao,
+prompts e dados clinicos reais. Usar o helper central preserva o contrato
+publico atual e reduz superficie de vazamento antes de ligar Mercado Pago,
+observabilidade, suporte, exportacao ou providers de IA.

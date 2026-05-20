@@ -37,8 +37,9 @@
 ## Safe Metadata Central Helper Acceptance
 
 - O marco Safe Metadata Central Helper permanece provider-free: o primeiro slice
-  implementa helper compartilhado, integracao de auditoria e testes unitarios,
-  sem provider real, banco, storage, fila, observabilidade ou dados reais.
+  implementa helper compartilhado, integracao de auditoria, billing e quality,
+  e testes unitarios, sem provider real, banco, storage, fila, observabilidade
+  ou dados reais.
 - `docs/architecture/safe-metadata-redaction.md` documenta perfis de redaction
   e allow-list para logs, auditoria, admin projection, audit read, suporte,
   WhatsApp, files, billing, RAG, AI/agents, qualidade e export futuro.
@@ -67,12 +68,16 @@
 - Billing registra provider, event id hash, status/plano seguro,
   duplicate/stale flags e trial counters; payer data, checkout URL, payment
   details, webhook secret e payload bruto ficam proibidos.
+- Billing usa o helper central para redigir valores inseguros mesmo em chaves
+  permitidas, como URL de checkout ou token em campo de outcome/status.
 - RAG registra source type, source id hash, collection scope, evidence class,
   citation count e permission outcome; query text, chunk text, private document
   content, embedding e prompt injection text ficam proibidos.
 - Quality registra gate id, result, blocker codes, severity, provider-free flag
   e approval state; raw eval transcript, prompt, model output, provider
   credential e dado clinico real ficam proibidos.
+- Quality usa o helper central para redigir token, URL, assinatura e segredo
+  quando tentarem entrar em metadados de readiness.
 - Audit read deve reaplicar projection redigida no momento da leitura, mesmo se
   o evento armazenado declarar `metadata_redacted=true`.
 - Suporte interno deve passar por profile proprio com reason code, ticket hash,
@@ -244,5 +249,6 @@
 - Relatorio e review pos-Fase 8 de admin/audit registram limites, riscos,
   comandos executados e proximos passos.
 - Safe Metadata Central Helper possui helper provider-free compartilhado,
-  integracao inicial de auditoria, testes unitarios, arquitetura, ADR, aceite,
-  registro operacional e review de seguranca documentados.
+  integracao inicial de auditoria, billing e quality, testes unitarios,
+  arquitetura, ADR, aceite, registro operacional e review de seguranca
+  documentados.

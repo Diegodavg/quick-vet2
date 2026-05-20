@@ -1,6 +1,11 @@
+import {
+  createSafeMetadata,
+  isForbiddenSafeMetadataKey,
+  mergeSafeMetadata,
+} from "../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../core/safe-metadata.js";
 import type {
   BillingAuditSafeMetadata,
-  BillingAuditSafeMetadataValue,
   BillingClinicalAccessDecision,
   BillingClinicalAccessReason,
   BillingIdempotencyDecision,
@@ -39,6 +44,48 @@ export const PROVIDER_FREE_BILLING_BOUNDARY = {
   databaseRequired: false,
   deterministicOnly: true,
 } as const;
+
+const BILLING_SAFE_METADATA_ALLOWED_KEYS = [
+  "access_allowed",
+  "access_reason",
+  "allow_billing_access",
+  "billing_event",
+  "block_clinical_interactions",
+  "contract_mode",
+  "converted_by_provider_event_id",
+  "counted_messages",
+  "counted_messages_remaining",
+  "delivery_attempt",
+  "event_source",
+  "event_type",
+  "idempotency_status",
+  "inferred_action",
+  "last_provider_event_action",
+  "last_provider_event_id",
+  "next_status",
+  "null_marker",
+  "outcome",
+  "payment_status",
+  "preserve_history",
+  "previous_status",
+  "pricing_status",
+  "provider",
+  "provider_event_id",
+  "provider_free",
+  "provider_payment_present",
+  "provider_subscription_present",
+  "retry_count",
+  "signature_present",
+  "subscription_status",
+  "trial_active",
+  "trial_status",
+] as const;
+
+const BILLING_SAFE_METADATA_PROFILE = {
+  profileName: "billing_event_safe",
+  allowedKeys: BILLING_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<(typeof BILLING_SAFE_METADATA_ALLOWED_KEYS)[number]>;
 
 export const INITIAL_BILLING_PLANS: readonly BillingPlan[] = [
   {
@@ -537,40 +584,17 @@ export function createProviderSubscriptionId(value: string): BillingProviderSubs
 export function createBillingAuditSafeMetadata(
   metadata: Readonly<Record<string, unknown>> = {},
 ): BillingAuditSafeMetadata {
-  const safeMetadata: Record<string, BillingAuditSafeMetadataValue> = {};
-
-  for (const [key, value] of Object.entries(metadata)) {
-    if (isUnsafeAuditMetadataKey(key)) {
-      continue;
-    }
-
-    const normalizedValue = normalizeAuditMetadataValue(value);
-    if (normalizedValue !== undefined) {
-      safeMetadata[key] = normalizedValue;
-    }
-  }
-
-  return safeMetadata;
+  return createSafeMetadata(metadata, BILLING_SAFE_METADATA_PROFILE);
 }
 
 export function mergeBillingAuditSafeMetadata(
   ...entries: readonly (BillingAuditSafeMetadata | undefined)[]
 ): BillingAuditSafeMetadata {
-  const merged: Record<string, BillingAuditSafeMetadataValue> = {};
+  return mergeSafeMetadata(BILLING_SAFE_METADATA_PROFILE, ...entries);
+}
 
-  for (const entry of entries) {
-    if (!entry) {
-      continue;
-    }
-
-    for (const [key, value] of Object.entries(entry)) {
-      if (!isUnsafeAuditMetadataKey(key)) {
-        merged[key] = value;
-      }
-    }
-  }
-
-  return merged;
+export function isUnsafeAuditMetadataKey(key: string): boolean {
+  return isForbiddenSafeMetadataKey(key, BILLING_SAFE_METADATA_PROFILE);
 }
 
 export function resolveBillingTrialLimits(limits?: Partial<BillingTrialLimits>): BillingTrialLimits {
@@ -771,39 +795,6 @@ function normalizeCount(value: number): number {
   }
 
   return Math.max(0, Math.floor(value));
-}
-
-function normalizeAuditMetadataValue(value: unknown): BillingAuditSafeMetadataValue | undefined {
-  if (value === null || typeof value === "string" || typeof value === "boolean") {
-    return value;
-  }
-
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? value : undefined;
-  }
-
-  return undefined;
-}
-
-function isUnsafeAuditMetadataKey(key: string): boolean {
-  const normalizedKey = key.toLowerCase();
-  const unsafeMarkers = [
-    "authorization",
-    "card",
-    "clinical",
-    "document",
-    "email",
-    "image",
-    "message",
-    "password",
-    "payload",
-    "phone",
-    "raw",
-    "secret",
-    "token",
-  ];
-
-  return unsafeMarkers.some((marker) => normalizedKey.includes(marker));
 }
 
 function encodeIdPart(value: string): string {

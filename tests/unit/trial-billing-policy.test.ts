@@ -214,6 +214,7 @@ describe("trial and billing policies", () => {
       retry_count: 1,
       provider_free: true,
       null_marker: null,
+      outcome: "https://fixture.example.test/checkout",
       authorization: "fixture-authorization",
       card_last_digits: "0000",
       clinical_note: "synthetic clinical text",
@@ -235,6 +236,7 @@ describe("trial and billing policies", () => {
       retry_count: 1,
       provider_free: true,
       null_marker: null,
+      outcome: "[redacted:unsafe_string]",
     });
   });
 });

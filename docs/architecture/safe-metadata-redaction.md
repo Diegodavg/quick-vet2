@@ -114,10 +114,10 @@ violation means the event can no longer be audited safely.
 | `ai_agent_safe` | Coordinator/agents/FarmacoVet | profile type, capability mode, risk trigger codes, source type summary, prescription/diagnosis block codes | final answer draft, hidden reasoning, tool trace, medication dose/protocol text, raw case description |
 
 Profiles can be split later, but no module should create its own ad hoc
-allow-list when a central profile exists. The current code slice implements the
-shared helper in `src/modules/core/safe-metadata.ts` and migrates audit metadata
-redaction through it; the remaining module profiles are still future adoption
-work.
+allow-list when a central profile exists. The current code slices implement the
+shared helper in `src/modules/core/safe-metadata.ts` and migrate audit, billing
+and quality metadata redaction through it; files, WhatsApp, RAG, AI/agents and
+admin projections remain future adoption work.
 
 ## Data Forbidden By Default
 
@@ -255,9 +255,10 @@ all items below are true:
 - security review confirms no raw sensitive data is introduced in fixtures,
   logs, docs examples or tests.
 
-Current done means the shared helper, audit integration, unit tests,
-architecture, ADR, acceptance, scorecard, operational thread and review are
-updated. Runtime provider integrations remain explicitly out of scope.
+Current done means the shared helper, audit integration, billing integration,
+quality integration, unit tests, architecture, ADR, acceptance, scorecard,
+operational thread and review are updated. Runtime provider integrations remain
+explicitly out of scope.
 
 ## Risks
 

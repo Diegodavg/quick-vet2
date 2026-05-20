@@ -1,6 +1,10 @@
+import {
+  createSafeMetadata,
+  mergeSafeMetadata,
+} from "../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../core/safe-metadata.js";
 import type {
   QualityAuditSafeMetadata,
-  QualityAuditSafeMetadataValue,
   QualityExternalDependencyContract,
   QualityFinding,
   QualityFindingCode,
@@ -36,6 +40,44 @@ export const QUALITY_REQUIRED_RELEASE_AREAS = [
 ] as const satisfies readonly QualityGateArea[];
 
 const PRODUCTION_APPROVED_STATUS = "approved_for_production";
+
+const QUALITY_SAFE_METADATA_ALLOWED_KEYS = [
+  "approval_status",
+  "area",
+  "blocker_count",
+  "blocking_finding_count",
+  "blocks_production",
+  "candidate_version",
+  "credential_handling",
+  "dependency_id",
+  "dependency_kind",
+  "dependency_name",
+  "deterministic",
+  "environment",
+  "executed_scenarios",
+  "finding_code",
+  "finding_count",
+  "gate_count",
+  "gate_id",
+  "harness",
+  "passed_scenarios",
+  "production_allowed",
+  "production_use_requested",
+  "provider_free",
+  "provider_free_contract_present",
+  "quality_area",
+  "release_id",
+  "required_for_target_environment",
+  "severity",
+  "status",
+  "unresolved_count",
+] as const;
+
+const QUALITY_SAFE_METADATA_PROFILE = {
+  profileName: "quality_gate_safe",
+  allowedKeys: QUALITY_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<(typeof QUALITY_SAFE_METADATA_ALLOWED_KEYS)[number]>;
 
 export function evaluateQualityReleaseReadiness(
   input: QualityReleaseReadinessInput,
@@ -828,40 +870,13 @@ export function isExternalDependencyApprovedForProduction(
 export function createQualityAuditSafeMetadata(
   metadata: Readonly<Record<string, unknown>> = {},
 ): QualityAuditSafeMetadata {
-  const safeMetadata: Record<string, QualityAuditSafeMetadataValue> = {};
-
-  for (const [key, value] of Object.entries(metadata)) {
-    if (isUnsafeQualityMetadataKey(key)) {
-      continue;
-    }
-
-    const normalizedValue = normalizeQualityMetadataValue(value);
-    if (normalizedValue !== undefined) {
-      safeMetadata[key] = normalizedValue;
-    }
-  }
-
-  return safeMetadata;
+  return createSafeMetadata(metadata, QUALITY_SAFE_METADATA_PROFILE);
 }
 
 export function mergeQualityAuditSafeMetadata(
   ...entries: readonly (QualityAuditSafeMetadata | undefined)[]
 ): QualityAuditSafeMetadata {
-  const merged: Record<string, QualityAuditSafeMetadataValue> = {};
-
-  for (const entry of entries) {
-    if (!entry) {
-      continue;
-    }
-
-    for (const [key, value] of Object.entries(entry)) {
-      if (!isUnsafeQualityMetadataKey(key)) {
-        merged[key] = value;
-      }
-    }
-  }
-
-  return merged;
+  return mergeSafeMetadata(QUALITY_SAFE_METADATA_PROFILE, ...entries);
 }
 
 export function buildQualityGateId(value: string): QualityGateId {
@@ -1023,52 +1038,6 @@ function buildDependencyMetadata(
     production_use_requested: dependency.productionUseRequested,
     credential_handling: dependency.credentialHandling,
   });
-}
-
-function normalizeQualityMetadataValue(
-  value: unknown,
-): QualityAuditSafeMetadataValue | undefined {
-  if (value === null || typeof value === "string" || typeof value === "boolean") {
-    return value;
-  }
-
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? value : undefined;
-  }
-
-  return undefined;
-}
-
-function isUnsafeQualityMetadataKey(key: string): boolean {
-  const normalizedKey = key.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const unsafeMarkers = [
-    "authorization",
-    "bearer",
-    "card",
-    "clinicaltext",
-    "cookie",
-    "crmv",
-    "document",
-    "email",
-    "exam",
-    "image",
-    "jwt",
-    "laudo",
-    "message",
-    "otp",
-    "password",
-    "payload",
-    "payer",
-    "pdf",
-    "phone",
-    "prompt",
-    "raw",
-    "secret",
-    "token",
-    "whatsappnumber",
-  ];
-
-  return unsafeMarkers.some((marker) => normalizedKey.includes(marker));
 }
 
 function uniqueStrings(values: readonly string[]): readonly string[] {

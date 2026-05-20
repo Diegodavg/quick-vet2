@@ -612,3 +612,33 @@ Validacao da consolidacao:
   `npm run check` e `npm run build` passaram.
 - Nenhum provider, banco, storage, fila, observabilidade, WhatsApp, Mercado
   Pago, LLM, embeddings, vector DB, dado real ou segredo foi conectado.
+
+## 2026-05-20 - Safe Metadata Billing/Quality Adoption
+
+Rodada criada a partir do heartbeat de continuidade para executar fases que nao
+dependem do usuario.
+
+Escopo:
+
+- Migrar `createBillingAuditSafeMetadata` e `mergeBillingAuditSafeMetadata` para
+  o helper central com perfil `billing_event_safe`.
+- Migrar `createQualityAuditSafeMetadata` e `mergeQualityAuditSafeMetadata` para
+  o helper central com perfil `quality_gate_safe`.
+- Manter as funcoes publicas de billing e quality estaveis.
+- Reforcar testes para valores perigosos em chaves permitidas, como URL de
+  checkout e bearer token.
+- Registrar ADR, task thread, scorecard e relatorio do marco.
+
+Validacao:
+
+- `npm run test:unit`, `npm run typecheck` e `npm run lint` passaram na
+  validacao inicial.
+- `npm run test:unit` passou com 178 testes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram na validacao final.
+
+Limites preservados:
+
+- Sem Mercado Pago real, checkout, webhook real, observability sink, banco,
+  storage, fila, provider SDK, rede, WhatsApp, LLM, embeddings, vector DB, dado
+  real ou segredo.

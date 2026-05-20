@@ -512,3 +512,27 @@ Escopo desta rodada:
   validacao final pela thread principal.
 - Manter o primeiro slice em helper central + auditoria; demais perfis seguem
   como adoção futura antes de providers reais.
+
+## Rodada 28 - Safe Metadata Billing/Quality Adoption
+
+Objetivo: migrar os helpers locais de metadados seguros de billing e quality
+para o helper central provider-free, preservando contratos publicos e sem ligar
+Mercado Pago real, observability sink, banco, fila, storage, LLM, embeddings,
+vector DB ou dados reais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Billing/Quality Builder | Main thread | Migrar `billing-policy` e `quality-gate` para perfis centrais e manter funcoes publicas existentes. | `src/modules/billing/billing-policy.ts`, `src/modules/quality/quality-gate.ts` |
+| Tester | Main thread | Reforcar testes unitarios de billing/quality para valores perigosos em chaves permitidas. | `tests/unit/trial-billing-policy.test.ts`, `tests/unit/quality-gate.test.ts` |
+| Docs/Coordinator | Main thread | Atualizar ADR, safe metadata architecture, scorecard, execution log e relatorio do marco. | `docs/**` |
+
+Escopo desta rodada:
+
+- `billing_event_safe` cobre status, provider, provider event id, idempotencia,
+  trial counters, outcome e flags de contrato.
+- `quality_gate_safe` cobre release id, gate id, status, severity, blockers,
+  dependencia externa, provider-free state e approval state.
+- URLs, bearer tokens e valores com formato de assinatura continuam redigidos
+  mesmo quando entram em chave permitida.
+- Nenhuma chamada real a provider, banco, storage, fila, rede, observabilidade,
+  Mercado Pago, WhatsApp, LLM, embeddings ou vector DB.
