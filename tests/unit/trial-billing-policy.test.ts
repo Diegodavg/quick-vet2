@@ -19,7 +19,9 @@ import {
   decideBillingClinicalAccess,
   evaluateBillingTrial,
 } from "../../src/modules/billing/billing-policy.js";
+import { buildMercadoPagoProviderEvent } from "../../src/modules/billing/mercado-pago-contracts.js";
 import type {
+  BillingAuditSafeMetadata,
   BillingPlanCode,
   BillingProviderEvent,
   BillingSubscriptionSnapshot,
@@ -200,12 +202,105 @@ describe("trial and billing policies", () => {
     assert.equal(application.accepted, false);
     assert.equal(application.outcome, "duplicate_ignored");
     assert.equal(application.idempotency.status, "duplicate");
+    assertHashValue(
+      application.idempotency.auditSafeMetadata,
+      "provider_event_id_hash",
+      "qvhash_v1_provider_event_",
+    );
+    assertHashValue(
+      application.idempotency.auditSafeMetadata,
+      "idempotency_key_hash",
+      "qvhash_v1_idempotency_",
+    );
+    assertBillingMetadataOmitsRawProviderReferences(application.idempotency.auditSafeMetadata, event);
+    assertBillingMetadataOmitsRawProviderReferences(application.auditSafeMetadata, event);
     assert.strictEqual(application.nextSubscription, subscription);
     assert.strictEqual(application.nextTrial, trial);
     assert.deepEqual(application.nextSubscription, application.previousSubscription);
     assert.deepEqual(application.nextTrial, application.previousTrial);
     assert.equal(application.nextSubscription.status, "past_due");
     assert.equal(application.nextTrial.status, "active");
+  });
+
+  test("uses tenant-scoped hashes for billing audit metadata while preserving internal idempotency", () => {
+    const subscription = buildSubscription({
+      status: "past_due",
+      pastDueAt: STARTED_AT,
+    });
+    const trial = createBillingTrialSnapshot({
+      organizationId: ORGANIZATION_ID,
+      startedAt: STARTED_AT,
+      countedMessages: 4,
+    });
+    const event = buildProviderEvent({
+      action: "payment_approved",
+      providerSubscriptionId: createProviderSubscriptionId("sub synthetic 002"),
+    });
+
+    const application = applyBillingProviderEvent({
+      subscription,
+      trial,
+      event,
+      processedIdempotencyKeys: [],
+      now: EVENT_AT,
+    });
+
+    assert.equal(application.accepted, true);
+    assert.equal(application.idempotency.key, event.idempotencyKey);
+    assert.equal(application.idempotency.providerEventId, event.providerEventId);
+    assertHashValue(
+      application.auditSafeMetadata,
+      "provider_event_id_hash",
+      "qvhash_v1_provider_event_",
+    );
+    assertHashValue(
+      application.auditSafeMetadata,
+      "idempotency_key_hash",
+      "qvhash_v1_idempotency_",
+    );
+    assertHashValue(
+      application.nextSubscription.auditSafeMetadata,
+      "last_provider_event_id_hash",
+      "qvhash_v1_provider_event_",
+    );
+    assertHashValue(
+      application.nextTrial.auditSafeMetadata,
+      "converted_by_provider_event_id_hash",
+      "qvhash_v1_provider_event_",
+    );
+    assertBillingMetadataOmitsRawProviderReferences(application.auditSafeMetadata, event);
+    assertBillingMetadataOmitsRawProviderReferences(
+      application.nextSubscription.auditSafeMetadata,
+      event,
+    );
+    assertBillingMetadataOmitsRawProviderReferences(application.nextTrial.auditSafeMetadata, event);
+  });
+
+  test("Mercado Pago contract builds provider-free hash metadata without raw provider ids", () => {
+    const event = buildMercadoPagoProviderEvent({
+      providerEventId: "evt synthetic mercado pago 001",
+      eventType: "payment",
+      receivedAt: EVENT_AT,
+      occurredAt: EVENT_AT,
+      organizationId: ORGANIZATION_ID,
+      providerSubscriptionId: "sub synthetic mercado pago 001",
+      paymentStatus: "approved",
+      planCode: PLAN_CODE,
+      amountCents: 0,
+      currency: "BRL",
+      signaturePresent: true,
+      deliveryAttempt: 1,
+    });
+
+    assert.equal(event.provider, "mercado_pago");
+    assert.equal(event.action, "payment_approved");
+    assertHashValue(
+      event.auditSafeMetadata,
+      "provider_event_id_hash",
+      "qvhash_v1_provider_event_",
+    );
+    assertHashValue(event.auditSafeMetadata, "idempotency_key_hash", "qvhash_v1_idempotency_");
+    assertBillingMetadataOmitsRawProviderReferences(event.auditSafeMetadata, event);
   });
 
   test("redacts unsafe billing metadata keys and keeps only safe scalar metadata", () => {
@@ -215,6 +310,11 @@ describe("trial and billing policies", () => {
       provider_free: true,
       null_marker: null,
       outcome: "https://fixture.example.test/checkout",
+      provider_event_id: "evt_raw_should_not_appear",
+      idempotency_key: "idem_raw_should_not_appear",
+      last_provider_event_id: "evt_last_raw_should_not_appear",
+      converted_by_provider_event_id: "evt_converted_raw_should_not_appear",
+      provider_event_id_hash: "https://fixture.example.test/event-hash",
       authorization: "fixture-authorization",
       card_last_digits: "0000",
       clinical_note: "synthetic clinical text",
@@ -237,7 +337,12 @@ describe("trial and billing policies", () => {
       provider_free: true,
       null_marker: null,
       outcome: "[redacted:unsafe_string]",
+      provider_event_id_hash: "[redacted:unsafe_string]",
     });
+    assert.equal("provider_event_id" in metadata, false);
+    assert.equal("idempotency_key" in metadata, false);
+    assert.equal("last_provider_event_id" in metadata, false);
+    assert.equal("converted_by_provider_event_id" in metadata, false);
   });
 });
 
@@ -256,6 +361,34 @@ function buildSubscription(
     },
     ...overrides,
   };
+}
+
+function assertHashValue(
+  metadata: BillingAuditSafeMetadata | undefined,
+  key: string,
+  prefix: string,
+): void {
+  const value = metadata?.[key];
+
+  if (typeof value !== "string") {
+    assert.fail(`Expected ${key} to be a string hash.`);
+  }
+
+  assert.match(value, new RegExp(`^${prefix}`));
+}
+
+function assertBillingMetadataOmitsRawProviderReferences(
+  metadata: BillingAuditSafeMetadata | undefined,
+  event: Pick<BillingProviderEvent, "providerEventId" | "idempotencyKey">,
+): void {
+  const serialized = JSON.stringify(metadata ?? {});
+
+  assert.equal(serialized.includes(event.providerEventId), false);
+  assert.equal(serialized.includes(event.idempotencyKey), false);
+  assert.equal(serialized.includes("provider_event_id\""), false);
+  assert.equal(serialized.includes("idempotency_key\""), false);
+  assert.equal(serialized.includes("last_provider_event_id\""), false);
+  assert.equal(serialized.includes("converted_by_provider_event_id\""), false);
 }
 
 function buildProviderEvent(

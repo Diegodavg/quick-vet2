@@ -377,13 +377,16 @@ Covered now:
 - RAG clinical safe logs expose tenant-scoped hashes for request, source,
   document and evidence references, while omitting raw request/source/document
   and evidence ids from `metadataRedacted`;
-- 196 unit tests currently cover these contracts plus prior clinical, RAG,
+- billing audit metadata exposes tenant-scoped hashes for provider event,
+  idempotency, last provider event and converted-by provider event references,
+  while internal idempotency contracts still keep raw ids out of safe metadata;
+- 198 unit tests currently cover these contracts plus prior clinical, RAG,
   WhatsApp, billing, files, admin and audit safety slices.
 
 Required next:
 
-- adopt tenant-scoped hashes in support ticket references and billing
-  idempotency/provider event surfaces where durable persistence is needed;
+- adopt tenant-scoped hashes in support ticket references where durable
+  persistence is needed;
 - add safe projections for RAG source policy/citations before admin, support,
   export or durable audit displays these internal objects;
 - replace placeholder provider-free salt material with production secret

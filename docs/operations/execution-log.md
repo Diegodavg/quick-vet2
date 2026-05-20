@@ -923,3 +923,45 @@ Limites preservados:
 
 - Sem PubMed, revistas reais, LLM, embeddings, vector DB, banco, endpoint,
   audit store, observability sink, Mercado Pago, dado real ou segredo.
+
+## 2026-05-20 - Tenant-Scoped Hash Adoption in Billing Safe Metadata
+
+Rodada criada para fechar o proximo hardening provider-free antes de Mercado
+Pago real: billing pode manter ids crus internamente para idempotencia, mas
+metadata segura/auditoria deve usar hashes tenant-scoped.
+
+Threads abertas:
+
+- Billing Explorer: mapeou providerEventId, idempotencyKey,
+  last_provider_event_id, converted_by_provider_event_id e metadata segura sem
+  editar arquivos.
+- Test/Docs Explorer: mapeou testes, cenarios estaticos, checkers e docs que
+  precisavam refletir a troca para hashes.
+
+Escopo:
+
+- Trocar allow-list de `billing_event_safe` para
+  `provider_event_id_hash`, `idempotency_key_hash`,
+  `last_provider_event_id_hash` e `converted_by_provider_event_id_hash`.
+- Adicionar helper provider-free de hash billing com salt placeholder de
+  contrato/teste.
+- Aplicar hashes em idempotency decision, reducer de assinatura, conversao de
+  trial e contrato provider-free de Mercado Pago.
+- Reforcar unit tests para provar ausencia de IDs crus em metadata segura e
+  preservar idempotencia interna.
+- Atualizar cenarios F6/F7 para permitir hash de provider event em log/audit.
+
+Validacao:
+
+- `npm run test:unit` passou com 198 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou com avisos nao bloqueantes ja conhecidos de tooling
+  opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem checkout, webhook real, Mercado Pago SDK/API, banco, fila, rede, dado real
+  ou segredo.

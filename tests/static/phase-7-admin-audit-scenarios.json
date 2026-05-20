@@ -82,7 +82,7 @@
       "validationStatus",
       "trialStatus",
       "provider",
-      "providerEventId",
+      "providerEventIdHash",
       "riskTriggerCode",
       "routeFamily",
       "justificationCode"

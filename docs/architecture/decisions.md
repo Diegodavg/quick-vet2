@@ -440,3 +440,26 @@ Justificativa: o RAG sera baseado em revistas e bases cientificas, mas IDs de
 fonte/documento/evidencia tambem podem virar rastreadores duraveis ou revelar
 estrutura interna de indices e documentos. A mudanca prepara a entrada futura de
 fontes cientificas reais sem conectar providers e sem ampliar superficie LGPD.
+
+## ADR-0027 - Adocao de hash tenant-scoped em billing seguro
+
+Status: Aceita.
+
+Decisao: aplicar o helper `tenant-scoped-hash` nas superficies seguras de
+billing/trial e do contrato provider-free de Mercado Pago. `auditSafeMetadata`
+de billing deixa de permitir `provider_event_id`, `last_provider_event_id` e
+`converted_by_provider_event_id` crus e passa a permitir
+`provider_event_id_hash`, `idempotency_key_hash`,
+`last_provider_event_id_hash` e `converted_by_provider_event_id_hash`.
+
+Os campos internos `providerEventId` e `idempotencyKey` continuam existindo em
+`BillingWebhookEnvelope`, `BillingProviderEvent`, `BillingIdempotencyDecision`
+e no schema planejado, porque idempotencia, deduplicacao e reconciliacao de
+webhook precisam de referencias operacionais. Esses campos nao devem ser
+copiados para logs, audit metadata, admin/support/export ou observabilidade sem
+hash tenant-scoped.
+
+Justificativa: eventos de pagamento e idempotency keys podem se tornar
+rastreadores duraveis entre tenants, suporte, exportacoes e logs. A adocao de
+hash reduz risco LGPD e prepara Mercado Pago recorrente sem conectar checkout,
+webhook real, provider SDK, banco, fila, rede, dado real ou segredo.

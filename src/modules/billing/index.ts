@@ -35,12 +35,15 @@ export type {
 
 export {
   BILLING_BLOCKING_SUBSCRIPTION_STATUSES,
+  BILLING_REFERENCE_PROVIDER_FREE_SALT,
+  BILLING_REFERENCE_SALT_VERSION,
   DEFAULT_BILLING_TRIAL_LIMITS,
   INITIAL_BILLING_PLANS,
   PROVIDER_FREE_BILLING_BOUNDARY,
   applyBillingProviderEvent,
   buildBillingIdempotencyKey,
   createBillingAuditSafeMetadata,
+  createBillingReferenceAuditMetadata,
   createBillingTrialSnapshot,
   createProviderEventId,
   createProviderSubscriptionId,

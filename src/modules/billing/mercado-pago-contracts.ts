@@ -5,6 +5,7 @@ import type {
 import {
   buildBillingIdempotencyKey,
   createBillingAuditSafeMetadata,
+  createBillingReferenceAuditMetadata,
   createProviderEventId,
   createProviderSubscriptionId,
 } from "./billing-policy.js";
@@ -123,8 +124,13 @@ export function buildMercadoPagoProviderEvent(
     currency: input.currency,
     auditSafeMetadata: createBillingAuditSafeMetadata({
       ...envelope.auditSafeMetadata,
+      ...createBillingReferenceAuditMetadata({
+        organizationId: input.organizationId,
+        provider: MERCADO_PAGO_BILLING_PROVIDER,
+        providerEventId: envelope.providerEventId,
+        idempotencyKey: envelope.idempotencyKey,
+      }),
       inferred_action: action,
-      provider_event_id: envelope.providerEventId,
       provider_subscription_present: envelope.providerSubscriptionId !== undefined,
       provider_payment_present: envelope.providerPaymentId !== undefined,
     }),

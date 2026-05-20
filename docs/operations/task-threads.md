@@ -744,3 +744,30 @@ Escopo desta rodada:
 - Nenhum PubMed, revista real, LLM, embeddings, vector DB, banco, endpoint,
   audit store, observability sink, Mercado Pago, dado real ou segredo e
   conectado.
+
+## Rodada 36 - Tenant-Scoped Hash Adoption in Billing Safe Metadata
+
+Objetivo: aplicar a politica de hash tenant-scoped nas superficies seguras de
+billing antes de Mercado Pago real, preservando IDs crus apenas nos contratos
+internos de idempotencia/reconciliacao.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Billing Explorer | Explorer | Mapear providerEventId/idempotencyKey e metadata segura em billing sem editar arquivos. | leitura em `src/modules/billing/**`, `prisma/schema.prisma`, `tests/unit/trial-billing-policy.test.ts` |
+| Test/Docs Explorer | Explorer | Mapear testes, cenarios estaticos e docs que citam provider ids crus em superficies seguras. | leitura em `tests/**`, `scripts/**`, `docs/**`, `specs/**` |
+| Builder/Tester | Main thread | Trocar metadata segura de billing para hashes tenant-scoped e reforcar testes. | `src/modules/billing/**`, `tests/unit/trial-billing-policy.test.ts`, `tests/static/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, scorecard, execution log, review e relatorio. | `docs/**` |
+
+Escopo desta rodada:
+
+- `billing_event_safe` passa a permitir `provider_event_id_hash`,
+  `idempotency_key_hash`, `last_provider_event_id_hash` e
+  `converted_by_provider_event_id_hash`.
+- `provider_event_id`, `last_provider_event_id` e
+  `converted_by_provider_event_id` deixam de ser chaves de metadata segura.
+- `BillingProviderEvent`, `BillingWebhookEnvelope` e idempotency continuam com
+  ids crus como contrato interno nao persistivel de log.
+- O contrato provider-free de Mercado Pago gera hashes quando existe
+  `organizationId`.
+- Nenhum checkout, webhook real, Mercado Pago SDK/API, banco, fila, rede, dado
+  real ou segredo e conectado.

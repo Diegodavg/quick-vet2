@@ -4,6 +4,8 @@ import {
   mergeSafeMetadata,
 } from "../core/safe-metadata.js";
 import type { SafeMetadataProfile } from "../core/safe-metadata.js";
+import { createTenantScopedFingerprint } from "../core/tenant-scoped-hash.js";
+import type { TenantScopedReferenceKind } from "../core/tenant-scoped-hash.js";
 import type {
   BillingAuditSafeMetadata,
   BillingClinicalAccessDecision,
@@ -45,6 +47,10 @@ export const PROVIDER_FREE_BILLING_BOUNDARY = {
   deterministicOnly: true,
 } as const;
 
+export const BILLING_REFERENCE_SALT_VERSION = "provider_free_billing_reference_v1";
+export const BILLING_REFERENCE_PROVIDER_FREE_SALT =
+  "quick-vet-provider-free-billing-reference-contract";
+
 const BILLING_SAFE_METADATA_ALLOWED_KEYS = [
   "access_allowed",
   "access_reason",
@@ -52,16 +58,17 @@ const BILLING_SAFE_METADATA_ALLOWED_KEYS = [
   "billing_event",
   "block_clinical_interactions",
   "contract_mode",
-  "converted_by_provider_event_id",
+  "converted_by_provider_event_id_hash",
   "counted_messages",
   "counted_messages_remaining",
   "delivery_attempt",
   "event_source",
   "event_type",
+  "idempotency_key_hash",
   "idempotency_status",
   "inferred_action",
   "last_provider_event_action",
-  "last_provider_event_id",
+  "last_provider_event_id_hash",
   "next_status",
   "null_marker",
   "outcome",
@@ -70,7 +77,7 @@ const BILLING_SAFE_METADATA_ALLOWED_KEYS = [
   "previous_status",
   "pricing_status",
   "provider",
-  "provider_event_id",
+  "provider_event_id_hash",
   "provider_free",
   "provider_payment_present",
   "provider_subscription_present",
@@ -451,8 +458,12 @@ export function decideBillingEventIdempotency(input: {
       ? "Provider event idempotency key was already processed; state must not change."
       : "Provider event idempotency key is new for this deterministic processing attempt.",
     auditSafeMetadata: {
-      provider: input.event.provider,
-      provider_event_id: input.event.providerEventId,
+      ...createBillingReferenceAuditMetadata({
+        organizationId: input.event.organizationId,
+        provider: input.event.provider,
+        providerEventId: input.event.providerEventId,
+        idempotencyKey: input.event.idempotencyKey,
+      }),
       idempotency_status: duplicate ? "duplicate" : "new",
     },
   };
@@ -470,10 +481,15 @@ export function reduceSubscriptionByProviderEvent(
   const auditSafeMetadata = mergeBillingAuditSafeMetadata(
     subscription.auditSafeMetadata,
     event.auditSafeMetadata,
-    {
+    createBillingAuditSafeMetadata({
       last_provider_event_action: event.action,
-      last_provider_event_id: event.providerEventId,
-    },
+      last_provider_event_id_hash: buildBillingReferenceHash({
+        organizationId: event.organizationId ?? subscription.organizationId,
+        provider: event.provider,
+        referenceKind: "provider_event",
+        value: event.providerEventId,
+      }),
+    }),
   );
 
   if (event.action === "payment_approved" || event.action === "subscription_active") {
@@ -553,11 +569,61 @@ export function reduceTrialByProviderEvent(
     ...trial,
     status: "converted",
     convertedAt: trial.convertedAt ?? event.occurredAt ?? event.receivedAt,
-    auditSafeMetadata: mergeBillingAuditSafeMetadata(trial.auditSafeMetadata, {
+    auditSafeMetadata: mergeBillingAuditSafeMetadata(trial.auditSafeMetadata, createBillingAuditSafeMetadata({
       trial_status: "converted",
-      converted_by_provider_event_id: event.providerEventId,
-    }),
+      converted_by_provider_event_id_hash: buildBillingReferenceHash({
+        organizationId: event.organizationId ?? trial.organizationId,
+        provider: event.provider,
+        referenceKind: "provider_event",
+        value: event.providerEventId,
+      }),
+    })),
   };
+}
+
+export function createBillingReferenceAuditMetadata(input: {
+  readonly organizationId?: BillingProviderEvent["organizationId"];
+  readonly provider: BillingProvider;
+  readonly providerEventId?: BillingProviderEventId;
+  readonly idempotencyKey?: BillingIdempotencyKey;
+}): BillingAuditSafeMetadata {
+  return createBillingAuditSafeMetadata({
+    provider: input.provider,
+    provider_event_id_hash: buildBillingReferenceHash({
+      organizationId: input.organizationId,
+      provider: input.provider,
+      referenceKind: "provider_event",
+      value: input.providerEventId,
+    }),
+    idempotency_key_hash: buildBillingReferenceHash({
+      organizationId: input.organizationId,
+      provider: input.provider,
+      referenceKind: "idempotency",
+      value: input.idempotencyKey,
+    }),
+  });
+}
+
+function buildBillingReferenceHash(input: {
+  readonly organizationId?: BillingProviderEvent["organizationId"];
+  readonly provider: BillingProvider;
+  readonly referenceKind: Extract<TenantScopedReferenceKind, "idempotency" | "provider_event">;
+  readonly value?: unknown;
+}): string | undefined {
+  if (!input.organizationId || input.value === undefined) {
+    return undefined;
+  }
+
+  return createTenantScopedFingerprint({
+    organizationId: input.organizationId,
+    referenceKind: input.referenceKind,
+    value: {
+      provider: input.provider,
+      reference: input.value,
+    },
+    saltVersion: BILLING_REFERENCE_SALT_VERSION,
+    saltMaterial: BILLING_REFERENCE_PROVIDER_FREE_SALT,
+  }).value;
 }
 
 export function buildBillingIdempotencyKey(input: {

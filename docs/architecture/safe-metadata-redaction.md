@@ -108,7 +108,7 @@ violation means the event can no longer be audited safely.
 | `whatsapp_ingestion_safe` | WhatsApp webhook/intake | provider profile, provider message id hash, media kind, mime family, size bucket, signature state, idempotency key hash | phone number, contact name, message body, caption, raw webhook payload, headers, signature value |
 | `files_intake_safe` | Upload/intake | file id, declared kind, normalized mime family, size bucket, lifecycle, quarantine flag, consent/purpose flags | original filename, path, object key, URL, bytes, base64, EXIF/GPS, OCR, transcription, prompt |
 | `files_access_safe` | Access/download/delete | file id, lifecycle, access decision, retention state, deletion plan codes, temporary URL required flag | signed URL, download URL, object key, bucket, byte stream, cache key, content preview |
-| `billing_event_safe` | Billing/trial/webhook | provider name, provider event id hash, subscription status, plan code, duplicate/stale flags, trial count before/after | card/PIX/bank data, payer identity, payment receipt, raw provider payload, checkout URL, webhook secret |
+| `billing_event_safe` | Billing/trial/webhook | provider name, provider event/idempotency hashes, subscription status, plan code, duplicate/stale flags, trial count before/after | card/PIX/bank data, payer identity, payment receipt, raw provider payload, checkout URL, webhook secret |
 | `rag_source_safe` | RAG/source policy | source type, source id hash, collection scope, evidence class, citation count, permission outcome, tenant scope result | query text, retrieved chunk text, embedding vector, private document content, prompt injection text |
 | `quality_gate_safe` | Quality/release readiness | gate id, result, blocker codes, severity, provider-free flag, approval state, rollback readiness code | prompt, model output, raw eval transcript, provider credentials, real clinical data |
 | `ai_agent_safe` | Coordinator/agents/FarmacoVet | profile type, capability mode, risk trigger codes, source type summary, prescription/diagnosis block codes | final answer draft, hidden reasoning, tool trace, medication dose/protocol text, raw case description |
@@ -303,9 +303,9 @@ tests for FarmacoVet, triage, diagnosis and compliance `ai_agent_safe`
 projections, admin/support/export/audit-read `governance_surface_safe`
 adoption, tenant-scoped reference hash helper, audit-read cursor context
 binding, WhatsApp/files tenant-scoped hash adoption, RAG safe-log tenant-scoped
-hash adoption, architecture, ADR, acceptance, scorecard, operational thread and
-review are updated. Runtime provider integrations remain explicitly out of
-scope.
+hash adoption, billing audit metadata tenant-scoped hash adoption, architecture,
+ADR, acceptance, scorecard, operational thread and review are updated. Runtime
+provider integrations remain explicitly out of scope.
 
 ## Tenant-Scoped Hash Policy
 
@@ -343,6 +343,12 @@ for source-policy validation and coordinator synthesis, but those structures are
 not safe for durable logs, admin/support views or export manifests without a
 dedicated projection.
 
+Billing safe metadata adopts tenant-scoped hashes for provider event and
+idempotency references, including last/converted provider event fields. Raw
+provider event ids and idempotency keys may remain in internal webhook and
+idempotency contracts, but durable audit/admin/support/export surfaces must use
+the hash fields.
+
 ## Risks
 
 | Risk | Impact | Mitigation |
@@ -378,6 +384,9 @@ Next executable work should add provider-free tests for:
   tokens, original names and raw content while exposing tenant-scoped hashes;
 - RAG safe logs that omit raw request ids, source ids, document ids and
   evidence ids while exposing tenant-scoped hashes and counts only;
+- billing audit metadata that omits raw provider event ids, idempotency keys,
+  last provider event ids and converted-by provider event ids while exposing
+  tenant-scoped hashes;
 - future export manifest that cannot produce file, URL, bucket, object key, job
   or byte stream;
 - provider-free purity, proving no network, DB, storage, queue, LLM, embeddings,
