@@ -1,4 +1,21 @@
 export type {
+  FileAccessAction,
+  FileAccessActorSnapshot,
+  FileAccessDecisionOutcome,
+  FileAccessFileSnapshot,
+  FileAccessOwnerSnapshot,
+  FileAccessPolicyDecision,
+  FileAccessPolicyInput,
+  FileAccessReasonCode,
+  FileAccessSafeLogSummary,
+  FileAccessSafeLogUrlSummary,
+  FileDeletionDerivativeKind,
+  FileDeletionPlan,
+  FileDeletionPlanDecision,
+  FileDeletionPlanInput,
+  FileDeletionPlanItem,
+  FileLifecycleStatus,
+  FileTemporaryDownloadUrlContract,
   FileUploadConsentSnapshot,
   FileUploadDecisionOutcome,
   FileUploadDecisionReason,
@@ -16,9 +33,14 @@ export type {
 } from "./types.js";
 
 export {
+  FILE_DELETION_DERIVATIVE_KINDS,
+  FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS,
   FILE_UPLOAD_SIZE_LIMITS_BYTES,
+  PROVIDER_FREE_FILE_ACCESS_BOUNDARY,
   PROVIDER_FREE_FILE_UPLOAD_BOUNDARY,
   classifyFileUploadSensitivity,
   createFileUploadId,
+  decideFileAccess,
   decideClinicalFileUpload,
+  planProviderFreeFileDeletion,
 } from "./file-upload-policy.js";

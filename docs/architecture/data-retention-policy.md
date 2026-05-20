@@ -40,6 +40,12 @@ Status: politica e criterios apenas. Nesta etapa nao existe storage real, bucket
 OCR, transcricao, extracao estruturada, embeddings, RAG sobre arquivo, analise
 clinica automatica nem processamento por provider externo.
 
+O lifecycle de acesso, download e exclusao tambem permanece provider-free nesta
+rodada. Nao ha arquivo real, objeto de storage, URL temporaria gerada, preview,
+streaming, download de bytes, delecao em provider ou dado clinico real.
+Solicitacoes de acesso/download/exclusao existem somente como contrato futuro,
+com decisao tenant-scoped, auditoria minimizada e falha fechada.
+
 Regras obrigatorias para PDFs, imagens, audios e documentos clinicos:
 
 - Upload so pode ser modelado depois de consentimento valido para a finalidade
@@ -59,6 +65,13 @@ Regras obrigatorias para PDFs, imagens, audios e documentos clinicos:
 - Exclusao futura deve remover arquivo bruto, metadados ativos, jobs pendentes,
   caches, pre-visualizacoes, OCR, transcricoes, chunks, embeddings e referencias
   derivadas, preservando apenas auditoria minima quando houver base legal.
+- Acesso e download futuros devem derivar autorizacao no servidor a partir de
+  organizacao, ator, papel/perfil, finalidade, lifecycle, consentimento,
+  retencao e status de assinatura/trial; qualquer mismatch entre tenants deve
+  ser `denied`.
+- URLs temporarias sao contrato futuro: devem ser curtas, escopadas ao recurso,
+  nao armazenadas de forma duradoura, nao exibidas em logs e invalidadas em
+  exclusao, expiracao, revogacao de consentimento ou mudanca de permissao.
 - Dados de uma organizacao nunca podem ser reusados em outra organizacao, em
   testes, avaliacoes, prompts, RAG ou treinamento sem base legal, anonimizacao
   e autorizacao explicita.
@@ -107,22 +120,39 @@ Estados minimos esperados antes de qualquer implementacao real:
 | `deleted` | Exclusao logica executada e jobs/caches bloqueados | Nao |
 | `expired` | Prazo de retencao encerrado | Nao |
 
+Eventos provider-free de acesso, download e exclusao:
+
+| Evento | Significado | Saida permitida nesta etapa |
+| --- | --- | --- |
+| `access_requested` | Usuario autorizado tenta consultar metadados do arquivo | decisao `allowed` ou `denied`, sem conteudo |
+| `access_denied` | Tenant, papel, consentimento, lifecycle ou retencao nao permite acesso | reason_code seguro |
+| `download_requested` | Usuario tenta baixar arquivo futuro | contrato `temporary_url_required`, sem URL real |
+| `download_denied` | Download bloqueado por tenant, permissao, quarentena, expiracao ou exclusao | reason_code seguro |
+| `deletion_requested` | Usuario autorizado solicita exclusao futura | decisao e lista de derivados a remover |
+| `deletion_blocked` | Exclusao nao pode prosseguir por permissao, legal hold ou escopo invalido | reason_code seguro |
+
 Todo processamento futuro deve falhar fechado quando consentimento, organizacao,
 permissao, status de assinatura/trial, tipo de arquivo, tamanho, malware scan,
 quarentena ou politica clinica nao puderem ser confirmados.
 
 ## Regras de Exclusao
 
+No marco atual, exclusao e somente contrato/documentacao. Nao existe provider de
+storage, objeto real, arquivo real, URL temporaria real, cache real, OCR real,
+transcricao real, chunk real ou embedding real a apagar.
+
 Quando uma exclusao for solicitada ou um prazo expirar:
 
 1. Identificar organizacao, titular, usuario, conversa, arquivos e indices relacionados.
-2. Bloquear novo processamento antes de apagar.
-3. Excluir ou anonimizar dados primarios.
-4. Excluir arquivos brutos no storage.
-5. Excluir embeddings, chunks, caches e filas pendentes relacionados.
-6. Preservar somente auditoria minima quando houver base legal, defesa de direitos ou obrigacao contratual.
-7. Registrar evento de exclusao sem conteudo clinico bruto.
-8. Propagar exclusao para subprocessadores quando aplicavel.
+2. Confirmar que a solicitacao e tenant-scoped; qualquer cross-tenant deve ser bloqueado antes de tocar em storage futuro.
+3. Bloquear novo processamento antes de apagar.
+4. Invalidar contratos futuros de download, URLs temporarias, previews e sessoes de acesso.
+5. Excluir ou anonimizar dados primarios.
+6. Excluir arquivos brutos no storage futuro quando existir.
+7. Excluir thumbnails, OCR, transcricoes, chunks, embeddings, caches, snapshots e filas pendentes relacionados.
+8. Preservar somente auditoria minima quando houver base legal, defesa de direitos ou obrigacao contratual.
+9. Registrar evento de exclusao sem conteudo clinico bruto, URL, path interno, nome livre de arquivo ou payload.
+10. Propagar exclusao para subprocessadores quando aplicavel.
 
 ## Retencao por Estado da Conta
 
@@ -151,7 +181,7 @@ Eventos obrigatorios:
 - criacao/alteracao/exclusao de organizacao e membros;
 - mudanca de papel/permissao;
 - acesso administrativo a dados sensiveis;
-- upload, download, exclusao e expiracao de arquivos;
+- upload, acesso, tentativa de download, download, exclusao e expiracao de arquivos;
 - bloqueio/desbloqueio por trial, billing ou seguranca;
 - resposta clinica bloqueada por compliance;
 - solicitacao de exportacao/exclusao;

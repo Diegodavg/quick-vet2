@@ -23,6 +23,13 @@ export type FileUploadLifecycleStatus =
   | "processing_blocked"
   | "rejected";
 
+export type FileLifecycleStatus =
+  | FileUploadLifecycleStatus
+  | "available"
+  | "processing"
+  | "expired"
+  | "deleted";
+
 export type FileUploadDecisionReason =
   | "accepted_clinical_upload"
   | "missing_organization"
@@ -129,4 +136,144 @@ export interface FileUploadPolicyDecision {
   readonly warnings: readonly string[];
   readonly storageReference?: FileUploadFutureStorageReference;
   readonly safeLog: FileUploadSafeLogSummary;
+}
+
+export type FileAccessAction = "metadata_read" | "download" | "delete";
+
+export type FileAccessDecisionOutcome = "allow" | "deny";
+
+export type FileAccessReasonCode =
+  | "same_tenant_access_allowed"
+  | "missing_actor_user"
+  | "missing_actor_organization"
+  | "missing_file_snapshot"
+  | "missing_file_organization"
+  | "cross_tenant_blocked"
+  | "download_lifecycle_blocked";
+
+export interface FileAccessActorSnapshot {
+  readonly userId?: UserId;
+  readonly organizationId?: OrganizationId;
+}
+
+export interface FileAccessOwnerSnapshot {
+  readonly userId?: UserId;
+}
+
+export interface FileAccessFileSnapshot {
+  readonly fileId: FileUploadId;
+  readonly organizationId?: OrganizationId;
+  readonly owner?: FileAccessOwnerSnapshot;
+  readonly lifecycle: FileLifecycleStatus;
+  readonly sensitivity: FileUploadSensitivity;
+  readonly mediaKind?: FileUploadMediaKind;
+  readonly objectKey?: string;
+  readonly originalFileName?: string;
+  readonly currentUrl?: string;
+  readonly accessToken?: string;
+  readonly rawContentPreview?: string;
+  readonly checksumSha256?: string;
+}
+
+export interface FileTemporaryDownloadUrlContract {
+  readonly kind: "future_temporary_download_url";
+  readonly providerResolved: false;
+  readonly providerConfigured: false;
+  readonly providerCallPerformed: false;
+  readonly urlReturned: false;
+  readonly tokenReturned: false;
+  readonly downloadMethod: "GET";
+  readonly expiresInSeconds: number;
+  readonly maxExpiresInSeconds: number;
+  readonly signedUrlRequired: true;
+  readonly permanentPublicUrlAllowed: false;
+}
+
+export interface FileAccessSafeLogUrlSummary {
+  readonly temporaryUrlPlanned: boolean;
+  readonly providerConfigured: false;
+  readonly providerCallPerformed: false;
+  readonly urlReturned: false;
+  readonly tokenReturned: false;
+  readonly permanentPublicUrlAllowed: false;
+}
+
+export interface FileAccessSafeLogSummary {
+  readonly action: FileAccessAction;
+  readonly outcome: FileAccessDecisionOutcome;
+  readonly actorUserIdPresent: boolean;
+  readonly actorOrganizationIdPresent: boolean;
+  readonly fileIdPresent: boolean;
+  readonly fileOrganizationIdPresent: boolean;
+  readonly ownerUserIdPresent: boolean;
+  readonly lifecycle?: FileLifecycleStatus;
+  readonly sensitivity?: FileUploadSensitivity;
+  readonly sameTenant: boolean;
+  readonly crossTenantAttempt: boolean;
+  readonly reasonCodes: readonly FileAccessReasonCode[];
+  readonly objectKeyPresent: boolean;
+  readonly originalFileNamePresent: boolean;
+  readonly urlPresent: boolean;
+  readonly tokenPresent: boolean;
+  readonly rawContentPresent: boolean;
+  readonly temporaryUrl: FileAccessSafeLogUrlSummary;
+}
+
+export interface FileAccessPolicyInput {
+  readonly action: FileAccessAction;
+  readonly actor?: FileAccessActorSnapshot;
+  readonly file?: FileAccessFileSnapshot;
+  readonly requestedAt?: ISODateTimeString;
+  readonly temporaryUrlExpiresInSeconds?: number;
+}
+
+export interface FileAccessPolicyDecision {
+  readonly outcome: FileAccessDecisionOutcome;
+  readonly allowed: boolean;
+  readonly denied: boolean;
+  readonly action: FileAccessAction;
+  readonly reasons: readonly FileAccessReasonCode[];
+  readonly limitations: readonly string[];
+  readonly requiredActions: readonly string[];
+  readonly temporaryUrlContract?: FileTemporaryDownloadUrlContract;
+  readonly safeLog: FileAccessSafeLogSummary;
+}
+
+export type FileDeletionDerivativeKind =
+  | "raw"
+  | "thumbnails"
+  | "ocr"
+  | "transcription"
+  | "chunks"
+  | "embeddings"
+  | "jobs"
+  | "caches";
+
+export interface FileDeletionPlanItem {
+  readonly kind: FileDeletionDerivativeKind;
+  readonly futureProviderDeletionRequired: true;
+  readonly deletionPerformed: false;
+}
+
+export interface FileDeletionPlan {
+  readonly kind: "provider_free_file_deletion_plan";
+  readonly providerConfigured: false;
+  readonly providerCallPerformed: false;
+  readonly destructiveOperationPerformed: false;
+  readonly derivatives: readonly FileDeletionPlanItem[];
+}
+
+export interface FileDeletionPlanInput {
+  readonly actor?: FileAccessActorSnapshot;
+  readonly file?: FileAccessFileSnapshot;
+  readonly requestedAt?: ISODateTimeString;
+}
+
+export interface FileDeletionPlanDecision {
+  readonly outcome: FileAccessDecisionOutcome;
+  readonly allowed: boolean;
+  readonly denied: boolean;
+  readonly accessDecision: FileAccessPolicyDecision;
+  readonly plan?: FileDeletionPlan;
+  readonly safeLog: FileAccessSafeLogSummary;
 }

@@ -394,3 +394,32 @@ Escopo desta rodada:
   desconhecido, consentimento ausente, tenant/user ausentes e safe log.
 - Sem storage real, dados reais, providers, OCR, transcricao, analise clinica
   automatica ou RAG de arquivo.
+
+## Rodada 24 - Pos-Fase 8 Files Access/Delete Provider-Free
+
+Objetivo: criar o primeiro lifecycle provider-free de acesso, download e
+exclusao de files depois do intake provider-free, sem storage real, URL real,
+provider real ou manipular arquivos reais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Files-Access Builder | Builder | Criar contratos TypeScript e testes unitarios provider-free de access/download/delete. | `src/modules/files/**`, `tests/unit/file-access-policy.test.ts` |
+| Files-Access Docs/Security | Docs/Security Reviewer | Atualizar politica, ADR, spec, acceptance, revisao, relatorio e registros. | `docs/**`, `specs/**` |
+| Coordinator | Main thread | Integrar, alinhar docs, validar e commitar. | verificacoes e commit |
+
+Escopo desta rodada:
+
+- Acesso/download/exclusao ainda sao provider-free.
+- URLs temporarias sao contrato futuro, sem URL real, sem path de storage e sem
+  byte stream.
+- Cross-tenant access/download/delete deve ser bloqueado antes de storage, fila,
+  cache, RAG ou provider futuro.
+- Exclusao futura deve remover arquivo bruto e derivados: previews, OCR,
+  transcricoes, chunks, embeddings, caches, snapshots, jobs e referencias de RAG.
+- Safe logs continuam minimizados e sem conteudo clinico, arquivo, URL, payload,
+  prompt ou resposta.
+- Contratos unitarios cobrem mesmo tenant, cross-tenant, ator/organizacao
+  ausente, lifecycle bloqueado, URL temporaria futura, plano de exclusao e safe
+  log.
+- Sem storage real, arquivos reais, dados reais, provider real, URL real ou
+  delecao real.

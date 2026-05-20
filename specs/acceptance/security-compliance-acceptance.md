@@ -48,6 +48,9 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 - Arquivos excluidos deixam de aparecer em buscas, historico permitido, RAG e embeddings.
 - No marco provider-free de files/upload nao existe storage real, bucket, OCR,
   transcricao, analise clinica automatica, embeddings ou RAG de arquivo.
+- No marco provider-free de files access/download/delete nao existe URL
+  temporaria real, preview, streaming, byte download, path interno de storage,
+  delecao em provider, arquivo real ou dado clinico real.
 - PDFs, imagens, audios e documentos clinicos exigem consentimento valido,
   organization_id, finalidade, tipo/tamanho normalizados e correlation_id antes
   de qualquer tratamento sensivel.
@@ -56,6 +59,14 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
   revisoes futuras.
 - Todo arquivo clinico nasce em quarentena e nao pode ser usado em resposta
   clinica, RAG, OCR, transcricao, preview publico ou download sem autorizacao.
+- Acesso a metadados de arquivo exige tenant scope derivado no servidor,
+  permissao, consentimento, lifecycle valido, retencao vigente e safe audit.
+- Qualquer tentativa cross-tenant de access/download/delete deve ser bloqueada
+  antes de storage, fila, RAG, cache ou provider futuro.
+- Download provider-free retorna somente decisao/contrato futuro, como
+  `temporary_url_required`, sem gerar, armazenar, logar ou retornar URL real.
+- URL temporaria futura deve ter TTL curto, escopo por recurso, tenant scope,
+  revogacao em exclusao/expiracao/consentimento/permissao e ausencia em logs.
 - Safe logs de arquivo contem somente metadados minimizados e nunca conteudo,
   caption, texto extraido, transcricao, prompt, URL assinada, path interno ou
   payload bruto.
@@ -118,6 +129,7 @@ Uma feature que toque dados sensiveis, resposta clinica ou integracao externa na
 | Auth/organizations | acesso cross-tenant bloqueado, papel sem permissao bloqueado, mudanca de role auditada |
 | WhatsApp | webhook invalido rejeitado, evento duplicado idempotente, payload sensivel fora dos logs |
 | Files | upload/metadado invalido rejeitado, consentimento ausente bloqueado, arquivo nasce em quarentena, safe log sem conteudo, exclusao remove derivados futuros |
+| Files access/delete | acesso cross-tenant bloqueado, download sem URL real no marco provider-free, URL temporaria futura nao logada, exclusao futura invalida downloads e remove derivados |
 | AI clinical | emergencia encaminha, prescricao bloqueada, diagnostico definitivo reformulado, resposta por perfil |
 | RAG | filtro por tenant, fonte inexistente nao citada, origem da informacao informada |
 | Billing/trial | 7 dias ou 30 mensagens bloqueiam, pagamento valido reativa, webhook falso nao altera estado |

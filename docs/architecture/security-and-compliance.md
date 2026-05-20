@@ -12,6 +12,8 @@
 - Logs de auditoria minimizados.
 - Protecao contra vazamento em prompts, logs e RAG.
 - Quarentena de arquivos clinicos antes de qualquer processamento.
+- Acesso, download e exclusao de arquivos como contrato provider-free ate
+  aprovacao de storage real.
 - Bloqueio de OCR, transcricao e analise clinica automatica ate aprovacao
   especifica.
 
@@ -38,6 +40,8 @@ Supabase Storage ou provider equivalente.
 
 - Storage real, bucket, URL assinada real, CDN, antivirus real ou malware scan
   real.
+- Download real de bytes, preview real, streaming, path interno de storage ou
+  exclusao em provider real.
 - OCR de PDF ou imagem.
 - Transcricao de audio.
 - Analise clinica automatica de imagem, PDF, audio ou documento.
@@ -61,6 +65,12 @@ Supabase Storage ou provider equivalente.
   necessario, registrar hash/fingerprint nao reversivel, nunca conteudo.
 - Exclusao: apagar arquivo deve bloquear jobs pendentes, invalidar caches,
   remover referencias futuras de RAG e preservar apenas auditoria minima.
+- Acesso/download: nesta etapa, uma solicitacao so retorna decisao
+  provider-free. URL temporaria, path de storage, preview e byte stream sao
+  contratos futuros e nunca devem aparecer em log, fixture, exemplo ou resposta.
+- Cross-tenant: qualquer acesso, download ou exclusao com `organization_id`
+  divergente deve falhar fechado antes de provider, fila, storage, RAG ou
+  auditoria detalhada.
 - Retencao: os prazos seguem `docs/architecture/data-retention-policy.md` e
   precisam ser configuraveis por organizacao antes de producao.
 - Recuperacao: falha de provider futuro deve gerar estado recuperavel, sem
@@ -80,6 +90,8 @@ Supabase Storage ou provider equivalente.
 - ADR de provider de storage e subprocessadores.
 - Politica de malware scan e quarentena tecnica.
 - Contratos de exclusao e retencao testados.
+- Contratos de acesso/download/exclusao provider-free testados antes de URL
+  temporaria, storage real, preview ou delecao em provider.
 - Testes de tenant isolation para metadados, storage, filas e auditoria.
 - Revisao de LGPD, termos, privacidade e consentimento.
 - Revisao clinica confirmando que arquivo anexado nao vira diagnostico,

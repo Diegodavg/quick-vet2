@@ -465,3 +465,40 @@ Validacao:
   `npm run check` e `npm run build` passaram.
 - `npm run check` ficou sem bloqueadores; avisos esperados permanecem para
   pnpm/yarn ausentes e referencias sensiveis documentais.
+
+## 2026-05-20 - Pos-Fase 8 Files Access/Delete Provider-Free
+
+Rodada criada a partir do pedido: seguir criando threads e executar marcos que
+nao dependem do usuario.
+
+Threads abertas:
+
+- Files-Access Builder: contratos TypeScript provider-free e testes unitarios
+  de acesso, download e exclusao.
+- Files-Access Docs/Security: retencao, seguranca/compliance, ADR, spec,
+  acceptance, revisao, relatorio operacional e scorecard.
+
+Escopo desta rodada:
+
+- Documentar que acesso/download/exclusao continuam provider-free.
+- Tratar URL temporaria como contrato futuro, sem gerar, logar ou armazenar URL
+  real.
+- Reforcar bloqueio cross-tenant para acesso, download e exclusao.
+- Exigir que exclusao futura remova derivados: previews, OCR, transcricoes,
+  chunks, embeddings, caches, jobs e referencias de RAG.
+- Reforcar safe logs minimizados e ausencia de storage real, arquivos reais,
+  dados reais, URL real e provider real.
+- Criar contratos provider-free de acesso mesmo tenant, bloqueio cross-tenant,
+  contrato futuro de URL temporaria e plano de exclusao de derivados.
+- Criar testes unitarios para same-tenant, cross-tenant, ator/organizacao
+  ausente, lifecycle bloqueado, contrato futuro de URL, plano de exclusao e safe
+  log.
+
+Validacao:
+
+- `node scripts/run-unit-tests.mjs` passou na thread builder com 154 testes.
+- `npm run test:unit` passou com 154 testes e 154 aprovacoes.
+- `npm run check:post-phase-1`, `npm run typecheck`, `npm run lint`,
+  `npm run check` e `npm run build` passaram.
+- `npm run check` ficou sem bloqueadores; avisos esperados permanecem para
+  pnpm/yarn ausentes e referencias sensiveis documentais.

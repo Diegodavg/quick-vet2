@@ -14,8 +14,9 @@ Overall readiness: Foundation strong. The executable provider-free unit test
 harness now covers `quality`, `trial/billing`, `clinical-access`, `audit`, AI
 Coordinator, triage/compliance agent skeletons, WhatsApp provider-free
 contracts for official and Evolution middleware shapes, RAG clinical source
-policy, FarmacoVet medication safety policy and deterministic clinical-safety
-referral rules with phrase variants.
+policy, FarmacoVet medication safety policy, files intake/access/delete
+contracts and deterministic clinical-safety referral rules with phrase
+variants.
 
 Current blockers:
 
@@ -25,6 +26,9 @@ Current blockers:
 - Files/upload has provider-free intake contracts and unit tests; no real
   storage, OCR, transcription, automatic clinical analysis, embeddings or
   file-based RAG is connected.
+- Files access/download/delete has provider-free contracts and unit tests; no
+  real temporary URL, preview, byte download, storage path, provider deletion or
+  real file is connected.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -32,7 +36,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 146 tests and 146 passes;
+- `npm run test:unit` passed with 154 tests and 154 passes;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -54,7 +58,8 @@ Current executable evidence:
 | FarmacoVet unit readiness | Medication policy covers dose/prescription blocking, profile limits, interactions, contraindications, species sensitivity, gestation/lactation, comorbidity, toxicity, overdose/adverse reaction referral, source boundaries and safe logs | High for first medication-safety slice | Add drug-class matrix after medication source contract is approved |
 | Clinical safety unit readiness | Quality, clinical-access, coordinator, triage, compliance and deterministic safety rules cover emergency, profile, diagnosis, prescription, role boundaries and phrase variants | High for first safety fixture slice | Add broader red-team and typo/colloquial variants |
 | LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
-| Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add download/access/deletion lifecycle contracts |
+| Files/upload security and unit readiness | Retention, security, feature spec, acceptance, post-Fase 8 review and unit tests cover consent, tenant scope, intake/quarantine/rejection, safe logs, lifecycle status, processing block and provider-free non-goals | Medium-high for first provider-free intake slice | Add endpoint/repository contracts after storage ADR |
+| Files access/delete unit readiness | Retention, security, feature spec, acceptance, ADR, report, security review and unit tests cover provider-free access, download, temporary URL future contract, cross-tenant blocking, safe logs and deletion of derivatives | Medium-high for first provider-free lifecycle slice | Add repository/endpoint adapters only after storage ADR |
 | Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
 | Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
@@ -213,11 +218,45 @@ Covered now:
 
 Required next:
 
-- provider-free download/access/deletion lifecycle contracts;
+- provider-free runtime download/access/deletion lifecycle contracts;
 - unit tests for cross-tenant file access, temporary URL contract, retention and
   deletion;
 - ADR for storage provider and subprocessors;
 - malware scan, EXIF stripping, DLP and incident runbook before real files.
+
+### Gate 3F - Files Access/Download/Delete Contracts
+
+Status: first provider-free lifecycle slice started and passing.
+
+Covered now:
+
+- access/download/delete remains provider-free after files/upload intake;
+- no real storage, bucket, temporary URL, preview, streaming, byte download,
+  provider deletion, file fixture or clinical real data;
+- TypeScript contracts cover actor snapshot, file snapshot, access decision,
+  future temporary URL contract and deletion plan;
+- unit tests cover same-tenant allow, cross-tenant deny, actor/org missing,
+  deleted/rejected/expired download block, future URL contract, deletion plan
+  and safe log minimization;
+- access to metadata requires tenant scope, permission, consent, lifecycle,
+  retention and safe audit;
+- cross-tenant access/download/delete must fail closed before storage, queue,
+  cache, RAG or provider calls;
+- download returns only a future contract such as `temporary_url_required`;
+- future temporary URLs must be short-lived, resource-scoped, tenant-scoped,
+  revocable and absent from logs;
+- future deletion must remove raw file, active metadata, jobs, previews, OCR,
+  transcriptions, chunks, embeddings, caches, snapshots, RAG references and
+  indexes when those components exist;
+- safe logs remain minimized and exclude content, file bytes, URL, path, free
+  filename, raw payload, prompt, response, OCR and transcription.
+
+Required next:
+
+- ADR for storage provider and subprocessors before real URLs or files;
+- repository/endpoint contracts that call the policies without logging object
+  keys, URLs, credentials or file content;
+- integration tests with fake storage after the ADR is approved.
 
 ### Gate 4 - Broader Unit Tests
 
@@ -273,6 +312,6 @@ Required later:
 ## Recommendation
 
 Use the expanded provider-free unit harness as the next work lane. Continue
-with file access/deletion contracts, admin policy tests and broader
-clinical-safety variants before opening any live provider, database, storage,
-WhatsApp, Mercado Pago or LLM integration.
+with admin policy tests, broader clinical-safety variants and storage ADR
+planning before opening any live provider, database, storage, WhatsApp, Mercado
+Pago or LLM integration.

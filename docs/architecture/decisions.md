@@ -145,3 +145,24 @@ Justificativa: arquivos clinicos concentram dados pessoais e sensiveis, alem de
 risco de malware, prompt injection, vazamento cross-tenant e retencao indevida.
 Separar intake seguro de processamento clinico reduz risco LGPD e operacional
 antes de conectar storage real, IA, RAG, OCR/STT, downloads ou dados reais.
+
+## ADR-0015 - Files access/download/delete provider-free antes de URL temporaria e storage real
+
+Status: Proposta.
+
+Decisao: acesso, download e exclusao de arquivos devem ser modelados como
+contratos provider-free antes de qualquer storage real, URL temporaria real,
+preview, streaming, byte download, cache, OCR, transcricao, chunk, embedding ou
+delecao em provider. O contrato deve validar tenant, ator, permissao,
+consentimento, lifecycle, retencao, trial/assinatura e finalidade antes de
+retornar `allowed`, `denied` ou `temporary_url_required`. Qualquer tentativa
+cross-tenant deve falhar fechada. Logs e auditoria devem registrar somente
+metadados minimizados, sem URL, path, nome livre, payload, conteudo clinico,
+prompt, resposta, OCR, transcricao ou arquivo real.
+
+Justificativa: depois do intake, os maiores riscos passam a ser acesso indevido,
+download por URL vazada, exclusao incompleta, restos em derivados e logs com
+informacao sensivel. Fixar o lifecycle provider-free antes de storage real
+permite testar autorizacao, safe logs, invalidacao de downloads, retencao e
+remocao de derivados sem expor dados reais nem acoplar o produto a S3,
+Supabase Storage, CDN ou subprocessadores.

@@ -1,5 +1,15 @@
 import type { OrganizationId } from "../core/types.js";
 import type {
+  FileAccessPolicyDecision,
+  FileAccessPolicyInput,
+  FileAccessReasonCode,
+  FileAccessSafeLogSummary,
+  FileDeletionDerivativeKind,
+  FileDeletionPlan,
+  FileDeletionPlanDecision,
+  FileDeletionPlanInput,
+  FileLifecycleStatus,
+  FileTemporaryDownloadUrlContract,
   FileUploadDecisionOutcome,
   FileUploadDecisionReason,
   FileUploadFutureStorageReference,
@@ -20,12 +30,36 @@ export const PROVIDER_FREE_FILE_UPLOAD_BOUNDARY = {
   deterministicOnly: true,
 } as const;
 
+export const PROVIDER_FREE_FILE_ACCESS_BOUNDARY = {
+  storageProviderRequired: false,
+  networkRequired: false,
+  externalApiRequired: false,
+  realDeletionAllowed: false,
+  realClinicalDataRequired: false,
+  rawContentLoggingAllowed: false,
+  permanentPublicUrlAllowed: false,
+  deterministicOnly: true,
+} as const;
+
 export const FILE_UPLOAD_SIZE_LIMITS_BYTES = {
   text: 1 * 1024 * 1024,
   pdf: 25 * 1024 * 1024,
   image: 15 * 1024 * 1024,
   audio: 25 * 1024 * 1024,
 } as const satisfies Record<FileUploadMediaKind, number>;
+
+export const FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS = 15 * 60;
+
+export const FILE_DELETION_DERIVATIVE_KINDS = [
+  "raw",
+  "thumbnails",
+  "ocr",
+  "transcription",
+  "chunks",
+  "embeddings",
+  "jobs",
+  "caches",
+] as const satisfies readonly FileDeletionDerivativeKind[];
 
 const MIME_KIND_MAP = {
   "text/plain": "text",
@@ -114,6 +148,12 @@ const EXECUTABLE_EXTENSIONS = new Set([
   "vbe",
   "vbs",
   "wsf",
+]);
+
+const DOWNLOAD_BLOCKED_LIFECYCLES = new Set<FileLifecycleStatus>([
+  "rejected",
+  "deleted",
+  "expired",
 ]);
 
 export function createFileUploadId(value: string): FileUploadId {
@@ -217,6 +257,95 @@ export function decideClinicalFileUpload(
   };
 }
 
+export function decideFileAccess(
+  input: FileAccessPolicyInput,
+): FileAccessPolicyDecision {
+  const reasons: FileAccessReasonCode[] = [];
+  const actorOrganizationId = input.actor?.organizationId;
+  const fileOrganizationId = input.file?.organizationId;
+
+  if (!input.actor?.userId) {
+    reasons.push("missing_actor_user");
+  }
+
+  if (!actorOrganizationId) {
+    reasons.push("missing_actor_organization");
+  }
+
+  if (!input.file) {
+    reasons.push("missing_file_snapshot");
+  } else {
+    if (!fileOrganizationId) {
+      reasons.push("missing_file_organization");
+    } else if (actorOrganizationId && actorOrganizationId !== fileOrganizationId) {
+      reasons.push("cross_tenant_blocked");
+    }
+
+    if (
+      input.action === "download" &&
+      DOWNLOAD_BLOCKED_LIFECYCLES.has(input.file.lifecycle)
+    ) {
+      reasons.push("download_lifecycle_blocked");
+    }
+  }
+
+  const allowed = reasons.length === 0;
+  const decisionReasons = allowed
+    ? (["same_tenant_access_allowed"] as const)
+    : dedupeFileAccessReasons(reasons);
+  const temporaryUrlContract =
+    allowed && input.action === "download"
+      ? buildFutureTemporaryDownloadUrlContract(input.temporaryUrlExpiresInSeconds)
+      : undefined;
+
+  return {
+    outcome: allowed ? "allow" : "deny",
+    allowed,
+    denied: !allowed,
+    action: input.action,
+    reasons: decisionReasons,
+    limitations: buildFileAccessLimitations(input, allowed),
+    requiredActions: buildFileAccessRequiredActions(input, decisionReasons, allowed),
+    temporaryUrlContract,
+    safeLog: buildFileAccessSafeLog({
+      input,
+      outcome: allowed ? "allow" : "deny",
+      reasons: decisionReasons,
+      temporaryUrlPlanned: temporaryUrlContract !== undefined,
+    }),
+  };
+}
+
+export function planProviderFreeFileDeletion(
+  input: FileDeletionPlanInput,
+): FileDeletionPlanDecision {
+  const accessDecision = decideFileAccess({
+    actor: input.actor,
+    file: input.file,
+    requestedAt: input.requestedAt,
+    action: "delete",
+  });
+
+  if (!accessDecision.allowed) {
+    return {
+      outcome: "deny",
+      allowed: false,
+      denied: true,
+      accessDecision,
+      safeLog: accessDecision.safeLog,
+    };
+  }
+
+  return {
+    outcome: "allow",
+    allowed: true,
+    denied: false,
+    accessDecision,
+    plan: buildProviderFreeFileDeletionPlan(),
+    safeLog: accessDecision.safeLog,
+  };
+}
+
 export function classifyFileUploadSensitivity(
   mediaKind?: FileUploadMediaKind,
 ): FileUploadSensitivity {
@@ -225,6 +354,173 @@ export function classifyFileUploadSensitivity(
   }
 
   return mediaKind === "text" ? "clinical_sensitive" : "clinical_highly_sensitive";
+}
+
+function buildFutureTemporaryDownloadUrlContract(
+  requestedExpiresInSeconds?: number,
+): FileTemporaryDownloadUrlContract {
+  return {
+    kind: "future_temporary_download_url",
+    providerResolved: false,
+    providerConfigured: false,
+    providerCallPerformed: false,
+    urlReturned: false,
+    tokenReturned: false,
+    downloadMethod: "GET",
+    expiresInSeconds: normalizeTemporaryUrlExpiresInSeconds(requestedExpiresInSeconds),
+    maxExpiresInSeconds: FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS,
+    signedUrlRequired: true,
+    permanentPublicUrlAllowed: false,
+  };
+}
+
+function buildProviderFreeFileDeletionPlan(): FileDeletionPlan {
+  return {
+    kind: "provider_free_file_deletion_plan",
+    providerConfigured: false,
+    providerCallPerformed: false,
+    destructiveOperationPerformed: false,
+    derivatives: FILE_DELETION_DERIVATIVE_KINDS.map((kind) => ({
+      kind,
+      futureProviderDeletionRequired: true as const,
+      deletionPerformed: false as const,
+    })),
+  };
+}
+
+function buildFileAccessSafeLog(input: {
+  readonly input: FileAccessPolicyInput;
+  readonly outcome: FileAccessPolicyDecision["outcome"];
+  readonly reasons: readonly FileAccessReasonCode[];
+  readonly temporaryUrlPlanned: boolean;
+}): FileAccessSafeLogSummary {
+  const actorOrganizationId = input.input.actor?.organizationId;
+  const fileOrganizationId = input.input.file?.organizationId;
+  const sameTenant =
+    actorOrganizationId !== undefined &&
+    fileOrganizationId !== undefined &&
+    actorOrganizationId === fileOrganizationId;
+  const crossTenantAttempt =
+    actorOrganizationId !== undefined &&
+    fileOrganizationId !== undefined &&
+    actorOrganizationId !== fileOrganizationId;
+
+  return {
+    action: input.input.action,
+    outcome: input.outcome,
+    actorUserIdPresent: input.input.actor?.userId !== undefined,
+    actorOrganizationIdPresent: actorOrganizationId !== undefined,
+    fileIdPresent: input.input.file !== undefined,
+    fileOrganizationIdPresent: fileOrganizationId !== undefined,
+    ownerUserIdPresent: input.input.file?.owner?.userId !== undefined,
+    lifecycle: input.input.file?.lifecycle,
+    sensitivity: input.input.file?.sensitivity,
+    sameTenant,
+    crossTenantAttempt,
+    reasonCodes: input.reasons,
+    objectKeyPresent: input.input.file?.objectKey !== undefined,
+    originalFileNamePresent: input.input.file?.originalFileName !== undefined,
+    urlPresent: input.input.file?.currentUrl !== undefined,
+    tokenPresent: input.input.file?.accessToken !== undefined,
+    rawContentPresent: input.input.file?.rawContentPreview !== undefined,
+    temporaryUrl: {
+      temporaryUrlPlanned: input.temporaryUrlPlanned,
+      providerConfigured: false,
+      providerCallPerformed: false,
+      urlReturned: false,
+      tokenReturned: false,
+      permanentPublicUrlAllowed: false,
+    },
+  };
+}
+
+function buildFileAccessLimitations(
+  input: FileAccessPolicyInput,
+  allowed: boolean,
+): readonly string[] {
+  const limitations = [
+    "This contract is provider-free and performs no storage, network, URL or token operation.",
+  ];
+
+  if (!allowed) {
+    return [
+      ...limitations,
+      "Denied file access must not reveal foreign tenant metadata or storage object details.",
+    ];
+  }
+
+  if (input.action === "download") {
+    return [
+      ...limitations,
+      "Download access returns a future temporary URL contract only, never a usable URL here.",
+    ];
+  }
+
+  if (input.action === "delete") {
+    return [
+      ...limitations,
+      "Deletion access returns a future deletion plan only and does not delete any real artifact.",
+    ];
+  }
+
+  return limitations;
+}
+
+function buildFileAccessRequiredActions(
+  input: FileAccessPolicyInput,
+  reasons: readonly FileAccessReasonCode[],
+  allowed: boolean,
+): readonly string[] {
+  if (allowed && input.action === "download") {
+    return [
+      "Mint a short-lived signed download URL only inside the future storage provider boundary.",
+      "Keep permanent public URLs disabled for clinical files.",
+    ];
+  }
+
+  if (allowed && input.action === "delete") {
+    return [
+      "Use the provider-free deletion plan to remove raw and derived artifacts once storage exists.",
+      "Audit deletion execution with minimized tenant-scoped metadata.",
+    ];
+  }
+
+  if (allowed) {
+    return ["Read file metadata only through server-resolved tenant scope."];
+  }
+
+  const actions = new Map<FileAccessReasonCode, string>([
+    ["missing_actor_user", "Resolve an authenticated actor user before file access."],
+    ["missing_actor_organization", "Resolve the actor organization before file access."],
+    ["missing_file_snapshot", "Load a server-side file snapshot before making an access decision."],
+    ["missing_file_organization", "Reject file snapshots that do not carry an organization scope."],
+    [
+      "cross_tenant_blocked",
+      "Block the request and audit the attempt without exposing foreign tenant metadata.",
+    ],
+    [
+      "download_lifecycle_blocked",
+      "Do not issue download contracts for rejected, deleted or expired files.",
+    ],
+  ]);
+
+  return reasons
+    .map((reason) => actions.get(reason))
+    .filter((action): action is string => action !== undefined);
+}
+
+function normalizeTemporaryUrlExpiresInSeconds(
+  requestedExpiresInSeconds?: number,
+): number {
+  if (
+    requestedExpiresInSeconds === undefined ||
+    !Number.isSafeInteger(requestedExpiresInSeconds) ||
+    requestedExpiresInSeconds <= 0
+  ) {
+    return FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS;
+  }
+
+  return Math.min(requestedExpiresInSeconds, FILE_TEMPORARY_DOWNLOAD_URL_MAX_TTL_SECONDS);
 }
 
 function resolveOutcome(
@@ -382,6 +678,12 @@ function buildWarnings(outcome: FileUploadDecisionOutcome): readonly string[] {
 function dedupeReasons(
   reasons: readonly FileUploadDecisionReason[],
 ): readonly FileUploadDecisionReason[] {
+  return [...new Set(reasons)];
+}
+
+function dedupeFileAccessReasons(
+  reasons: readonly FileAccessReasonCode[],
+): readonly FileAccessReasonCode[] {
   return [...new Set(reasons)];
 }
 
