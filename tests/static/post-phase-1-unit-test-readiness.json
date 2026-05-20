@@ -43,7 +43,7 @@
           "node",
           "--test",
           "tmp",
-          "quality-gate.test.js"
+          ".test.js"
         ]
       },
       {
@@ -96,6 +96,7 @@
       ],
       [
         "tests/unit/**/*.ts",
+        "tests/unit/**/*.test.ts",
         "tests/unit/quality-gate.test.ts"
       ]
     ],

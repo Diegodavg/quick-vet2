@@ -18,8 +18,12 @@
   },
   "include": [
     "src/modules/core/types.ts",
+    "src/modules/core/trial-policy.ts",
+    "src/modules/billing/**/*.ts",
+    "src/modules/clinical-access/**/*.ts",
+    "src/modules/audit/**/*.ts",
     "src/modules/quality/**/*.ts",
-    "tests/unit/quality-gate.test.ts"
+    "tests/unit/**/*.test.ts"
   ],
   "exclude": ["node_modules", ".next", "tmp"]
 }

@@ -10,8 +10,9 @@ integration tests, future e2e tests and future clinical/security validation.
 
 Date: 2026-05-19
 
-Overall readiness: Foundation strong. The first executable provider-free unit
-test harness is now implemented for `src/modules/quality`.
+Overall readiness: Foundation strong. The executable provider-free unit test
+harness now covers `quality`, `trial/billing`, `clinical-access` and `audit`
+policy boundaries.
 
 Current blockers:
 
@@ -25,7 +26,7 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 6 tests and 6 passes;
+- `npm run test:unit` passed with 24 tests and 24 passes;
 - `npm run check:post-phase-1` passed with 212 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
@@ -38,10 +39,11 @@ Current executable evidence:
 | Static foundation checks | Static scripts and manifest coverage exist | High | Keep as governance suite |
 | Source contract checks | Source markers and module contracts exist | Medium-high | Keep separate from runtime evidence |
 | Quality provider-free unit target | `src/modules/quality/**` has pure deterministic tests | High for first unit slice | Expand coverage inside quality |
-| Unit-test harness | `tsconfig.unit.json`, `scripts/run-unit-tests.mjs` and `test:unit` exist | High for provider-free units | Reuse for next pure modules |
-| Clinical safety unit readiness | Quality gate covers emergency, profile, diagnosis, prescription, source and compliance findings | Medium-high | Add more fail-closed clinical cases |
-| LGPD/log hygiene unit readiness | Metadata helper is covered for sensitive-key redaction | Medium-high | Add audit module pure tests |
-| Tenant isolation unit readiness | Quality gate covers server scope and cross-tenant blockers | Medium | Add tenant policy unit tests |
+| Unit-test harness | `tsconfig.unit.json`, `scripts/run-unit-tests.mjs` and `test:unit` auto-discover unit tests | High for provider-free units | Reuse for next pure modules |
+| Trial/billing unit readiness | Core trial and billing policies have provider-free unit tests | Medium-high | Add more payment state-transition cases |
+| Clinical safety unit readiness | Quality and clinical-access policies cover emergency, profile, diagnosis, prescription and role boundaries | Medium-high | Add coordinator/compliance safety cases |
+| LGPD/log hygiene unit readiness | Quality, billing and audit metadata redaction helpers are covered | Medium-high | Add file/admin audit cases |
+| Tenant isolation unit readiness | Quality and audit tests cover cross-tenant blockers | Medium-high | Add tenant policy unit tests |
 | Provider readiness unit readiness | Quality gate blocks unapproved providers and live calls in quality module | High | Keep providers behind contracts |
 | Prisma/integration readiness | Schema and plans exist, no runtime database harness | Low | Defer until provider-free unit suite is broader |
 | UI/e2e readiness | Static UI and e2e plans exist | Low for executable browser flows | Defer until routing workflows are implementation scope |
@@ -64,7 +66,7 @@ Required to preserve:
 
 ### Gate 2 - Provider-Free Unit Harness
 
-Status: implemented for the first slice.
+Status: implemented and expanded.
 
 Evidence:
 
@@ -72,11 +74,12 @@ Evidence:
 - Node built-in test runner;
 - no new dependencies;
 - generated output isolated under ignored `tmp/`;
-- provider-free checker integrated into the static suite.
+- provider-free checker integrated into the static suite;
+- automatic discovery of compiled `tests/unit/**/*.test.ts` files.
 
 ### Gate 3 - Quality Gate Unit Tests
 
-Status: started.
+Status: started and expanded.
 
 Covered now:
 
@@ -96,6 +99,32 @@ Required next:
 - rollback and incident readiness cases;
 - helpers such as `mergeQualityAuditSafeMetadata`,
   `buildQualityGateId` and `isExternalDependencyApprovedForProduction`.
+
+### Gate 3B - Trial, Billing, Clinical Access And Audit Unit Tests
+
+Status: started.
+
+Covered now:
+
+- trial expiration by days or messages;
+- assistant responses do not count by default;
+- expired trial blocks clinical processing while preserving history and billing
+  access;
+- active subscription overrides expired trial;
+- duplicate billing provider events do not mutate state;
+- clinical emergency referral overrides role and billing gates;
+- autonomous prescription and definitive diagnosis remain blocked;
+- student and attendant access is downgraded to safe capabilities;
+- audit metadata redaction, correlation requirement, cross-tenant denial and
+  append-only policy.
+
+Required next:
+
+- more billing state transitions;
+- AI Coordinator safety wrappers;
+- compliance and triage fail-closed tests;
+- WhatsApp normalizer and webhook-security tests without live signatures or
+  provider credentials.
 
 ### Gate 4 - Broader Unit Tests
 
@@ -150,6 +179,6 @@ Required later:
 
 ## Recommendation
 
-Use the new provider-free unit harness as the next work lane. Expand it through
-pure safety, billing, trial, audit and access-policy modules before opening any
-live provider, database, WhatsApp, Mercado Pago or LLM integration.
+Use the expanded provider-free unit harness as the next work lane. Continue
+through AI coordinator, compliance, triage and WhatsApp normalization before
+opening any live provider, database, WhatsApp, Mercado Pago or LLM integration.
