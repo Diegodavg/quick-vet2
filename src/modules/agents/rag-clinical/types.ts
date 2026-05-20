@@ -11,6 +11,7 @@ import type {
   UserProfileKind,
   VerificationStatus,
 } from "../../core/types.js";
+import type { SafeMetadata } from "../../core/safe-metadata.js";
 
 export type RagClinicalAgentVersion = "phase_5_rag_clinical_contracts";
 
@@ -228,7 +229,35 @@ export interface RagClinicalExternalProviderCalls {
   readonly whatsapp: false;
 }
 
+export type RagClinicalSafeMetadataKey =
+  | "agent"
+  | "status"
+  | "requestId"
+  | "requesterProfile"
+  | "retrievalStatus"
+  | "retrievalResultCount"
+  | "allowedSourceCount"
+  | "excludedSourceCount"
+  | "evidenceItemCount"
+  | "citationCount"
+  | "blockCount"
+  | "warningCount"
+  | "primaryBlockCode"
+  | "primaryWarningCode"
+  | "rawContentIncluded"
+  | "scientificEvidenceCount"
+  | "guidelineCount"
+  | "practicalCaseCount"
+  | "userDocumentCount"
+  | "conversationContextCount"
+  | "modelInferenceCount"
+  | "sourcePolicyOutcome"
+  | "sourcePolicyAllowed";
+
+export type RagClinicalSafeMetadata = SafeMetadata<RagClinicalSafeMetadataKey>;
+
 export interface RagClinicalSafeLog {
+  readonly metadataRedacted: RagClinicalSafeMetadata;
   readonly agent: "rag_clinical";
   readonly status: RagClinicalPackageStatus;
   readonly requestId: string;

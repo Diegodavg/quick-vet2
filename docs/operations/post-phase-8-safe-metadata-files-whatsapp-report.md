@@ -77,13 +77,15 @@ de tooling opcional (`pnpm`/`yarn`) e referencias documentais sensiveis.
   tenant-scoped; o slice usa presenca/contadores para evitar exposicao.
 - Safe logs legados continuam existindo para compatibilidade; persistencia
   futura deve escolher `metadataRedacted`.
-- RAG, AI/agents e admin projection ainda precisam migrar para perfis centrais.
+- RAG clinico e AI Coordinator ja migraram para perfis centrais em marco
+  posterior; FarmacoVet/agentes especialistas e admin projection ainda precisam
+  migrar.
 - Se futuros campos forem adicionados em files/WhatsApp sem atualizar perfil e
   testes, eles serao removidos por fail-closed.
 
 ## Next Steps
 
-1. Criar perfis centrais para RAG source metadata e AI/agent safety metadata.
+1. Migrar FarmacoVet, triagem, diagnostico e compliance para o helper central.
 2. Migrar admin projections restantes para helper central quando o contrato de
    leitura/persistencia for consolidado.
 3. Definir hash escopado por tenant para provider ids, file ids, source ids e

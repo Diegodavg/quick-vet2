@@ -681,3 +681,41 @@ Limites preservados:
 - Sem storage real, WhatsApp real, webhook real, provider SDK, banco, fila,
   observability sink, rede, Mercado Pago, LLM, embeddings, vector DB, dado real
   ou segredo.
+
+## 2026-05-20 - Safe Metadata RAG/AI Adoption
+
+Rodada criada a partir do pedido de continuidade para seguir os marcos que nao
+dependem do usuario e reforcar o RAG baseado em evidencias cientificas sem
+conectar providers reais.
+
+Threads abertas:
+
+- RAG/PharmacoVet Explorer: mapeou RAG clinico, source policy, FarmacoVet e
+  pontos de safe log sem editar arquivos.
+- AI Coordinator Explorer: mapeou Coordenador AI, triagem, diagnostico e
+  compliance para adocao de metadata segura sem editar arquivos.
+
+Escopo:
+
+- Adicionar `metadataRedacted` ao `RagClinicalSafeLog` com perfil
+  `rag_source_safe`.
+- Adicionar `metadataRedacted` ao `CoordinatorAuditSafeMetadata` com perfil
+  `ai_agent_safe`.
+- Preservar os contratos publicos existentes de RAG e Coordenador AI.
+- Reforcar testes para URL, prompt, raw clinical text, model output, tool trace,
+  chunks, sanitized excerpts, query text, document ids e source URL.
+- Registrar ADR, task thread, scorecard, acceptance e relatorio do marco.
+
+Validacao:
+
+- `npm run test:unit` passou com 184 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem PubMed, revista real, LLM, embeddings, vector DB, banco, storage, fila,
+  WhatsApp, Mercado Pago, observability sink, provider SDK, dado real ou segredo.

@@ -7,7 +7,9 @@ export type {
   CoordinatorAgentPlanItem,
   CoordinatorAgentPlanMode,
   CoordinatorAttachmentSummary,
+  CoordinatorAuditRedactedMetadata,
   CoordinatorAuditSafeMetadata,
+  CoordinatorAuditSafeMetadataKey,
   CoordinatorClinicalProfileSnapshot,
   CoordinatorConversationContextSnapshot,
   CoordinatorDecisionId,
@@ -46,4 +48,5 @@ export {
   buildCoordinatorSafetyFlags,
   buildResponseSourcePlan,
   classifyCoordinatorIntent,
+  createAiCoordinatorSafeMetadata,
 } from "./coordinator-policy.js";

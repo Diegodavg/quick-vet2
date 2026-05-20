@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { buildCoordinatorPolicyDecision } from "../../src/modules/ai-coordinator/coordinator-policy.js";
+import {
+  buildCoordinatorPolicyDecision,
+  createAiCoordinatorSafeMetadata,
+} from "../../src/modules/ai-coordinator/coordinator-policy.js";
+import { SAFE_METADATA_UNSAFE_STRING_REDACTION } from "../../src/modules/core/safe-metadata.js";
 import type {
   CoordinatorAgentId,
   CoordinatorDisclaimerCode,
@@ -120,6 +124,13 @@ describe("ai coordinator policy", () => {
 
     assert.equal(decision.input.content.text, rawContentSentinel);
     assert.equal(auditContent.rawContentLoggingAllowed, false);
+    assert.equal(decision.audit.metadataRedacted.eventType, "ai_coordinator_policy_decision");
+    assert.equal(decision.audit.metadataRedacted.inputId, "ai-coordinator-audit-fixture");
+    assert.equal(decision.audit.metadataRedacted.textCharacterCount, rawContentSentinel.length);
+    assert.equal(decision.audit.metadataRedacted.attachmentCount, 0);
+    assert.equal(decision.audit.metadataRedacted.rawContentLoggingAllowed, false);
+    assert.equal(decision.audit.metadataRedacted.plannedAgentCount, 2);
+    assert.equal(decision.draft.auditSafeMetadata.metadataRedacted, decision.audit.metadataRedacted);
     assert.equal("text" in auditContent, false);
     assert.equal("rawText" in auditContent, false);
     assert.equal("rawContent" in auditContent, false);
@@ -127,6 +138,40 @@ describe("ai coordinator policy", () => {
     assert.equal(serializedDraftAudit.includes(rawContentSentinel), false);
     assert.equal(decision.audit.content.textCharacterCount, rawContentSentinel.length);
     assertProviderFreeDecision(decision);
+  });
+
+  test("central AI coordinator safe metadata redacts unsafe allowed values and drops raw clinical fields", () => {
+    const metadata = createAiCoordinatorSafeMetadata({
+      eventType: "ai_coordinator_policy_decision",
+      inputId: "https://unsafe.example/input",
+      channel: "test_harness",
+      inputKind: "text",
+      textCharacterCount: 42,
+      attachmentCount: 1,
+      intent: "triage",
+      riskLevel: "high",
+      plannedAgentCount: 2,
+      rawContentLoggingAllowed: false,
+      rawClinicalText: "SYNTHETIC_RAW_CASE_SHOULD_NOT_APPEAR",
+      finalAnswerDraft: "SYNTHETIC_FINAL_ANSWER_SHOULD_NOT_APPEAR",
+      modelOutput: "SYNTHETIC_MODEL_OUTPUT_SHOULD_NOT_APPEAR",
+      toolTrace: "SYNTHETIC_TOOL_TRACE_SHOULD_NOT_APPEAR",
+      medicationDoseText: "SYNTHETIC_DOSE_SHOULD_NOT_APPEAR",
+      sourceUrl: "https://unsafe.example/source",
+    });
+    const serialized = JSON.stringify(metadata);
+
+    assert.equal(metadata.inputId, SAFE_METADATA_UNSAFE_STRING_REDACTION);
+    assert.equal(metadata.channel, "test_harness");
+    assert.equal(metadata.textCharacterCount, 42);
+    assert.equal(metadata.attachmentCount, 1);
+    assert.equal(metadata.rawContentLoggingAllowed, false);
+    assert.equal(serialized.includes("SYNTHETIC_RAW_CASE_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_FINAL_ANSWER_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_MODEL_OUTPUT_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_TOOL_TRACE_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_DOSE_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("unsafe.example/source"), false);
   });
 });
 

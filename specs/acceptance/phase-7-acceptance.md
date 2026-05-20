@@ -79,6 +79,15 @@
 - RAG registra source type, source id hash, collection scope, evidence class,
   citation count e permission outcome; query text, chunk text, private document
   content, embedding e prompt injection text ficam proibidos.
+- RAG clinico usa o helper central para produzir `metadataRedacted` no safe log
+  provider-free, expondo somente status, contagens, outcome de source policy e
+  buckets de evidencia; pergunta, termos de busca, chunks, excerpts, findings,
+  URL de fonte e document id privado ficam fora da projecao persistivel.
+- AI Coordinator usa o helper central para produzir `metadataRedacted` na
+  auditoria segura provider-free, expondo somente decisao, canal, tipo,
+  contagens, intencao, risco, rota, agentes planejados, disclaimers e familias
+  de fonte; texto clinico bruto, draft final, model output, tool trace, prompt
+  e texto de dose/protocolo ficam proibidos.
 - Quality registra gate id, result, blocker codes, severity, provider-free flag
   e approval state; raw eval transcript, prompt, model output, provider
   credential e dado clinico real ficam proibidos.

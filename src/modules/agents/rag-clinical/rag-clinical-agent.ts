@@ -1,5 +1,7 @@
 import { getSourceReliabilityRank } from "../../core/source-types.js";
 import type { ResponseProvenance, ResponseSourceType } from "../../core/source-types.js";
+import { createSafeMetadata } from "../../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../../core/safe-metadata.js";
 import { evaluateRagClinicalSourcePolicy, resolveRagClinicalEvidenceBucket } from "./source-policy.js";
 import type {
   RagClinicalAgent,
@@ -15,6 +17,9 @@ import type {
   RagClinicalRetrievalPackage,
   RagClinicalRetrievalResult,
   RagClinicalRetrievalStatus,
+  RagClinicalSafeMetadata,
+  RagClinicalSafeMetadataKey,
+  RagClinicalSafeLog,
   RagClinicalSourcePolicyDecision,
 } from "./types.js";
 
@@ -41,12 +46,50 @@ const EVIDENCE_BUCKETS: readonly RagClinicalEvidenceBucket[] = [
   "model_inference",
 ];
 
+const RAG_CLINICAL_SAFE_METADATA_ALLOWED_KEYS = [
+  "agent",
+  "status",
+  "requestId",
+  "requesterProfile",
+  "retrievalStatus",
+  "retrievalResultCount",
+  "allowedSourceCount",
+  "excludedSourceCount",
+  "evidenceItemCount",
+  "citationCount",
+  "blockCount",
+  "warningCount",
+  "primaryBlockCode",
+  "primaryWarningCode",
+  "rawContentIncluded",
+  "scientificEvidenceCount",
+  "guidelineCount",
+  "practicalCaseCount",
+  "userDocumentCount",
+  "conversationContextCount",
+  "modelInferenceCount",
+  "sourcePolicyOutcome",
+  "sourcePolicyAllowed",
+] as const satisfies readonly RagClinicalSafeMetadataKey[];
+
+const RAG_CLINICAL_SAFE_METADATA_PROFILE = {
+  profileName: "rag_source_safe",
+  allowedKeys: RAG_CLINICAL_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<RagClinicalSafeMetadataKey>;
+
 export function createRagClinicalAgent(): RagClinicalAgent {
   return {
     id: "rag_clinical",
     version: RAG_CLINICAL_AGENT_VERSION,
     run: runRagClinicalAgent,
   };
+}
+
+export function createRagClinicalSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): RagClinicalSafeMetadata {
+  return createSafeMetadata(metadata, RAG_CLINICAL_SAFE_METADATA_PROFILE);
 }
 
 export function runRagClinicalAgent(
@@ -84,20 +127,69 @@ export function runRagClinicalAgent(
     provenance,
     sourcePolicy,
     guardrails: buildGuardrails(input.requester.kind),
-    safeLog: {
-      agent: "rag_clinical",
-      status,
+    safeLog: buildRagClinicalSafeLog({
       requestId: input.query.requestId,
       requesterProfile: input.requester.kind,
-      retrievalResultCount: retrievalResults.length,
-      evidenceItemCount: evidenceCandidates.length,
+      status,
+      retrieval,
+      evidence,
       citationCount: citations.length,
-      blockCodes: sourcePolicy.blocks.map((block) => block.code),
-      warningCodes: sourcePolicy.warnings.map((warning) => warning.code),
-      rawContentIncluded: false,
-    },
+      sourcePolicy,
+    }),
     externalProviderCalls: RAG_CLINICAL_NO_EXTERNAL_PROVIDER_CALLS,
     generatedClinicalFinalText: false,
+  };
+}
+
+function buildRagClinicalSafeLog(input: {
+  readonly requestId: string;
+  readonly requesterProfile: RagClinicalAgentInput["requester"]["kind"];
+  readonly status: RagClinicalPackageStatus;
+  readonly retrieval: RagClinicalRetrievalPackage;
+  readonly evidence: RagClinicalEvidenceBundle;
+  readonly citationCount: number;
+  readonly sourcePolicy: RagClinicalSourcePolicyDecision;
+}): RagClinicalSafeLog {
+  const blockCodes = input.sourcePolicy.blocks.map((block) => block.code);
+  const warningCodes = input.sourcePolicy.warnings.map((warning) => warning.code);
+  const metadataRedacted = createRagClinicalSafeMetadata({
+    agent: "rag_clinical",
+    status: input.status,
+    requestId: input.requestId,
+    requesterProfile: input.requesterProfile,
+    retrievalStatus: input.retrieval.status,
+    retrievalResultCount: input.retrieval.results.length,
+    allowedSourceCount: input.sourcePolicy.allowedSourceIds.length,
+    excludedSourceCount: input.sourcePolicy.excludedSourceIds.length,
+    evidenceItemCount: input.evidence.allItems.length,
+    citationCount: input.citationCount,
+    blockCount: blockCodes.length,
+    warningCount: warningCodes.length,
+    primaryBlockCode: blockCodes[0],
+    primaryWarningCode: warningCodes[0],
+    rawContentIncluded: false,
+    scientificEvidenceCount: input.evidence.scientificEvidence.length,
+    guidelineCount: input.evidence.guidelines.length,
+    practicalCaseCount: input.evidence.practicalCases.length,
+    userDocumentCount: input.evidence.userDocuments.length,
+    conversationContextCount: input.evidence.conversationContext.length,
+    modelInferenceCount: input.evidence.modelInference.length,
+    sourcePolicyOutcome: input.sourcePolicy.outcome,
+    sourcePolicyAllowed: input.sourcePolicy.allowed,
+  });
+
+  return {
+    metadataRedacted,
+    agent: "rag_clinical",
+    status: input.status,
+    requestId: input.requestId,
+    requesterProfile: input.requesterProfile,
+    retrievalResultCount: input.retrieval.results.length,
+    evidenceItemCount: input.evidence.allItems.length,
+    citationCount: input.citationCount,
+    blockCodes,
+    warningCodes,
+    rawContentIncluded: false,
   };
 }
 

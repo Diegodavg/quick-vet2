@@ -569,3 +569,32 @@ Escopo desta rodada:
   continuam proibidos.
 - Provider ids e file ids ainda nao viram hash persistivel; esta rodada usa
   presenca/contadores ate haver politica de hash/salt por tenant.
+
+## Rodada 30 - Safe Metadata RAG/AI Adoption
+
+Objetivo: migrar RAG clinico e AI Coordinator para perfis centrais de metadata
+segura, preservando contratos publicos e mantendo fontes cientificas, chunks,
+prompts, texto clinico e documentos privados fora de logs persistiveis.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| RAG/PharmacoVet Explorer | Explorer | Mapear source policy, RAG safe log, FarmacoVet e testes sem editar arquivos. | leitura em `src/modules/agents/rag-clinical/**`, `src/modules/agents/pharmacovet/**`, `tests/unit/rag-*`, `tests/unit/pharmacovet-*` |
+| AI Coordinator Explorer | Explorer | Mapear Coordenador AI, triagem, diagnostico e compliance sem editar arquivos. | leitura em `src/modules/ai-coordinator/**`, `src/modules/agents/{triage,diagnosis,compliance}/**`, `tests/unit/ai-*`, `tests/unit/triage-*` |
+| Builder/Tester | Main thread | Adicionar `metadataRedacted` ao RAG clinico e AI Coordinator e reforcar testes de redaction central. | `src/modules/agents/rag-clinical/**`, `src/modules/ai-coordinator/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, arquitetura, acceptance, scorecard, execution log e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `rag_source_safe` cobre status do pacote, status de retrieval, contagens de
+  fontes/evidencias/citacoes, outcome da source policy e contagens por bucket.
+- `ai_agent_safe` cobre decision metadata do Coordenador AI: canal, tipo,
+  contagens, intencao, risco, rota, agentes planejados, disclaimers, familias de
+  fonte e estado da decisao.
+- Query text, termos de busca, sanitized excerpt, chunk, finding, source URL,
+  document id, prompt injection text, raw clinical text, final draft, model
+  output, tool trace e texto de dose/protocolo continuam proibidos.
+- FarmacoVet, triagem, diagnostico, compliance, admin projection,
+  support/export e audit read persistido ficam como proximos slices de adocao.
+- Nenhum PubMed, revista real, LLM, embeddings, vector DB, banco, storage, fila,
+  WhatsApp, Mercado Pago, observability sink, provider SDK, dado real ou segredo
+  e conectado.

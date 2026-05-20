@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  createRagClinicalSafeMetadata,
   evaluateRagClinicalSourcePolicy,
   runRagClinicalAgent,
 } from "../../src/modules/agents/rag-clinical/index.js";
+import { SAFE_METADATA_UNSAFE_STRING_REDACTION } from "../../src/modules/core/safe-metadata.js";
 import type {
   RagClinicalAgentInput,
   RagClinicalDocumentPermission,
@@ -213,6 +215,13 @@ describe("rag clinical agent packaging", () => {
     assert.equal(result.generatedClinicalFinalText, false);
     assert.equal(result.safeLog.rawContentIncluded, false);
     assert.equal(result.safeLog.citationCount, 1);
+    assert.equal(result.safeLog.metadataRedacted.agent, "rag_clinical");
+    assert.equal(result.safeLog.metadataRedacted.requestId, "rag_clinical_policy_fixture");
+    assert.equal(result.safeLog.metadataRedacted.retrievalStatus, "provided_by_upstream_contract");
+    assert.equal(result.safeLog.metadataRedacted.retrievalResultCount, 1);
+    assert.equal(result.safeLog.metadataRedacted.scientificEvidenceCount, 1);
+    assert.equal(result.safeLog.metadataRedacted.rawContentIncluded, false);
+    assert.equal(JSON.stringify(result.safeLog.metadataRedacted).includes("Synthetic sanitized"), false);
   });
 
   test("returns no_sources_available and requires declaring no reliable RAG source", () => {
@@ -245,6 +254,37 @@ describe("rag clinical agent packaging", () => {
       network: false,
       whatsapp: false,
     });
+  });
+
+  test("central RAG safe metadata redacts unsafe allowed values and drops source content", () => {
+    const metadata = createRagClinicalSafeMetadata({
+      agent: "rag_clinical",
+      status: "https://unsafe.example/status",
+      requestId: "https://unsafe.example/request-id",
+      requesterProfile: "veterinarian",
+      retrievalResultCount: 1,
+      citationCount: 1,
+      sourcePolicyAllowed: true,
+      sanitizedQuestion: "SYNTHETIC_QUERY_SHOULD_NOT_APPEAR",
+      sanitizedExcerpt: "SYNTHETIC_CHUNK_SHOULD_NOT_APPEAR",
+      chunkText: "SYNTHETIC_CHUNK_TEXT_SHOULD_NOT_APPEAR",
+      promptInjectionText: "SYNTHETIC_PROMPT_SHOULD_NOT_APPEAR",
+      sourceUrl: "https://unsafe.example/article",
+      documentId: "doc_private_fixture",
+    });
+    const serialized = JSON.stringify(metadata);
+
+    assert.equal(metadata.status, SAFE_METADATA_UNSAFE_STRING_REDACTION);
+    assert.equal(metadata.requestId, SAFE_METADATA_UNSAFE_STRING_REDACTION);
+    assert.equal(metadata.retrievalResultCount, 1);
+    assert.equal(metadata.citationCount, 1);
+    assert.equal(metadata.sourcePolicyAllowed, true);
+    assert.equal(serialized.includes("SYNTHETIC_QUERY_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_CHUNK_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_CHUNK_TEXT_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("SYNTHETIC_PROMPT_SHOULD_NOT_APPEAR"), false);
+    assert.equal(serialized.includes("unsafe.example/article"), false);
+    assert.equal(serialized.includes("doc_private_fixture"), false);
   });
 });
 

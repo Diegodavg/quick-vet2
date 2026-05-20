@@ -1,4 +1,6 @@
 import type { ClinicalCapability } from "../clinical-access/types.js";
+import { createSafeMetadata } from "../core/safe-metadata.js";
+import type { SafeMetadataProfile } from "../core/safe-metadata.js";
 import type { ClinicalProfileType } from "../users/types.js";
 import { classifyCoordinatorRisk, normalizeRiskText } from "./risk-classifier.js";
 import type {
@@ -6,7 +8,9 @@ import type {
   AssistantResponseDraftContract,
   CoordinatorAgentId,
   CoordinatorAgentPlanItem,
+  CoordinatorAuditRedactedMetadata,
   CoordinatorAuditSafeMetadata,
+  CoordinatorAuditSafeMetadataKey,
   CoordinatorDecisionState,
   CoordinatorDisclaimer,
   CoordinatorDisclaimerCode,
@@ -44,6 +48,42 @@ const AUTONOMOUS_PRESCRIPTION_TERMS = [
   "protocolo para medicar",
   "medicamento para tratar",
 ];
+
+const AI_COORDINATOR_SAFE_METADATA_ALLOWED_KEYS = [
+  "eventType",
+  "inputId",
+  "organizationId",
+  "actorUserId",
+  "correlationId",
+  "channel",
+  "inputKind",
+  "textCharacterCount",
+  "attachmentCount",
+  "intent",
+  "riskLevel",
+  "riskTriggerCount",
+  "route",
+  "plannedAgentCount",
+  "safetyFlagCount",
+  "disclaimerCount",
+  "sourceFamilyCount",
+  "decisionState",
+  "rawContentLoggingAllowed",
+  "primarySourceFamily",
+  "includesModelInference",
+] as const satisfies readonly CoordinatorAuditSafeMetadataKey[];
+
+const AI_COORDINATOR_SAFE_METADATA_PROFILE = {
+  profileName: "ai_agent_safe",
+  allowedKeys: AI_COORDINATOR_SAFE_METADATA_ALLOWED_KEYS,
+  maxStringLength: 120,
+} as const satisfies SafeMetadataProfile<CoordinatorAuditSafeMetadataKey>;
+
+export function createAiCoordinatorSafeMetadata(
+  metadata: Readonly<Record<string, unknown>> = {},
+): CoordinatorAuditRedactedMetadata {
+  return createSafeMetadata(metadata, AI_COORDINATOR_SAFE_METADATA_PROFILE);
+}
 
 export function buildCoordinatorPolicyDecision(
   input: NormalizedCoordinatorInput,
@@ -510,8 +550,33 @@ function buildAuditSafeMetadata(input: {
     input.responseSourcePlan.primary.family,
     ...input.responseSourcePlan.allowedFamilies,
   ];
+  const uniqueSourceFamilies = uniqueValues(sourceFamilies);
+  const metadataRedacted = createAiCoordinatorSafeMetadata({
+    eventType: "ai_coordinator_policy_decision",
+    inputId: input.input.inputId,
+    organizationId: input.input.organizationId,
+    actorUserId: input.input.actor?.userId,
+    correlationId: input.input.correlationId,
+    channel: input.input.channel,
+    inputKind: input.input.kind,
+    textCharacterCount: input.input.content.textCharacterCount,
+    attachmentCount: attachments.length,
+    intent: input.intent.primary,
+    riskLevel: input.risk.level,
+    riskTriggerCount: input.risk.triggerCodes.length,
+    route: input.agentPlan.route,
+    plannedAgentCount: input.agentPlan.items.length,
+    safetyFlagCount: input.safety.activeFlags.length,
+    disclaimerCount: input.disclaimers.length,
+    sourceFamilyCount: uniqueSourceFamilies.length,
+    decisionState: input.state,
+    rawContentLoggingAllowed: false,
+    primarySourceFamily: input.responseSourcePlan.primary.family,
+    includesModelInference: input.responseSourcePlan.includesModelInference,
+  });
 
   return {
+    metadataRedacted,
     eventType: "ai_coordinator_policy_decision",
     inputId: input.input.inputId,
     organizationId: input.input.organizationId,
@@ -532,7 +597,7 @@ function buildAuditSafeMetadata(input: {
     plannedAgents: input.agentPlan.items.map((item) => item.agent),
     safetyFlags: input.safety.activeFlags,
     disclaimerCodes: input.disclaimers.map((disclaimer) => disclaimer.code),
-    sourceFamilies: uniqueValues(sourceFamilies),
+    sourceFamilies: uniqueSourceFamilies,
     decisionState: input.state,
     warnings: [
       "Audit metadata excludes raw clinical text, media content, documents and deliberation logs.",

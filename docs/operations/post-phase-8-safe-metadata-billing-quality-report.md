@@ -66,14 +66,15 @@ Validacao final desta rodada passou antes do commit:
 
 - Provider event id ainda e string segura no contrato atual; antes de webhook
   real, o projeto deve definir hash/salt tenant-scoped.
-- RAG, AI/admin projections, support/export e futuras leituras persistidas ainda
-  precisam migrar para perfis centrais.
+- RAG clinico e AI Coordinator ja migraram para perfis centrais em marco
+  posterior; FarmacoVet/agentes especialistas, admin projections,
+  support/export e futuras leituras persistidas ainda precisam migrar.
 - Se futuros campos forem adicionados em billing/quality sem atualizar perfil e
   testes, eles serao removidos por fail-closed.
 
 ## Next Steps
 
-1. Criar perfil RAG/AI para source metadata e safety metadata.
+1. Migrar FarmacoVet/agentes especialistas para `ai_agent_safe`.
 2. Migrar admin projections, support/export e leituras persistidas restantes
    para perfis centrais.
 3. Definir hash escopado por tenant para provider ids, file ids e message ids

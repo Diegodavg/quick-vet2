@@ -288,3 +288,29 @@ Justificativa: files e WhatsApp sao fronteiras de alto risco porque recebem
 PDFs, imagens, audio, texto clinico, payloads de provider, nomes de arquivo,
 URLs, tokens e identificadores de contato. A adocao centralizada reduz drift e
 prepara audit/log persistence sem ampliar o contrato para providers reais.
+
+## ADR-0021 - Adocao do Safe Metadata Helper em RAG clinico e AI Coordinator
+
+Status: Aceita.
+
+Decisao: migrar os metadados seguros provider-free do RAG clinico e do AI
+Coordinator para projecoes `metadataRedacted` geradas pelo helper central,
+preservando os contratos publicos existentes. RAG clinico passa a usar o perfil
+`rag_source_safe` para status do pacote, status de retrieval, contagens de
+fontes/evidencias/citacoes, outcome da source policy e contagens por bucket de
+evidencia. AI Coordinator passa a usar o perfil `ai_agent_safe` para decisao,
+canal, tipo de input, contagens de conteudo/anexos, intencao, risco, rota,
+agentes planejados, disclaimers, familias de fonte e estado da decisao.
+
+Query text, termos de busca, chunks recuperados, excerpts, findings, URLs de
+fonte, ids de documentos privados, texto clinico bruto, draft final, model
+output, tool trace, prompt e texto de dose/protocolo continuam proibidos na
+projecao persistivel. O slice permanece aditivo e provider-free: nenhum PubMed,
+revista real, LLM, embeddings, vector DB, banco, storage, fila, WhatsApp,
+Mercado Pago, observability sink, dado real ou segredo foi conectado.
+
+Justificativa: RAG e Coordenador AI sao fronteiras centrais para seguranca
+clinica e LGPD. Sem uma projecao centralizada, futuras auditorias poderiam
+registrar trechos de literatura, documentos privados, prompts ou narrativas
+clinicas em logs. A migracao reduz drift antes de conectar fontes cientificas,
+revistas, modelos, embeddings ou armazenamento real.
