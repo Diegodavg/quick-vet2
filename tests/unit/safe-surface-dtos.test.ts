@@ -137,6 +137,43 @@ describe("safe surface DTO contracts", () => {
     assert.equal(decision.forbiddenValueCount, 0);
   });
 
+  test("allows billing files WhatsApp and support DTOs with only safe metadata", () => {
+    const fixtures = [
+      {
+        surface: "billing_safe_metadata" as const,
+        payload: buildBillingSafeMetadataFixture(),
+      },
+      {
+        surface: "files_safe_metadata" as const,
+        payload: buildFilesSafeMetadataFixture(),
+      },
+      {
+        surface: "whatsapp_safe_metadata" as const,
+        payload: buildWhatsAppSafeMetadataFixture(),
+      },
+      {
+        surface: "admin_support_access" as const,
+        payload: buildAdminSupportAccessFixture(),
+      },
+    ];
+
+    for (const fixture of fixtures) {
+      const decision = evaluateSafeSurfaceDto({
+        surface: fixture.surface,
+        payload: fixture.payload,
+        organizationId: ORG_A,
+        correlationId: CORRELATION_ID,
+      });
+
+      assert.equal(decision.allowed, true, fixture.surface);
+      assert.equal(decision.outcome, "allow_dto", fixture.surface);
+      assert.equal(decision.unknownKeyCount, 0, fixture.surface);
+      assert.equal(decision.forbiddenNestedKeyCount, 0, fixture.surface);
+      assert.equal(decision.forbiddenValueCount, 0, fixture.surface);
+      assert.equal(decision.unsafeRuntimeFlagCount, 0, fixture.surface);
+    }
+  });
+
   test("denies missing tenant and missing correlation before accepting DTO shape", () => {
     const payload = buildRagSafeProjectionFixture();
 
@@ -159,6 +196,49 @@ describe("safe surface DTO contracts", () => {
     );
   });
 
+  test("denies missing tenant and correlation for each newly supported DTO surface", () => {
+    const fixtures = [
+      {
+        surface: "billing_safe_metadata" as const,
+        payload: buildBillingSafeMetadataFixture(),
+      },
+      {
+        surface: "files_safe_metadata" as const,
+        payload: buildFilesSafeMetadataFixture(),
+      },
+      {
+        surface: "whatsapp_safe_metadata" as const,
+        payload: buildWhatsAppSafeMetadataFixture(),
+      },
+      {
+        surface: "admin_support_access" as const,
+        payload: buildAdminSupportAccessFixture(),
+      },
+    ];
+
+    for (const fixture of fixtures) {
+      assert.equal(
+        evaluateSafeSurfaceDto({
+          surface: fixture.surface,
+          payload: fixture.payload,
+          correlationId: CORRELATION_ID,
+        }).outcome,
+        "deny_missing_tenant_scope",
+        fixture.surface,
+      );
+
+      assert.equal(
+        evaluateSafeSurfaceDto({
+          surface: fixture.surface,
+          payload: fixture.payload,
+          organizationId: ORG_A,
+        }).outcome,
+        "deny_missing_correlation_id",
+        fixture.surface,
+      );
+    }
+  });
+
   test("denies unknown top-level keys without returning the unsafe value", () => {
     const unsafeValue = "synthetic raw clinical narrative fixture";
     const decision = evaluateSafeSurfaceDto({
@@ -177,6 +257,125 @@ describe("safe surface DTO contracts", () => {
     assert.equal(decision.allowed, false);
     assert.equal(decision.outcome, "deny_forbidden_value");
     assert.equal(JSON.stringify(decision).includes(unsafeValue), false);
+  });
+
+  test("denies unsafe nested keys in newly supported DTO surfaces without echoing values", () => {
+    const unsafeValue = "fixture-token-that-must-not-echo";
+    const fixtures = [
+      {
+        surface: "billing_safe_metadata" as const,
+        payload: {
+          ...buildBillingSafeMetadataFixture(),
+          metadataRedacted: {
+            providerPayload: unsafeValue,
+          },
+        },
+      },
+      {
+        surface: "files_safe_metadata" as const,
+        payload: {
+          ...buildFilesSafeMetadataFixture(),
+          metadataRedacted: {
+            originalFilename: "private-exam.pdf",
+          },
+        },
+      },
+      {
+        surface: "whatsapp_safe_metadata" as const,
+        payload: {
+          ...buildWhatsAppSafeMetadataFixture(),
+          metadataRedacted: {
+            messageBody: "clinical message fixture",
+          },
+        },
+      },
+      {
+        surface: "admin_support_access" as const,
+        payload: {
+          ...buildAdminSupportAccessFixture(),
+          metadataRedacted: {
+            supportTicketId: unsafeValue,
+          },
+        },
+      },
+    ];
+
+    for (const fixture of fixtures) {
+      const decision = evaluateSafeSurfaceDto({
+        surface: fixture.surface,
+        payload: fixture.payload,
+        organizationId: ORG_A,
+        correlationId: CORRELATION_ID,
+      });
+
+      assert.equal(decision.allowed, false, fixture.surface);
+      assert.equal(decision.outcome, "deny_forbidden_nested_key", fixture.surface);
+      assert.ok(decision.forbiddenNestedKeyCount > 0, fixture.surface);
+      assert.equal(JSON.stringify(decision).includes(unsafeValue), false, fixture.surface);
+    }
+  });
+
+  test("denies unsafe values and runtime flags in newly supported DTO surfaces", () => {
+    const unsafeUrl = "https://unsafe.example.test/private-resource";
+    const unsafeValueDecision = evaluateSafeSurfaceDto({
+      surface: "billing_safe_metadata",
+      payload: {
+        ...buildBillingSafeMetadataFixture(),
+        metadataRedacted: {
+          outcome: unsafeUrl,
+        },
+      },
+      organizationId: ORG_A,
+      correlationId: CORRELATION_ID,
+    });
+
+    assert.equal(unsafeValueDecision.allowed, false);
+    assert.equal(unsafeValueDecision.outcome, "deny_forbidden_value");
+    assert.equal(JSON.stringify(unsafeValueDecision).includes(unsafeUrl), false);
+
+    const runtimeFixtures = [
+      {
+        surface: "billing_safe_metadata" as const,
+        payload: {
+          ...buildBillingSafeMetadataFixture(),
+          paymentDataIncluded: true,
+        },
+      },
+      {
+        surface: "files_safe_metadata" as const,
+        payload: {
+          ...buildFilesSafeMetadataFixture(),
+          signedUrlCreated: true,
+        },
+      },
+      {
+        surface: "whatsapp_safe_metadata" as const,
+        payload: {
+          ...buildWhatsAppSafeMetadataFixture(),
+          rawPayloadIncluded: true,
+        },
+      },
+      {
+        surface: "admin_support_access" as const,
+        payload: {
+          ...buildAdminSupportAccessFixture(),
+          crossTenantDataIncluded: true,
+        },
+      },
+    ];
+
+    for (const fixture of runtimeFixtures) {
+      const decision = evaluateSafeSurfaceDto({
+        surface: fixture.surface,
+        payload: fixture.payload,
+        organizationId: ORG_A,
+        correlationId: CORRELATION_ID,
+      });
+
+      assert.equal(decision.allowed, false, fixture.surface);
+      assert.equal(decision.outcome, "deny_runtime_flags", fixture.surface);
+      assert.equal(decision.unsafeRuntimeFlagCount, 1, fixture.surface);
+    }
   });
 
   test("denies nested RAG references labels and URLs even when top-level keys are valid", () => {
@@ -232,9 +431,9 @@ describe("safe surface DTO contracts", () => {
 
   test("denies unsupported surfaces until a dedicated DTO schema exists", () => {
     const decision = evaluateSafeSurfaceDto({
-      surface: "billing_safe_metadata",
+      surface: "audit_event_draft",
       payload: {
-        status: "trial_active",
+        status: "audit_event_draft",
         redactedByDefault: true,
       },
       organizationId: ORG_A,
@@ -307,5 +506,190 @@ function buildRagSafeProjectionFixture(): Readonly<Record<string, unknown>> {
     databaseQueryPerformed: false,
     externalApiCalled: false,
     realDataRequired: false,
+  };
+}
+
+function buildBillingSafeMetadataFixture(): Readonly<Record<string, unknown>> {
+  return {
+    organizationId: ORG_A,
+    generatedAt: NOW,
+    tenantScoped: true,
+    dataScope: "single_tenant",
+    surface: "billing_safe_metadata",
+    status: "trial_active",
+    outcome: "billing_projection_ready",
+    redactedByDefault: true,
+    trialStatus: "active",
+    subscriptionStatus: "none",
+    billingAccessOutcome: "clinical_access_trial_allowed",
+    accessReasonCode: "trial_active",
+    countedMessages: 4,
+    countedMessagesRemaining: 26,
+    providerCode: "mercado_pago",
+    providerFree: true,
+    providerPaymentPresent: false,
+    providerSubscriptionPresent: false,
+    signaturePresent: false,
+    retryCount: 0,
+    providerEventIdHash: "qvhash_v1_provider_event_1234567890abcdef",
+    idempotencyKeyHash: "qvhash_v1_idempotency_1234567890abcdef",
+    lastProviderEventIdHash: "qvhash_v1_provider_event_last1234567890",
+    convertedByProviderEventIdHash: "qvhash_v1_provider_event_converted123456",
+    paymentDataIncluded: false,
+    rawPayloadIncluded: false,
+    rawClinicalContentIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+    auditSafeMetadata: {
+      outcome: "billing_projection_ready",
+      status: "trial_active",
+      providerFree: true,
+    },
+    metadataRedacted: {
+      outcome: "billing_projection_ready",
+      status: "trial_active",
+      providerFree: true,
+    },
+  };
+}
+
+function buildFilesSafeMetadataFixture(): Readonly<Record<string, unknown>> {
+  return {
+    organizationId: ORG_A,
+    generatedAt: NOW,
+    tenantScoped: true,
+    dataScope: "single_tenant",
+    surface: "files_safe_metadata",
+    action: "metadata_read",
+    outcome: "allow",
+    redactedByDefault: true,
+    sourceType: "whatsapp",
+    declaredMediaType: "pdf",
+    resolvedMediaType: "pdf",
+    normalizedMimeType: "application_pdf",
+    normalizedExtension: "pdf",
+    sizeBucket: "under_25mb",
+    sensitivity: "clinical_highly_sensitive",
+    lifecycleStatus: "quarantined",
+    actorUserIdPresent: true,
+    fileIdPresent: true,
+    uploadIdPresent: true,
+    fileOrganizationIdPresent: true,
+    ownerUserIdPresent: true,
+    checksumSha256Present: true,
+    originalFilenamePresent: true,
+    objectKeyPresent: true,
+    urlPresent: false,
+    tokenPresent: false,
+    rawContentPresent: false,
+    fileIdHash: "qvhash_v1_file_1234567890abcdef",
+    uploadIdHash: "qvhash_v1_file_upload1234567890",
+    objectKeyHash: "qvhash_v1_storage_object_1234567890abcdef",
+    sameTenant: true,
+    crossTenantAttempt: false,
+    reasonCodeCount: 1,
+    clinicalProcessingOutcome: "blocked_until_security_scan",
+    securityScanRequired: true,
+    storageReferenceOutcome: "future_storage_reference_only",
+    signedUrlCreated: false,
+    storageProviderCalled: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+    metadataRedacted: {
+      outcome: "allow",
+      sensitivity: "clinical_highly_sensitive",
+      reasonCodeCount: 1,
+    },
+  };
+}
+
+function buildWhatsAppSafeMetadataFixture(): Readonly<Record<string, unknown>> {
+  return {
+    organizationId: ORG_A,
+    receivedAt: NOW,
+    tenantScoped: true,
+    dataScope: "single_tenant",
+    surface: "whatsapp_safe_metadata",
+    providerCode: "official_cloud_api",
+    eventType: "text",
+    directionType: "inbound",
+    status: "normalized",
+    redactedByDefault: true,
+    idempotencyKeyHash: "qvhash_v1_idempotency_1234567890abcdef",
+    providerEventIdHash: "qvhash_v1_provider_event_1234567890abcdef",
+    providerMessageIdHash: "qvhash_v1_provider_message_1234567890abcdef",
+    providerMediaIdHash: "qvhash_v1_provider_media_1234567890abcdef",
+    textPresent: true,
+    textCharacterCount: 72,
+    mediaPresent: false,
+    mediaEventType: "none",
+    mediaMimeType: "none",
+    mediaSizeBucket: "none",
+    fileNamePresent: false,
+    sha256Present: false,
+    trialGateStatus: "pending",
+    subscriptionGateStatus: "pending",
+    profileGateStatus: "pending",
+    warningCount: 2,
+    rawClinicalContentIncluded: false,
+    rawPayloadIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+    metadataRedacted: {
+      providerCode: "official_cloud_api",
+      eventType: "text",
+      warningCount: 2,
+    },
+  };
+}
+
+function buildAdminSupportAccessFixture(): Readonly<Record<string, unknown>> {
+  return {
+    organizationId: ORG_A,
+    actorUserId: USER_A,
+    correlationId: CORRELATION_ID,
+    tenantScoped: true,
+    dataScope: "single_tenant_redacted",
+    surface: "admin_support_access",
+    action: "support.tenant_data.view",
+    permission: "admin.support.tenant_data_view",
+    outcome: "allowed_redacted_projection",
+    reasonCode: "support_justification_accepted",
+    targetFamily: "support_access",
+    supportAccessReasonCode: "customer_request",
+    supportTicketIdPresent: true,
+    supportTicketIdHash: "qvhash_v1_support_ticket_1234567890abcdef",
+    supportGrantStatus: "open",
+    supportGrantScopeCount: 1,
+    expiresAtPresent: true,
+    timeScoped: true,
+    targetDisclosureOutcome: "generic_only",
+    foreignTenantMetadataReturned: false,
+    crossTenantDataIncluded: false,
+    rawClinicalContentIncluded: false,
+    clinicalContentIncluded: false,
+    rawPayloadIncluded: false,
+    promptIncluded: false,
+    paymentDataIncluded: false,
+    secretIncluded: false,
+    urlIncluded: false,
+    providerBacked: false,
+    databaseQueryPerformed: false,
+    externalApiCalled: false,
+    realDataRequired: false,
+    auditSafeMetadata: {
+      outcome: "allowed_redacted_projection",
+      reasonCode: "support_justification_accepted",
+    },
+    metadataRedacted: {
+      outcome: "allowed_redacted_projection",
+      reasonCode: "support_justification_accepted",
+    },
   };
 }

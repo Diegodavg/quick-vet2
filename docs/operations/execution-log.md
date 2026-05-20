@@ -1173,6 +1173,44 @@ Limites preservados:
   provider, suporte real, exportacao real, observabilidade, LLM, embeddings,
   vector DB, dado real ou segredo.
 
+## 2026-05-20 - Safe Surface DTO Schemas Slice 2
+
+Rodada criada para fechar a lacuna DTO que nao dependia do usuario nem de
+credenciais externas: billing, files, WhatsApp e admin support.
+
+Threads abertas:
+
+- DTO Explorer: mapeou campos seguros, required keys, riscos e testes
+  obrigatorios para as quatro superficies.
+- LGPD/Clinical Reviewer: revisou tenant leak, pagamento, arquivo clinico,
+  WhatsApp, suporte, dados crus, hashes tenant-scoped e limites provider-free.
+
+Escopo:
+
+- Adicionar schemas para `billing_safe_metadata`, `files_safe_metadata`,
+  `whatsapp_safe_metadata` e `admin_support_access`.
+- Manter `organizationId` e `correlationId` obrigatorios.
+- Aceitar apenas counts, booleans, enums, statuses/outcomes, presence flags e
+  hashes tenant-scoped.
+- Bloquear provider payload, Mercado Pago bruto, PIX/checkout/recibo, object
+  key, filename, URL, token, mensagem WhatsApp, telefone, caption, webhook
+  signature, ticket de suporte cru, prompt e texto clinico.
+- Bloquear runtime flags verdadeiras em qualquer profundidade.
+- Garantir que decisoes nao serializem valores inseguros.
+
+Validacao:
+
+- `npm run test:unit` falhou inicialmente com 1 achado util:
+  `supportTicketId` aninhado ainda era aceito.
+- O marcador `supportTicketId`/`ticketId` foi bloqueado no DTO evaluator.
+- `npm run test:unit` passou com 239 testes.
+
+Limites preservados:
+
+- Sem endpoint real, repository real, Prisma Client, banco, storage, fila,
+  Mercado Pago real, WhatsApp real, suporte real, exportacao real,
+  observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
 ## 2026-05-20 - Safe Surface DTO Schemas
 
 Rodada criada para fechar o proximo passo nao dependente do usuario: DTOs

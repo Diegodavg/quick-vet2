@@ -616,3 +616,30 @@ aceita `Record<string, unknown>`. DTOs por superficie fecham a porta antes do
 adapter, diminuem falso negativo estrutural e impedem que uma superficie use o
 payload de outra. O contrato segue sem banco, rota, Prisma, storage, fila,
 provider, observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
+## ADR-0034 - Safe surface DTO schemas for billing files WhatsApp and support
+
+Status: Aceita para contrato provider-free.
+
+Decisao: estender `evaluateSafeSurfaceDto` com schemas explicitos para
+`billing_safe_metadata`, `files_safe_metadata`, `whatsapp_safe_metadata` e
+`admin_support_access`. Esses DTOs aceitam somente escopo tenant resolvido no
+servidor, correlation id gerado no servidor, flags de redacao, counts, enums,
+presence flags e hashes tenant-scoped. Dados crus de pagamento, arquivo,
+WhatsApp, provider, suporte, URL, token, prompt, texto clinico, IDs crus,
+assinaturas e tickets de suporte crus continuam bloqueados por chave, valor ou
+runtime flag.
+
+O schema de billing nao concede acesso clinico por si so; ele apenas valida
+metadados seguros para superficies futuras. O schema de files permite presence
+flags e contratos futuros, mas nao permite URL assinada, object key, nome
+original ou conteudo. O schema de WhatsApp permite contagens e hashes, mas nao
+mensagem, telefone, caption, raw webhook ou assinatura. O schema de suporte
+permite justificativa codificada, hash de ticket, escopo temporal e auditoria,
+mas nao acesso permanente, texto livre de justificativa ou conteudo clinico.
+
+Justificativa: depois do primeiro slice DTO, as superficies que mais
+concentram risco operacional ainda estavam bloqueadas. Esta decisao reduz a
+lacuna antes de portas in-memory, endpoints, repositories ou observabilidade,
+mantendo Mercado Pago, WhatsApp, storage, suporte real, banco, fila, LLM,
+embeddings, vector DB, dado real e segredo fora do runtime.

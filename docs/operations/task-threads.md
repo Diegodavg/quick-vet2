@@ -931,3 +931,33 @@ Escopo desta rodada:
 - Bloquear flags runtime verdadeiras em qualquer profundidade.
 - Nao criar endpoint real, repository real, Prisma Client, banco, storage, fila,
   provider, observabilidade, suporte, exportacao, dado real ou segredo.
+
+## Rodada 43 - Safe Surface DTO Schemas Slice 2
+
+Objetivo: liberar o segundo conjunto de DTOs provider-free para superficies com
+alto risco operacional - billing, files, WhatsApp e admin support - antes de
+qualquer porta in-memory, repository, endpoint, provider ou observabilidade
+real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| DTO Explorer | Explorer | Mapear campos seguros, required keys e testes obrigatorios para billing/files/WhatsApp/support. | leitura em `src/modules/**`, `tests/unit/**`, `specs/**` |
+| LGPD/Clinical Reviewer | Explorer | Revisar riscos de tenant leak, pagamento, arquivo clinico, WhatsApp e suporte. | leitura em `src/modules/**`, `docs/**`, `tests/unit/**` |
+| Builder/Tester | Main thread | Estender `safe-surface-dtos` e testes negativos/positivos. | `src/modules/core/**`, `tests/unit/**` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, review e relatorio. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Criar schemas para `billing_safe_metadata`, `files_safe_metadata`,
+  `whatsapp_safe_metadata` e `admin_support_access`.
+- Aceitar somente counts, booleans, enum codes, status/outcome, presence flags
+  e hashes tenant-scoped.
+- Manter obrigatorios `organizationId`, `correlationId`, flags provider-free e
+  `metadataRedacted`.
+- Bloquear dados crus de pagamento, provider payload, arquivos, URLs,
+  WhatsApp, suporte, prompts, tickets crus, texto clinico e IDs crus.
+- Testar allow positivo, tenant/correlation ausente, nested forbidden key,
+  unsafe value, runtime flag true e ausencia de eco de valores inseguros.
+- Nao criar Mercado Pago real, WhatsApp real, storage real, suporte real,
+  banco, rota, fila, observabilidade, LLM, embeddings, vector DB, dado real ou
+  segredo.

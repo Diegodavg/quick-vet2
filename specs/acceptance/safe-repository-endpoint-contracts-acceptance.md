@@ -33,10 +33,15 @@ Date: 2026-05-20
 - DTO schemas allow only approved top-level keys for
   `admin_dashboard_snapshot`, `audit_read_query`, `future_export_manifest` and
   `rag_safe_surface_projection`.
+- DTO schemas allow only approved top-level keys for
+  `billing_safe_metadata`, `files_safe_metadata`, `whatsapp_safe_metadata` and
+  `admin_support_access`.
 - DTO evaluation denies missing tenant scope and missing correlation id.
 - DTO evaluation denies unsupported surfaces until a dedicated schema exists.
 - DTO evaluation denies nested raw clinical, prompt, provider, URL, secret,
   payment and source/reference fields.
+- DTO evaluation denies raw support ticket identifiers such as
+  `supportTicketId` and `ticketId`.
 - DTO evaluation denies runtime flags true at any depth.
 - DTO decisions never return payload, unknown keys, required keys or unsafe
   values.
@@ -58,6 +63,9 @@ Date: 2026-05-20
   audit read query, positive future export manifest, positive RAG safe
   projection, missing tenant, missing correlation, unknown key, nested RAG raw
   reference, nested runtime flag and unsupported surface.
+- DTO tests cover positive billing/files/WhatsApp/support metadata, tenant and
+  correlation denial for those surfaces, nested unsafe keys, unsafe values,
+  runtime true flags and no echo of unsafe fixture values.
 
 ## Non-Goals
 

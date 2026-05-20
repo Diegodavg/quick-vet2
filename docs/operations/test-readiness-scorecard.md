@@ -541,12 +541,38 @@ Covered now:
 
 Required next:
 
-- add second DTO slice for billing, files, WhatsApp and support metadata;
 - wire DTO decisions into fake adapters before in-memory repository/endpoint
   ports;
 - keep real database, route handlers, providers, support tools, export jobs and
   observability sinks blocked until a separate integration-readiness gate is
   approved.
+
+### Gate 3O - Safe Surface DTO Schemas Slice 2
+
+Status: executable provider-free contract added.
+
+Covered now:
+
+- DTO schemas now cover `billing_safe_metadata`, `files_safe_metadata`,
+  `whatsapp_safe_metadata` and `admin_support_access`;
+- accepted DTOs are limited to counts, booleans, enum/status/outcome codes,
+  presence flags, redaction flags and tenant-scoped hashes;
+- billing metadata cannot include raw Mercado Pago payloads, payment data,
+  checkout URLs, PIX, receipt URLs, payer data or card data;
+- files metadata cannot include object keys, original filenames, URLs, tokens,
+  bytes, base64, OCR, transcription or previews;
+- WhatsApp metadata cannot include phone numbers, contact names, message body,
+  caption, raw webhook payload, headers or signature values;
+- admin support access cannot include raw support ticket ids, free-text
+  justification, permanent access, clinical content or foreign-tenant metadata;
+- nested `supportTicketId` and `ticketId` are now forbidden;
+- `npm run test:unit` passed with 239 tests after this hardening.
+
+Required next:
+
+- compose DTO decisions with safe surface decisions and fake adapter plans;
+- create in-memory port contracts only after the composed gate is passing;
+- keep real integrations blocked until separate provider-readiness gates exist.
 
 ### Gate 4 - Broader Unit Tests
 

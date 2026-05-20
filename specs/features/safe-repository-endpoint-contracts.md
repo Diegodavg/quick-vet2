@@ -98,6 +98,13 @@ First supported schemas:
 - `future_export_manifest`;
 - `rag_safe_surface_projection`.
 
+Second supported schemas:
+
+- `billing_safe_metadata`;
+- `files_safe_metadata`;
+- `whatsapp_safe_metadata`;
+- `admin_support_access`.
+
 Rules:
 
 - DTO evaluation requires server-resolved `organizationId`.
@@ -111,4 +118,8 @@ Rules:
 - Runtime flags true at any depth deny.
 - Decisions never return payload, unknown keys, required keys or unsafe values.
 
-The second DTO slice should add billing, files, WhatsApp and support surfaces.
+Billing, files, WhatsApp and support DTOs remain provider-free metadata gates.
+They do not grant clinical access, issue storage URLs, accept webhooks in
+production, process payments, open support sessions, write audit records or
+call external providers. They only approve minimized DTO shapes for future
+repository/endpoint composition.
