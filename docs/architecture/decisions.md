@@ -1142,3 +1142,31 @@ cliente. Um seletor provider-free deixa explicito que fixture local e ferramenta
 de desenvolvimento, nao fallback operacional. O futuro adapter real so deve ser
 ativado depois de escolha de provider, aprovacao de custo, credenciais,
 middleware, LGPD, tenant isolation, RBAC e testes de integracao.
+
+## ADR-0053 - Provider identity mapping candidate provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateProviderIdentityMapping` no modulo `auth` para avaliar
+quando uma identidade de Clerk, Supabase Auth ou Auth.js pode gerar apenas um
+candidato seguro de identidade interna do Quick Vet. O contrato nao autentica
+usuario real, nao cria sessao, nao consulta banco, nao instala SDK, nao chama
+rede, nao usa credenciais e nao processa dados reais. `local_dev` e `unknown`
+falham fechado neste contrato, porque o objetivo e proteger o caminho de
+providers reais para identidade interna.
+
+O mapper exige subject de provider presente, verificado no servidor e vindo de
+fonte confiavel como server session, webhook verificado ou link interno. Email,
+telefone, nome de exibicao, role de provider e metadata editavel nao podem virar
+`UserId`, tenant, permissao, assinatura ou autoridade clinica. O candidato so
+pode apontar para usuario interno quando o link interno existe, organizacao
+ativa foi resolvida server-side, membership interna esta ativa, RBAC foi
+mapeado e perfil clinico foi carregado do estado interno do Quick Vet. Mesmo
+quando o candidato esta pronto, `canUseRealData`, `productionAllowed` e
+`canAuthenticateUser` permanecem falsos neste marco provider-free.
+
+Justificativa: a plataforma precisa conectar futuramente login real ao dominio
+Quick Vet sem deixar o provider externo decidir acesso clinico, tenant, billing
+ou permissao administrativa. Separar "provider subject confiavel" de "usuario
+interno autorizado" reduz risco de LGPD, cross-tenant, metadata editavel, role
+visual confundida com CRMV/RA e fallback local indevido.

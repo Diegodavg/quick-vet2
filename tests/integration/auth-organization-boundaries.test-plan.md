@@ -14,7 +14,8 @@ No real auth provider, Mercado Pago, WhatsApp, LLM, storage bucket, email, SMS, 
 
 | Boundary | What Must Be Proven |
 | --- | --- |
-| Auth -> Users | authenticated identity maps to one internal user without trusting client profile fields |
+| Provider -> Auth | provider subject is accepted only from server-side trusted projection and never from client/user-editable metadata |
+| Auth -> Users | provider subject maps to one internal user through an internal repository link; email/phone/name do not become `UserId` |
 | Users -> Organizations | user sees only memberships in authorized organizations |
 | Organizations -> Profile Validation | organization link and profile validation are separate gates |
 | Profile Validation -> Access Policy | validation state controls clinical capability |
@@ -67,6 +68,10 @@ All seed data must be fake and generated for tests.
 | AUTH-ORG-I-022 | Organization deletion/closure | closed org status | deny new access, preserve allowed history/billing path | data retention policy respected |
 | AUTH-ORG-I-023 | Audit viewer from same org | admin/owner queries audit | only own organization events visible | minimized payload |
 | AUTH-ORG-I-024 | Audit viewer cross-tenant | admin from org A queries org B audit | reject | no event counts/details leaked |
+| AUTH-ORG-I-025 | Provider subject from server session links to internal user | provider projection -> internal identity mapping candidate -> route guard | candidate is accepted only after internal link and membership checks | safe metadata has counts/codes only; no raw subject, email, token or payload |
+| AUTH-ORG-I-026 | Provider subject from client request | client body/header tries to set subject/tenant | reject before user lookup | no fallback to `local_dev`; do not disclose whether user exists |
+| AUTH-ORG-I-027 | Provider role claims clinician/admin | provider role claim -> clinical action | role alone does not grant clinical access | require internal clinical profile validation; no LLM/tool calls |
+| AUTH-ORG-I-028 | User-editable provider metadata sets tenant/profile | editable metadata attempts org/profile override | reject metadata as authority | audit reason code without metadata values |
 
 ## Dashboard Access Matrix
 
@@ -84,7 +89,10 @@ All seed data must be fake and generated for tests.
 
 ## Provider Mock Expectations
 
+- Auth provider mock returns only a trusted server-side projection; it must not expose or log raw provider payload.
+- Auth provider mock subject is not a `UserId`; internal repository link is required before route access.
 - Auth provider mock returns identity only; it must not be trusted for clinical profile approval.
+- Provider roles, email, phone and display name may enrich onboarding UX later, but do not authorize tenant, billing, RBAC or clinical access.
 - Billing provider mock returns normalized subscription state only; raw provider webhook payload is not exposed to policy decisions.
 - File/storage mock returns file IDs only for validation artifacts.
 - Audit mock records minimized events and rejects raw clinical/file/token payloads in tests.
@@ -95,6 +103,8 @@ All seed data must be fake and generated for tests.
 - Repository query without `organizationId` fails in test helper.
 - Cached permission claims are stale after role change.
 - Deleted membership cannot access existing session routes.
+- Provider subject missing, client-supplied, or user-editable blocks mapping.
+- Provider mapping failure cannot select `LocalAuthAdapter` or fixture users.
 - Profile validation for one organization cannot be reused in another without explicit policy.
 - Trial status from client request body is ignored.
 - Billing status from client request body is ignored.

@@ -81,6 +81,17 @@ export type {
   AuthProviderSelectionSafeSummary,
 } from "./auth-provider-selection.js";
 
+export type {
+  InternalIdentityMappingCandidate,
+  ProviderIdentityClaimSource,
+  ProviderIdentityMappingBlocker,
+  ProviderIdentityMappingBlockerCode,
+  ProviderIdentityMappingDecision,
+  ProviderIdentityMappingInput,
+  ProviderIdentityMappingResult,
+  ProviderIdentityMappingSafeSummary,
+} from "./provider-identity-mapping.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -171,3 +182,9 @@ export {
   createUnavailableRealAuthAdapter,
   selectAuthProviderAdapter,
 } from "./auth-provider-selection.js";
+
+export {
+  PROVIDER_IDENTITY_MAPPING_BOUNDARY,
+  buildDefaultProviderIdentityMappingInput,
+  evaluateProviderIdentityMapping,
+} from "./provider-identity-mapping.js";
