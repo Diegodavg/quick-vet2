@@ -38,6 +38,18 @@ export type {
   AuthRuntimeSafeSummary,
 } from "./auth-runtime-readiness.js";
 
+export type {
+  AuthRouteGuardDecision,
+  AuthRouteGuardInput,
+  AuthRouteGuardOutcome,
+  AuthRouteGuardReason,
+  AuthRouteGuardRoute,
+  AuthRouteGuardSafeMetadataKey,
+  AuthRouteKind,
+  AuthRouteTenantScope,
+  AuthRouteTenantScopeSource,
+} from "./auth-route-guard.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -97,3 +109,9 @@ export {
   buildDefaultQuickVetAuthRuntimeReadiness,
   evaluateAuthRuntimeReadiness,
 } from "./auth-runtime-readiness.js";
+
+export {
+  AUTH_ROUTE_GUARD_BOUNDARY,
+  createAuthRouteGuardSafeMetadata,
+  evaluateAuthRouteGuard,
+} from "./auth-route-guard.js";

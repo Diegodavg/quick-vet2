@@ -991,3 +991,28 @@ controlado. Antes de integrar Clerk/Supabase/Auth.js, banco, WhatsApp real ou
 OpenAI real, a fronteira de auth precisa impedir que uma sessao valida vire
 permissao clinica, que um papel administrativo vire CRMV aprovado, ou que uma
 organizacao consiga ler dados de outra.
+
+## ADR-0048 - Auth route guard scaffold provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuthRouteGuard` no modulo `auth` como guard puro para
+rotas scaffold. O contrato compoe `decideAuthAccess`, `decideTenantAccess` e
+`AuthRuntimeReadinessResult` para decidir se uma rota publica, app, admin, API,
+billing, files, RAG ou WhatsApp pode seguir no modo scaffold. Ele nao instala
+middleware real, nao chama banco, rede, SDK de auth, storage, billing,
+WhatsApp, IA, RAG ou provider externo.
+
+O guard bloqueia rota protegida sem sessao, bloqueia dados reais quando a
+readiness de auth runtime nao permite, bloqueia producao quando runtime nao
+esta pronto, rejeita `organizationId` vindo do cliente como fonte autoritativa
+de tenant, exige tenant server-side para permissoes RBAC e nega permissao
+insuficiente antes da execucao da rota. A metadata de auditoria e allow-list e
+nao inclui organizationId, email, telefone, token, cookie, payload clinico,
+prompt, provider payload, pagamento ou detalhes brutos da rota.
+
+Justificativa: antes de conectar auth real, e preciso que a aplicacao tenha uma
+fronteira testavel para distinguir rota publica, rota protegida, tenant
+server-side confiavel, permissao RBAC e bloqueio de dados reais. Isso evita que
+um parametro enviado pelo cliente seja usado para trocar tenant ou que uma
+sessao autenticada vire autorizacao completa.
