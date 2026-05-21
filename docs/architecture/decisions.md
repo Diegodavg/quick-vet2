@@ -914,3 +914,30 @@ Justificativa: a autorizacao de trabalho permite avancar tudo que nao envolve
 custo ou producao real. Este manifest cria a ultima fronteira local antes de
 adapters chamaveis, deixando claro que provider, conta paga, credencial, deploy
 e decisoes clinicas/juridicas continuam em gates separados.
+
+## ADR-0045 - First-attendance policy contract for internal clinic support
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar um contrato provider-free de apoio ao primeiro atendimento que
+fixa o fluxo correto do produto antes de novas integracoes reais. O tutor,
+cliente ou responsavel pelo animal nao conversa diretamente com a IA do Quick
+Vet 2. O canal de IA e usado pela equipe autorizada da clinica, hospital
+veterinario ou pet shop, dentro do plano ou trial da organizacao. O contrato
+valida canal de entrada, papel interno, gate comercial, contexto minimo,
+tentativa de acesso direto do tutor e suspeita de emergencia antes de permitir
+consulta clinica interna.
+
+Emergencia gera apenas encaminhamento imediato e nao deve ser atrasada por
+billing, trial, RAG, diagnostico ou dose. Atendente e limitado a triagem
+operacional; estudante e limitado a apoio educacional; veterinario validado
+pode receber apoio profissional cauteloso, sem diagnostico definitivo nem
+prescricao autonoma. A decisao retorna apenas sumario seguro e metadados de
+controle, sem texto clinico bruto, dados pessoais, telefone, arquivo, prompt,
+provider payload ou segredo.
+
+Justificativa: o posicionamento comercial e clinico do Quick Vet 2 depende de
+nao confundir suporte interno da equipe com atendimento automatizado ao tutor.
+Transformar esse fluxo em contrato testavel reduz risco juridico, clinico,
+LGPD, billing incorreto e drift de produto antes de WhatsApp real, IA real,
+Mercado Pago, banco, storage, RAG ou dados reais.

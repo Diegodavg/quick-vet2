@@ -21,6 +21,7 @@
     "src/modules/core/trial-policy.ts",
     "src/modules/billing/**/*.ts",
     "src/modules/clinical-access/**/*.ts",
+    "src/modules/first-attendance/**/*.ts",
     "src/modules/audit/**/*.ts",
     "src/modules/ai-coordinator/**/*.ts",
     "src/modules/agents/triage/**/*.ts",
