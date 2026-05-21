@@ -1207,3 +1207,32 @@ Escopo desta rodada:
 - Nenhum metodo chamavel, handler, payload, repository real, endpoint real,
   storage em memoria, route handler, response body, DB, provider, storage, fila,
   rede, LLM, embeddings, vector DB, dado real ou segredo e criado.
+
+## Rodada 53 - Safe Surface Adapter Readiness Manifest
+
+Objetivo: criar um manifest provider-free e nao chamavel que declara prontidao
+de adapters futuros a partir de registries aprovados, sem abrir provider,
+handler, metodo executavel, payload, repository real ou endpoint real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Readiness Builder | Main thread | Criar contrato provider-free de manifest de readiness de adapter. | `src/modules/core/safe-surface-adapter-readiness-manifest.ts` |
+| Readiness Tester | Main thread | Cobrir happy paths, provider config denial, mismatches, registries negados/forjados e ausencia de eco inseguro. | `tests/unit/safe-surface-adapter-readiness-manifest.test.ts` |
+| Static Boundary Integrator | Main thread | Incluir o manifest no guardrail estatico safe-surface. | `tests/static/safe-surface-boundary-expected.json`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `provider_free_repository_adapter_readiness_manifest` consome somente
+  `provider_free_repository_method_registry`.
+- `provider_free_endpoint_adapter_readiness_manifest` consome somente
+  `provider_free_endpoint_method_registry`.
+- O manifest exige `allow_provider_free_method_registry`.
+- O manifest revalida registry pronto, descritores verificados, surface,
+  operacoes obrigatorias, tenant, correlation, versao, outcome e flags
+  provider-free/non-executing.
+- Qualquer tentativa de configuracao de provider nessa camada e negada.
+- Nenhum adapter chamavel, metodo chamavel, handler, payload, repository real,
+  endpoint real, storage em memoria, route handler, response body, DB, provider,
+  storage, fila, rede, LLM, embeddings, vector DB, dado real ou segredo e
+  criado.

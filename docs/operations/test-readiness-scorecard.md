@@ -51,8 +51,8 @@ Current blockers:
   adapter plans, local fake runtime dry-runs, repository/endpoint interface
   contracts, repository/endpoint shell contracts, repository/endpoint method
   descriptor contracts, repository/endpoint method registry contracts and the
-  static safe-surface boundary check now protect the provider-free chain; real
-  secret storage and provider integration remain future hardening work.
+  adapter readiness manifest now protect the provider-free chain; real secret
+  storage and provider integration remain future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -60,19 +60,19 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 309 tests and 309 passes;
-- `npm run check:safe-surface` passed with 1707 assertions;
+- `npm run test:unit` passed with 318 tests and 318 passes;
+- `npm run check:safe-surface` passed with 1909 assertions;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest safe-surface update adds provider-free repository/endpoint method
-registry contracts after the descriptor contract. Future repository and
-endpoint methods must now pass through a non-callable, payload-free registry
-before any DB, endpoint, provider, storage, queue, support, export runtime, LLM,
-embedding or vector DB is connected. Full product validation is recorded in the
-milestone report.
+The latest safe-surface update adds provider-free adapter readiness manifests
+after the method registry. Future repository and endpoint adapters must now
+pass through a non-callable, payload-free readiness manifest before any DB,
+endpoint, provider, storage, queue, support, export runtime, LLM, embedding or
+vector DB is connected. Full product validation is recorded in the milestone
+report.
 
 ## Scorecard
 
@@ -872,8 +872,46 @@ Covered now:
 
 Required next:
 
-- design provider-free adapter readiness manifests that consume method
-  registries but still do not execute handlers or accept payloads;
+- completed by Gate 3Y with provider-free adapter readiness manifests;
+- keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
+  observability, support tools and AI providers blocked until readiness gates
+  are approved.
+
+### Gate 3Y - Safe Surface Adapter Readiness Manifest
+
+Status: executable provider-free readiness contract added.
+
+Covered now:
+
+- `createProviderFreeSafeSurfaceAdapterReadinessManifest` consumes only
+  repository/endpoint method registry contracts and remains DB-free, route-free,
+  provider-free, storage-free, queue-free, network-free and real-data-free;
+- `provider_free_repository_adapter_readiness_manifest` requires only
+  `provider_free_repository_method_registry`;
+- `provider_free_endpoint_adapter_readiness_manifest` requires only
+  `provider_free_endpoint_method_registry`;
+- the manifest declares enum-only adapter readiness without enabling runtime,
+  handler binding, provider configuration or executable methods;
+- optional `expectedSurface` must match the approved registry;
+- optional `requiredOperations` must be present in the registry;
+- missing registries, denied registries, forged registries, wrong manifests,
+  wrong surfaces, missing required operations and provider configuration
+  attempts fail closed before adapter readiness;
+- all provider-free operation families are covered for repository and endpoint
+  adapter readiness paths;
+- adapter readiness contracts never accept provider configuration, enable
+  adapter runtime, make adapters callable, expose future methods, make methods
+  callable, bind handlers, accept payload, return payload, persist payload,
+  create in-memory storage, write, route or create response payloads;
+- denied adapter readiness manifests do not echo unsafe reasons or required
+  actions from forged input;
+- `npm run test:unit` passed with 318 tests and `npm run check:safe-surface`
+  passed with 1909 assertions.
+
+Required next:
+
+- design provider-free integration boundary checklists for the real provider
+  handoff points that require user confirmation for cost/production;
 - keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
   observability, support tools and AI providers blocked until readiness gates
   are approved.

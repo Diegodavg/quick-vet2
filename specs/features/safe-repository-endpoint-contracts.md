@@ -387,6 +387,45 @@ Denied method registry contracts use fixed safe actions and metadata. They must
 not echo unsafe strings from forged `reasons`, forged `requiredActions`, raw
 payloads, clinical content, URLs, provider data or secrets.
 
+## Adapter Readiness Manifest Contracts
+
+`createProviderFreeSafeSurfaceAdapterReadinessManifest` is a provider-free
+readiness manifest for future repository and endpoint adapter implementations.
+
+It requires:
+
+- `SafeSurfaceRepositoryEndpointMethodRegistryContract`;
+- registry with `allowed=true`;
+- registry with `outcome=allow_provider_free_method_registry`;
+- current method registry contract version;
+- `descriptorsVerified=true`;
+- `methodRegistryReady=true`;
+- `surface`, tenant metadata and correlation metadata;
+- required operations, when provided, present in the registry;
+- all provider-free and non-executing flags false;
+- no provider configuration request in this layer.
+
+Manifest mapping:
+
+- `provider_free_repository_adapter_readiness_manifest` requires only
+  `provider_free_repository_method_registry`;
+- `provider_free_endpoint_adapter_readiness_manifest` requires only
+  `provider_free_endpoint_method_registry`;
+- `expectedSurface`, when provided, must match the method registry.
+
+The adapter readiness manifest contract never accepts provider configuration,
+enables adapter runtime, makes adapters callable, exposes future methods, makes
+methods callable, binds handlers, accepts payload, returns payload, persists
+payload, creates in-memory storage, writes repository data, executes route
+handlers, creates response bodies, calls providers, queries DB, calls storage,
+creates queue jobs, calls LLMs, uses embeddings, uses vector DBs or requires
+real data.
+
+Denied adapter readiness manifest contracts use fixed safe actions and
+metadata. They must not echo unsafe strings from forged `reasons`, forged
+`requiredActions`, raw payloads, clinical content, URLs, provider data or
+secrets.
+
 ## Static Boundary Guard
 
 `check-safe-surface-boundary` is the static guard for the whole safe-surface
@@ -416,6 +455,7 @@ The guard covers:
 - `safe-surface-repository-endpoint-shell`.
 - `safe-surface-repository-endpoint-method-descriptor`.
 - `safe-surface-repository-endpoint-method-registry`.
+- `safe-surface-adapter-readiness-manifest`.
 
 This guard does not prove runtime correctness. It is a regression alarm that
 keeps the provider-free chain free from database, route, storage, queue, auth,

@@ -162,6 +162,22 @@
         "methodRegistryReady",
         "payloadAccepted: false"
       ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-adapter-readiness-manifest.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-repository-endpoint-method-registry.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_ADAPTER_READINESS_MANIFEST_BOUNDARY",
+        "createProviderFreeSafeSurfaceAdapterReadinessManifest",
+        "allow_provider_free_adapter_readiness_manifest",
+        "adapterReadinessManifestReady",
+        "payloadAccepted: false"
+      ]
     }
   ],
   "forbiddenImportFragments": [
@@ -224,10 +240,13 @@
   ],
   "additionalFalseKeys": [
     "futureMethodsExposed",
+    "adapterCallable",
+    "adapterRuntimeEnabled",
     "handlerBound",
     "inMemoryStorageCreated",
     "localFakeRuntimeCreated",
     "methodCallable",
+    "providerConfigurationAccepted",
     "repositoryMethodExposed",
     "endpointMethodExposed"
   ]

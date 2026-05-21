@@ -151,6 +151,25 @@ Date: 2026-05-20
   handlers or create response payloads.
 - Repository/endpoint method registry denials never echo unsafe values from
   forged `reasons` or forged `requiredActions`.
+- Adapter readiness manifest requires
+  `allow_provider_free_method_registry`.
+- Repository adapter readiness manifest denies endpoint method registries.
+- Endpoint adapter readiness manifest denies repository method registries.
+- Adapter readiness manifest denies provider configuration attempts in this
+  provider-free layer.
+- Adapter readiness manifest denies wrong surface and missing required
+  operation.
+- Adapter readiness manifest denies registries with stale version, wrong
+  outcome, `descriptorsVerified=false`, `methodRegistryReady=false`, missing
+  surface, mismatched operation count, missing tenant metadata, missing
+  correlation metadata or runtime/execution flags.
+- Adapter readiness manifest contracts never accept provider configuration,
+  enable adapter runtime, make adapters callable, expose future methods, make
+  methods callable, bind handlers, accept payload, return payload, persist
+  payload, create in-memory storage, write repository data, execute route
+  handlers or create response payloads.
+- Adapter readiness manifest denials never echo unsafe values from forged
+  `reasons` or forged `requiredActions`.
 - Static safe-surface boundary check requires explicit allow-listed imports for
   every file in the chain.
 - Static safe-surface boundary check denies parent-directory imports.
@@ -229,6 +248,12 @@ Date: 2026-05-20
   descriptor, wrong surface, missing required operation, stale version, wrong
   outcome, not-ready descriptor, missing tenant metadata, runtime/execution
   forged flags and no echo of unsafe values.
+- Adapter readiness manifest tests cover provider-free boundary, happy
+  repository manifest, happy endpoint manifest, every provider-free operation
+  family, missing registry, denied registry, provider configuration denial,
+  wrong manifest, wrong surface, missing required operation, stale version,
+  wrong outcome, not-ready registry, missing tenant metadata, mismatched counts,
+  runtime/execution forged flags and no echo of unsafe values.
 - Static safe-surface boundary tests run through
   `scripts/check-safe-surface-boundary.mjs` and cover expected file existence,
   required markers, import allow-lists, forbidden imports, forbidden runtime

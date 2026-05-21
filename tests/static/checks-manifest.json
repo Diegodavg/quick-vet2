@@ -233,6 +233,7 @@
         "repository-endpoint-shell",
         "repository-endpoint-method-descriptor",
         "repository-endpoint-method-registry",
+        "adapter-readiness-manifest",
         "provider-free-boundary"
       ],
       "mustNot": [

@@ -886,3 +886,31 @@ precisa de um ponto de agregacao que confirme quais descritores estao prontos
 sem transformar esse preparo em execucao. Isso permite organizar o contrato de
 repository/endpoint em um registro audivel e ainda manter LGPD, seguranca
 clinica, ausencia de dados reais e bloqueio total de providers.
+
+## ADR-0044 - Provider-free adapter readiness manifest
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `createProviderFreeSafeSurfaceAdapterReadinessManifest` como
+manifest provider-free e nao chamavel para declarar prontidao de adapters
+futuros a partir do registry aprovado de metodos. O manifest de repository exige
+`provider_free_repository_method_registry`; o manifest de endpoint exige
+`provider_free_endpoint_method_registry`.
+
+O contrato revalida versao, outcome, registry pronto, descritores verificados,
+surface, operacoes obrigatorias, tenant, correlation e todos os flags
+provider-free/non-executing antes de retornar
+`allow_provider_free_adapter_readiness_manifest`.
+
+O manifest tambem nega explicitamente qualquer tentativa de configuracao de
+provider nessa camada. Ele nao e adapter executavel, metodo executavel,
+repository real, endpoint real, handler, storage em memoria, persistencia,
+resposta HTTP, adapter Prisma, fila, provider, suporte, exportacao,
+observabilidade, LLM, embeddings ou vector DB. Ele tambem nao aceita payload,
+nao retorna payload, nao persiste payload, nao torna adapter chamavel, nao
+vincula handler e nao ecoa valores inseguros de registries negados ou forjados.
+
+Justificativa: a autorizacao de trabalho permite avancar tudo que nao envolve
+custo ou producao real. Este manifest cria a ultima fronteira local antes de
+adapters chamaveis, deixando claro que provider, conta paga, credencial, deploy
+e decisoes clinicas/juridicas continuam em gates separados.
