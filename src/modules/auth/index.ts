@@ -72,6 +72,15 @@ export type {
   RealAuthSessionStrategy,
 } from "./real-auth-adapter-contract.js";
 
+export type {
+  AuthProviderSelectionAdapterKind,
+  AuthProviderSelectionDecision,
+  AuthProviderSelectionInput,
+  AuthProviderSelectionOutcome,
+  AuthProviderSelectionReasonCode,
+  AuthProviderSelectionSafeSummary,
+} from "./auth-provider-selection.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -155,3 +164,10 @@ export {
   getAuthProviderCandidate,
   getInitialAuthProviderRecommendation,
 } from "./real-auth-adapter-contract.js";
+
+export {
+  AUTH_PROVIDER_SELECTION_BOUNDARY,
+  UnavailableRealAuthAdapter,
+  createUnavailableRealAuthAdapter,
+  selectAuthProviderAdapter,
+} from "./auth-provider-selection.js";

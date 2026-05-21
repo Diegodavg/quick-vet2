@@ -1113,3 +1113,32 @@ autoridade clinica nem acoplar modulos clinicos a um fornecedor. Um contrato
 provider-free permite comparar fornecedores, fixar requisitos de seguranca e
 testar bloqueios antes de instalar Clerk, Supabase Auth, Auth.js ou qualquer
 middleware real.
+
+## ADR-0052 - Auth provider selection provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `selectAuthProviderAdapter` no modulo `auth` para escolher, sem
+SDK real, sem credenciais, sem middleware, sem banco e sem rede, qual adapter
+de autenticacao pode ser usado em cada runtime. `local_dev` so pode retornar
+`LocalAuthAdapter` quando o guard local permitir ambiente `development` ou
+`test` com opt-in explicito. Clerk, Supabase Auth e Auth.js retornam
+`UnavailableRealAuthAdapter`, um placeholder fail-closed que preserva o provider
+solicitado e responde `session_unavailable` ou `unsupported_operation` sem
+processar dados reais. Provider desconhecido, contrato de provider divergente ou
+runtime bloqueado impedem a selecao de adapter.
+
+O seletor tambem fixa que provider real indisponivel nunca cai para
+`local_dev`. Isto impede que falta de SDK, erro de configuracao, credencial
+ausente, ambiente de producao ou falha externa autentique usuario com fixture
+local. A camada retorna apenas resumo seguro, contagem de motivos, acoes
+necessarias e limitacoes, sem ecoar session id, token, cookie, email, telefone,
+CRMV, RA, payload bruto do provider, dados de tutor, animal, exame ou historico
+clinico.
+
+Justificativa: o produto precisa andar rapido com testes locais e demo segura,
+mas o caminho para login real nao pode abrir uma porta silenciosa para dados de
+cliente. Um seletor provider-free deixa explicito que fixture local e ferramenta
+de desenvolvimento, nao fallback operacional. O futuro adapter real so deve ser
+ativado depois de escolha de provider, aprovacao de custo, credenciais,
+middleware, LGPD, tenant isolation, RBAC e testes de integracao.
