@@ -130,6 +130,22 @@
         "shellContractReady",
         "payloadAccepted: false"
       ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-repository-endpoint-method-descriptor.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-repository-endpoint-shell.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_REPOSITORY_ENDPOINT_METHOD_DESCRIPTOR_BOUNDARY",
+        "describeProviderFreeSafeSurfaceRepositoryEndpointMethod",
+        "allow_provider_free_method_descriptor",
+        "methodDescriptorReady",
+        "payloadAccepted: false"
+      ]
     }
   ],
   "forbiddenImportFragments": [
@@ -192,8 +208,10 @@
   ],
   "additionalFalseKeys": [
     "futureMethodsExposed",
+    "handlerBound",
     "inMemoryStorageCreated",
     "localFakeRuntimeCreated",
+    "methodCallable",
     "repositoryMethodExposed",
     "endpointMethodExposed"
   ]

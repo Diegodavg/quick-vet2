@@ -308,6 +308,46 @@ Denied shell contracts use fixed safe actions and metadata. They must not echo
 unsafe strings from forged `reasons`, forged `requiredActions`, raw payloads,
 clinical content, URLs, provider data or secrets.
 
+## Repository/Endpoint Method Descriptor Contracts
+
+`describeProviderFreeSafeSurfaceRepositoryEndpointMethod` is a provider-free
+descriptor contract for future repository and endpoint method layers.
+
+It requires:
+
+- `SafeSurfaceRepositoryEndpointShellContract`;
+- `shellContract.allowed=true`;
+- `shellContract.outcome=allow_provider_free_shell_contract`;
+- current shell contract version;
+- `interfaceVerified=true`;
+- `shellContractReady=true`;
+- `surface`, `operation`, tenant metadata and correlation metadata;
+- method descriptor operation matching the approved shell operation;
+- all provider-free and non-executing flags false.
+
+Descriptor mapping:
+
+- `provider_free_repository_method_descriptor` requires
+  `provider_free_repository_shell`;
+- `provider_free_endpoint_method_descriptor` requires
+  `provider_free_endpoint_shell`;
+- repository method descriptors map only to repository operations:
+  `append_audit_event`, `store_admin_snapshot`, `store_safe_projection`;
+- endpoint method descriptors map only to endpoint operations:
+  `plan_export_manifest`, `return_safe_projection`, `return_safe_status`;
+- `expectedSurface` and `expectedOperation`, when provided, must match the
+  shell contract.
+
+The method descriptor contract never exposes future methods, makes methods
+callable, binds handlers, accepts payload, returns payload, persists payload,
+creates in-memory storage, writes repository data, executes route handlers,
+creates response bodies, calls providers, queries DB, calls storage, creates
+queue jobs, calls LLMs, uses embeddings, uses vector DBs or requires real data.
+
+Denied method descriptor contracts use fixed safe actions and metadata. They
+must not echo unsafe strings from forged `reasons`, forged `requiredActions`,
+raw payloads, clinical content, URLs, provider data or secrets.
+
 ## Static Boundary Guard
 
 `check-safe-surface-boundary` is the static guard for the whole safe-surface
@@ -335,6 +375,7 @@ The guard covers:
 - `safe-surface-local-fake-runtime`.
 - `safe-surface-repository-endpoint-interface`.
 - `safe-surface-repository-endpoint-shell`.
+- `safe-surface-repository-endpoint-method-descriptor`.
 
 This guard does not prove runtime correctness. It is a regression alarm that
 keeps the provider-free chain free from database, route, storage, queue, auth,

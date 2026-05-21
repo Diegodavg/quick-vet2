@@ -829,3 +829,32 @@ executada. O shell adiciona a proxima fronteira de consumo para futuros adapters
 sem ainda expor metodos ou aceitar payloads. Isso permite preparar a arquitetura
 de repositories/endpoints em marcos pequenos, mantendo LGPD, seguranca clinica e
 ausencia de dados reais antes de qualquer implementacao operacional.
+
+## ADR-0042 - Provider-free repository and endpoint method descriptors
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `describeProviderFreeSafeSurfaceRepositoryEndpointMethod` como
+descritor provider-free de metodos futuros para repository e endpoint. O
+descritor consome somente `SafeSurfaceRepositoryEndpointShellContract`; descritores
+de repository exigem `provider_free_repository_shell` e descritores de endpoint
+exigem `provider_free_endpoint_shell`. Cada descritor mapeia um metodo futuro
+para uma operacao enum-only ja aprovada pela cadeia safe-surface.
+
+O contrato revalida versao, outcome, shell pronto, interface verificada,
+surface, operation, tenant, correlation, operacao do metodo e todos os flags
+provider-free/non-executing antes de retornar
+`allow_provider_free_method_descriptor`.
+
+O descritor nao e metodo executavel, repository real, endpoint real, handler,
+storage em memoria, persistencia, resposta HTTP, adapter Prisma, fila,
+provider, suporte, exportacao, observabilidade, LLM, embeddings ou vector DB.
+Ele tambem nao aceita payload, nao retorna payload, nao persiste payload, nao
+torna metodo chamavel e nao ecoa valores inseguros de shells negados ou
+forjados.
+
+Justificativa: antes de expor qualquer metodo futuro de repository ou endpoint,
+o projeto precisa de um descritor mecanico que prove que o shell provider-free
+foi aprovado e que o metodo ainda e apenas contrato, nao execucao. Isso permite
+avancar a arquitetura em passos pequenos, mantendo fronteiras de LGPD,
+seguranca clinica e ausencia de dados reais.

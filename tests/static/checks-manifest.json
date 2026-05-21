@@ -231,6 +231,7 @@
         "local-fake-runtime",
         "repository-endpoint-interface",
         "repository-endpoint-shell",
+        "repository-endpoint-method-descriptor",
         "provider-free-boundary"
       ],
       "mustNot": [

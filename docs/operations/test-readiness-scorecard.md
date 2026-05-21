@@ -49,9 +49,10 @@ Current blockers:
   block placeholder salts in production. Safe repository/endpoint surface
   contracts, DTO schemas, composed gates, in-memory port plans, local fake
   adapter plans, local fake runtime dry-runs, repository/endpoint interface
-  contracts, repository/endpoint shell contracts and the static safe-surface
-  boundary check now protect the provider-free chain; real secret storage and
-  provider integration remain future hardening work.
+  contracts, repository/endpoint shell contracts, repository/endpoint method
+  descriptor contracts and the static safe-surface boundary check now protect
+  the provider-free chain; real secret storage and provider integration remain
+  future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -59,18 +60,19 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 291 tests and 291 passes;
-- `npm run check:safe-surface` passed with 1357 assertions;
+- `npm run test:unit` passed with 300 tests and 300 passes;
+- `npm run check:safe-surface` passed with 1541 assertions;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest safe-surface update adds provider-free repository/endpoint shell
-contracts after the interface contract. Future repository and endpoint layers
-must now pass through method-free, payload-free shells before any DB, endpoint,
-provider, storage, queue, support, export runtime, LLM, embedding or vector DB
-is connected. Full product validation is recorded in the milestone report.
+The latest safe-surface update adds provider-free repository/endpoint method
+descriptor contracts after the shell contract. Future repository and endpoint
+methods must now pass through non-callable, payload-free descriptors before any
+DB, endpoint, provider, storage, queue, support, export runtime, LLM, embedding
+or vector DB is connected. Full product validation is recorded in the milestone
+report.
 
 ## Scorecard
 
@@ -794,8 +796,46 @@ Covered now:
 
 Required next:
 
-- design no-payload method descriptors that require this shell contract before
-  any future repository or endpoint method is exposed;
+- completed by Gate 3W with no-payload method descriptors;
+- keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
+  observability, support tools and AI providers blocked until readiness gates
+  are approved.
+
+### Gate 3W - Safe Surface Repository/Endpoint Method Descriptors
+
+Status: executable provider-free descriptor contract added.
+
+Covered now:
+
+- `describeProviderFreeSafeSurfaceRepositoryEndpointMethod` consumes only
+  repository/endpoint shell contracts and remains DB-free, route-free,
+  provider-free, storage-free, queue-free, network-free and real-data-free;
+- `provider_free_repository_method_descriptor` requires
+  `provider_free_repository_shell`;
+- `provider_free_endpoint_method_descriptor` requires
+  `provider_free_endpoint_shell`;
+- method descriptors map to enum-only provider-free operations already
+  approved by the shell;
+- optional `expectedSurface` and `expectedOperation` must match the approved
+  shell contract;
+- allowed method descriptors require shell readiness, verified interface,
+  surface, operation, tenant metadata and correlation metadata;
+- missing, denied and forged shell contracts fail closed before method
+  descriptor readiness;
+- all provider-free operation families are covered for repository and endpoint
+  method descriptor paths;
+- method descriptor contracts never expose future methods, make methods
+  callable, bind handlers, accept payload, return payload, persist payload,
+  create in-memory storage, write, route or create response payloads;
+- denied method descriptor contracts do not echo unsafe reasons or required
+  actions from forged input;
+- `npm run test:unit` passed with 300 tests and `npm run check:safe-surface`
+  passed with 1541 assertions.
+
+Required next:
+
+- design a non-callable repository/endpoint method registry that only aggregates
+  approved descriptors and still exposes no executable methods;
 - keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
   observability, support tools and AI providers blocked until readiness gates
   are approved.

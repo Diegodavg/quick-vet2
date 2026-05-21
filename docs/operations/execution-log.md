@@ -1541,3 +1541,52 @@ Limites preservados:
   handler, response body, Prisma Client, banco, storage, fila, Mercado Pago
   real, WhatsApp real, suporte real, exportacao real, observabilidade, LLM,
   embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-21 - Safe Surface Repository/Endpoint Method Descriptors
+
+Rodada criada a partir do pedido "bora" para continuar em marcos pequenos e
+seguros sem depender do usuario.
+
+Threads abertas:
+
+- Descriptor Builder: criou
+  `safe-surface-repository-endpoint-method-descriptor`.
+- Descriptor Tester: criou testes unitarios para descritores provider-free.
+- Static Boundary Integrator: incluiu o descritor no check safe-surface.
+- Docs/Coordinator: atualizou ADR, specs, scorecard, report e review.
+
+Escopo:
+
+- Criar `describeProviderFreeSafeSurfaceRepositoryEndpointMethod`.
+- Consumir somente shells `allow_provider_free_shell_contract`.
+- Separar descritor de metodo de repository e descritor de metodo de endpoint.
+- Mapear descritores enum-only para operacoes provider-free ja aprovadas.
+- Revalidar shell pronto, interface verificada, surface, operation, tenant,
+  correlation, versao, outcome e flags runtime forjadas.
+- Negar shell ausente, shell negado, descritor errado, surface errada,
+  operation errada, shell nao pronto, scope ausente e flags runtime
+  verdadeiras.
+- Impedir eco de valores inseguros vindos de shells negados ou forjados.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 300 testes.
+- `npm run check:safe-surface` passou com 1541 assertions.
+
+Validacao final:
+
+- `npm run test:unit` passou com 300 testes e 300 passes.
+- `npm run check:safe-surface` passou com 1541 assertions.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou; avisos sem blocker para `pnpm`/`yarn` ausentes e
+  referencias sensiveis documentais.
+- `npm run build` passou.
+- `git diff --check` passou; apenas avisos de conversao LF/CRLF do Windows.
+
+Limites preservados:
+
+- Sem metodo chamavel, repository real, endpoint real, storage em memoria,
+  route handler, response body, Prisma Client, banco, storage, fila, Mercado
+  Pago real, WhatsApp real, suporte real, exportacao real, observabilidade,
+  LLM, embeddings, vector DB, dado real ou segredo.

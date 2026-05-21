@@ -1152,3 +1152,31 @@ Escopo desta rodada:
 - Nenhum metodo futuro, payload, repository real, endpoint real, storage em
   memoria, route handler, response body, DB, provider, storage, fila, rede,
   LLM, embeddings, vector DB, dado real ou segredo e criado.
+
+## Rodada 51 - Safe Surface Repository/Endpoint Method Descriptors
+
+Objetivo: criar descritores provider-free para metodos futuros de repository e
+endpoint, exigindo shell aprovado antes de qualquer metodo chamavel e ainda sem
+aceitar payload, persistir, responder HTTP, criar storage em memoria ou chamar
+providers.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Descriptor Builder | Main thread | Criar contrato provider-free de descritor de metodo. | `src/modules/core/safe-surface-repository-endpoint-method-descriptor.ts` |
+| Descriptor Tester | Main thread | Cobrir happy paths, mismatches, shells negados/forjados e ausencia de eco inseguro. | `tests/unit/safe-surface-repository-endpoint-method-descriptor.test.ts` |
+| Static Boundary Integrator | Main thread | Incluir o descritor no guardrail estatico safe-surface. | `tests/static/safe-surface-boundary-expected.json`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `provider_free_repository_method_descriptor` consome somente
+  `provider_free_repository_shell`.
+- `provider_free_endpoint_method_descriptor` consome somente
+  `provider_free_endpoint_shell`.
+- O descritor exige `allow_provider_free_shell_contract`.
+- O descritor revalida shell pronto, interface verificada, surface, operation,
+  tenant, correlation, operacao do metodo, versao, outcome e flags
+  provider-free/non-executing.
+- Nenhum metodo chamavel, payload, repository real, endpoint real, storage em
+  memoria, route handler, response body, DB, provider, storage, fila, rede,
+  LLM, embeddings, vector DB, dado real ou segredo e criado.

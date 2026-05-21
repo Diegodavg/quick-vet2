@@ -118,6 +118,22 @@ Date: 2026-05-20
   repository data, execute route handlers or create response payloads.
 - Repository/endpoint shell denials never echo unsafe values from forged
   `reasons` or forged `requiredActions`.
+- Repository/endpoint method descriptor binding requires
+  `allow_provider_free_shell_contract`.
+- Repository method descriptor denies endpoint shells.
+- Endpoint method descriptor denies repository shells.
+- Repository/endpoint method descriptor denies wrong surface, wrong operation
+  and mismatched method descriptor operation.
+- Repository/endpoint method descriptor denies shells with stale version, wrong
+  outcome, `interfaceVerified=false`, `shellContractReady=false`, missing
+  surface, missing operation, missing tenant metadata, missing correlation
+  metadata or runtime/execution flags.
+- Repository/endpoint method descriptor contracts never expose future methods,
+  make methods callable, bind handlers, accept payload, return payload, persist
+  payload, create in-memory storage, write repository data, execute route
+  handlers or create response payloads.
+- Repository/endpoint method descriptor denials never echo unsafe values from
+  forged `reasons` or forged `requiredActions`.
 - Static safe-surface boundary check requires explicit allow-listed imports for
   every file in the chain.
 - Static safe-surface boundary check denies parent-directory imports.
@@ -184,6 +200,12 @@ Date: 2026-05-20
   missing interface, denied interface, wrong shell, wrong surface, wrong
   operation, stale version, wrong outcome, not-ready interface, missing tenant
   metadata, runtime/execution forged flags and no echo of unsafe values.
+- Repository/endpoint method descriptor tests cover provider-free boundary,
+  happy repository descriptor, happy endpoint descriptor, every provider-free
+  operation family, missing shell, denied shell, wrong descriptor, wrong
+  surface, wrong operation, mismatched method operation, stale version, wrong
+  outcome, not-ready shell, missing tenant metadata, runtime/execution forged
+  flags and no echo of unsafe values.
 - Static safe-surface boundary tests run through
   `scripts/check-safe-surface-boundary.mjs` and cover expected file existence,
   required markers, import allow-lists, forbidden imports, forbidden runtime
