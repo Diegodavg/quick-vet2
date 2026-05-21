@@ -13,6 +13,7 @@ const requiredFiles = [
   "src/app/onboarding/page.tsx",
   "src/app/billing/page.tsx",
   "src/app/whatsapp/page.tsx",
+  "src/app/security/page.tsx",
   "src/app/admin/page.tsx",
   "src/app/components/AppShell.tsx",
   "src/app/components/StatusCard.tsx",
@@ -41,6 +42,7 @@ requireMarkers("src/app/components/AppShell.tsx", [
   "Onboarding",
   "Billing",
   "WhatsApp",
+  "Seguranca",
   "Admin",
   "Modo scaffold",
 ]);
@@ -71,6 +73,16 @@ requireMarkers("src/app/admin/page.tsx", [
   "Membros",
   "Sem auth real",
   "Auditoria",
+]);
+
+requireMarkers("src/app/security/page.tsx", [
+  "Seguranca e prontidao",
+  "Perguntar antes",
+  "Go-live bloqueado",
+  "Auth real",
+  "WhatsApp oficial",
+  "Mercado Pago",
+  "Aprovacao externa",
 ]);
 
 requireMarkers("src/app/globals.css", [
