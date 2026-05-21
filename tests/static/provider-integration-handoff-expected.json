@@ -1,0 +1,78 @@
+{
+  "version": "2026-05-21",
+  "purpose": "No-cost provider integration handoff gates for Quick Vet 2.",
+  "requiredDocuments": [
+    {
+      "path": "docs/operations/provider-integration-handoff.md",
+      "markers": [
+        "PROVIDER_INTEGRATION_HANDOFF_V1",
+        "WhatsApp Business Platform",
+        "Mercado Pago",
+        "OpenAI",
+        "PostgreSQL",
+        "Storage",
+        "Auth",
+        "Deploy",
+        "Clinical and legal approval"
+      ]
+    },
+    {
+      "path": "docs/operations/cost-approval-gates.md",
+      "markers": [
+        "COST_APPROVAL_GATES_V1",
+        "ask before cost",
+        "ask before production",
+        "ask before credential entry",
+        "no secrets in repository",
+        "no live clinical AI without approval"
+      ]
+    },
+    {
+      "path": "specs/features/provider-integration-handoff.md",
+      "markers": [
+        "PROVIDER_INTEGRATION_HANDOFF_SPEC_V1",
+        "no-cost local work",
+        "cost-bearing work",
+        "production activation",
+        "credential handoff",
+        "clinical/legal approval"
+      ]
+    },
+    {
+      "path": "specs/acceptance/provider-integration-handoff-acceptance.md",
+      "markers": [
+        "PROVIDER_INTEGRATION_HANDOFF_ACCEPTANCE_V1",
+        "must ask before paid setup",
+        "must ask before production traffic",
+        "must not store plaintext secrets",
+        "must not claim go-live readiness"
+      ]
+    }
+  ],
+  "providers": [
+    "whatsapp_official",
+    "mercado_pago",
+    "openai",
+    "postgres_prisma",
+    "object_storage",
+    "auth_provider",
+    "deployment_domain",
+    "clinical_legal"
+  ],
+  "mustIncludeStatuses": [
+    "CAN_DO_NOW_NO_COST",
+    "ASK_BEFORE_COST",
+    "ASK_BEFORE_PRODUCTION",
+    "BLOCKED_UNTIL_CREDENTIALS",
+    "BLOCKED_UNTIL_APPROVAL"
+  ],
+  "forbiddenMarkers": [
+    "sk-proj-",
+    "MERCADO_PAGO_ACCESS_TOKEN=",
+    "WHATSAPP_ACCESS_TOKEN=",
+    "OPENAI_API_KEY=",
+    "DATABASE_URL=postgres",
+    "aws_secret_access_key",
+    "supabase_service_role"
+  ]
+}

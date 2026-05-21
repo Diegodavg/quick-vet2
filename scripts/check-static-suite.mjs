@@ -21,6 +21,7 @@ const checks = [
   ["phase-8", "scripts/check-phase-8.mjs"],
   ["post-phase-1", "scripts/check-post-phase-1.mjs"],
   ["safe-surface-boundary", "scripts/check-safe-surface-boundary.mjs"],
+  ["provider-integration-handoff", "scripts/check-provider-integration-handoff.mjs"],
   ["traceability", "scripts/check-traceability.mjs"],
   ["tooling-readiness", "scripts/check-tooling-readiness.mjs"],
   ["first-commit-readiness", "scripts/check-first-commit-readiness.mjs"],

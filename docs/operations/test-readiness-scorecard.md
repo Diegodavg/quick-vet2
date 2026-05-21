@@ -64,6 +64,7 @@ Current executable evidence:
 - `npm run check:safe-surface` passed with 1909 assertions;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
+- `npm run check:provider-handoff` passed with 77 assertions;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
@@ -73,6 +74,11 @@ pass through a non-callable, payload-free readiness manifest before any DB,
 endpoint, provider, storage, queue, support, export runtime, LLM, embedding or
 vector DB is connected. Full product validation is recorded in the milestone
 report.
+
+The latest provider handoff update adds explicit gates for cost, production
+traffic, credential entry and clinical/legal approval. Local no-cost work can
+continue under carta branca, while paid or production actions remain explicit
+stop points.
 
 ## Scorecard
 

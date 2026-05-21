@@ -1690,3 +1690,37 @@ Limites preservados:
   Client, banco, storage, fila, Mercado Pago real, WhatsApp real, suporte real,
   exportacao real, observabilidade, LLM, embeddings, vector DB, dado real ou
   segredo.
+
+## 2026-05-21 - Provider Integration Handoff Gates
+
+Rodada criada apos autorizacao de carta branca com a regra: perguntar apenas
+quando houver custo envolvido, credencial real, ativacao de producao ou
+aprovacao clinica/juridica.
+
+Threads abertas:
+
+- Handoff Planner: criou matriz de handoff por provider.
+- Acceptance Writer: criou specs de feature e aceite.
+- Static Check Builder: criou check provider-free de handoff externo.
+- Suite Integrator: conectou o check ao `package.json` e suite estatica.
+
+Escopo:
+
+- Criar `docs/operations/provider-integration-handoff.md`.
+- Criar `docs/operations/cost-approval-gates.md`.
+- Criar `specs/features/provider-integration-handoff.md`.
+- Criar `specs/acceptance/provider-integration-handoff-acceptance.md`.
+- Criar `scripts/check-provider-integration-handoff.mjs`.
+- Criar `tests/static/provider-integration-handoff-expected.json`.
+- Ligar `check:provider-handoff` e `scripts/check-static-suite.mjs`.
+- Validar marcadores de providers, statuses e ausencia de segredos obvios.
+
+Validacao inicial:
+
+- `npm run check:provider-handoff` passou com 77 assertions.
+
+Limites preservados:
+
+- Sem provider, credencial, custo, dominio, deploy real, trafego real,
+  pagamento real, WhatsApp real, IA real, banco real, storage real, dado clinico
+  real ou aprovacao clinica/juridica.

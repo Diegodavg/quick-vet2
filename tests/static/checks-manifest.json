@@ -243,6 +243,25 @@
       ]
     },
     {
+      "id": "STATIC-PROVIDER-INTEGRATION-HANDOFF",
+      "script": "scripts/check-provider-integration-handoff.mjs",
+      "expected": "tests/static/provider-integration-handoff-expected.json",
+      "purpose": "Validate no-cost provider handoff docs, cost approval gates, production stop points, credential boundaries and forbidden secret markers.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "provider-handoff",
+        "cost-approval",
+        "credential-boundary",
+        "production-stop-points",
+        "clinical-legal-approval"
+      ],
+      "mustNot": [
+        "connect to WhatsApp, Mercado Pago, OpenAI, database, storage, auth, deploy or any provider",
+        "store plaintext secrets or real credentials",
+        "claim production or go-live readiness"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",
@@ -326,7 +345,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-SAFE-SURFACE-BOUNDARY, STATIC-PROVIDER-INTEGRATION-HANDOFF, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [

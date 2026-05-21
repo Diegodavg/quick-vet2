@@ -1236,3 +1236,29 @@ Escopo desta rodada:
   endpoint real, storage em memoria, route handler, response body, DB, provider,
   storage, fila, rede, LLM, embeddings, vector DB, dado real ou segredo e
   criado.
+
+## Rodada 54 - Provider Integration Handoff Gates
+
+Objetivo: formalizar a regra de carta branca com parada obrigatoria antes de
+custo, credenciais, producao ou aprovacoes clinicas/juridicas, e validar esses
+artefatos com um check estatico sem provider.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Handoff Planner | Main thread | Criar matriz de handoff por provider e gates de custo/producao. | `docs/operations/provider-integration-handoff.md`, `docs/operations/cost-approval-gates.md` |
+| Acceptance Writer | Main thread | Criar specs de feature e aceite para handoff externo. | `specs/features/provider-integration-handoff.md`, `specs/acceptance/provider-integration-handoff-acceptance.md` |
+| Static Check Builder | Main thread | Criar check estatico provider-free para docs/markers e segredos proibidos. | `scripts/check-provider-integration-handoff.mjs`, `tests/static/provider-integration-handoff-expected.json` |
+| Suite Integrator | Main thread | Ligar check ao pacote e suite estatica. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json` |
+
+Escopo desta rodada:
+
+- Documentar providers: WhatsApp oficial, Mercado Pago, OpenAI, PostgreSQL,
+  storage, auth, deploy/dominio e aprovacao clinica/juridica.
+- Separar `CAN_DO_NOW_NO_COST`, `ASK_BEFORE_COST`,
+  `ASK_BEFORE_PRODUCTION`, `BLOCKED_UNTIL_CREDENTIALS` e
+  `BLOCKED_UNTIL_APPROVAL`.
+- Validar que docs de handoff existem, contem marcadores obrigatorios e nao
+  contem marcadores obvios de segredo.
+- Nenhum provider, credencial, custo, dominio, deploy real, trafego real,
+  pagamento real, WhatsApp real, IA real, dado clinico real ou aprovacao
+  clinica/juridica e ativado.
