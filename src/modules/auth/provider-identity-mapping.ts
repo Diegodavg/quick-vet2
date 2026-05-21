@@ -1,4 +1,6 @@
 import type { OrganizationId, UserId } from "../core/types.js";
+import { createAuthSafeMetadata } from "./auth-safe-metadata.js";
+import type { AuthSafeMetadata } from "./auth-safe-metadata.js";
 import type { AuthProvider } from "./types.js";
 import type { RealAuthProvider } from "./real-auth-adapter-contract.js";
 
@@ -107,6 +109,7 @@ export interface ProviderIdentityMappingResult {
   readonly blockers: readonly ProviderIdentityMappingBlocker[];
   readonly requiredActions: readonly string[];
   readonly safeSummary: ProviderIdentityMappingSafeSummary;
+  readonly auditSafeMetadata: AuthSafeMetadata;
 }
 
 export const PROVIDER_IDENTITY_MAPPING_BOUNDARY = {
@@ -204,6 +207,14 @@ export function evaluateProviderIdentityMapping(
       canUseRealData,
       productionAllowed,
       candidateReady: Boolean(candidate),
+    }),
+    auditSafeMetadata: buildAuditSafeMetadata({
+      input,
+      decision,
+      blockers,
+      candidateReady: Boolean(candidate),
+      canUseRealData,
+      productionAllowed,
     }),
   };
 }
@@ -359,6 +370,49 @@ function buildSafeSummary(input: {
     providerFree: true,
     rawProviderPayloadIncluded: false,
   };
+}
+
+function buildAuditSafeMetadata(input: {
+  readonly input: ProviderIdentityMappingInput;
+  readonly decision: ProviderIdentityMappingDecision;
+  readonly blockers: readonly ProviderIdentityMappingBlocker[];
+  readonly candidateReady: boolean;
+  readonly canUseRealData: boolean;
+  readonly productionAllowed: boolean;
+}): AuthSafeMetadata {
+  return createAuthSafeMetadata({
+    surface: "provider_identity_mapping",
+    action: "evaluate_identity_candidate",
+    provider: input.input.provider,
+    decision: input.decision,
+    blockerCount: input.blockers.length,
+    providerFree: true,
+    subjectPresent: input.input.providerSubjectPresent,
+    subjectTrusted:
+      input.input.providerSubjectServerVerified &&
+      TRUSTED_PROVIDER_SUBJECT_SOURCES.has(input.input.providerSubjectSource),
+    internalUserLinkResolved: input.input.internalUserLinkResolved,
+    candidateReady: input.candidateReady,
+    canAuthenticateUser: false,
+    tenantScoped: input.input.activeOrganizationResolvedServerSide,
+    activeOrganizationResolvedServerSide:
+      input.input.activeOrganizationResolvedServerSide,
+    activeMembershipResolved: input.input.activeMembershipResolved,
+    rbacMappingDeclared: input.input.rbacPermissionMappingDeclared,
+    roleProfileBoundaryEnforced: input.input.roleProfileBoundaryEnforced,
+    clinicalProfileInternal: input.input.clinicalProfileLoadedFromInternalStore,
+    providerRoleClinicalAuthority:
+      input.input.providerRoleAuthoritativeForClinicalAccess,
+    realDataRequested: input.input.realDataRequested === true,
+    costApprovalRequired: input.input.costApprovalRequired === true,
+    auditMetadataOnly: input.input.auditMetadataOnly,
+    canUseRealData: input.canUseRealData,
+    productionAllowed: input.productionAllowed,
+    rawProviderPayloadIncluded: false,
+    piiIncluded: false,
+    clinicalDataIncluded: false,
+    credentialIncluded: false,
+  });
 }
 
 function resolveMappingDecision(input: {

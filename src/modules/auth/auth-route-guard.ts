@@ -4,9 +4,9 @@ import type {
   OrganizationPermission,
   TenantIsolationFailureReason,
 } from "../organizations/types.js";
-import { createSafeMetadata } from "../core/safe-metadata.js";
-import type { SafeMetadata, SafeMetadataProfile } from "../core/safe-metadata.js";
 import type { OrganizationId } from "../core/types.js";
+import { createAuthSafeMetadata } from "./auth-safe-metadata.js";
+import type { AuthSafeMetadata, AuthSafeMetadataKey } from "./auth-safe-metadata.js";
 import { decideAuthAccess } from "./auth-policy.js";
 import type { AuthFailureReason, AuthRequestContext } from "./types.js";
 import type { AuthRuntimeReadinessResult } from "./auth-runtime-readiness.js";
@@ -64,18 +64,21 @@ export interface AuthRouteGuardInput {
 }
 
 export type AuthRouteGuardSafeMetadataKey =
-  | "allowed"
-  | "kind"
-  | "outcome"
-  | "provider_free"
-  | "protected_route"
-  | "real_data_requested"
-  | "reason_count"
-  | "required_permission"
-  | "runtime_decision"
-  | "tenant_evaluated"
-  | "tenant_scoped"
-  | "tenant_source";
+  | Extract<
+      AuthSafeMetadataKey,
+      | "allowed"
+      | "outcome"
+      | "providerFree"
+      | "protectedRoute"
+      | "realDataRequested"
+      | "reasonCount"
+      | "requiredPermission"
+      | "routeKind"
+      | "runtimeDecision"
+      | "tenantEvaluated"
+      | "tenantScoped"
+      | "tenantSource"
+    >;
 
 export interface AuthRouteGuardDecision {
   readonly allowed: boolean;
@@ -87,27 +90,8 @@ export interface AuthRouteGuardDecision {
   readonly canUseRealData: boolean;
   readonly productionAllowed: boolean;
   readonly tenantEvaluated: boolean;
-  readonly auditSafeMetadata: SafeMetadata<AuthRouteGuardSafeMetadataKey>;
+  readonly auditSafeMetadata: AuthSafeMetadata;
 }
-
-const AUTH_ROUTE_GUARD_SAFE_METADATA_PROFILE = {
-  profileName: "auth_route_guard_safe",
-  allowedKeys: [
-    "allowed",
-    "kind",
-    "outcome",
-    "provider_free",
-    "protected_route",
-    "real_data_requested",
-    "reason_count",
-    "required_permission",
-    "runtime_decision",
-    "tenant_evaluated",
-    "tenant_scoped",
-    "tenant_source",
-  ],
-  maxStringLength: 80,
-} as const satisfies SafeMetadataProfile<AuthRouteGuardSafeMetadataKey>;
 
 export const AUTH_ROUTE_GUARD_BOUNDARY = {
   providerFree: true,
@@ -232,24 +216,25 @@ export function createAuthRouteGuardSafeMetadata(input: {
   readonly reasonCodes: readonly AuthRouteGuardReason[];
   readonly realDataRequested: boolean;
   readonly tenantEvaluated: boolean;
-}): SafeMetadata<AuthRouteGuardSafeMetadataKey> {
-  return createSafeMetadata(
-    {
-      allowed: input.allowed,
-      kind: input.route.kind,
-      outcome: input.outcome,
-      provider_free: true,
-      protected_route: input.route.protected,
-      real_data_requested: input.realDataRequested,
-      reason_count: input.reasonCodes.length,
-      required_permission: input.route.requiredPermission ?? null,
-      runtime_decision: input.runtimeReadiness.decision,
-      tenant_evaluated: input.tenantEvaluated,
-      tenant_scoped: input.tenantScope.source === "server",
-      tenant_source: input.tenantScope.source,
-    },
-    AUTH_ROUTE_GUARD_SAFE_METADATA_PROFILE,
-  );
+}): AuthSafeMetadata {
+  return createAuthSafeMetadata({
+    surface: "auth_route_guard",
+    action: "evaluate_route",
+    allowed: input.allowed,
+    routeKind: input.route.kind,
+    outcome: input.outcome,
+    providerFree: true,
+    protectedRoute: input.route.protected,
+    realDataRequested: input.realDataRequested,
+    reasonCount: input.reasonCodes.length,
+    requiredPermission: input.route.requiredPermission ?? null,
+    runtimeDecision: input.runtimeReadiness.decision,
+    tenantEvaluated: input.tenantEvaluated,
+    tenantScoped: input.tenantScope.source === "server",
+    tenantSource: input.tenantScope.source,
+    canUseRealData: input.runtimeReadiness.canUseRealData,
+    productionAllowed: input.runtimeReadiness.productionAllowed,
+  });
 }
 
 function routeRequiresTenantScope(route: AuthRouteGuardRoute): boolean {

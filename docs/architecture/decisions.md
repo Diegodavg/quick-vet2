@@ -1170,3 +1170,27 @@ Quick Vet sem deixar o provider externo decidir acesso clinico, tenant, billing
 ou permissao administrativa. Separar "provider subject confiavel" de "usuario
 interno autorizado" reduz risco de LGPD, cross-tenant, metadata editavel, role
 visual confundida com CRMV/RA e fallback local indevido.
+
+## ADR-0054 - Auth safe metadata profile
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `auth-safe-metadata` como perfil central de metadados seguros
+para eventos de autenticacao. O perfil permite apenas escalares de estado
+operacional, como superficie, acao, provider, outcome, decision, adapter kind,
+contagens, flags de tenant/RBAC, flags de runtime e booleans de inclusao
+sensivel. Ele bloqueia subject cru, session id, identity id, claims, metadata
+editavel, token, cookie, authorization, email, telefone, nome, CRMV, RA, payload
+bruto, URL, webhook, arquivo, imagem, PDF, mensagem, prompt e texto clinico.
+
+O helper `createAuthSafeMetadata` passa a ser usado pelo route guard, pela
+selecao de provider e pelo mapping de identidade. As saidas preservam apenas
+codigos, contagens, booleans e enums seguros; nao incluem ids de usuario,
+organizacao, rota ou provider subject. O perfil continua sem SDK, banco, rede,
+credenciais, middleware, dados reais, provider externo ou custo.
+
+Justificativa: os contratos anteriores ja bloqueiam acesso indevido, mas os
+eventos de auth tambem precisam de uma fronteira unica para nao vazar PII,
+segredos ou dados clinicos por logs e auditoria. Centralizar o perfil reduz
+drift entre guard, provider selection e identity mapping, e cria uma base para
+auditoria real antes de ligar qualquer provider de producao.

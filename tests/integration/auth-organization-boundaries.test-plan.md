@@ -22,6 +22,7 @@ No real auth provider, Mercado Pago, WhatsApp, LLM, storage bucket, email, SMS, 
 | Trial/Billing -> Access Policy | inactive trial/subscription blocks new clinical interaction |
 | App Routes -> Access Policy | dashboard, onboarding, billing, admin and clinical screens apply server-side decisions |
 | Sensitive Actions -> Audit | role changes, denials, profile submissions and admin actions create minimized audit events |
+| Auth Events -> Safe Metadata | provider selection, route guard and identity mapping emit only `AuthSafeMetadata` fields |
 
 ## Seed Data
 
@@ -96,6 +97,9 @@ All seed data must be fake and generated for tests.
 - Billing provider mock returns normalized subscription state only; raw provider webhook payload is not exposed to policy decisions.
 - File/storage mock returns file IDs only for validation artifacts.
 - Audit mock records minimized events and rejects raw clinical/file/token payloads in tests.
+- Auth event mocks must assert `AuthSafeMetadata` excludes subject, session id,
+  token, cookie, email, phone, display name, CRMV, RA, raw provider payload and
+  clinical text.
 
 ## Negative Cases
 

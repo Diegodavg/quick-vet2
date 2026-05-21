@@ -42,7 +42,8 @@ describe("auth route guard scaffold", () => {
     assert.equal(decision.permissions.length, 0);
     assert.equal(decision.tenantEvaluated, false);
     assert.equal(decision.auditSafeMetadata.outcome, "allow_public");
-    assert.equal(decision.auditSafeMetadata.tenant_evaluated, false);
+    assert.equal(decision.auditSafeMetadata.tenantEvaluated, false);
+    assert.equal(decision.auditSafeMetadata.surface, "auth_route_guard");
   });
 
   test("denies protected routes when session is missing", () => {
@@ -98,8 +99,8 @@ describe("auth route guard scaffold", () => {
     assert.equal(decision.outcome, "deny_untrusted_tenant_scope");
     assert.ok(decision.reasonCodes.includes("client_tenant_scope_not_trusted"));
     assert.equal(decision.tenantEvaluated, false);
-    assert.equal(decision.auditSafeMetadata.tenant_source, "client");
-    assert.equal(decision.auditSafeMetadata.tenant_scoped, false);
+    assert.equal(decision.auditSafeMetadata.tenantSource, "client");
+    assert.equal(decision.auditSafeMetadata.tenantScoped, false);
   });
 
   test("denies protected route when RBAC permission is insufficient", () => {
@@ -137,7 +138,7 @@ describe("auth route guard scaffold", () => {
     assert.equal(decision.outcome, "deny_real_data");
     assert.ok(decision.reasonCodes.includes("runtime_not_ready_for_real_data"));
     assert.equal(decision.canUseRealData, false);
-    assert.equal(decision.auditSafeMetadata.real_data_requested, true);
+    assert.equal(decision.auditSafeMetadata.realDataRequested, true);
   });
 
   test("allows real data only when runtime readiness is fully open", () => {
@@ -172,10 +173,10 @@ describe("auth route guard scaffold", () => {
 
     assert.equal(serialized.includes(DEV_AUTH_ORGANIZATION_IDS.clinic), false);
     assert.equal(serialized.includes("admin-billing-route"), false);
-    assert.equal(decision.auditSafeMetadata.required_permission, "billing.manage");
-    assert.equal(decision.auditSafeMetadata.provider_free, true);
-    assert.equal(decision.auditSafeMetadata.tenant_source, "server");
-    assert.equal(decision.auditSafeMetadata.tenant_scoped, true);
+    assert.equal(decision.auditSafeMetadata.requiredPermission, "billing.manage");
+    assert.equal(decision.auditSafeMetadata.providerFree, true);
+    assert.equal(decision.auditSafeMetadata.tenantSource, "server");
+    assert.equal(decision.auditSafeMetadata.tenantScoped, true);
   });
 });
 

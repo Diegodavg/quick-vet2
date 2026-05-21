@@ -45,6 +45,10 @@ describe("auth provider selection", () => {
     assert.equal(decision.middlewareInstalled, false);
     assert.equal(decision.realSdkInstalled, false);
     assert.equal(decision.safeSummary.reasonCount, 0);
+    assert.equal(decision.auditSafeMetadata.surface, "auth_provider_selection");
+    assert.equal(decision.auditSafeMetadata.provider, "local_dev");
+    assert.equal(decision.auditSafeMetadata.localAuthAllowed, true);
+    assert.equal(decision.auditSafeMetadata.canAuthenticateUser, false);
 
     const session = await decision.adapter?.getSession({
       sessionId: DEV_AUTH_SESSION_IDS.ownerVet,
@@ -69,6 +73,7 @@ describe("auth provider selection", () => {
     assert.equal(decision.adapter, undefined);
     assert.ok(decision.reasonCodes.includes("local_auth_blocked_in_production_like_environment"));
     assert.equal(decision.safeSummary.canUseRealData, false);
+    assert.equal(decision.auditSafeMetadata.localAuthAllowed, false);
   });
 
   test("returns fail-closed unavailable adapters for real providers", async () => {
@@ -84,6 +89,10 @@ describe("auth provider selection", () => {
     assert.ok(decision.reasonCodes.includes("real_provider_not_configured"));
     assert.equal(decision.canUseRealData, false);
     assert.equal(decision.realSdkInstalled, false);
+    assert.equal(decision.auditSafeMetadata.provider, "clerk");
+    assert.equal(decision.auditSafeMetadata.adapterKind, "unavailable_real");
+    assert.equal(decision.auditSafeMetadata.reasonCount, decision.reasonCodes.length);
+    assert.equal(decision.auditSafeMetadata.rawProviderPayloadIncluded, false);
 
     const session = await decision.adapter?.getSession({
       sessionId: "should-not-leak-session-id",

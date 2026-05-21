@@ -82,6 +82,11 @@ export type {
 } from "./auth-provider-selection.js";
 
 export type {
+  AuthSafeMetadata,
+  AuthSafeMetadataKey,
+} from "./auth-safe-metadata.js";
+
+export type {
   InternalIdentityMappingCandidate,
   ProviderIdentityClaimSource,
   ProviderIdentityMappingBlocker,
@@ -182,6 +187,15 @@ export {
   createUnavailableRealAuthAdapter,
   selectAuthProviderAdapter,
 } from "./auth-provider-selection.js";
+
+export {
+  AUTH_SAFE_METADATA_ALLOWED_KEYS,
+  AUTH_SAFE_METADATA_BOUNDARY,
+  AUTH_SAFE_METADATA_PROFILE,
+  createAuthSafeMetadata,
+  mergeAuthSafeMetadata,
+  redactAuthSafeMetadata,
+} from "./auth-safe-metadata.js";
 
 export {
   PROVIDER_IDENTITY_MAPPING_BOUNDARY,

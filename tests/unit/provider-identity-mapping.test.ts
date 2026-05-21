@@ -43,6 +43,10 @@ describe("provider identity mapping contract", () => {
     assert.ok(decision.blockers.some((blocker) => blocker.code === "provider_subject_missing"));
     assert.ok(decision.blockers.some((blocker) => blocker.code === "internal_user_link_missing"));
     assert.equal(JSON.stringify(decision.safeSummary).includes("auth provider selection"), false);
+    assert.equal(decision.auditSafeMetadata.surface, "provider_identity_mapping");
+    assert.equal(decision.auditSafeMetadata.provider, "clerk");
+    assert.equal(decision.auditSafeMetadata.subjectPresent, false);
+    assert.equal(decision.auditSafeMetadata.canAuthenticateUser, false);
   });
 
   test("creates only an internal identity candidate and never authenticates a real user", () => {
@@ -62,6 +66,12 @@ describe("provider identity mapping contract", () => {
     assert.equal(decision.safeSummary.candidateReady, true);
     assert.equal(decision.safeSummary.canAuthenticateUser, false);
     assert.equal(decision.safeSummary.rawProviderPayloadIncluded, false);
+    assert.equal(decision.auditSafeMetadata.candidateReady, true);
+    assert.equal(decision.auditSafeMetadata.activeOrganizationResolvedServerSide, true);
+    assert.equal(decision.auditSafeMetadata.activeMembershipResolved, true);
+    assert.equal(decision.auditSafeMetadata.rbacMappingDeclared, true);
+    assert.equal(decision.auditSafeMetadata.canAuthenticateUser, false);
+    assert.equal(decision.auditSafeMetadata.canUseRealData, false);
   });
 
   test("reports a link-only state when provider subject is trusted but no internal user link exists", () => {
@@ -102,6 +112,8 @@ describe("provider identity mapping contract", () => {
         (blocker) => blocker.code === "user_editable_metadata_authoritative",
       ),
     );
+    assert.equal(JSON.stringify(userEditable.auditSafeMetadata).includes(USER_ID), false);
+    assert.equal(JSON.stringify(userEditable.auditSafeMetadata).includes(ORG_ID), false);
   });
 
   test("blocks provider roles and provider clinical metadata as clinical authority", () => {

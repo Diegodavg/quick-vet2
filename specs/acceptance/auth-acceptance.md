@@ -12,3 +12,5 @@
 - Provider real indisponivel ou mapping falho nao cai para fixture `local_dev`.
 - Nenhum log de auth contem token, cookie, subject cru, email, telefone,
   payload bruto, CRMV, RA ou dados clinicos.
+- Eventos de auth usam perfil `AuthSafeMetadata` com apenas codigos, contagens,
+  booleans e enums seguros.

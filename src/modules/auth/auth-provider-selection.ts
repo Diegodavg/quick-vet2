@@ -2,6 +2,8 @@ import {
   LocalAuthAdapter,
   type LocalAuthAdapterOptions,
 } from "./local-auth-adapter.js";
+import { createAuthSafeMetadata } from "./auth-safe-metadata.js";
+import type { AuthSafeMetadata } from "./auth-safe-metadata.js";
 import type {
   LocalAuthGuardDecision,
   LocalAuthGuardFailureCode,
@@ -77,6 +79,7 @@ export interface AuthProviderSelectionDecision {
   readonly middlewareInstalled: false;
   readonly realSdkInstalled: false;
   readonly safeSummary: AuthProviderSelectionSafeSummary;
+  readonly auditSafeMetadata: AuthSafeMetadata;
 }
 
 export const AUTH_PROVIDER_SELECTION_BOUNDARY = {
@@ -300,6 +303,13 @@ function selected(input: {
       adapterKind: input.adapterKind,
       reasonCodes: input.reasonCodes,
     }),
+    auditSafeMetadata: authProviderSelectionSafeMetadata({
+      provider: input.provider,
+      outcome: input.outcome,
+      adapterKind: input.adapterKind,
+      reasonCodes: input.reasonCodes,
+      localAuthGuard: input.localAuthGuard,
+    }),
   };
 }
 
@@ -328,6 +338,13 @@ function blockedSelection(input: {
       adapterKind: "none",
       reasonCodes: input.reasonCodes,
     }),
+    auditSafeMetadata: authProviderSelectionSafeMetadata({
+      provider: input.provider,
+      outcome: "selection_blocked",
+      adapterKind: "none",
+      reasonCodes: input.reasonCodes,
+      localAuthGuard: input.localAuthGuard,
+    }),
   };
 }
 
@@ -353,6 +370,34 @@ function uniqueReasons(
   values: readonly AuthProviderSelectionReasonCode[],
 ): readonly AuthProviderSelectionReasonCode[] {
   return Array.from(new Set(values));
+}
+
+function authProviderSelectionSafeMetadata(input: {
+  readonly provider: AuthProvider;
+  readonly outcome: AuthProviderSelectionOutcome;
+  readonly adapterKind: AuthProviderSelectionAdapterKind;
+  readonly reasonCodes: readonly AuthProviderSelectionReasonCode[];
+  readonly localAuthGuard?: LocalAuthGuardDecision;
+}): AuthSafeMetadata {
+  return createAuthSafeMetadata({
+    surface: "auth_provider_selection",
+    action: "select_provider_adapter",
+    provider: input.provider,
+    outcome: input.outcome,
+    adapterKind: input.adapterKind,
+    reasonCount: uniqueReasons(input.reasonCodes).length,
+    providerFree: true,
+    localAuthAllowed: input.localAuthGuard?.allowed ?? false,
+    middlewareInstalled: false,
+    realSdkInstalled: false,
+    canAuthenticateUser: false,
+    canUseRealData: false,
+    productionAllowed: false,
+    rawProviderPayloadIncluded: false,
+    piiIncluded: false,
+    clinicalDataIncluded: false,
+    credentialIncluded: false,
+  });
 }
 
 function uniqueStrings(values: readonly string[]): readonly string[] {

@@ -13,6 +13,8 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
 - Mapeamento provider -> identidade interna deve passar por subject verificado
   no servidor, link interno, tenant server-side, membership ativa e RBAC
   declarado.
+- Eventos e logs de auth devem passar por `AuthSafeMetadata`, expondo apenas
+  codigos, contagens, booleans e enums seguros.
 - Clerk, Supabase Auth e Auth.js sao candidatos de provider real, mas ainda
   ficam atras de contratos provider-free ate decisao final, credenciais,
   aprovacao de custo, LGPD e testes de integracao.
