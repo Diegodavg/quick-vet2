@@ -28,6 +28,16 @@ export type {
   SessionPrincipal,
 } from "./types.js";
 
+export type {
+  AuthRuntimeBlocker,
+  AuthRuntimeBlockerCode,
+  AuthRuntimeEnvironment,
+  AuthRuntimeReadinessDecision,
+  AuthRuntimeReadinessInput,
+  AuthRuntimeReadinessResult,
+  AuthRuntimeSafeSummary,
+} from "./auth-runtime-readiness.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -81,3 +91,9 @@ export {
   isAuthenticatedSession,
   isSessionExpired,
 } from "./auth-policy.js";
+
+export {
+  AUTH_RUNTIME_READINESS_BOUNDARY,
+  buildDefaultQuickVetAuthRuntimeReadiness,
+  evaluateAuthRuntimeReadiness,
+} from "./auth-runtime-readiness.js";

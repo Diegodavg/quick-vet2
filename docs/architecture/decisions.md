@@ -966,3 +966,28 @@ exigiu pergunta somente quando houver custo ou decisao externa. Este contrato
 transforma essa regra operacional em uma fronteira testavel e exibida na tela
 de seguranca, permitindo acelerar trabalho local sem confundir demo com uso
 real, pago ou clinico em producao.
+
+## ADR-0047 - Auth/RBAC/tenant runtime readiness provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuthRuntimeReadiness` no modulo `auth` para avaliar,
+sem provider real, se sessao, RBAC, tenant runtime, perfil clinico, isolamento
+cross-tenant, suporte/admin e audit metadata estao prontos para dados reais. O
+contrato e deterministico, nao usa banco, rede, SDK externo, credenciais,
+usuarios reais, dados clinicos reais ou dados de organizacao reais.
+
+O contrato bloqueia dados reais e producao quando auth real nao esta
+configurado, `local_dev` aparece em runtime de producao, sessao server-side nao
+e obrigatoria, vencimento de sessao nao falha fechado para valores ausentes,
+expirados, revogados ou malformados, tenant nao e resolvido no servidor,
+membership ativo nao e exigido, matriz RBAC nao existe, papel de organizacao e
+perfil clinico sao misturados, validacao de CRMV/RA/vinculo nao e exigida,
+leitura/escrita/RAG cross-tenant nao sao bloqueados, suporte/admin nao e
+tenant-scoped, auditoria nao e metadata-only ou log sensivel bruto e permitido.
+
+Justificativa: o proximo salto do Quick Vet 2 e sair de demo para piloto
+controlado. Antes de integrar Clerk/Supabase/Auth.js, banco, WhatsApp real ou
+OpenAI real, a fronteira de auth precisa impedir que uma sessao valida vire
+permissao clinica, que um papel administrativo vire CRMV aprovado, ou que uma
+organizacao consiga ler dados de outra.

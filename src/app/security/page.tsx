@@ -107,9 +107,9 @@ const readinessItems: ProgressItem[] = [
   {
     title: "Auth real e tenant runtime",
     detail:
-      "Dashboard, billing, admin e APIs internas ainda precisam sessao real, RBAC e tenant derivado no servidor.",
+      "Contrato local de auth/RBAC/tenant runtime criado; provider real e tenant resolvido no servidor ainda bloqueiam dados reais.",
     status: "pending",
-    meta: "Sem dados reais ate esse gate existir.",
+    meta: "Sem dados reais ate auth real, RBAC e tenant server-side passarem.",
   },
   {
     title: "Go-live clinico",
