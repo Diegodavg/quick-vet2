@@ -116,6 +116,37 @@ Bom para controle maximo e custo, mas menos indicado para MVP rapido B2B com org
 | Risco de acoplamento | Medio | Medio | Baixo |
 | Risco de implementacao propria | Baixo | Medio | Alto |
 
+## Atualizacao tecnica - 2026-05-21
+
+Revisao feita em fontes oficiais antes do contrato provider-free:
+
+- Clerk continua sendo a hipotese mais rapida para MVP B2B porque a
+  documentacao atual destaca Organizations, memberships, active organization,
+  roles e permissions. Cautela importante: system permissions nao aparecem em
+  session claims, entao checks server-side do Quick Vet devem usar custom
+  permissions ou RBAC interno.
+- Supabase Auth segue forte se o projeto consolidar Postgres, Storage e Vector
+  no Supabase. A documentacao atual confirma suporte SSR via cookies e
+  `@supabase/ssr`, mas o pacote ainda exige revalidacao de API antes de
+  implementacao. Autorizacao nunca deve depender de metadata editavel pelo
+  usuario.
+- Auth.js segue como opcao de maior controle e menor lock-in, mas a propria
+  documentacao diferencia JWT session e database session. Para uso clinico com
+  dados reais, JWT-only continua bloqueado enquanto nao houver estrategia de
+  revogacao server-side.
+
+Pontuacao operacional atual do contrato provider-free:
+
+| Provider | Score | Decisao provisoria |
+| --- | ---: | --- |
+| Clerk | 80/100 | Recomendado para MVP B2B, com controles |
+| Supabase Auth | 76/100 | Viavel com controles e RLS bem desenhado |
+| Auth.js | 74/100 | Manter como alternativa futura/controle |
+
+Estes scores nao autorizam custo, credenciais, SDK real, middleware real,
+trafego real nem dados reais. A decisao final continua exigindo ADR propria,
+aprovacao de custo e revisao legal/LGPD.
+
 ## Recomendacao provisoria
 
 Recomendacao para Fase 1.1: **usar Clerk como provider provisional para MVP B2B, sem integrar ainda, mantendo um `AuthProviderAdapter` e mantendo o banco local do Quick Vet como source of truth para organizacoes operacionais, validacao clinica, access policy, trial, billing e auditoria.**

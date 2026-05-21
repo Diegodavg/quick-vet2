@@ -57,6 +57,21 @@ export type {
   AuthRouteRegistrySurface,
 } from "./auth-route-registry.js";
 
+export type {
+  AuthProviderCandidate,
+  AuthProviderCandidateDecision,
+  AuthProviderCriterionId,
+  AuthProviderCriterionScore,
+  RealAuthAdapterContractBlocker,
+  RealAuthAdapterContractBlockerCode,
+  RealAuthAdapterContractDecision,
+  RealAuthAdapterContractInput,
+  RealAuthAdapterContractResult,
+  RealAuthAdapterSafeSummary,
+  RealAuthProvider,
+  RealAuthSessionStrategy,
+} from "./real-auth-adapter-contract.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -131,3 +146,12 @@ export {
   listAuthRouteRegistryEntries,
   listAuthRouteRegistryPermissions,
 } from "./auth-route-registry.js";
+
+export {
+  AUTH_PROVIDER_CANDIDATES,
+  REAL_AUTH_ADAPTER_CONTRACT_BOUNDARY,
+  buildDefaultRealAuthAdapterContractInput,
+  evaluateRealAuthAdapterContract,
+  getAuthProviderCandidate,
+  getInitialAuthProviderRecommendation,
+} from "./real-auth-adapter-contract.js";

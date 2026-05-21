@@ -1079,3 +1079,37 @@ uma nova tela ou API pode ser adicionada sem contrato de permissao. A checagem
 estatica transforma isso em falha mecanica na suite, reduzindo risco de rota
 sensivel sem RBAC, webhook tratado como rota humana, API demo confundida com
 trafego real ou onboarding inicial bloqueado por regra de tenant indevida.
+
+## ADR-0051 - Real auth adapter contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateRealAuthAdapterContract` no modulo `auth` para avaliar,
+sem SDK real, sem credenciais e sem provider externo, se a futura integracao de
+Clerk, Supabase Auth ou Auth.js respeita as fronteiras de sessao server-side,
+tenant server-side, membership local, RBAC, separacao entre role operacional e
+perfil clinico, metadata segura, segredo server-side e revogacao de sessao. O
+contrato tambem mantem uma matriz provisoria de candidatos em
+`AUTH_PROVIDER_CANDIDATES`.
+
+Clerk fica como hipotese recomendada para MVP B2B pela velocidade em Next.js e
+suporte a organizacoes, membros, roles e permissions. Supabase Auth permanece
+viavel se o produto consolidar banco, storage e vector no Supabase com RLS bem
+desenhado. Auth.js permanece como alternativa de maior controle, mas com maior
+responsabilidade de engenharia e hardening. Nenhum destes caminhos instala SDK,
+middleware real, credenciais, custo, usuarios reais, tenants reais, dados
+clinicos reais ou trafego de producao neste marco.
+
+O contrato falha fechado quando provider real nao esta configurado, sessao nao
+e resolvida no servidor, expiracao nao e validada, tenant nao e server-side,
+membership/RBAC nao foram sincronizados, metadata editavel pelo usuario vira
+autoridade, permissao custom nao e legivel no servidor, segredo pode vazar,
+payload bruto de provider pode ser logado ou Auth.js usa JWT-only sem estrategia
+de revogacao. Qualquer custo, credencial, dado real ou producao exige perguntar
+ao usuario antes de prosseguir.
+
+Justificativa: o Quick Vet precisa acelerar MVP sem transformar login em
+autoridade clinica nem acoplar modulos clinicos a um fornecedor. Um contrato
+provider-free permite comparar fornecedores, fixar requisitos de seguranca e
+testar bloqueios antes de instalar Clerk, Supabase Auth, Auth.js ou qualquer
+middleware real.
