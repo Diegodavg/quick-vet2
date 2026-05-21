@@ -13,6 +13,7 @@ export type AuthFailureReason =
   | "anonymous_session"
   | "expired_session"
   | "revoked_session"
+  | "malformed_session_timestamp"
   | "missing_identity"
   | "missing_active_organization"
   | "active_organization_mismatch"

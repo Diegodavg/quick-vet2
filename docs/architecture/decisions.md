@@ -1250,3 +1250,30 @@ tendem a carregar subject, claims, sessao, email, telefone e tokens. Mapear
 somente reason code, outcome, provider seguro, route family, permissao e target
 family preserva rastreabilidade sem transformar auditoria em armazenamento
 duravel de dados sensiveis.
+
+## ADR-0057 - Auth anti-stale access contract
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuthStaleAccessContract` no modulo `auth` para
+consolidar as regras anti-stale antes de qualquer provider real, banco,
+middleware, credencial, custo, dado real ou trafego de producao. O contrato
+nega sessao ausente, anonima, expirada, revogada, timestamp malformado, falta de
+checagem server-side de revogacao/versao, claims de provider autoritativas,
+claims obsoletas, claims vindas do cliente, tenant nao resolvido no servidor,
+membership nao resolvida, membership ausente, removida, suspensa, convidada ou
+desconhecida, mismatch de identidade, RBAC nao recomputado, perfil clinico nao
+recomputado, payload bruto, subject cru, PII, dados clinicos e credenciais.
+
+Tambem atualizar `decideAuthAccess` para falhar fechado quando `issuedAt`,
+`expiresAt` ou `now` forem timestamps malformados, retornando
+`malformed_session_timestamp` antes de tenant, membership ou RBAC. O contrato
+anti-stale nao consulta banco; ele recebe um snapshot seguro do estado interno
+server-side e prova que nenhum cache de sessao ou claim externo pode autorizar
+dashboard, billing, admin, WhatsApp, arquivos, RAG ou IA clinica.
+
+Justificativa: em SaaS B2B com WhatsApp, o risco mais perigoso depois do login
+nao e apenas "quem entrou", mas "o que mudou depois que entrou". Sessao antiga,
+claim antiga, membership removida ou perfil clinico alterado nao podem continuar
+liberando atendimento. O estado interno atual do Quick Vet deve vencer claims do
+provider, cache de sessao e dados enviados pelo cliente.

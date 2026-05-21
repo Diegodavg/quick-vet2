@@ -23,6 +23,11 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
 - Eventos de auditoria de auth devem passar por contrato provider-free que
   converte apenas metadata segura para `AuditSafeMetadata`; nao deve persistir
   evento, acionar banco real ou aceitar payload bruto de provider.
+- Acesso protegido deve passar por regra anti-stale: sessao revogada, expirada,
+  timestamp malformado, claim obsoleta, tenant nao server-side, membership
+  removida/suspensa/convidada/ausente, RBAC nao recomputado ou perfil clinico
+  nao recomputado bloqueiam antes de dashboard, billing, admin, WhatsApp,
+  arquivos, RAG ou IA clinica.
 - Clerk, Supabase Auth e Auth.js sao candidatos de provider real, mas ainda
   ficam atras de contratos provider-free ate decisao final, credenciais,
   aprovacao de custo, LGPD e testes de integracao.
@@ -49,3 +54,6 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
   clinico sem link interno unico e verificacao server-side.
 - Auditoria de auth persistindo subject cru, token, cookie, email, telefone,
   payload bruto, dados clinicos ou identificadores externos duraveis.
+- Sessao antiga com membership cacheada continuando a liberar acesso depois de
+  revogacao, remocao de membership, alteracao de RBAC ou alteracao de perfil
+  clinico.

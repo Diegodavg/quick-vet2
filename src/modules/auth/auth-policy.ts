@@ -20,6 +20,10 @@ export function decideAuthAccess(
     return deny("revoked_session", ["Sign in again."]);
   }
 
+  if (isSessionTimestampMalformed(session, context.now)) {
+    return deny("malformed_session_timestamp", ["Sign in again."]);
+  }
+
   if (session.status === "expired" || isSessionExpired(session, context.now)) {
     return deny("expired_session", ["Refresh the session or sign in again."]);
   }
@@ -63,11 +67,23 @@ export function decideAuthAccess(
 }
 
 export function isSessionExpired(session: AuthSession, now: string): boolean {
+  if (isSessionTimestampMalformed(session, now)) {
+    return true;
+  }
+
   return Date.parse(session.expiresAt) <= Date.parse(now);
 }
 
 export function isAuthenticatedSession(session: AuthSession, now: string): boolean {
   return session.status === "active" && Boolean(session.identity) && !isSessionExpired(session, now);
+}
+
+export function isSessionTimestampMalformed(session: AuthSession, now: string): boolean {
+  return (
+    Number.isNaN(Date.parse(session.issuedAt)) ||
+    Number.isNaN(Date.parse(session.expiresAt)) ||
+    Number.isNaN(Date.parse(now))
+  );
 }
 
 export function buildSessionPrincipal(session: AuthSession): SessionPrincipal | undefined {

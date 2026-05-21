@@ -59,6 +59,34 @@ describe("auth route guard scaffold", () => {
     assert.equal(decision.tenantEvaluated, false);
   });
 
+  test("denies malformed session timestamps before tenant or membership access", () => {
+    const context = contextForSession(DEV_AUTH_SESSION_IDS.ownerVet);
+    const decision = evaluateAuthRouteGuard({
+      route: protectedRoute(),
+      context: {
+        ...context,
+        session: context.session
+          ? {
+              ...context.session,
+              issuedAt: "not-a-date" as typeof context.session.issuedAt,
+              expiresAt: "also-not-a-date" as typeof context.session.expiresAt,
+            }
+          : undefined,
+      },
+      runtimeReadiness: buildDefaultQuickVetAuthRuntimeReadiness(),
+      tenantScope: {
+        source: "server",
+        organizationId: DEV_AUTH_ORGANIZATION_IDS.clinic,
+        organization: DEV_AUTH_ORGANIZATIONS[0],
+      },
+    });
+
+    assert.equal(decision.allowed, false);
+    assert.equal(decision.outcome, "deny_auth");
+    assert.ok(decision.reasonCodes.includes("malformed_session_timestamp"));
+    assert.equal(decision.tenantEvaluated, false);
+  });
+
   test("allows protected scaffold route with server-resolved tenant and RBAC permission", () => {
     const decision = evaluateAuthRouteGuard({
       route: {

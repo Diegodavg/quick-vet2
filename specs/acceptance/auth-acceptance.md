@@ -33,3 +33,13 @@
 - `auth.logout` e eventos tenant-scoped exigem tenant resolvido no servidor;
   eventos pre-tenant nao podem revelar existencia de usuario, organizacao,
   telefone, email, subject ou provider payload.
+- Sessao com `issuedAt`, `expiresAt` ou `now` malformado falha fechado com
+  `malformed_session_timestamp` antes de tenant, membership ou RBAC.
+- Sessao revogada ou expirada nega acesso mesmo quando contem membership cacheada
+  aparentemente ativa.
+- Claims do provider ou do cliente nao autorizam tenant, role, permissao,
+  billing, CRMV, RA, perfil clinico, WhatsApp ou IA clinica sem recomputacao
+  server-side pelo estado interno.
+- Membership removida, suspensa, convidada, ausente, desconhecida ou pertencente
+  a outro usuario bloqueia acesso mesmo quando a sessao antiga ainda trazia
+  membership ativa.

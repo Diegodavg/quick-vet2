@@ -51,6 +51,17 @@ export type {
 } from "./auth-route-guard.js";
 
 export type {
+  AuthStaleAccessBlocker,
+  AuthStaleAccessBlockerCode,
+  AuthStaleAccessContractInput,
+  AuthStaleAccessContractResult,
+  AuthStaleAccessDecision,
+  AuthStaleAccessMembershipStatus,
+  AuthStaleAccessSafeSummary,
+  AuthStaleAccessSessionStatus,
+} from "./auth-stale-access-contract.js";
+
+export type {
   AuthRouteRegistryEntry,
   AuthRouteRegistryPath,
   AuthRouteRegistrySummary,
@@ -169,6 +180,7 @@ export {
   hasSessionMembership,
   isAuthenticatedSession,
   isSessionExpired,
+  isSessionTimestampMalformed,
 } from "./auth-policy.js";
 
 export {
@@ -182,6 +194,12 @@ export {
   createAuthRouteGuardSafeMetadata,
   evaluateAuthRouteGuard,
 } from "./auth-route-guard.js";
+
+export {
+  AUTH_STALE_ACCESS_CONTRACT_BOUNDARY,
+  buildDefaultAuthStaleAccessContractInput,
+  evaluateAuthStaleAccessContract,
+} from "./auth-stale-access-contract.js";
 
 export {
   AUTH_ROUTE_REGISTRY,
