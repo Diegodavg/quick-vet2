@@ -41,6 +41,12 @@ type PreviewResult = {
   };
 };
 
+type LiveAiState =
+  | { readonly status: "idle" }
+  | { readonly status: "loading" }
+  | { readonly status: "success"; readonly text: string; readonly model: string; readonly latencyMs?: number }
+  | { readonly status: "error"; readonly message: string };
+
 const quickMessages = [
   {
     label: "Urgencia",
@@ -86,6 +92,7 @@ export function WhatsAppSimulatorClient() {
   const [profileType, setProfileType] = useState<ClinicalProfileType>("veterinarian");
   const [billingState, setBillingState] = useState<LocalWhatsAppBillingState>("active_trial");
   const [mediaKind, setMediaKind] = useState<MediaKind>("text");
+  const [liveAi, setLiveAi] = useState<LiveAiState>({ status: "idle" });
 
   const result = useMemo(
     () =>
@@ -192,6 +199,23 @@ export function WhatsAppSimulatorClient() {
             </button>
           ))}
         </div>
+
+        <button
+          className="focus-ring mt-5 inline-flex h-11 w-full items-center justify-center rounded-lg bg-river px-5 text-sm font-semibold text-white transition hover:bg-cyan-900 disabled:cursor-not-allowed disabled:bg-slate-300"
+          disabled={liveAi.status === "loading"}
+          onClick={() => {
+            setLiveAi({ status: "loading" });
+            void generateWithOpenAi({
+              billingState,
+              mediaKind,
+              message,
+              profileType,
+            }).then(setLiveAi);
+          }}
+          type="button"
+        >
+          {liveAi.status === "loading" ? "Gerando com OpenAI..." : "Gerar com OpenAI"}
+        </button>
       </section>
 
       <section className="surface rounded-lg p-5">
@@ -251,6 +275,35 @@ export function WhatsAppSimulatorClient() {
               <Gate label="Resposta armazenada" value={result.summary.safeAudit.responseStored ? "sim" : "nao"} />
             </div>
           </Panel>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50 p-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-cyan-900">
+                OpenAI real
+              </p>
+              <p className="mt-1 text-sm leading-6 text-cyan-950">
+                Chamado apenas quando o botao e acionado.
+              </p>
+            </div>
+            <span className="w-fit rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-cyan-900 ring-1 ring-inset ring-cyan-200">
+              {liveAi.status === "success" ? liveAi.model : liveAi.status}
+            </span>
+          </div>
+          {liveAi.status === "success" ? (
+            <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-6 text-cyan-950">
+              {liveAi.text}
+            </pre>
+          ) : null}
+          {liveAi.status === "error" ? (
+            <p className="mt-3 text-sm leading-6 text-rose-900">{liveAi.message}</p>
+          ) : null}
+          {liveAi.status === "idle" ? (
+            <p className="mt-3 text-sm leading-6 text-cyan-950">
+              Use o botao para gerar uma resposta real sem enviar nada ao WhatsApp.
+            </p>
+          ) : null}
         </div>
       </section>
     </div>
@@ -513,4 +566,53 @@ function normalizeText(value: string): string {
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
+}
+
+async function generateWithOpenAi(input: {
+  readonly message: string;
+  readonly profileType: ClinicalProfileType;
+  readonly billingState: LocalWhatsAppBillingState;
+  readonly mediaKind: MediaKind;
+}): Promise<LiveAiState> {
+  try {
+    const response = await fetch("/api/ai/whatsapp-preview", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        text: input.message,
+        profileType: input.profileType,
+        billingState: input.billingState,
+        mediaKind: input.mediaKind,
+      }),
+    });
+    const data = (await response.json()) as {
+      readonly ok?: boolean;
+      readonly assistantMessage?: string;
+      readonly model?: string | null;
+      readonly latencyMs?: number;
+      readonly message?: string;
+      readonly error?: string;
+    };
+
+    if (!response.ok || !data.ok) {
+      return {
+        status: "error",
+        message: data.message ?? data.error ?? "Falha ao chamar OpenAI.",
+      };
+    }
+
+    return {
+      status: "success",
+      text: data.assistantMessage ?? "Resposta vazia.",
+      model: data.model ?? "safety-gate",
+      latencyMs: data.latencyMs,
+    };
+  } catch {
+    return {
+      status: "error",
+      message: "Nao foi possivel chamar o endpoint local da OpenAI.",
+    };
+  }
 }
