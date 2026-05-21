@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import {
+  enforceRateLimit,
+  readLimitedJsonBody,
+  requireDemoEndpointAccess,
+} from "../../_security";
+
 type ProfileType = "veterinarian" | "student" | "attendant";
 type BillingState = "active_trial" | "active_subscription" | "trial_expired" | "payment_required";
 type MediaKind = "text" | "audio" | "image" | "pdf" | "exam";
@@ -14,8 +20,26 @@ type PreviewRequest = {
 const DEFAULT_MODEL = "gpt-4.1-mini";
 const MAX_INPUT_CHARS = 2_000;
 const MAX_OUTPUT_TOKENS = 520;
+const MAX_REQUEST_BYTES = 8_192;
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const demoAccess = requireDemoEndpointAccess(request);
+
+  if (!demoAccess.allowed) {
+    return demoAccess.response;
+  }
+
+  const rateLimit = enforceRateLimit({
+    request,
+    bucket: "ai-whatsapp-preview-status",
+    limit: 60,
+    windowMs: 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimit.response;
+  }
+
   return NextResponse.json({
     configured: Boolean(process.env.OPENAI_API_KEY),
     model: process.env.OPENAI_MODEL ?? DEFAULT_MODEL,
@@ -24,6 +48,23 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const demoAccess = requireDemoEndpointAccess(request);
+
+  if (!demoAccess.allowed) {
+    return demoAccess.response;
+  }
+
+  const rateLimit = enforceRateLimit({
+    request,
+    bucket: "ai-whatsapp-preview-generate",
+    limit: 12,
+    windowMs: 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimit.response;
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
@@ -37,7 +78,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = normalizePreviewRequest(await request.json().catch(() => undefined));
+  const body = await readLimitedJsonBody(request, MAX_REQUEST_BYTES);
+
+  if (!body.ok) {
+    return body.response;
+  }
+
+  const parsed = normalizePreviewRequest(body.value);
 
   if (!parsed.ok) {
     return NextResponse.json(

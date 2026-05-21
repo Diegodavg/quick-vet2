@@ -4,10 +4,33 @@ import {
   resolveOfficialRuntimeConfig,
   sendOfficialTextMessage,
 } from "../_runtime";
+import {
+  enforceRateLimit,
+  readLimitedJsonBody,
+  requireDemoEndpointAccess,
+} from "../../../_security";
 
 export const runtime = "nodejs";
+const MAX_SEND_TEST_BYTES = 8_192;
 
 export async function POST(request: NextRequest) {
+  const demoAccess = requireDemoEndpointAccess(request);
+
+  if (!demoAccess.allowed) {
+    return demoAccess.response;
+  }
+
+  const rateLimit = enforceRateLimit({
+    request,
+    bucket: "official-whatsapp-send-test",
+    limit: 5,
+    windowMs: 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimit.response;
+  }
+
   const config = resolveOfficialRuntimeConfig();
 
   if (!config.sendEnabled) {
@@ -33,7 +56,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = parseSendTestRequest(await request.json().catch(() => undefined));
+  const body = await readLimitedJsonBody(request, MAX_SEND_TEST_BYTES);
+
+  if (!body.ok) {
+    return body.response;
+  }
+
+  const parsed = parseSendTestRequest(body.value);
 
   if (!parsed.ok) {
     return NextResponse.json(

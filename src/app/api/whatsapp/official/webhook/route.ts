@@ -6,10 +6,26 @@ import {
   verifyChallenge,
   verifySignature,
 } from "../_runtime";
+import {
+  enforceRateLimit,
+  readLimitedTextBody,
+} from "../../../_security";
 
 export const runtime = "nodejs";
+const MAX_WEBHOOK_BYTES = 256 * 1024;
 
 export async function GET(request: NextRequest) {
+  const rateLimit = enforceRateLimit({
+    request,
+    bucket: "official-whatsapp-webhook-challenge",
+    limit: 30,
+    windowMs: 5 * 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimit.response;
+  }
+
   const config = resolveOfficialRuntimeConfig();
   const challenge = verifyChallenge({
     mode: request.nextUrl.searchParams.get("hub.mode"),
@@ -39,8 +55,25 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rateLimit = enforceRateLimit({
+    request,
+    bucket: "official-whatsapp-webhook-ingest",
+    limit: 120,
+    windowMs: 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimit.response;
+  }
+
   const config = resolveOfficialRuntimeConfig();
-  const rawBody = await request.text();
+  const body = await readLimitedTextBody(request, MAX_WEBHOOK_BYTES);
+
+  if (!body.ok) {
+    return body.response;
+  }
+
+  const rawBody = body.body;
   const signature = verifySignature({
     body: rawBody,
     signatureHeader: request.headers.get("x-hub-signature-256"),

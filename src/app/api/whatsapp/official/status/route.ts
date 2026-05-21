@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { resolveOfficialRuntimeConfig } from "../_runtime";
+import {
+  enforceRateLimit,
+  requireDemoEndpointAccess,
+} from "../../../_security";
 
 export const runtime = "nodejs";
 
@@ -8,6 +12,23 @@ const WEBHOOK_PATH = "/api/whatsapp/official/webhook";
 const SEND_TEST_PATH = "/api/whatsapp/official/send-test";
 
 export async function GET(request: NextRequest) {
+  const demoAccess = requireDemoEndpointAccess(request);
+
+  if (!demoAccess.allowed) {
+    return demoAccess.response;
+  }
+
+  const rateLimit = enforceRateLimit({
+    request,
+    bucket: "official-whatsapp-status",
+    limit: 60,
+    windowMs: 60_000,
+  });
+
+  if (!rateLimit.allowed) {
+    return rateLimit.response;
+  }
+
   const config = resolveOfficialRuntimeConfig();
 
   return NextResponse.json({
