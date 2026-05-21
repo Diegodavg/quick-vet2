@@ -13,6 +13,11 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
 - Mapeamento provider -> identidade interna deve passar por subject verificado
   no servidor, link interno, tenant server-side, membership ativa e RBAC
   declarado.
+- Link provider -> usuario interno deve passar por contrato de repository
+  provider-free antes de qualquer query real. O contrato deve usar hash ou
+  fingerprint do subject, bloquear subject cru, bloquear link ausente,
+  ambiguo, obsoleto ou bloqueado, e nunca retornar `Membership` ou
+  `ClinicalProfile`.
 - Eventos e logs de auth devem passar por `AuthSafeMetadata`, expondo apenas
   codigos, contagens, booleans e enums seguros.
 - Clerk, Supabase Auth e Auth.js sao candidatos de provider real, mas ainda
@@ -37,3 +42,5 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
   logs/auditoria.
 - Falha de provider real caindo para fixture local.
 - Role de provider sendo confundida com CRMV, RA ou vinculo institucional.
+- Repository de identidade retornando usuario, tenant, membership ou perfil
+  clinico sem link interno unico e verificacao server-side.

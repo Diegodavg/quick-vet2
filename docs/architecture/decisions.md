@@ -1194,3 +1194,31 @@ eventos de auth tambem precisam de uma fronteira unica para nao vazar PII,
 segredos ou dados clinicos por logs e auditoria. Centralizar o perfil reduz
 drift entre guard, provider selection e identity mapping, e cria uma base para
 auditoria real antes de ligar qualquer provider de producao.
+
+## ADR-0055 - Provider identity repository contract
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateProviderIdentityRepositoryContract` no modulo `auth`
+para declarar e validar, sem banco real, SDK, rede, middleware, credenciais,
+custo ou dados reais, a ponte entre subject de provider real e usuario interno
+do Quick Vet. O contrato exige provider suportado, subject resolvido em fonte
+server-side confiavel, lookup por hash/fingerprint, interface de repository
+declarada, link interno unico, organizacao ativa resolvida no servidor,
+membership ativa, RBAC declarado, separacao entre role operacional e perfil
+clinico, perfil clinico vindo do estado interno e metadados seguros.
+
+O contrato so gera `mappingInput` para `evaluateProviderIdentityMapping` quando
+todos os guardrails estao verdes. Ele nunca autentica usuario real, nunca
+retorna `Membership`, nunca retorna `ClinicalProfile`, nunca retorna subject
+cru, nunca registra payload bruto de provider e nunca cai para `local_dev`
+quando Clerk, Supabase Auth ou Auth.js falham ou estao incompletos. Qualquer
+custo, credencial, dado real ou trafego de producao exige pergunta explicita ao
+usuario antes de prosseguir.
+
+Justificativa: o SaaS precisa liberar a IA via WhatsApp apenas para usuarios
+profissionais e equipes autorizadas por organizacao pagante. Antes de ligar
+Clerk, Supabase Auth ou Auth.js de verdade, a fronteira de identidade precisa
+impedir cross-tenant, vazamento LGPD, subject bruto em logs, metadata editavel
+como autoridade, role de provider como CRMV/RA, e fallback local em operacao
+comercial.

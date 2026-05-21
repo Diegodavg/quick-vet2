@@ -97,6 +97,16 @@ export type {
   ProviderIdentityMappingSafeSummary,
 } from "./provider-identity-mapping.js";
 
+export type {
+  ProviderIdentityLinkStatus,
+  ProviderIdentityRepositoryBlocker,
+  ProviderIdentityRepositoryBlockerCode,
+  ProviderIdentityRepositoryContractInput,
+  ProviderIdentityRepositoryContractResult,
+  ProviderIdentityRepositoryDecision,
+  ProviderIdentityRepositorySafeSummary,
+} from "./provider-identity-repository-contract.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -202,3 +212,9 @@ export {
   buildDefaultProviderIdentityMappingInput,
   evaluateProviderIdentityMapping,
 } from "./provider-identity-mapping.js";
+
+export {
+  PROVIDER_IDENTITY_REPOSITORY_CONTRACT_BOUNDARY,
+  buildDefaultProviderIdentityRepositoryContractInput,
+  evaluateProviderIdentityRepositoryContract,
+} from "./provider-identity-repository-contract.js";

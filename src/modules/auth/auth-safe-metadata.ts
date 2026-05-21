@@ -33,7 +33,12 @@ export type AuthSafeMetadataKey =
   | "providerFree"
   | "subjectPresent"
   | "subjectTrusted"
+  | "subjectHashUsed"
   | "internalUserLinkResolved"
+  | "identityLinkStatus"
+  | "repositoryInterfaceDeclared"
+  | "repositoryImplemented"
+  | "databaseQueryPerformed"
   | "candidateReady"
   | "canAuthenticateUser"
   | "tenantScoped"
@@ -53,6 +58,9 @@ export type AuthSafeMetadataKey =
   | "canUseRealData"
   | "productionAllowed"
   | "rawProviderPayloadIncluded"
+  | "rawSubjectIncluded"
+  | "membershipReturned"
+  | "clinicalProfileReturned"
   | "piiIncluded"
   | "clinicalDataIncluded"
   | "credentialIncluded";
@@ -83,7 +91,12 @@ export const AUTH_SAFE_METADATA_ALLOWED_KEYS = [
   "providerFree",
   "subjectPresent",
   "subjectTrusted",
+  "subjectHashUsed",
   "internalUserLinkResolved",
+  "identityLinkStatus",
+  "repositoryInterfaceDeclared",
+  "repositoryImplemented",
+  "databaseQueryPerformed",
   "candidateReady",
   "canAuthenticateUser",
   "tenantScoped",
@@ -103,6 +116,9 @@ export const AUTH_SAFE_METADATA_ALLOWED_KEYS = [
   "canUseRealData",
   "productionAllowed",
   "rawProviderPayloadIncluded",
+  "rawSubjectIncluded",
+  "membershipReturned",
+  "clinicalProfileReturned",
   "piiIncluded",
   "clinicalDataIncluded",
   "credentialIncluded",

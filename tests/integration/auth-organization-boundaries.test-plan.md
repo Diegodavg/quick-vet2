@@ -15,6 +15,7 @@ No real auth provider, Mercado Pago, WhatsApp, LLM, storage bucket, email, SMS, 
 | Boundary | What Must Be Proven |
 | --- | --- |
 | Provider -> Auth | provider subject is accepted only from server-side trusted projection and never from client/user-editable metadata |
+| Provider Identity Repository -> Auth | provider subject links to exactly one internal user through hash/fingerprint lookup, without returning raw subject, Membership or ClinicalProfile |
 | Auth -> Users | provider subject maps to one internal user through an internal repository link; email/phone/name do not become `UserId` |
 | Users -> Organizations | user sees only memberships in authorized organizations |
 | Organizations -> Profile Validation | organization link and profile validation are separate gates |
@@ -73,6 +74,9 @@ All seed data must be fake and generated for tests.
 | AUTH-ORG-I-026 | Provider subject from client request | client body/header tries to set subject/tenant | reject before user lookup | no fallback to `local_dev`; do not disclose whether user exists |
 | AUTH-ORG-I-027 | Provider role claims clinician/admin | provider role claim -> clinical action | role alone does not grant clinical access | require internal clinical profile validation; no LLM/tool calls |
 | AUTH-ORG-I-028 | User-editable provider metadata sets tenant/profile | editable metadata attempts org/profile override | reject metadata as authority | audit reason code without metadata values |
+| AUTH-ORG-I-029 | Provider identity link missing | trusted provider projection -> repository contract with missing link | require internal identity link; do not build mapping input | no fallback to `local_dev`; no user existence details |
+| AUTH-ORG-I-030 | Provider identity link ambiguous or stale | trusted provider projection -> ambiguous/stale internal links | reject before route, billing, admin, WhatsApp or clinical access | audit reason code only |
+| AUTH-ORG-I-031 | Provider identity repository returns unsafe objects | repository mock returns raw subject, Membership, ClinicalProfile or raw payload logging | contract blocks lookup output | unsafe values are absent from safe summary and audit metadata |
 
 ## Dashboard Access Matrix
 
@@ -94,6 +98,9 @@ All seed data must be fake and generated for tests.
 - Auth provider mock subject is not a `UserId`; internal repository link is required before route access.
 - Auth provider mock returns identity only; it must not be trusted for clinical profile approval.
 - Provider roles, email, phone and display name may enrich onboarding UX later, but do not authorize tenant, billing, RBAC or clinical access.
+- Provider identity repository mock must use a hash/fingerprint lookup and must
+  not return raw provider subject, Membership, ClinicalProfile, token, cookie,
+  email, phone, CRMV, RA or raw provider payload.
 - Billing provider mock returns normalized subscription state only; raw provider webhook payload is not exposed to policy decisions.
 - File/storage mock returns file IDs only for validation artifacts.
 - Audit mock records minimized events and rejects raw clinical/file/token payloads in tests.
@@ -108,6 +115,8 @@ All seed data must be fake and generated for tests.
 - Cached permission claims are stale after role change.
 - Deleted membership cannot access existing session routes.
 - Provider subject missing, client-supplied, or user-editable blocks mapping.
+- Provider identity link missing, ambiguous, stale, blocked, raw, or returning
+  final domain objects blocks mapping before any clinical or WhatsApp action.
 - Provider mapping failure cannot select `LocalAuthAdapter` or fixture users.
 - Profile validation for one organization cannot be reused in another without explicit policy.
 - Trial status from client request body is ignored.
