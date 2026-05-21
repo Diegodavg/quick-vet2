@@ -134,6 +134,23 @@ Date: 2026-05-20
   handlers or create response payloads.
 - Repository/endpoint method descriptor denials never echo unsafe values from
   forged `reasons` or forged `requiredActions`.
+- Repository/endpoint method registry requires at least one
+  `allow_provider_free_method_descriptor`.
+- Repository method registry denies endpoint method descriptors.
+- Endpoint method registry denies repository method descriptors.
+- Repository/endpoint method registry denies duplicate method descriptors.
+- Repository/endpoint method registry denies wrong surface and missing required
+  operation.
+- Repository/endpoint method registry denies descriptors with stale version,
+  wrong outcome, `shellVerified=false`, `methodDescriptorReady=false`, missing
+  surface, mismatched operation/methodOperation, missing tenant metadata,
+  missing correlation metadata or runtime/execution flags.
+- Repository/endpoint method registry contracts never expose future methods,
+  make methods callable, bind handlers, accept payload, return payload, persist
+  payload, create in-memory storage, write repository data, execute route
+  handlers or create response payloads.
+- Repository/endpoint method registry denials never echo unsafe values from
+  forged `reasons` or forged `requiredActions`.
 - Static safe-surface boundary check requires explicit allow-listed imports for
   every file in the chain.
 - Static safe-surface boundary check denies parent-directory imports.
@@ -206,6 +223,12 @@ Date: 2026-05-20
   surface, wrong operation, mismatched method operation, stale version, wrong
   outcome, not-ready shell, missing tenant metadata, runtime/execution forged
   flags and no echo of unsafe values.
+- Repository/endpoint method registry tests cover provider-free boundary, happy
+  repository registry, happy endpoint registry, every provider-free operation
+  family, empty registry, denied descriptor, wrong registry, duplicate
+  descriptor, wrong surface, missing required operation, stale version, wrong
+  outcome, not-ready descriptor, missing tenant metadata, runtime/execution
+  forged flags and no echo of unsafe values.
 - Static safe-surface boundary tests run through
   `scripts/check-safe-surface-boundary.mjs` and cover expected file existence,
   required markers, import allow-lists, forbidden imports, forbidden runtime

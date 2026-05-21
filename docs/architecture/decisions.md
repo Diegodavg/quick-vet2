@@ -858,3 +858,31 @@ o projeto precisa de um descritor mecanico que prove que o shell provider-free
 foi aprovado e que o metodo ainda e apenas contrato, nao execucao. Isso permite
 avancar a arquitetura em passos pequenos, mantendo fronteiras de LGPD,
 seguranca clinica e ausencia de dados reais.
+
+## ADR-0043 - Provider-free repository and endpoint method registry
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `registerProviderFreeSafeSurfaceRepositoryEndpointMethods` como
+registry provider-free e nao chamavel para agregar descritores de metodos
+futuros de repository e endpoint. O registry de repository exige somente
+`provider_free_repository_method_descriptor`; o registry de endpoint exige
+somente `provider_free_endpoint_method_descriptor`.
+
+O contrato revalida versao, outcome, descritor pronto, shell verificado,
+surface, operation, tenant, correlation, duplicidade, operacoes obrigatorias e
+todos os flags provider-free/non-executing antes de retornar
+`allow_provider_free_method_registry`.
+
+O registry nao e metodo executavel, repository real, endpoint real, handler,
+storage em memoria, persistencia, resposta HTTP, adapter Prisma, fila,
+provider, suporte, exportacao, observabilidade, LLM, embeddings ou vector DB.
+Ele tambem nao aceita payload, nao retorna payload, nao persiste payload, nao
+torna metodo chamavel, nao vincula handler e nao ecoa valores inseguros de
+descritores negados ou forjados.
+
+Justificativa: antes de criar qualquer metodo ou adapter chamavel, o projeto
+precisa de um ponto de agregacao que confirme quais descritores estao prontos
+sem transformar esse preparo em execucao. Isso permite organizar o contrato de
+repository/endpoint em um registro audivel e ainda manter LGPD, seguranca
+clinica, ausencia de dados reais e bloqueio total de providers.

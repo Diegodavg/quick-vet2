@@ -1590,3 +1590,52 @@ Limites preservados:
   route handler, response body, Prisma Client, banco, storage, fila, Mercado
   Pago real, WhatsApp real, suporte real, exportacao real, observabilidade,
   LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-21 - Safe Surface Repository/Endpoint Method Registry
+
+Rodada criada a partir do pedido "bora pros finalmente" para entrar na reta
+final tecnica do que nao depende de credenciais, contas ou aprovacoes externas.
+
+Threads abertas:
+
+- Registry Builder: criou
+  `safe-surface-repository-endpoint-method-registry`.
+- Registry Tester: criou testes unitarios para registry provider-free.
+- Static Boundary Integrator: incluiu o registry no check safe-surface.
+- Docs/Coordinator: atualizou ADR, specs, scorecard, report e review.
+
+Escopo:
+
+- Criar `registerProviderFreeSafeSurfaceRepositoryEndpointMethods`.
+- Consumir somente descritores `allow_provider_free_method_descriptor`.
+- Separar registry de metodos de repository e registry de metodos de endpoint.
+- Agregar descritores enum-only sem expor metodos chamaveis.
+- Revalidar descritor pronto, shell verificado, surface, operation, tenant,
+  correlation, duplicidade, operacoes obrigatorias, versao, outcome e flags
+  runtime forjadas.
+- Negar lista vazia, descritor negado, descritor forjado, registry errado,
+  duplicidade, surface errada, operation ausente e flags runtime verdadeiras.
+- Impedir eco de valores inseguros vindos de descritores negados ou forjados.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 309 testes.
+- `npm run check:safe-surface` passou com 1707 assertions.
+
+Validacao final:
+
+- `npm run test:unit` passou com 309 testes e 309 passes.
+- `npm run check:safe-surface` passou com 1707 assertions.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou; avisos sem blocker para `pnpm`/`yarn` ausentes e
+  referencias sensiveis documentais.
+- `npm run build` passou.
+- `git diff --check` passou; apenas avisos de conversao LF/CRLF do Windows.
+
+Limites preservados:
+
+- Sem metodo chamavel, handler, payload, repository real, endpoint real, storage
+  em memoria, route handler, response body, Prisma Client, banco, storage, fila,
+  Mercado Pago real, WhatsApp real, suporte real, exportacao real,
+  observabilidade, LLM, embeddings, vector DB, dado real ou segredo.

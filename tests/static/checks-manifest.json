@@ -232,6 +232,7 @@
         "repository-endpoint-interface",
         "repository-endpoint-shell",
         "repository-endpoint-method-descriptor",
+        "repository-endpoint-method-registry",
         "provider-free-boundary"
       ],
       "mustNot": [

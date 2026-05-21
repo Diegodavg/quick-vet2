@@ -1180,3 +1180,30 @@ Escopo desta rodada:
 - Nenhum metodo chamavel, payload, repository real, endpoint real, storage em
   memoria, route handler, response body, DB, provider, storage, fila, rede,
   LLM, embeddings, vector DB, dado real ou segredo e criado.
+
+## Rodada 52 - Safe Surface Repository/Endpoint Method Registry
+
+Objetivo: criar um registry provider-free e nao chamavel que agrega descritores
+aprovados de metodos futuros, sem abrir metodos executaveis, payloads,
+repository real, endpoint real ou providers.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Registry Builder | Main thread | Criar contrato provider-free de registry de metodos. | `src/modules/core/safe-surface-repository-endpoint-method-registry.ts` |
+| Registry Tester | Main thread | Cobrir happy paths, duplicidade, mismatches, descritores negados/forjados e ausencia de eco inseguro. | `tests/unit/safe-surface-repository-endpoint-method-registry.test.ts` |
+| Static Boundary Integrator | Main thread | Incluir o registry no guardrail estatico safe-surface. | `tests/static/safe-surface-boundary-expected.json`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `provider_free_repository_method_registry` consome somente descritores
+  `provider_free_repository_method_descriptor`.
+- `provider_free_endpoint_method_registry` consome somente descritores
+  `provider_free_endpoint_method_descriptor`.
+- O registry exige `allow_provider_free_method_descriptor`.
+- O registry revalida descritor pronto, shell verificado, surface, operation,
+  tenant, correlation, duplicidade, operacoes obrigatorias, versao, outcome e
+  flags provider-free/non-executing.
+- Nenhum metodo chamavel, handler, payload, repository real, endpoint real,
+  storage em memoria, route handler, response body, DB, provider, storage, fila,
+  rede, LLM, embeddings, vector DB, dado real ou segredo e criado.

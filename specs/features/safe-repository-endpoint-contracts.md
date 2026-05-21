@@ -348,6 +348,45 @@ Denied method descriptor contracts use fixed safe actions and metadata. They
 must not echo unsafe strings from forged `reasons`, forged `requiredActions`,
 raw payloads, clinical content, URLs, provider data or secrets.
 
+## Repository/Endpoint Method Registry Contracts
+
+`registerProviderFreeSafeSurfaceRepositoryEndpointMethods` is a provider-free
+registry contract for approved future repository and endpoint method
+descriptors.
+
+It requires:
+
+- at least one `SafeSurfaceRepositoryEndpointMethodDescriptorContract`;
+- every descriptor with `allowed=true`;
+- every descriptor with `outcome=allow_provider_free_method_descriptor`;
+- current method descriptor contract version;
+- `shellVerified=true`;
+- `methodDescriptorReady=true`;
+- `surface`, `operation`, tenant metadata and correlation metadata;
+- descriptor `operation` matching `methodOperation`;
+- no duplicate method descriptors in the same registry;
+- required operations, when provided, present in the descriptor list;
+- all provider-free and non-executing flags false.
+
+Registry mapping:
+
+- `provider_free_repository_method_registry` requires only
+  `provider_free_repository_method_descriptor`;
+- `provider_free_endpoint_method_registry` requires only
+  `provider_free_endpoint_method_descriptor`;
+- `expectedSurface`, when provided, must match every descriptor in the
+  registry.
+
+The method registry contract never exposes future methods, makes methods
+callable, binds handlers, accepts payload, returns payload, persists payload,
+creates in-memory storage, writes repository data, executes route handlers,
+creates response bodies, calls providers, queries DB, calls storage, creates
+queue jobs, calls LLMs, uses embeddings, uses vector DBs or requires real data.
+
+Denied method registry contracts use fixed safe actions and metadata. They must
+not echo unsafe strings from forged `reasons`, forged `requiredActions`, raw
+payloads, clinical content, URLs, provider data or secrets.
+
 ## Static Boundary Guard
 
 `check-safe-surface-boundary` is the static guard for the whole safe-surface
@@ -376,6 +415,7 @@ The guard covers:
 - `safe-surface-repository-endpoint-interface`.
 - `safe-surface-repository-endpoint-shell`.
 - `safe-surface-repository-endpoint-method-descriptor`.
+- `safe-surface-repository-endpoint-method-registry`.
 
 This guard does not prove runtime correctness. It is a regression alarm that
 keeps the provider-free chain free from database, route, storage, queue, auth,

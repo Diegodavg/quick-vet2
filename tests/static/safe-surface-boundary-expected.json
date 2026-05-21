@@ -146,6 +146,22 @@
         "methodDescriptorReady",
         "payloadAccepted: false"
       ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-repository-endpoint-method-registry.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-repository-endpoint-method-descriptor.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_REPOSITORY_ENDPOINT_METHOD_REGISTRY_BOUNDARY",
+        "registerProviderFreeSafeSurfaceRepositoryEndpointMethods",
+        "allow_provider_free_method_registry",
+        "methodRegistryReady",
+        "payloadAccepted: false"
+      ]
     }
   ],
   "forbiddenImportFragments": [
