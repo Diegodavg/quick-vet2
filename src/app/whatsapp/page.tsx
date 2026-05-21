@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { AppShell } from "../components/AppShell";
 import { ProgressList, type ProgressItem } from "../components/ProgressList";
 import { StatusCard } from "../components/StatusCard";
@@ -87,6 +89,26 @@ export default function WhatsAppPage() {
           value="provider-free"
         />
       </div>
+
+      <section className="surface mt-6 rounded-lg p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-sm font-medium text-river">Primeira cara testavel</p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-950">Simulador WhatsApp + IA</h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+              Previa local do atendimento: entrada estilo WhatsApp, coordenador AI,
+              triagem, compliance, trial e resposta segura sem API real, sem OpenAI,
+              sem envio para telefone e sem custo.
+            </p>
+          </div>
+          <Link
+            className="focus-ring inline-flex h-11 w-fit items-center justify-center rounded-lg bg-moss px-5 text-sm font-semibold text-white"
+            href="/whatsapp/simulator"
+          >
+            Abrir simulador
+          </Link>
+        </div>
+      </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <section className="surface rounded-lg p-5">

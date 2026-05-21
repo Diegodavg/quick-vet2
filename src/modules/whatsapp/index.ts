@@ -56,6 +56,17 @@ export {
 } from "./inbound-normalizer.js";
 
 export type {
+  LocalProviderCallFlags,
+  LocalWhatsAppAiSimulationInput,
+  LocalWhatsAppAiSimulationResult,
+  LocalWhatsAppAiSimulationSummary,
+  LocalWhatsAppAiSimulatorVersion,
+  LocalWhatsAppBillingState,
+} from "./local-whatsapp-ai-simulator.js";
+
+export { runLocalWhatsAppAiSimulation } from "./local-whatsapp-ai-simulator.js";
+
+export type {
   WhatsAppWebhookHttpMethod,
   WhatsAppWebhookRuntimeEnvironment,
   WhatsAppWebhookSafeLogSummary,
