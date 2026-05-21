@@ -81,3 +81,26 @@ export {
   createWhatsAppWebhookSafeMetadata,
   decideWhatsAppWebhookAcceptance,
 } from "./webhook-security.js";
+
+export type {
+  OfficialWhatsAppPreparedTextRequest,
+  OfficialWhatsAppRuntimeConfig,
+  OfficialWhatsAppRuntimeSafeMetadata,
+  OfficialWhatsAppRuntimeSafeStatus,
+  OfficialWhatsAppRuntimeStatusKey,
+  OfficialWhatsAppSendResult,
+  OfficialWhatsAppSignatureDecision,
+  OfficialWhatsAppTextMessageInput,
+  OfficialWhatsAppTextPayload,
+} from "./official-cloud-api.js";
+
+export {
+  DEFAULT_WHATSAPP_GRAPH_API_VERSION,
+  WHATSAPP_TEXT_BODY_MAX_LENGTH,
+  buildOfficialWhatsAppTextPayload,
+  normalizeOfficialWhatsAppChallenge,
+  prepareOfficialWhatsAppTextRequest,
+  resolveOfficialWhatsAppRuntimeConfig,
+  sendOfficialWhatsAppTextMessage,
+  verifyOfficialWhatsAppSignature,
+} from "./official-cloud-api.js";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type ClinicalProfileType = "veterinarian" | "student" | "attendant";
 type LocalWhatsAppBillingState =
@@ -46,6 +46,34 @@ type LiveAiState =
   | { readonly status: "loading" }
   | { readonly status: "success"; readonly text: string; readonly model: string; readonly latencyMs?: number }
   | { readonly status: "error"; readonly message: string };
+
+type WhatsAppOfficialStatusState =
+  | { readonly status: "loading" }
+  | { readonly status: "success"; readonly data: WhatsAppOfficialStatusResponse }
+  | { readonly status: "error"; readonly message: string };
+
+type WhatsAppOfficialStatusResponse = {
+  readonly status?: {
+    readonly graphApiVersion?: string;
+    readonly accessTokenConfigured?: boolean;
+    readonly phoneNumberIdConfigured?: boolean;
+    readonly verifyTokenConfigured?: boolean;
+    readonly appSecretConfigured?: boolean;
+    readonly publicWebhookUrlConfigured?: boolean;
+    readonly sendEnabled?: boolean;
+    readonly inboundReady?: boolean;
+    readonly outboundReady?: boolean;
+    readonly productionReady?: boolean;
+    readonly missingConfig?: readonly string[];
+  };
+  readonly webhook?: {
+    readonly localUrl?: string;
+    readonly metaCallbackPath?: string;
+  };
+  readonly outbound?: {
+    readonly realSendCostGate?: string;
+  };
+};
 
 const quickMessages = [
   {
@@ -93,6 +121,23 @@ export function WhatsAppSimulatorClient() {
   const [billingState, setBillingState] = useState<LocalWhatsAppBillingState>("active_trial");
   const [mediaKind, setMediaKind] = useState<MediaKind>("text");
   const [liveAi, setLiveAi] = useState<LiveAiState>({ status: "idle" });
+  const [whatsappOfficial, setWhatsappOfficial] = useState<WhatsAppOfficialStatusState>({
+    status: "loading",
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    void loadOfficialWhatsAppStatus().then((status) => {
+      if (active) {
+        setWhatsappOfficial(status);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const result = useMemo(
     () =>
@@ -305,7 +350,78 @@ export function WhatsAppSimulatorClient() {
             </p>
           ) : null}
         </div>
+
+        <OfficialWhatsAppPanel state={whatsappOfficial} />
       </section>
+    </div>
+  );
+}
+
+function OfficialWhatsAppPanel({ state }: { state: WhatsAppOfficialStatusState }) {
+  if (state.status === "loading") {
+    return (
+      <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <p className="text-sm font-semibold uppercase tracking-wide text-amber-900">
+          WhatsApp oficial
+        </p>
+        <p className="mt-2 text-sm leading-6 text-amber-950">Verificando configuracao local...</p>
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <div className="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-4">
+        <p className="text-sm font-semibold uppercase tracking-wide text-rose-900">
+          WhatsApp oficial
+        </p>
+        <p className="mt-2 text-sm leading-6 text-rose-950">{state.message}</p>
+      </div>
+    );
+  }
+
+  const status = state.data.status;
+  const missingConfig = status?.missingConfig ?? [];
+
+  return (
+    <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-amber-900">
+            WhatsApp oficial
+          </p>
+          <p className="mt-1 text-sm leading-6 text-amber-950">
+            Conector Meta pronto para configurar. Envio real segue travado por custo.
+          </p>
+        </div>
+        <span className="w-fit rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
+          {status?.productionReady ? "pronto" : "pendente"}
+        </span>
+      </div>
+
+      <div className="mt-4 grid gap-2 text-sm text-amber-950 sm:grid-cols-2">
+        <Gate label="Token Meta" value={status?.accessTokenConfigured ? "ok" : "pendente"} />
+        <Gate label="Phone Number ID" value={status?.phoneNumberIdConfigured ? "ok" : "pendente"} />
+        <Gate label="Verify token" value={status?.verifyTokenConfigured ? "ok" : "pendente"} />
+        <Gate label="Envio real" value={status?.sendEnabled ? "ligado" : "travado"} />
+      </div>
+
+      <div className="mt-4 rounded-lg bg-white/80 p-3 text-sm text-amber-950">
+        <p className="font-semibold">Webhook local</p>
+        <p className="mt-1 break-all font-mono text-xs">
+          {state.data.webhook?.localUrl ?? "indisponivel"}
+        </p>
+      </div>
+
+      <div className="mt-4">
+        <p className="mb-2 text-sm font-semibold text-amber-950">Falta configurar</p>
+        <TagList values={missingConfig} empty="Nada pendente para o gate tecnico." />
+      </div>
+
+      <p className="mt-4 text-sm leading-6 text-amber-950">
+        Para conectar na Meta, esse webhook precisa virar uma URL publica HTTPS e receber o
+        token/Phone Number ID da conta Business.
+      </p>
     </div>
   );
 }
@@ -613,6 +729,30 @@ async function generateWithOpenAi(input: {
     return {
       status: "error",
       message: "Nao foi possivel chamar o endpoint local da OpenAI.",
+    };
+  }
+}
+
+async function loadOfficialWhatsAppStatus(): Promise<WhatsAppOfficialStatusState> {
+  try {
+    const response = await fetch("/api/whatsapp/official/status");
+    const data = (await response.json()) as WhatsAppOfficialStatusResponse;
+
+    if (!response.ok) {
+      return {
+        status: "error",
+        message: "Nao foi possivel ler o status do WhatsApp oficial.",
+      };
+    }
+
+    return {
+      status: "success",
+      data,
+    };
+  } catch {
+    return {
+      status: "error",
+      message: "Endpoint local do WhatsApp oficial nao respondeu.",
     };
   }
 }
