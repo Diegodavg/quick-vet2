@@ -1016,3 +1016,35 @@ fronteira testavel para distinguir rota publica, rota protegida, tenant
 server-side confiavel, permissao RBAC e bloqueio de dados reais. Isso evita que
 um parametro enviado pelo cliente seja usado para trocar tenant ou que uma
 sessao autenticada vire autorizacao completa.
+
+## ADR-0049 - Auth route registry provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `AUTH_ROUTE_REGISTRY` no modulo `auth` como catalogo estatico
+das rotas scaffold atuais. O registry declara path, surface, kind, protecao,
+sessao humana, assinatura de provider, mapeamento de tenant, exigencia de
+organizacao ativa e permissao RBAC esperada para landing, dashboard,
+onboarding, billing, WhatsApp, simulador, security, admin, APIs demo e webhook
+do provider. O registry nao instala middleware, nao chama banco, rede, auth
+real, storage, billing, WhatsApp, IA, RAG ou provider externo.
+
+O catalogo separa duas excecoes deliberadas. `/onboarding` exige sessao humana,
+mas nao exige organizacao ativa nem permissao RBAC porque precisa permitir a
+criacao da primeira organizacao e o envio inicial de validacao CRMV/RA/vinculo.
+`/api/whatsapp/official/webhook` nao usa sessao humana/RBAC porque e transporte
+de provider; antes de trafego real ele deve exigir verificacao/assinatura do
+provider, idempotencia e mapeamento de tenant no servidor.
+
+As demais rotas protegidas exigem tenant server-side e permissao explicita, como
+`organization.read`, `billing.manage`, `whatsapp.configure`,
+`clinical.triage`, `audit.read` ou `admin.manage`. Todas as entradas mantem
+`realDataAllowed: false` e `middlewareInstalled: false`, para nao confundir
+contrato com protecao runtime real.
+
+Justificativa: o guard de rotas ja sabe avaliar sessao, tenant e RBAC, mas a
+aplicacao precisa de uma fonte unica para saber qual permissao cada superficie
+deve exigir. Esse catalogo reduz drift entre UI, APIs demo, testes e futuro
+middleware real, sem transformar webhook de provider em rota humana e sem
+bloquear o primeiro cadastro de organizacao. Dados reais continuam bloqueados
+ate provider e tenant runtime serem aprovados.

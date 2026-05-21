@@ -107,9 +107,9 @@ const readinessItems: ProgressItem[] = [
   {
     title: "Auth real e tenant runtime",
     detail:
-      "Contrato local e guard scaffold de auth/RBAC/tenant runtime criados; provider real e tenant resolvido no servidor ainda bloqueiam dados reais.",
+      "Contrato local, guard scaffold e mapa de rotas auth/RBAC criados; provider real e tenant resolvido no servidor ainda bloqueiam dados reais.",
     status: "pending",
-    meta: "Sem dados reais ate auth real, RBAC, guard de rotas e tenant server-side passarem.",
+    meta: "Sem dados reais ate auth real, RBAC, registry de rotas e tenant server-side passarem.",
   },
   {
     title: "Go-live clinico",

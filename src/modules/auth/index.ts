@@ -50,6 +50,13 @@ export type {
   AuthRouteTenantScopeSource,
 } from "./auth-route-guard.js";
 
+export type {
+  AuthRouteRegistryEntry,
+  AuthRouteRegistryPath,
+  AuthRouteRegistrySummary,
+  AuthRouteRegistrySurface,
+} from "./auth-route-registry.js";
+
 export {
   buildAuthProviderError,
   mapAuthFailureToAdapterError,
@@ -115,3 +122,12 @@ export {
   createAuthRouteGuardSafeMetadata,
   evaluateAuthRouteGuard,
 } from "./auth-route-guard.js";
+
+export {
+  AUTH_ROUTE_REGISTRY,
+  AUTH_ROUTE_REGISTRY_BOUNDARY,
+  getAuthRouteRegistryEntry,
+  getAuthRouteRegistrySummary,
+  listAuthRouteRegistryEntries,
+  listAuthRouteRegistryPermissions,
+} from "./auth-route-registry.js";
