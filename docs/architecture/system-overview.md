@@ -16,7 +16,8 @@
 
 ```mermaid
 flowchart LR
-  U["Usuario no WhatsApp"] --> W["WhatsApp Provider"]
+  TUTOR["Tutor chega, liga ou manda mensagem"] --> TEAM["Equipe da clinica"]
+  TEAM --> W["WhatsApp da IA contratado"]
   W --> API["Backend API"]
   APP["App Web"] --> API
   API --> DB["PostgreSQL"]
@@ -37,6 +38,6 @@ flowchart LR
 ## Boundaries
 
 - O WhatsApp nunca chama agentes diretamente.
-- O Coordenador nunca responde ao usuario sem passar por compliance.
+- O Coordenador responde ao usuario interno/equipe da clinica, nunca ao tutor final diretamente, e sempre passa por compliance.
 - Billing e trial bloqueiam interacao clinica antes do processamento caro.
 - RAG deve respeitar tenant, fonte e permissao.

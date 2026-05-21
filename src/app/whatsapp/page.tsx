@@ -7,7 +7,7 @@ import { StatusCard } from "../components/StatusCard";
 const inboundTypes = [
   {
     title: "Texto",
-    detail: "Mensagem livre recebida e normalizada antes de qualquer regra clinica.",
+    detail: "Pergunta enviada pela equipe para consultar a IA especializada durante o primeiro atendimento.",
   },
   {
     title: "Audio",
@@ -42,7 +42,7 @@ const ingestionChecklist: ProgressItem[] = [
   },
   {
     title: "Trial",
-    detail: "Separar eventos que consomem limite de uso de statuses tecnicos e duplicatas.",
+    detail: "Liberar consulta da equipe ao WhatsApp da IA apenas com trial ou assinatura ativa.",
     status: "pending",
     meta: "Depende dos contadores reais de produto.",
   },
@@ -83,7 +83,7 @@ export default function WhatsAppPage() {
           value="Lab"
         />
         <StatusCard
-          detail="Tela estatica para preparar contratos; nao envia, recebe ou valida WhatsApp."
+          detail="Nao libera consulta real da equipe enquanto plano/trial, credenciais e gates nao estiverem prontos."
           title="Estado atual"
           tone="info"
           value="provider-free"
@@ -96,9 +96,9 @@ export default function WhatsAppPage() {
             <p className="text-sm font-medium text-river">Primeira cara testavel</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">Simulador WhatsApp + IA</h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-              Previa local do atendimento: entrada estilo WhatsApp, coordenador AI,
-              triagem, compliance, trial e resposta segura sem API real, sem OpenAI,
-              sem envio para telefone e sem custo.
+              Previa local do apoio ao primeiro atendimento: o atendente ou veterinario consulta a IA pelo
+              WhatsApp pago da clinica durante atendimento no balcao, telefone ou WhatsApp do
+              tutor. A resposta volta para a equipe, que faz o encaminhamento.
             </p>
           </div>
           <Link
@@ -107,6 +107,26 @@ export default function WhatsAppPage() {
           >
             Abrir simulador
           </Link>
+        </div>
+      </section>
+
+      <section className="surface mt-6 rounded-lg p-5">
+        <p className="text-sm font-medium text-river">Fluxo comercial correto</p>
+        <h2 className="mt-1 text-xl font-semibold text-slate-950">
+          Tutor procura a clinica; equipe consulta a IA; equipe orienta o encaminhamento.
+        </h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-4">
+          {[
+            "Tutor chega, liga ou manda mensagem para a clinica.",
+            "Atendente ou veterinario consulta a IA especializada pelo WhatsApp contratado.",
+            "IA responde com apoio de triagem, limites clinicos e proximas perguntas.",
+            "Equipe decide e orienta atendimento presencial, encaixe ou escalonamento.",
+          ].map((item, index) => (
+            <article className="rounded-lg border border-slate-200 bg-white p-4" key={item}>
+              <p className="text-xs font-semibold text-slate-500 mono-tabular">0{index + 1}</p>
+              <p className="mt-2 text-sm font-semibold leading-6 text-slate-950">{item}</p>
+            </article>
+          ))}
         </div>
       </section>
 

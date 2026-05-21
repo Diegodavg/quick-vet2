@@ -5,7 +5,7 @@ import { TrialStatusPanel } from "./TrialStatusPanel";
 const whatsappInputs = [
   {
     title: "Texto",
-    detail: "Perguntas sobre sintomas, historico, medicamentos, risco e conduta inicial.",
+    detail: "Atendente ou veterinario descreve sintomas, historico e duvida inicial para a IA especializada.",
   },
   {
     title: "Audio",
@@ -29,6 +29,7 @@ const evidenceItems = [
 ];
 
 const safetyLimits = [
+  "A IA e apoio interno ao primeiro atendimento, nao atendimento autonomo ao tutor final.",
   "Nao substitui consulta veterinaria presencial.",
   "Nao emite diagnostico definitivo.",
   "Nao prescreve de forma autonoma.",
@@ -57,13 +58,13 @@ const plans = [
   {
     name: "Trial",
     price: "7 dias",
-    detail: "Ou 30 mensagens, o que vencer primeiro. Ideal para validar o fluxo da equipe.",
+    detail: "Ou 30 mensagens, o que vencer primeiro. Libera a equipe para consultar a IA pelo WhatsApp.",
     cta: "Comecar agora",
   },
   {
     name: "Clinica",
     price: "Mensal",
-    detail: "WhatsApp, historico, usuarios da organizacao, uploads e status da assinatura.",
+    detail: "Assinatura mensal para manter o WhatsApp da IA ativo como apoio do atendente e do veterinario.",
     cta: "Preparar cadastro",
   },
   {
@@ -85,7 +86,15 @@ const faqs = [
   },
   {
     question: "O que acontece quando o trial acaba?",
-    answer: "Novas interacoes clinicas ficam bloqueadas, mas onboarding, billing e historico continuam acessiveis.",
+    answer: "A equipe deixa de consultar a IA pelo WhatsApp ate o plano ser assinado, mas billing e historico continuam acessiveis.",
+  },
+  {
+    question: "Quem fala com a IA pelo WhatsApp?",
+    answer: "O atendente, veterinario, estudante validado ou equipe designada pela clinica. O tutor final continua sendo atendido pela equipe.",
+  },
+  {
+    question: "Precisa pagar para liberar o WhatsApp da IA?",
+    answer: "Sim. Existe trial de 7 dias ou 30 mensagens; depois disso, o WhatsApp da IA so responde para a equipe com plano ativo.",
   },
 ];
 
@@ -97,11 +106,12 @@ export function Phase2LandingSections() {
           <div>
             <p className="text-sm font-semibold uppercase text-river">WhatsApp</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-              Tudo comeca na conversa que a equipe ja usa.
+              O primeiro atendimento continua com a equipe. A IA entra como suporte.
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
-              A Fase 2 deixa claro o fluxo comercial e de onboarding. A integracao real com
-              WhatsApp ficara isolada atras de provider oficial em fase posterior.
+              O tutor chega no balcao, liga ou manda mensagem para a clinica. Quem consulta a IA
+              especializada e a equipe pelo WhatsApp contratado; a equipe entao decide o
+              encaminhamento e fala com o tutor pessoalmente ou pelo canal da clinica.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -148,7 +158,8 @@ export function Phase2LandingSections() {
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
               A landing explicita que o produto e apoio profissional, nao diagnostico final nem
-              substituto de atendimento presencial.
+              substituto de atendimento presencial. O WhatsApp da IA apoia o primeiro atendimento
+              feito por atendente ou medico veterinario.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -190,7 +201,7 @@ export function Phase2LandingSections() {
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
               O trial comercial previsto termina em 7 dias ou 30 mensagens. Depois disso, novas
-              interacoes clinicas devem ser bloqueadas ate assinatura aprovada.
+              consultas da equipe ao WhatsApp da IA devem ser bloqueadas ate assinatura aprovada.
             </p>
             <div className="mt-6">
               <TrialStatusPanel />

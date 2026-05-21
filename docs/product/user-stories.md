@@ -8,15 +8,15 @@
 
 ## Trial e billing
 
-- Como usuario em trial, quero acompanhar dias e mensagens restantes.
-- Como usuario bloqueado, quero assinar um plano para voltar a usar o assistente.
+- Como membro da equipe em trial, quero acompanhar dias e mensagens restantes.
+- Como membro da equipe bloqueado, quero assinar um plano para voltar a consultar o assistente.
 - Como administrador, quero ver status da assinatura e historico basico de pagamentos.
 
 ## WhatsApp
 
-- Como usuario, quero enviar texto, audio, foto e PDF pelo WhatsApp.
-- Como atendente, quero receber perguntas de triagem para organizar o caso.
-- Como usuario, quero ser avisado quando o trial terminar.
+- Como atendente ou veterinario, quero consultar a IA pelo WhatsApp contratado enquanto realizo o primeiro atendimento.
+- Como atendente, quero receber apoio de triagem para organizar o caso e orientar o encaminhamento.
+- Como membro da equipe, quero ser avisado quando o trial terminar.
 
 ## Clinico
 

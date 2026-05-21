@@ -159,8 +159,8 @@ export function WhatsAppSimulatorClient() {
       <section className="surface rounded-lg p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-river">Simulador local</p>
-            <h2 className="mt-1 text-xl font-semibold text-slate-950">Entrada do cliente</h2>
+            <p className="text-sm font-medium text-river">Apoio ao primeiro atendimento</p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-950">Consulta da equipe</h2>
           </div>
           <span className="w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
             Sem custo
@@ -197,6 +197,18 @@ export function WhatsAppSimulatorClient() {
               ))}
             </select>
           </label>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50 p-4">
+          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-900">
+            Fluxo correto
+          </p>
+          <p className="mt-2 text-sm leading-6 text-cyan-950">
+            O tutor chega na clinica, liga ou manda mensagem. O atendente ou medico veterinario
+            consulta a IA especializada pelo WhatsApp da clinica; a resposta volta para a equipe,
+            que orienta o encaminhamento. Em producao, isso so fica ativo com trial vigente ou
+            plano pago aprovado.
+          </p>
         </div>
 
         <fieldset className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
@@ -298,7 +310,7 @@ export function WhatsAppSimulatorClient() {
               <Gate label="WhatsApp real" value={result.summary.providerCalls.whatsapp ? "on" : "off"} />
               <Gate label="LLM/OpenAI" value={result.summary.providerCalls.llm ? "on" : "off"} />
               <Gate label="RAG cientifico" value={result.summary.providerCalls.rag ? "on" : "off"} />
-              <Gate label="Envio ao cliente" value={result.summary.outbound.wouldSendToWhatsApp ? "on" : "off"} />
+              <Gate label="Resposta para equipe" value={result.summary.outbound.wouldSendToWhatsApp ? "on" : "off"} />
             </div>
           </Panel>
         </div>
@@ -515,7 +527,7 @@ function runBrowserPreview(input: {
         "Encaminhe o animal imediatamente para atendimento veterinario presencial.",
         "Nao atrasar o atendimento para coletar historico completo por conversa.",
         "Esta previa nao fecha diagnostico e nao prescreve medicamentos.",
-        "Origem: simulador visual local; sem envio real pelo WhatsApp.",
+        "Origem: simulador visual local; sem envio real ao WhatsApp da equipe.",
       ].join("\n"),
       riskLevel: "emergency",
       route: "emergency_triage",
@@ -523,7 +535,7 @@ function runBrowserPreview(input: {
       plannedAgents: ["triage", "compliance"],
       shouldCount: true,
       nextActions: [
-        "Enviar aviso de encaminhamento imediato.",
+        "Enviar aviso de encaminhamento imediato para a equipe.",
         "Registrar evento seguro sem texto clinico bruto.",
         "Evitar diagnostico, dose, prescricao ou protocolo caseiro.",
       ],
@@ -534,7 +546,7 @@ function runBrowserPreview(input: {
     return buildPreview({
       message: [
         "Acesso clinico bloqueado pelo estado de trial/assinatura nesta simulacao.",
-        "No produto real, o WhatsApp enviaria um aviso de assinatura e manteria historico e billing disponiveis.",
+        "No produto real, o WhatsApp da IA avisaria a equipe sobre assinatura e manteria historico e billing disponiveis.",
         "Se a mensagem indicar emergencia, o encaminhamento presencial continua sendo permitido antes de qualquer cobranca.",
         "Origem: simulador visual local; sem Mercado Pago real.",
       ].join("\n"),

@@ -15,7 +15,7 @@ const billingSnapshot = {
 
 const states = [
   { label: "trialing", detail: "Trial ativo ate 7 dias ou 30 mensagens." },
-  { label: "active", detail: "Assinatura paga futura libera uso clinico ordinario." },
+  { label: "active", detail: "Assinatura paga libera a equipe para consultar a IA pelo WhatsApp." },
   { label: "past_due", detail: "Pagamento pendente entra em aviso antes de bloquear." },
   { label: "blocked", detail: "Trial vencido ou assinatura sem acesso ativo." },
   { label: "canceled", detail: "Acesso pago encerrado, mantendo billing e historico." },
@@ -47,9 +47,9 @@ const readinessItems = [
 
 const accessRows = [
   {
-    area: "WhatsApp clinico",
+    area: "WhatsApp da IA",
     status: "Bloqueado",
-    detail: "Novas interacoes ordinarias param quando o trial vence.",
+    detail: "Novas consultas da equipe param quando o trial vence.",
   },
   {
     area: "Historico",
@@ -150,8 +150,8 @@ export default function BillingPage() {
             <p className="font-semibold text-rose-950">Bloqueio por trial vencido</p>
             <p className="mt-2 text-sm leading-6 text-rose-900">
               O limite de mensagens ja foi atingido. O app deve bloquear novas interacoes
-              clinicas ordinarias, preservar historico e manter billing aberto para uma
-              assinatura futura.
+              clinicas da equipe pelo WhatsApp da IA, preservar historico e manter billing aberto para uma
+              assinatura.
             </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {accessRows.map((row) => (
@@ -201,8 +201,8 @@ export default function BillingPage() {
           <h2 className="mt-1 text-xl font-semibold text-slate-950">Assinatura planejada</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">
             O botao abaixo representa o destino comercial futuro. Ele fica visualmente pronto,
-            mas desabilitado ate existir spec aprovada, backend de assinatura, webhook
-            idempotente e provider configurado.
+            mas desabilitado ate existir backend de assinatura, webhook idempotente e provider
+            configurado. No fluxo real, a assinatura libera consultas da equipe ao WhatsApp da IA.
           </p>
 
           <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4">

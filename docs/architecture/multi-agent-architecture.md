@@ -37,4 +37,4 @@ Toda resposta clinica deve incluir metadados internos:
 5. Consolidar resposta.
 6. Aplicar compliance.
 7. Registrar auditoria minimizada.
-8. Responder pelo canal.
+8. Responder pelo canal interno da equipe, como o WhatsApp da IA da clinica.

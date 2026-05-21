@@ -1,0 +1,190 @@
+{
+  "version": "2026-05-21",
+  "purpose": "Static guardrail for Quick Vet 2 first-attendance positioning across UI and product docs.",
+  "corpora": [
+    {
+      "id": "ui",
+      "label": "UI copy",
+      "paths": [
+        "src/app/page.tsx",
+        "src/app/components/Phase2LandingSections.tsx",
+        "src/app/whatsapp/page.tsx",
+        "src/app/whatsapp/simulator/WhatsAppSimulatorClient.tsx"
+      ],
+      "concepts": [
+        {
+          "id": "first-attendance-support",
+          "allOf": [
+            "primeiro atendimento"
+          ]
+        },
+        {
+          "id": "tutor-enters-clinic-channel",
+          "allOf": [
+            "tutor",
+            "chega",
+            "liga",
+            "manda mensagem",
+            "clinica"
+          ]
+        },
+        {
+          "id": "team-consults-ai",
+          "allOf": [
+            "atendente",
+            "veterinario",
+            "equipe",
+            "consulta a ia",
+            "whatsapp"
+          ]
+        },
+        {
+          "id": "paid-or-trial-whatsapp-gate",
+          "allOf": [
+            "trial",
+            "plano"
+          ],
+          "anyOf": [
+            "whatsapp pago",
+            "whatsapp contratado",
+            "plano ativo",
+            "assinatura aprovada",
+            "trial vigente"
+          ]
+        },
+        {
+          "id": "not-direct-to-final-tutor",
+          "anyOf": [
+            "nao atendimento autonomo ao tutor final",
+            "tutor final continua sendo atendido pela equipe",
+            "tutor final nao esta falando diretamente"
+          ]
+        },
+        {
+          "id": "team-handles-referral",
+          "allOf": [
+            "encaminhamento"
+          ],
+          "anyOf": [
+            "equipe decide",
+            "equipe orienta",
+            "orientar o proximo encaminhamento",
+            "faz o encaminhamento"
+          ]
+        },
+        {
+          "id": "clinical-limits",
+          "allOf": [
+            "nao substitui consulta",
+            "nao emite diagnostico definitivo",
+            "nao prescreve de forma autonoma"
+          ]
+        },
+        {
+          "id": "severe-cases-first",
+          "allOf": [
+            "casos graves",
+            "atendimento veterinario presencial imediato"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "label": "Product docs",
+      "paths": [
+        "README.md",
+        "docs/product/first-attendance-flow.md",
+        "docs/product/vision.md",
+        "docs/product/landing-page.md",
+        "docs/product/pricing-and-trial.md",
+        "docs/product/personas.md",
+        "docs/operations/first-attendance-task-trails.md"
+      ],
+      "concepts": [
+        {
+          "id": "first-attendance-doc-positioning",
+          "anyOf": [
+            "assistente veterinario de primeiro atendimento",
+            "triagem inicial"
+          ]
+        },
+        {
+          "id": "tutor-entry-doc-positioning",
+          "allOf": [
+            "tutor",
+            "chega",
+            "liga",
+            "manda mensagem",
+            "clinica"
+          ]
+        },
+        {
+          "id": "team-consults-ai-doc-positioning",
+          "allOf": [
+            "equipe consulta a ia",
+            "whatsapp contratado"
+          ]
+        },
+        {
+          "id": "not-direct-to-final-tutor-doc-positioning",
+          "anyOf": [
+            "nao diretamente para o tutor",
+            "nao conversa diretamente com a ia",
+            "tutor nao conversa diretamente com a ia"
+          ]
+        },
+        {
+          "id": "professional-team-doc-audience",
+          "anyOf": [
+            "apoiar profissionais e equipes",
+            "clinicas, hospitais veterinarios",
+            "atendente de clinica"
+          ]
+        },
+        {
+          "id": "trial-and-paid-access-doc-gate",
+          "allOf": [
+            "trial",
+            "7 dias",
+            "30 mensagens"
+          ],
+          "anyOf": [
+            "bloquear novas interacoes clinicas",
+            "liberar apos pagamento aprovado"
+          ]
+        },
+        {
+          "id": "attendant-doc-limit",
+          "allOf": [
+            "atendente de clinica",
+            "triagem",
+            "encaminhamento"
+          ],
+          "anyOf": [
+            "nao recebe recomendacoes clinicas avancadas",
+            "sem recomendacao clinica avancada"
+          ]
+        },
+        {
+          "id": "clinical-safety-doc-limits",
+          "allOf": [
+            "diagnostico garantido",
+            "prescricao automatica",
+            "substituicao de consulta presencial"
+          ]
+        }
+      ]
+    }
+  ],
+  "forbiddenClaims": [
+    "ia atende tutor final diretamente",
+    "ia atende o tutor final",
+    "ia conversa com tutor final",
+    "tutor consulta a ia",
+    "tutor fala com a ia",
+    "tutor final consulta a ia",
+    "resposta volta para o tutor final",
+    "assistente atende tutores diretamente"
+  ]
+}

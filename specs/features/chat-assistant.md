@@ -2,12 +2,13 @@
 
 ## Objetivo
 
-Processar mensagens do usuario com Coordenador AI e agentes especialistas.
+Processar mensagens da equipe autorizada com Coordenador AI e agentes especialistas para apoio ao primeiro atendimento.
 
 ## Regras
 
 - Sempre classificar risco.
 - Sempre passar por compliance.
+- Responder para a equipe da clinica, nao diretamente para o tutor final.
 - Citar fontes quando usar RAG.
 - Informar limites clinicos.
 - Adaptar resposta ao perfil.

@@ -6,6 +6,30 @@ Este documento registra a divisao de trabalho para execucao com Codex e agentes 
 
 Objetivo: transformar a fundacao documental em um esqueleto tecnico e operacional, sem integrar APIs reais nem implementar funcionalidades completas.
 
+## Rodada Atual - Realinhamento de Produto: Primeiro Atendimento
+
+Objetivo: corrigir o posicionamento do produto para o fluxo real de uso: tutor chega
+presencialmente, liga ou manda mensagem para a clinica; atendente ou medico veterinario
+consulta a IA especializada pelo WhatsApp contratado; a IA responde para a equipe; a
+equipe orienta triagem, coleta dados, encaminha presencialmente ou escala para veterinario.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| P1 | Explorer/Beauvoir | Auditar textos desalinhados com a proposta correta. | Read-only em `src/app/**`, `docs/**`, `specs/**` |
+| P2 | Docs/Ptolemy | Criar fluxo oficial de primeiro atendimento e trilhas de tarefas. | `docs/product/first-attendance-flow.md`, `docs/operations/first-attendance-task-trails.md` |
+| P3 | Tester/Sartre | Criar guardrail estatico para impedir regressao de posicionamento. | `tests/static/first-attendance-positioning-expected.json`, `scripts/check-first-attendance-positioning.mjs`, `package.json` |
+| P4 | Coordinator/Main | Ajustar UI, docs antigas, specs, prompt OpenAI e integrar check na suite global. | `src/app/**`, `docs/**`, `specs/**`, `scripts/check-static-suite.mjs` |
+
+### Criterio de aceite desta rodada
+
+- UI usa "apoio ao primeiro atendimento" como narrativa central.
+- WhatsApp da IA e descrito como canal contratado/plano pago usado pela equipe da clinica.
+- Tutor final nao aparece como usuario direto da IA.
+- Atendente/veterinario/equipe aparecem como usuarios internos que consultam a IA.
+- Trial de 7 dias ou 30 mensagens bloqueia novas consultas depois do limite.
+- Respostas continuam com limites clinicos, sem diagnostico definitivo e sem prescricao autonoma.
+- `npm run check:first-attendance-positioning` fica conectado a `npm run check`.
+
 | Thread | Agente designado | Responsabilidade | Area de escrita |
 | --- | --- | --- | --- |
 | T1 | Architect/Planner | Quebrar fases em tarefas implementaveis, dependencias e criterios. | `docs/product/implementation-roadmap.md`, `docs/architecture/module-contracts.md`, `docs/architecture/phase-1-task-breakdown.md` |

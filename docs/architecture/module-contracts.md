@@ -384,7 +384,7 @@ builder, tester, security-reviewer, reviewer.
 
 ### Responsabilidade
 
-Orquestrar agentes, classificar intencao/risco, consolidar resposta e passar por compliance antes de qualquer resposta ao usuario.
+Orquestrar agentes, classificar intencao/risco, consolidar resposta e passar por compliance antes de qualquer resposta ao usuario interno/equipe da clinica.
 
 ### Contrato de entrada
 

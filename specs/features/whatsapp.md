@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Receber e responder mensagens via WhatsApp com idempotencia, seguranca e suporte a midias.
+Receber consultas da equipe autorizada pelo WhatsApp da IA e responder para a equipe com idempotencia, seguranca e suporte a midias.
 
 ## Entradas
 
@@ -16,6 +16,7 @@ Receber e responder mensagens via WhatsApp com idempotencia, seguranca e suporte
 
 - Validar webhook.
 - Normalizar evento.
+- Confirmar que a mensagem veio de membro autorizado da equipe/organizacao.
 - Checar trial/assinatura antes de processamento clinico.
 - Enviar midia para storage.
 - Publicar fila para processamento.

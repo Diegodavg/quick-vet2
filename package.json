@@ -35,6 +35,7 @@
     "check:first-commit": "node scripts/check-first-commit-readiness.mjs",
     "check:first-commit:strict": "node scripts/check-first-commit-readiness.mjs --strict",
     "check:provider-handoff": "node scripts/check-provider-integration-handoff.mjs",
+    "check:first-attendance-positioning": "node scripts/check-first-attendance-positioning.mjs",
     "report:commit-candidate": "node scripts/report-commit-candidate.mjs",
     "report:commit-candidate:json": "node scripts/report-commit-candidate.mjs --json",
     "scenarios": "node scripts/run-domain-scenarios.mjs",

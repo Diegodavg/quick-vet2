@@ -4,9 +4,9 @@ import { Phase2LandingSections } from "./components/Phase2LandingSections";
 import { TrialStatusPanel } from "./components/TrialStatusPanel";
 
 const heroHighlights = [
-  "WhatsApp como canal principal",
-  "RAG cientifico com fontes quando conectado",
-  "Seguranca clinica antes de qualquer resposta",
+  "Apoio ao primeiro atendimento",
+  "Atendente consulta a IA pelo WhatsApp",
+  "Plano pago libera o WhatsApp da IA",
   "Trial de 7 dias ou 30 mensagens",
 ];
 
@@ -53,15 +53,20 @@ export default function HomePage() {
       <section className="border-b border-slate-200 bg-white/70">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:py-14">
           <div>
-            <p className="text-sm font-semibold uppercase text-river">Atendimento veterinario por WhatsApp</p>
+            <p className="text-sm font-semibold uppercase text-river">Apoio ao primeiro atendimento</p>
             <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl">
-              Assistente de triagem e apoio clinico baseado em evidencias para equipes veterinarias.
+              IA especializada para apoiar atendentes e veterinarios no primeiro atendimento.
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">
               Quick Vet 2 ajuda clinicas, hospitais, pet shops e profissionais a organizar textos,
               audios, imagens, PDFs e exames em um fluxo seguro. O sistema apoia raciocinio e
               triagem, mas nao substitui consulta presencial, nao fecha diagnostico definitivo e
               nao prescreve de forma autonoma.
+            </p>
+            <p className="mt-4 max-w-3xl rounded-lg border border-cyan-200 bg-cyan-50 p-4 text-sm font-semibold leading-6 text-cyan-950">
+              O fluxo principal e interno: o tutor chega na clinica, liga ou manda mensagem. O
+              atendente ou medico veterinario consulta a IA especializada pelo WhatsApp pago da
+              clinica e usa a resposta como apoio para orientar o proximo encaminhamento.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -90,7 +95,7 @@ export default function HomePage() {
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
                 <p className="text-sm font-medium text-river">Fluxo local da Fase 2</p>
-                <h2 className="mt-1 text-xl font-semibold text-slate-950">Entrada pelo WhatsApp</h2>
+                <h2 className="mt-1 text-xl font-semibold text-slate-950">Contato profissional pelo WhatsApp</h2>
               </div>
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Trial ativo
@@ -100,8 +105,8 @@ export default function HomePage() {
               <div className="rounded-lg border border-slate-200 bg-field p-4">
                 <p className="text-sm font-medium text-slate-600">Mensagem recebida</p>
                 <p className="mt-2 leading-7 text-slate-950">
-                  Tutor relata vomitos, prostracao e suspeita de ingestao toxica. Coordenador AI
-                  classificaria risco antes de qualquer resposta clinica.
+                  Atendente recebe um cachorro no balcao, uma ligacao ou um WhatsApp de tutor,
+                  consulta a IA pelo WhatsApp pago da clinica e recebe apoio de triagem.
                 </p>
               </div>
               <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">

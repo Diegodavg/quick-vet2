@@ -24,7 +24,7 @@ const profileOptions: Record<
     requirement: "CRMV valido",
     documentLabel: "Numero e UF do CRMV",
     placeholder: "Exemplo: CRMV-SP 00000",
-    allowed: "Recursos clinicos completos apos validacao profissional.",
+    allowed: "Consulta interna a IA pelo WhatsApp e recursos clinicos completos apos validacao e trial/plano ativo.",
     blocked: "Sem CRMV aprovado, o sistema mantem acesso limitado.",
   },
   estudante: {
@@ -32,7 +32,7 @@ const profileOptions: Record<
     requirement: "RA, matricula ou comprovante institucional",
     documentLabel: "RA ou matricula",
     placeholder: "Exemplo: RA 2026-0000",
-    allowed: "Uso educacional com alertas e limites de conduta.",
+    allowed: "Consulta interna a IA pelo WhatsApp em modo educacional quando validacao e trial/plano estiverem ativos.",
     blocked: "Sem comprovante, nao libera recursos clinicos avancados.",
   },
   atendente: {
@@ -40,7 +40,7 @@ const profileOptions: Record<
     requirement: "Vinculo com organizacao cadastrada",
     documentLabel: "Comprovante de vinculo",
     placeholder: "Exemplo: convite da clinica ou cargo",
-    allowed: "Triagem operacional, coleta de dados e encaminhamento.",
+    allowed: "Consulta interna a IA pelo WhatsApp para triagem operacional, coleta de dados e encaminhamento.",
     blocked: "Sem vinculo aprovado, nao libera atendimento clinico.",
   },
 };
@@ -125,11 +125,12 @@ export function Phase2OnboardingFlow() {
           <div className="max-w-3xl">
             <p className="text-sm font-medium text-river">Fase 2 local</p>
             <h2 className="mt-1 text-2xl font-semibold text-slate-950">
-              Cadastro guiado antes de liberar qualquer recurso clinico.
+              Cadastro guiado antes de liberar o apoio ao primeiro atendimento.
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
-              Este fluxo simula perfil, organizacao, validacao, consentimento e trial sem criar
-              conta real, sem upload real e sem chamada a provider.
+              Este fluxo simula quem pode consultar a IA: medico veterinario, estudante ou
+              atendente/equipe designada. O tutor chega na clinica, liga ou manda mensagem; a
+              equipe consulta a IA especializada e orienta o encaminhamento.
             </p>
           </div>
           <div className="grid gap-2 sm:grid-cols-5 lg:w-[520px]">
@@ -151,7 +152,7 @@ export function Phase2OnboardingFlow() {
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <section className="surface rounded-lg p-5">
           <p className="text-sm font-medium text-river">Perfil de acesso</p>
-          <h2 className="mt-1 text-xl font-semibold text-slate-950">Quem vai usar o assistente?</h2>
+          <h2 className="mt-1 text-xl font-semibold text-slate-950">Quem vai falar com a IA?</h2>
           <div className="mt-5 grid gap-3 md:grid-cols-3" role="group" aria-label="Tipo de usuario">
             {(Object.keys(profileOptions) as ProfileKey[]).map((key) => {
               const option = profileOptions[key];
