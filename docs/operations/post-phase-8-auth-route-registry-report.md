@@ -68,7 +68,7 @@ tenant server-side e permissao RBAC explicita. O registry declara
 
 ## Proximos passos sem depender do usuario
 
-- Criar checagem estatica que compare rotas do app com `AUTH_ROUTE_REGISTRY`.
+- Manter checagem estatica que compara rotas do app com `AUTH_ROUTE_REGISTRY`.
 - Preparar middleware real somente quando auth provider for escolhido.
 - Criar contratos de adapter real de auth sem credenciais.
 

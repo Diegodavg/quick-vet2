@@ -10,6 +10,7 @@ const checks = [
   ["prisma-schema", "scripts/check-prisma-schema.mjs"],
   ["ui-contracts", "scripts/check-ui-contracts.mjs"],
   ["auth-guard", "scripts/check-auth-guard.mjs"],
+  ["auth-route-registry", "scripts/check-auth-route-registry.mjs"],
   ["clinical-access", "scripts/check-clinical-access.mjs"],
   ["domain-scenarios", "scripts/check-domain-scenarios.mjs"],
   ["phase-2", "scripts/check-phase-2.mjs"],

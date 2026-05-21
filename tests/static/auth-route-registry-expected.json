@@ -1,0 +1,42 @@
+{
+  "version": "2026-05-21",
+  "purpose": "Compare discovered Next.js page and route handler files with AUTH_ROUTE_REGISTRY without installing middleware or calling providers.",
+  "requiredRoutes": [
+    "/",
+    "/admin",
+    "/api/ai/whatsapp-preview",
+    "/api/whatsapp/official/send-test",
+    "/api/whatsapp/official/status",
+    "/api/whatsapp/official/webhook",
+    "/billing",
+    "/dashboard",
+    "/onboarding",
+    "/security",
+    "/whatsapp",
+    "/whatsapp/simulator"
+  ],
+  "ignoredAppSegments": [
+    "components"
+  ],
+  "ignoredPrivateSegmentPrefix": "_",
+  "specialRoutes": {
+    "initialOnboarding": {
+      "path": "/onboarding",
+      "requiresHumanSession": true,
+      "requiresActiveOrganization": false,
+      "requiresRbacPermission": false
+    },
+    "officialWhatsappWebhook": {
+      "path": "/api/whatsapp/official/webhook",
+      "requiresHumanSession": false,
+      "requiresProviderSignature": true,
+      "requiresTenantMapping": true
+    }
+  },
+  "mustNot": [
+    "install middleware",
+    "call auth providers",
+    "call WhatsApp, Mercado Pago, OpenAI, database, storage, queues or external network",
+    "use real user, organization, tutor, animal, clinical, payment, provider payload or secret data"
+  ]
+}

@@ -18,6 +18,7 @@
     "check:prisma": "node scripts/check-prisma-schema.mjs",
     "check:ui": "node scripts/check-ui-contracts.mjs",
     "check:auth-guard": "node scripts/check-auth-guard.mjs",
+    "check:auth-routes": "node scripts/check-auth-route-registry.mjs",
     "check:clinical-access": "node scripts/check-clinical-access.mjs",
     "check:domain-scenarios": "node scripts/check-domain-scenarios.mjs",
     "check:phase-2": "node scripts/check-phase-2.mjs",

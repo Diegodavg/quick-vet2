@@ -28,6 +28,18 @@
       "purpose": "Validate local_dev auth production guard markers and scenarios."
     },
     {
+      "id": "STATIC-AUTH-ROUTE-REGISTRY",
+      "script": "scripts/check-auth-route-registry.mjs",
+      "expected": "tests/static/auth-route-registry-expected.json",
+      "purpose": "Compare discovered Next.js app routes with AUTH_ROUTE_REGISTRY so new pages or route handlers cannot be added without an explicit provider-free auth/RBAC contract.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "mustNot": [
+        "install middleware",
+        "call auth providers, database, storage, WhatsApp, Mercado Pago, OpenAI, queues or external network",
+        "use real user, organization, tutor, animal, clinical, payment, provider payload or secret data"
+      ]
+    },
+    {
       "id": "STATIC-CLINICAL-ACCESS",
       "script": "scripts/check-clinical-access.mjs",
       "purpose": "Validate clinical-access policy markers, profile boundary scenarios, medication restrictions, emergency referral, and no external provider coupling.",
@@ -345,7 +357,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-SAFE-SURFACE-BOUNDARY, STATIC-PROVIDER-INTEGRATION-HANDOFF, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-AUTH-ROUTE-REGISTRY, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-SAFE-SURFACE-BOUNDARY, STATIC-PROVIDER-INTEGRATION-HANDOFF, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [

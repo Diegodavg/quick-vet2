@@ -1048,3 +1048,34 @@ deve exigir. Esse catalogo reduz drift entre UI, APIs demo, testes e futuro
 middleware real, sem transformar webhook de provider em rota humana e sem
 bloquear o primeiro cadastro de organizacao. Dados reais continuam bloqueados
 ate provider e tenant runtime serem aprovados.
+
+## ADR-0050 - Static auth route registry drift check
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `scripts/check-auth-route-registry.mjs` como checagem estatica
+provider-free para comparar as rotas descobertas em `src/app` com
+`AUTH_ROUTE_REGISTRY`. A checagem considera apenas arquivos `page.*` e
+`route.*` suportados pelo App Router, ignora componentes, arquivos internos e
+segmentos privados, e exige que toda rota real tenha path, surface, sessao
+humana/provider signature, tenant mapping e permissao RBAC declarados no
+registry. O check fica ligado em
+`scripts/check-static-suite.mjs` e documentado em
+`tests/static/checks-manifest.json`.
+
+A checagem preserva as duas excecoes intencionais do catalogo: `/onboarding`
+exige sessao humana mas nao organizacao ativa, porque cria a primeira
+organizacao; `/api/whatsapp/official/webhook` e transporte de provider e deve
+ser protegido futuramente por assinatura/verificacao, idempotencia e tenant
+mapping, nao por sessao humana.
+
+O check nao instala middleware, nao chama auth provider, banco, storage,
+WhatsApp, Mercado Pago, OpenAI, filas, rede ou qualquer provider externo. Ele
+tambem nao usa dado real de usuario, organizacao, tutor, animal, clinica,
+pagamento, provider payload ou segredo.
+
+Justificativa: depois de criar o registry de rotas, o risco passa a ser drift:
+uma nova tela ou API pode ser adicionada sem contrato de permissao. A checagem
+estatica transforma isso em falha mecanica na suite, reduzindo risco de rota
+sensivel sem RBAC, webhook tratado como rota humana, API demo confundida com
+trafego real ou onboarding inicial bloqueado por regra de tenant indevida.
