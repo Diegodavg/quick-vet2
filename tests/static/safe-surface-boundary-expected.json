@@ -98,6 +98,22 @@
         "dryRunExecuted",
         "payloadAccepted: false"
       ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-repository-endpoint-interface.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-local-fake-runtime.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_REPOSITORY_ENDPOINT_INTERFACE_BOUNDARY",
+        "bindProviderFreeSafeSurfaceRepositoryEndpointInterface",
+        "allow_provider_free_interface_contract",
+        "dryRunVerified",
+        "payloadAccepted: false"
+      ]
     }
   ],
   "forbiddenImportFragments": [

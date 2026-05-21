@@ -241,6 +241,39 @@ Denied dry-runs use fixed safe actions and metadata. They must not echo unsafe
 strings from forged `reasons`, forged `requiredActions`, raw payloads, clinical
 content, URLs, provider data or secrets.
 
+## Repository/Endpoint Interface Contract
+
+`bindProviderFreeSafeSurfaceRepositoryEndpointInterface` is a provider-free
+contract for future repository and endpoint layers.
+
+It requires:
+
+- `SafeSurfaceLocalFakeRuntimeDryRun`;
+- `dryRun.allowed=true`;
+- `dryRun.outcome=allow_local_fake_runtime_dry_run`;
+- current local fake runtime version;
+- `dryRunExecuted=true`;
+- enum-only dry-run receipt;
+- `surface`, `operation`, tenant metadata and correlation metadata;
+- all provider-free and non-executing flags false.
+
+Interface mapping:
+
+- `provider_free_repository_interface` requires
+  `local_fake_repository_runtime`;
+- `provider_free_endpoint_interface` requires `local_fake_endpoint_runtime`;
+- `expectedSurface` and `expectedOperation`, when provided, must match the
+  dry-run.
+
+The interface contract never accepts payload, returns payload, persists payload,
+creates in-memory storage, writes repository data, executes route handlers,
+creates response bodies, calls providers, queries DB, calls storage, creates
+queue jobs, calls LLMs, uses embeddings, uses vector DBs or requires real data.
+
+Denied interface contracts use fixed safe actions and metadata. They must not
+echo unsafe strings from forged `reasons`, forged `requiredActions`, raw
+payloads, clinical content, URLs, provider data or secrets.
+
 ## Static Boundary Guard
 
 `check-safe-surface-boundary` is the static guard for the whole safe-surface
@@ -266,6 +299,7 @@ The guard covers:
 - `safe-surface-in-memory-port`;
 - `safe-surface-local-fake-adapter`.
 - `safe-surface-local-fake-runtime`.
+- `safe-surface-repository-endpoint-interface`.
 
 This guard does not prove runtime correctness. It is a regression alarm that
 keeps the provider-free chain free from database, route, storage, queue, auth,

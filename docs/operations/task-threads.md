@@ -1098,3 +1098,30 @@ Escopo desta rodada:
 - Nenhum storage em memoria, repository write, route handler, response body,
   DB, provider, storage, fila, rede, LLM, embeddings, vector DB, dado real ou
   segredo e criado.
+
+## Rodada 49 - Safe Surface Repository/Endpoint Interface Contract
+
+Objetivo: criar uma interface provider-free para futuras camadas de repository
+e endpoint que consome somente dry-runs locais aprovados, sem persistir,
+responder HTTP, criar storage em memoria, chamar provider ou aceitar payload.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Interface Builder | Main thread | Criar contrato provider-free de repository/endpoint interface. | `src/modules/core/safe-surface-repository-endpoint-interface.ts` |
+| Interface Tester | Main thread | Cobrir happy paths, mismatches, dry-runs negados/forjados e ausencia de eco inseguro. | `tests/unit/safe-surface-repository-endpoint-interface.test.ts` |
+| Static Boundary Integrator | Main thread | Incluir a interface no guardrail estatico safe-surface. | `tests/static/safe-surface-boundary-expected.json`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `provider_free_repository_interface` consome somente
+  `local_fake_repository_runtime`.
+- `provider_free_endpoint_interface` consome somente
+  `local_fake_endpoint_runtime`.
+- A interface exige `allow_local_fake_runtime_dry_run`.
+- A interface revalida recibo enum-only, surface, operation, tenant,
+  correlation, versao, outcome e flags provider-free/non-executing.
+- Nenhum payload e aceito, retornado, persistido ou logado.
+- Nenhum repository real, endpoint real, storage em memoria, route handler,
+  response body, DB, provider, storage, fila, rede, LLM, embeddings, vector DB,
+  dado real ou segredo e criado.

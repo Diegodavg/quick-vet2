@@ -90,6 +90,20 @@ Date: 2026-05-20
   clinical content, provider payload, URL, payment data or secrets.
 - Local fake runtime denials never echo unsafe values from forged `reasons` or
   forged `requiredActions`.
+- Repository/endpoint interface binding requires
+  `allow_local_fake_runtime_dry_run`.
+- Repository interface denies endpoint dry-runs.
+- Endpoint interface denies repository dry-runs.
+- Repository/endpoint interface denies wrong surface and wrong operation.
+- Repository/endpoint interface denies dry-runs with stale version, wrong
+  outcome, `dryRunExecuted=false`, forged receipt, missing surface, missing
+  operation, missing tenant metadata, missing correlation metadata or
+  runtime/execution flags.
+- Repository/endpoint interface contracts never accept payload, return payload,
+  persist payload, create in-memory storage, write repository data, execute
+  route handlers or create response payloads.
+- Repository/endpoint interface denials never echo unsafe values from forged
+  `reasons` or forged `requiredActions`.
 - Static safe-surface boundary check requires explicit allow-listed imports for
   every file in the chain.
 - Static safe-surface boundary check denies parent-directory imports.
@@ -145,6 +159,12 @@ Date: 2026-05-20
   plan, denied plan, wrong runtime, wrong surface, wrong operation, stale
   version, wrong outcome, missing surface, missing operation, missing tenant
   metadata, runtime/execution forged flags and no echo of unsafe values.
+- Repository/endpoint interface tests cover provider-free boundary, happy
+  repository binding, happy endpoint binding, every provider-free operation
+  family, missing dry-run, denied dry-run, wrong interface, wrong surface, wrong
+  operation, stale version, wrong outcome, `dryRunExecuted=false`, missing
+  tenant metadata, forged receipt, runtime/execution forged flags and no echo
+  of unsafe values.
 - Static safe-surface boundary tests run through
   `scripts/check-safe-surface-boundary.mjs` and cover expected file existence,
   required markers, import allow-lists, forbidden imports, forbidden runtime

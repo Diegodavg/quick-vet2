@@ -1448,3 +1448,48 @@ Limites preservados:
   response body, Prisma Client, banco, storage, fila, Mercado Pago real,
   WhatsApp real, suporte real, exportacao real, observabilidade, LLM,
   embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-21 - Safe Surface Repository/Endpoint Interface Contract
+
+Rodada criada pela automacao para continuar os marcos provider-free que nao
+dependem do usuario.
+
+Threads abertas:
+
+- Interface Builder: criou `safe-surface-repository-endpoint-interface`.
+- Interface Tester: criou testes unitarios para binding provider-free de
+  repository/endpoint interface.
+- Static Boundary Integrator: incluiu a interface no check safe-surface.
+
+Escopo:
+
+- Criar `bindProviderFreeSafeSurfaceRepositoryEndpointInterface`.
+- Consumir somente dry-runs `allow_local_fake_runtime_dry_run`.
+- Separar interface de repository e interface de endpoint.
+- Revalidar recibo enum-only, dry-run executado, surface, operation, tenant,
+  correlation, versao, outcome e flags runtime forjadas.
+- Negar dry-run ausente, dry-run negado, interface errada, surface errada,
+  operation errada, recibo forjado, scope ausente e flags runtime verdadeiras.
+- Impedir eco de valores inseguros vindos de dry-runs negados ou forjados.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 282 testes.
+- `npm run check:safe-surface` passou com 1169 assertions.
+
+Validacao final:
+
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou.
+- `npm run build` falhou inicialmente por erro local de readlink em arquivo
+  gerado de `.next` no OneDrive; `.next` foi removido apos validacao do caminho
+  absoluto dentro do workspace.
+- `npm run build` passou apos limpar o cache gerado.
+
+Limites preservados:
+
+- Sem repository real, endpoint real, storage em memoria, route handler,
+  response body, Prisma Client, banco, storage, fila, Mercado Pago real,
+  WhatsApp real, suporte real, exportacao real, observabilidade, LLM,
+  embeddings, vector DB, dado real ou segredo.

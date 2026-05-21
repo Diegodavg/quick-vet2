@@ -780,3 +780,28 @@ primeira execucao local controlada, mas sem abrir persistencia, rota ou provider
 O dry-run permite testar a composicao completa ate um ponto executavel e ainda
 mantem as fronteiras de LGPD, seguranca clinica e ausencia de dados reais antes
 de qualquer adapter real.
+
+## ADR-0040 - Provider-free repository and endpoint interface contract
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `bindProviderFreeSafeSurfaceRepositoryEndpointInterface` como
+contrato de interface para futuras camadas de repository e endpoint, consumindo
+somente `SafeSurfaceLocalFakeRuntimeDryRun`. A interface de repository exige
+`local_fake_repository_runtime`; a interface de endpoint exige
+`local_fake_endpoint_runtime`. O contrato revalida versao, outcome, dry-run
+executado, recibo enum-only, surface, operation, tenant, correlation e todos os
+flags provider-free/non-executing antes de retornar
+`allow_provider_free_interface_contract`.
+
+Este contrato nao e repository, endpoint, handler HTTP, cache, storage em
+memoria, persistencia, adapter Prisma, fila, provider, suporte, exportacao,
+observabilidade, LLM, embeddings ou vector DB. Ele tambem nao aceita payload,
+nao retorna payload, nao persiste payload, nao cria response body e nao ecoa
+valores inseguros de dry-runs negados ou forjados.
+
+Justificativa: antes de abrir qualquer repository ou endpoint real, o projeto
+precisa de uma fronteira mecanica que prove que a cadeia safe-surface completa
+foi executada e validada. A interface provider-free permite preparar o contrato
+de consumo futuro sem criar persistencia, rota, storage, provider ou superficie
+de vazamento de dados clinicos, pagamento, arquivo, prompt ou tenant.

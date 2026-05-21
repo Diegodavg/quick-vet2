@@ -229,6 +229,7 @@
         "in-memory-port",
         "local-fake-adapter",
         "local-fake-runtime",
+        "repository-endpoint-interface",
         "provider-free-boundary"
       ],
       "mustNot": [
