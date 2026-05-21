@@ -1,0 +1,135 @@
+# WhatsApp Official Go-Live Runbook
+
+WHATSAPP_OFFICIAL_GO_LIVE_RUNBOOK_V1
+
+Date: 2026-05-21
+Status: no-cost operational handoff; production activation remains blocked until credentials, public HTTPS URL, Meta setup, and explicit cost approval.
+
+## Purpose
+
+This runbook turns the WhatsApp official integration into a short execution path for the first paid pilot.
+
+The codebase already has local readiness endpoints and the simulator panel. What remains is provider setup in Meta and a public HTTPS callback. No real WhatsApp send should be enabled until the cost gate is approved.
+
+## Current Local Assets
+
+| Asset | Path |
+| --- | --- |
+| Simulator UI | `/whatsapp/simulator` |
+| Official status endpoint | `/api/whatsapp/official/status` |
+| Official webhook endpoint | `/api/whatsapp/official/webhook` |
+| Official send-test endpoint | `/api/whatsapp/official/send-test` |
+| Domain contract module | `src/modules/whatsapp/official-cloud-api.ts` |
+| Runtime route adapter | `src/app/api/whatsapp/official/_runtime.ts` |
+
+## Required Environment Variables
+
+These values must be stored only in ignored local env, deployment env, or a secret manager. They must not be committed.
+
+| Variable | Source | Required for |
+| --- | --- | --- |
+| `WHATSAPP_GRAPH_API_VERSION` | Engineering decision | All official calls |
+| `WHATSAPP_ACCESS_TOKEN` | Meta app/system user | Real outbound send |
+| `WHATSAPP_PHONE_NUMBER_ID` | Meta WhatsApp number | Real outbound send |
+| `WHATSAPP_BUSINESS_ACCOUNT_ID` | Meta WABA | Account traceability |
+| `WHATSAPP_VERIFY_TOKEN` | Chosen by us and entered in Meta | Webhook setup handshake |
+| `WHATSAPP_APP_SECRET` | Meta app | Runtime webhook signature validation |
+| `WHATSAPP_PUBLIC_WEBHOOK_URL` | Deployment/tunnel/domain | Meta callback URL |
+| `WHATSAPP_SEND_ENABLED` | Explicit cost gate | Real outbound send |
+
+## Number Purchase Guidance
+
+Buying a number online is acceptable only if it meets the production criteria below.
+
+Preferred options:
+
+- new business SIM/eSIM from a carrier;
+- number acquired through a trusted telephony provider that can receive SMS or voice verification;
+- number provisioned through a WhatsApp Business Platform BSP when using that provider is an explicit business decision.
+
+Avoid for production:
+
+- cheap disposable virtual numbers;
+- reused numbers with unknown WhatsApp history;
+- numbers that cannot receive SMS or voice calls reliably;
+- numbers already registered in WhatsApp or WhatsApp Business App unless the migration path is clear.
+
+Production criteria:
+
+- number can receive Meta verification by SMS or voice;
+- number ownership is controlled by the company;
+- number can remain dedicated to Quick Vet customer service;
+- billing and recovery access are under the company, not an employee personal account;
+- number is not used in Baileys or unofficial session tooling for production traffic.
+
+## Meta Setup Steps
+
+1. Create or select the Meta Business portfolio.
+2. Create or select the WhatsApp Business Account.
+3. Add the phone number and complete verification.
+4. Create or select the Meta app with WhatsApp product enabled.
+5. Generate the access token using the approved production credential flow.
+6. Configure the webhook callback URL to the deployed public HTTPS endpoint ending in `/api/whatsapp/official/webhook`.
+7. Enter the same `WHATSAPP_VERIFY_TOKEN` in Meta and in the deployment environment.
+8. Configure webhook subscriptions for messages and statuses.
+9. Validate webhook verification.
+10. Keep `WHATSAPP_SEND_ENABLED=false` until the first cost-approved send test.
+
+## No-Cost Test Path
+
+Use this path before touching production traffic:
+
+1. Open `/whatsapp/simulator`.
+2. Confirm the WhatsApp official panel appears.
+3. Confirm missing Meta variables are listed.
+4. Call `/api/whatsapp/official/status` locally.
+5. Post a synthetic official-style payload to `/api/whatsapp/official/webhook`.
+6. Confirm the webhook returns `accepted=true` and does not echo raw text in audit fields.
+7. Call `/api/whatsapp/official/send-test` with synthetic input and confirm it returns the cost gate while `WHATSAPP_SEND_ENABLED=false`.
+
+## First Real Send Gate
+
+Before the first real WhatsApp send, confirm:
+
+- cost approval is explicit;
+- destination number is a controlled test number;
+- `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID` are in env only;
+- `WHATSAPP_APP_SECRET` is configured;
+- webhook signature validation is passing;
+- no raw clinical content is logged;
+- message content is non-clinical test copy;
+- `WHATSAPP_SEND_ENABLED=true` is set only for the controlled test window.
+
+## Production Blockers
+
+Do not route real customer messages until all blockers are cleared:
+
+- credentials are configured in secret storage;
+- public HTTPS webhook is deployed;
+- signature validation is enforced;
+- organization/channel mapping is implemented;
+- idempotency persists outside memory;
+- trial and subscription gates are connected;
+- clinical access policy is connected;
+- audit logs are minimized and tenant-scoped;
+- clinical/legal review approves the live-facing wording.
+
+## Cost And Approval Rules
+
+Ask before:
+
+- buying a number;
+- enabling paid Meta traffic;
+- sending a real WhatsApp message;
+- deploying a public production webhook;
+- entering credentials into a browser flow;
+- routing real clinical users to AI.
+
+No need to ask before:
+
+- local docs;
+- local fake payload tests;
+- status endpoint checks;
+- build/lint/typecheck/unit tests;
+- UI changes that do not transmit data externally.
+

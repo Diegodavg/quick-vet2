@@ -88,6 +88,7 @@ review.
 
 1. WhatsApp Business Platform: create provider port interfaces and local webhook
    fixtures.
+   - Current handoff runbook: `docs/operations/whatsapp-official-go-live-runbook.md`.
 2. Mercado Pago: create billing provider port interfaces and fake webhook
    receipts.
 3. OpenAI/RAG: create LLM and embeddings provider port interfaces with no-key
