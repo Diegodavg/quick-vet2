@@ -4,6 +4,38 @@ import { AppShell } from "../components/AppShell";
 import { DataTable } from "../components/DataTable";
 import { ProgressList, type ProgressItem } from "../components/ProgressList";
 import { StatusCard } from "../components/StatusCard";
+import { buildDefaultQuickVetLaunchReadiness } from "../../modules/quality/launch-readiness";
+
+const launchReadiness = buildDefaultQuickVetLaunchReadiness();
+
+const launchDecisionLabels = {
+  local_demo_allowed: "Demo local",
+  pilot_blocked: "Piloto bloqueado",
+  production_blocked: "Producao bloqueada",
+} as const;
+
+const computedReadinessRows = [
+  {
+    label: "Decisao",
+    value: launchDecisionLabels[launchReadiness.decision],
+    tone: launchReadiness.decision === "local_demo_allowed" ? "good" : "danger",
+  },
+  {
+    label: "Status local",
+    value: launchReadiness.canContinueLocally ? "Pode seguir local" : "Pausar",
+    tone: launchReadiness.canContinueLocally ? "good" : "warn",
+  },
+  {
+    label: "Trafego real",
+    value: launchReadiness.canStartRealTraffic ? "Liberado" : "Bloqueado",
+    tone: launchReadiness.canStartRealTraffic ? "good" : "danger",
+  },
+  {
+    label: "Gates bloqueados",
+    value: String(launchReadiness.safeSummary.blockerCount),
+    tone: launchReadiness.safeSummary.blockerCount === 0 ? "good" : "warn",
+  },
+] as const;
 
 const providerGates = [
   {
@@ -181,7 +213,7 @@ const validationRows = [
   { label: "Typecheck", value: "Passou", tone: "good" as const },
   { label: "Lint", value: "Passou", tone: "good" as const },
   { label: "Build", value: "Passou", tone: "good" as const },
-  { label: "Unit tests", value: "344 testes", tone: "good" as const },
+  { label: "Unit tests", value: "Suite local", tone: "good" as const },
   { label: "Static suite", value: "Passou", tone: "good" as const },
   { label: "Security report", value: "Criado", tone: "info" as const },
 ];
@@ -200,7 +232,7 @@ export default function SecurityPage() {
     <AppShell active="security" eyebrow="Readiness" title="Seguranca e prontidao">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatusCard
-          detail="A demo local pode continuar evoluindo sem trafego real."
+          detail={launchReadiness.summary}
           title="Ambiente"
           tone="good"
           value="Seguro local"
@@ -212,7 +244,7 @@ export default function SecurityPage() {
           value="Perguntar antes"
         />
         <StatusCard
-          detail="Go-live clinico depende de revisao externa e aceite formal."
+          detail={`${launchReadiness.safeSummary.blockerCount} gates ainda impedem trafego real ou producao.`}
           title="Producao"
           tone="danger"
           value="Bloqueada"
@@ -238,6 +270,27 @@ export default function SecurityPage() {
               provider. O que falta para uso real envolve contas, custo, credenciais,
               aprovacoes e operacao de producao.
             </p>
+            <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-950">Resumo calculado</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">
+                    {launchReadiness.summary}
+                  </p>
+                </div>
+                <Badge tone={launchReadiness.canContinueLocally ? "good" : "warn"}>
+                  {launchReadiness.canContinueLocally ? "Pode seguir local" : "Pausar"}
+                </Badge>
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                {computedReadinessRows.map((item) => (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2" key={item.label}>
+                    <p className="text-xs font-medium text-slate-500">{item.label}</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-950">{item.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="grid min-w-full grid-cols-2 gap-2 text-sm sm:min-w-[24rem]">
             {validationRows.map((item) => (
@@ -324,6 +377,16 @@ export default function SecurityPage() {
                 </div>
               </article>
             ))}
+          </div>
+          <div className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50 p-4">
+            <p className="text-sm font-semibold text-cyan-950">Proximas acoes sem depender de voce</p>
+            <div className="mt-3 grid gap-2">
+              {launchReadiness.nextLocalActions.slice(0, 4).map((item) => (
+                <p className="text-sm leading-6 text-cyan-900" key={item}>
+                  {item}
+                </p>
+              ))}
+            </div>
           </div>
         </section>
       </div>

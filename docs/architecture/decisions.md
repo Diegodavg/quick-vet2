@@ -941,3 +941,28 @@ nao confundir suporte interno da equipe com atendimento automatizado ao tutor.
 Transformar esse fluxo em contrato testavel reduz risco juridico, clinico,
 LGPD, billing incorreto e drift de produto antes de WhatsApp real, IA real,
 Mercado Pago, banco, storage, RAG ou dados reais.
+
+## ADR-0046 - Launch readiness contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateLaunchReadiness` como contrato local e deterministico
+para separar tres estados: demo local que pode continuar, piloto bloqueado e
+producao bloqueada. O contrato recebe gates declarativos de auth, WhatsApp,
+OpenAI, Mercado Pago, storage, RAG, clinico/juridico, deploy e incident
+response. Ele retorna bloqueadores, acoes locais possiveis, decisao de
+prontidao e sumario seguro sem expor evidencias brutas, payloads, dados
+clinicos, telefones, documentos, tokens ou segredos.
+
+O contrato falha fechado para trafego real quando ha pedido de provider real,
+saida clinica de producao ou acao com custo. Tambem mantem producao bloqueada
+enquanto houver pendencia de credenciais, aprovacao de custo, aprovacao
+legal/LGPD, aprovacao clinica, webhook seguro, tenant runtime, curadoria de RAG
+com revistas cientificas, retencao de storage, hardening de deploy ou runbook
+de incidente.
+
+Justificativa: o usuario autorizou avancar tudo que nao depende dele, mas
+exigiu pergunta somente quando houver custo ou decisao externa. Este contrato
+transforma essa regra operacional em uma fronteira testavel e exibida na tela
+de seguranca, permitindo acelerar trabalho local sem confundir demo com uso
+real, pago ou clinico em producao.

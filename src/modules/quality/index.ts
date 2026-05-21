@@ -32,6 +32,18 @@ export type {
   QualityTenantIsolationEvaluation,
 } from "./types.js";
 
+export type {
+  LaunchBlockerReason,
+  LaunchDecision,
+  LaunchGateInput,
+  LaunchGateStatus,
+  LaunchReadinessArea,
+  LaunchReadinessBlocker,
+  LaunchReadinessDecision,
+  LaunchReadinessInput,
+  LaunchReadinessSafeSummary,
+} from "./launch-readiness.js";
+
 export {
   PROVIDER_FREE_QUALITY_BOUNDARY,
   QUALITY_REQUIRED_RELEASE_AREAS,
@@ -48,3 +60,9 @@ export {
   isExternalDependencyApprovedForProduction,
   mergeQualityAuditSafeMetadata,
 } from "./quality-gate.js";
+
+export {
+  DEFAULT_QUICK_VET_LAUNCH_GATES,
+  buildDefaultQuickVetLaunchReadiness,
+  evaluateLaunchReadiness,
+} from "./launch-readiness.js";
