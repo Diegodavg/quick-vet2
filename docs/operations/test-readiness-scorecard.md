@@ -48,9 +48,9 @@ Current blockers:
   tests. Salt readiness now has provider-free production-boundary tests that
   block placeholder salts in production. Safe repository/endpoint surface
   contracts, DTO schemas, composed gates, in-memory port plans, local fake
-  adapter plans and the static safe-surface boundary check now protect the
-  provider-free chain; real secret storage and provider integration remain
-  future hardening work.
+  adapter plans, local fake runtime dry-runs and the static safe-surface
+  boundary check now protect the provider-free chain; real secret storage and
+  provider integration remain future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -58,17 +58,18 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 264 tests and 264 passes;
-- `npm run check:safe-surface` passed with 847 assertions;
+- `npm run test:unit` passed with 273 tests and 273 passes;
+- `npm run check:safe-surface` passed with 1008 assertions;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest safe-surface update adds static evidence that future
-persistence/HTTP boundaries remain provider-free before any DB, endpoint,
-provider, storage, queue, support, export runtime, LLM, embedding or vector DB
-is connected. Full product validation is recorded in the milestone report.
+The latest safe-surface update adds a controlled local fake runtime dry-run and
+static evidence that future persistence/HTTP boundaries remain provider-free
+before any DB, endpoint, provider, storage, queue, support, export runtime,
+LLM, embedding or vector DB is connected. Full product validation is recorded
+in the milestone report.
 
 ## Scorecard
 
@@ -676,6 +677,7 @@ Covered now:
 - expected coverage lives in
   `tests/static/safe-surface-boundary-expected.json`;
 - each file in the chain has an explicit relative import allow-list;
+- `safe-surface-local-fake-runtime` is included in the boundary guard;
 - parent-directory imports are denied;
 - provider/runtime import fragments for Prisma, Next routes, storage, queues,
   auth, observability, network, provider SDKs, LLMs, embeddings and vector DBs
@@ -692,6 +694,41 @@ Required next:
 - add a separate ADR and executable tests before introducing repositories,
   endpoints, database, storage, queues, WhatsApp, Mercado Pago, observability,
   support tools or AI providers.
+
+### Gate 3T - Safe Surface Local Fake Runtime Dry Run
+
+Status: executable provider-free dry-run contract added.
+
+Covered now:
+
+- `runProviderFreeLocalSafeSurfaceFakeRuntime` consumes only local fake adapter
+  plans and remains DB-free, route-free, provider-free, storage-free,
+  queue-free, network-free and real-data-free;
+- `local_fake_repository_runtime` requires `local_fake_repository`;
+- `local_fake_endpoint_runtime` requires `local_fake_endpoint`;
+- optional `expectedSurface` and `expectedOperation` must match the approved
+  local fake adapter plan;
+- allowed dry-runs require surface, operation, tenant metadata and correlation
+  metadata;
+- missing, denied and forged local fake adapter plans fail closed before dry-run
+  execution;
+- all provider-free operation families are covered for repository and endpoint
+  dry-run paths;
+- dry-run receipts use only runtime, surface and operation enum values;
+- denied dry-runs do not echo unsafe reasons or required actions from forged
+  input;
+- dry-runs never accept payload, return payload, persist payload, create
+  in-memory storage, write, route or create response payloads;
+- `npm run test:unit` passed with 273 tests and `npm run check:safe-surface`
+  passed with 1008 assertions.
+
+Required next:
+
+- design provider-free repository/endpoint interfaces that consume this dry-run
+  as a precondition;
+- keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
+  observability, support tools and AI providers blocked until readiness gates
+  are approved.
 
 ### Gate 4 - Broader Unit Tests
 

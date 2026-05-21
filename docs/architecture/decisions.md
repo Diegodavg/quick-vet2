@@ -755,3 +755,28 @@ verdadeira ou um marker de execucao real poderia abrir caminho para banco, rota,
 storage, fila, API externa, LLM, observabilidade ou payload sensivel antes dos
 gates de integracao. Um check estatico dedicado transforma essa fronteira em
 contrato permanente dentro da suite de governanca.
+
+## ADR-0039 - Provider-free local fake runtime dry run
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `runProviderFreeLocalSafeSurfaceFakeRuntime` como primeiro
+runtime local fake controlado depois de `planProviderFreeLocalSafeSurfaceFakeAdapter`.
+Este runtime executa apenas um dry-run deterministico e payload-free, consumindo
+somente planos `allow_local_fake_adapter_plan`. Ele separa runtime de repository
+e runtime de endpoint, revalida adapter, surface, operation, tenant,
+correlation, versao, outcome e todos os invariantes provider-free antes de
+retornar um recibo deterministico seguro.
+
+O dry-run nao aceita payload, nao retorna payload, nao persiste payload, nao
+cria storage em memoria, nao escreve repository, nao executa route handler, nao
+cria response body, nao chama DB, Prisma, auth, provider, storage, fila,
+observabilidade, rede, LLM, embeddings, vector DB, WhatsApp, Mercado Pago ou
+dado real. Planos negados ou forjados usam acoes fixas e nao ecoam valores
+inseguros de `reasons` ou `requiredActions`.
+
+Justificativa: a cadeia safe surface precisava sair de plano puro para uma
+primeira execucao local controlada, mas sem abrir persistencia, rota ou provider.
+O dry-run permite testar a composicao completa ate um ponto executavel e ainda
+mantem as fronteiras de LGPD, seguranca clinica e ausencia de dados reais antes
+de qualquer adapter real.

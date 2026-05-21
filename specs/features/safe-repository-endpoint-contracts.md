@@ -210,6 +210,37 @@ Denied plans use fixed safe actions and metadata. They must not echo unsafe
 strings from forged `requiredActions`, raw payloads, clinical content, URLs,
 provider data or secrets.
 
+## Local Fake Runtime Dry Run
+
+`runProviderFreeLocalSafeSurfaceFakeRuntime` is the first controlled execution
+point after the local fake adapter plan.
+
+It requires:
+
+- `SafeSurfaceLocalFakeAdapterPlan`;
+- `adapterPlan.allowed=true`;
+- `adapterPlan.outcome=allow_local_fake_adapter_plan`;
+- current local fake adapter plan version;
+- `surface`, `operation`, tenant metadata and correlation metadata;
+- all provider-free and non-executing flags false.
+
+Runtime mapping:
+
+- `local_fake_repository_runtime` requires `local_fake_repository`;
+- `local_fake_endpoint_runtime` requires `local_fake_endpoint`;
+- `expectedSurface` and `expectedOperation`, when provided, must match the
+  adapter plan.
+
+The dry-run emits only an enum-based receipt for the approved runtime, surface
+and operation. It never accepts payload, returns payload, persists payload,
+creates in-memory storage, writes repository data, executes route handlers,
+creates response bodies, calls providers, queries DB, calls storage, creates
+queue jobs, calls LLMs, uses embeddings, uses vector DBs or requires real data.
+
+Denied dry-runs use fixed safe actions and metadata. They must not echo unsafe
+strings from forged `reasons`, forged `requiredActions`, raw payloads, clinical
+content, URLs, provider data or secrets.
+
 ## Static Boundary Guard
 
 `check-safe-surface-boundary` is the static guard for the whole safe-surface
@@ -234,6 +265,7 @@ The guard covers:
 - `safe-surface-composed-gate`;
 - `safe-surface-in-memory-port`;
 - `safe-surface-local-fake-adapter`.
+- `safe-surface-local-fake-runtime`.
 
 This guard does not prove runtime correctness. It is a regression alarm that
 keeps the provider-free chain free from database, route, storage, queue, auth,

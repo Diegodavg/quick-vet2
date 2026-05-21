@@ -228,6 +228,7 @@
         "composed-gate",
         "in-memory-port",
         "local-fake-adapter",
+        "local-fake-runtime",
         "provider-free-boundary"
       ],
       "mustNot": [

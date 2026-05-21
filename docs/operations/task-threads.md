@@ -1071,3 +1071,30 @@ Escopo desta rodada:
 - Manter o marco sem endpoint real, repository real, runtime fake real, banco,
   storage, fila, provider, observabilidade, LLM, embeddings, vector DB, dado
   real ou segredo.
+
+## Rodada 48 - Safe Surface Local Fake Runtime Dry Run
+
+Objetivo: criar a primeira execucao local fake controlada depois da cadeia de
+planos safe-surface, ainda sem repository real, endpoint real, storage em
+memoria, rota, provider, banco, fila, IA ou dados reais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Runtime Builder | Main thread | Criar runtime dry-run provider-free que consome somente plano local fake aprovado. | `src/modules/core/safe-surface-local-fake-runtime.ts` |
+| Runtime Tester | Main thread | Cobrir happy paths, mismatches, planos negados, planos forjados e ausencia de eco de dados inseguros. | `tests/unit/safe-surface-local-fake-runtime.test.ts` |
+| Static Boundary Integrator | Main thread | Incluir o runtime no guardrail estatico safe-surface. | `tests/static/safe-surface-boundary-expected.json`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `local_fake_repository_runtime` consome somente `local_fake_repository`.
+- `local_fake_endpoint_runtime` consome somente `local_fake_endpoint`.
+- O dry-run exige `allow_local_fake_adapter_plan`.
+- O runtime revalida versao, outcome, surface, operation, tenant, correlation e
+  flags provider-free/non-executing.
+- O recibo de dry-run usa apenas enums de runtime, surface e operation, sem
+  payload, tenant, correlation, dado clinico, provider payload, URL ou segredo.
+- Nenhum payload e aceito, retornado, persistido ou logado.
+- Nenhum storage em memoria, repository write, route handler, response body,
+  DB, provider, storage, fila, rede, LLM, embeddings, vector DB, dado real ou
+  segredo e criado.

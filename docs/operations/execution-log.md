@@ -1406,3 +1406,45 @@ Limites preservados:
 - Sem repository real, endpoint real, runtime fake real, Prisma Client, banco,
   storage, fila, Mercado Pago real, WhatsApp real, suporte real, exportacao
   real, observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-20 - Safe Surface Local Fake Runtime Dry Run
+
+Rodada criada a partir do pedido: criar o proximo marco recomendado, saindo de
+plano puro para uma execucao local fake controlada.
+
+Threads abertas:
+
+- Runtime Builder: criou `safe-surface-local-fake-runtime`.
+- Runtime Tester: criou testes unitarios para dry-run local fake.
+- Static Boundary Integrator: incluiu o runtime no check safe-surface.
+
+Escopo:
+
+- Criar `runProviderFreeLocalSafeSurfaceFakeRuntime`.
+- Consumir somente `allow_local_fake_adapter_plan`.
+- Separar `local_fake_repository_runtime` e `local_fake_endpoint_runtime`.
+- Gerar recibo deterministico de dry-run sem payload, dados clinicos, tenant,
+  correlation, URL, provider payload ou segredo.
+- Negar plano ausente, plano negado, runtime errado, surface errada, operation
+  errada, versao antiga, outcome errado, scope ausente e flags runtime forjadas.
+- Impedir eco de valores inseguros vindos de planos negados ou forjados.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 273 testes.
+- `npm run check:safe-surface` passou com 1008 assertions.
+
+Validacao final:
+
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou, incluindo o runtime no check safe-surface.
+- `npm run build` passou.
+- `git diff --check` reportou apenas avisos de line-ending do Git no Windows.
+
+Limites preservados:
+
+- Sem repository real, endpoint real, storage em memoria, route handler,
+  response body, Prisma Client, banco, storage, fila, Mercado Pago real,
+  WhatsApp real, suporte real, exportacao real, observabilidade, LLM,
+  embeddings, vector DB, dado real ou segredo.

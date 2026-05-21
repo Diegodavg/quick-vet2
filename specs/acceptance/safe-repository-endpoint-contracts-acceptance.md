@@ -76,6 +76,20 @@ Date: 2026-05-20
   payloads.
 - Local fake adapter denials never echo unsafe values from forged
   `requiredActions`.
+- Local fake runtime dry-run requires `allow_local_fake_adapter_plan`.
+- Local fake repository runtime denies endpoint adapter plans.
+- Local fake endpoint runtime denies repository adapter plans.
+- Local fake runtime denies wrong surface and wrong operation.
+- Local fake runtime denies forged adapter plans with stale version, wrong
+  outcome, missing surface, missing operation, missing tenant metadata, missing
+  correlation metadata or runtime/execution flags.
+- Local fake runtime dry-runs never accept payload, return payload, persist
+  payload, create in-memory storage, write repository data, execute route
+  handlers or create response payloads.
+- Local fake runtime receipts never include tenant, correlation, payload, raw
+  clinical content, provider payload, URL, payment data or secrets.
+- Local fake runtime denials never echo unsafe values from forged `reasons` or
+  forged `requiredActions`.
 - Static safe-surface boundary check requires explicit allow-listed imports for
   every file in the chain.
 - Static safe-surface boundary check denies parent-directory imports.
@@ -126,6 +140,11 @@ Date: 2026-05-20
   wrong outcome, missing surface, missing operation, missing tenant metadata,
   missing correlation metadata, runtime/execution forged flags and no echo of
   unsafe values.
+- Local fake runtime tests cover provider-free boundary, happy repository dry
+  run, happy endpoint dry run, every provider-free operation family, missing
+  plan, denied plan, wrong runtime, wrong surface, wrong operation, stale
+  version, wrong outcome, missing surface, missing operation, missing tenant
+  metadata, runtime/execution forged flags and no echo of unsafe values.
 - Static safe-surface boundary tests run through
   `scripts/check-safe-surface-boundary.mjs` and cover expected file existence,
   required markers, import allow-lists, forbidden imports, forbidden runtime

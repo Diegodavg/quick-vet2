@@ -82,6 +82,22 @@
         "deny_invalid_in_memory_port_plan",
         "localFakeRuntimeCreated: false"
       ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-local-fake-runtime.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-local-fake-adapter.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_LOCAL_FAKE_RUNTIME_BOUNDARY",
+        "runProviderFreeLocalSafeSurfaceFakeRuntime",
+        "allow_local_fake_runtime_dry_run",
+        "dryRunExecuted",
+        "payloadAccepted: false"
+      ]
     }
   ],
   "forbiddenImportFragments": [
