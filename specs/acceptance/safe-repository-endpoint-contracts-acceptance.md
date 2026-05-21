@@ -76,6 +76,19 @@ Date: 2026-05-20
   payloads.
 - Local fake adapter denials never echo unsafe values from forged
   `requiredActions`.
+- Static safe-surface boundary check requires explicit allow-listed imports for
+  every file in the chain.
+- Static safe-surface boundary check denies parent-directory imports.
+- Static safe-surface boundary check denies provider/runtime import fragments
+  such as Prisma, Next routes, storage, queue, auth, observability, network,
+  provider SDKs, LLM, embeddings and vector DB modules.
+- Static safe-surface boundary check denies forbidden runtime markers such as
+  `fetch(`, `process.env`, provider clients, storage clients, queue clients and
+  browser storage APIs.
+- Static safe-surface boundary check requires boundary markers for contract,
+  DTO, adapter, composed gate, in-memory port and local fake adapter files.
+- Static safe-surface boundary check fails if provider-free/non-executing flags
+  are set to `true` in the safe-surface chain.
 
 ## Required Tests
 
@@ -113,6 +126,10 @@ Date: 2026-05-20
   wrong outcome, missing surface, missing operation, missing tenant metadata,
   missing correlation metadata, runtime/execution forged flags and no echo of
   unsafe values.
+- Static safe-surface boundary tests run through
+  `scripts/check-safe-surface-boundary.mjs` and cover expected file existence,
+  required markers, import allow-lists, forbidden imports, forbidden runtime
+  markers and false runtime flags.
 
 ## Non-Goals
 

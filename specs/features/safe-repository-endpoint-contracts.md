@@ -209,3 +209,33 @@ providers, queries DB, calls storage, creates queue jobs or requires real data.
 Denied plans use fixed safe actions and metadata. They must not echo unsafe
 strings from forged `requiredActions`, raw payloads, clinical content, URLs,
 provider data or secrets.
+
+## Static Boundary Guard
+
+`check-safe-surface-boundary` is the static guard for the whole safe-surface
+chain.
+
+It validates:
+
+- each safe-surface file exists;
+- required boundary markers and exported planner/evaluator names are present;
+- relative imports match the allow-list for that file;
+- parent-directory imports are denied;
+- forbidden provider/runtime import fragments are absent;
+- forbidden runtime markers such as `fetch(`, `process.env`, provider clients,
+  storage clients, queue clients and browser storage APIs are absent;
+- non-executing flags remain false in source text.
+
+The guard covers:
+
+- `safe-surface-contract`;
+- `safe-surface-dtos`;
+- `safe-surface-adapters`;
+- `safe-surface-composed-gate`;
+- `safe-surface-in-memory-port`;
+- `safe-surface-local-fake-adapter`.
+
+This guard does not prove runtime correctness. It is a regression alarm that
+keeps the provider-free chain free from database, route, storage, queue, auth,
+AI, observability, provider and network coupling until a separate integration
+ADR approves those layers.

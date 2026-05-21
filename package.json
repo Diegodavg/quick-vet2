@@ -28,6 +28,7 @@
     "check:phase-7": "node scripts/check-phase-7.mjs",
     "check:phase-8": "node scripts/check-phase-8.mjs",
     "check:post-phase-1": "node scripts/check-post-phase-1.mjs",
+    "check:safe-surface": "node scripts/check-safe-surface-boundary.mjs",
     "check:traceability": "node scripts/check-traceability.mjs",
     "check:tooling": "node scripts/check-tooling-readiness.mjs",
     "check:tooling:strict": "node scripts/check-tooling-readiness.mjs --strict",

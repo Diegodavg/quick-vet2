@@ -1,0 +1,149 @@
+{
+  "version": "2026-05-20",
+  "purpose": "Static guardrail for the provider-free safe-surface chain.",
+  "files": [
+    {
+      "path": "src/modules/core/safe-surface-contract.ts",
+      "allowedRelativeImports": ["./governance-safe-metadata.js", "./types.js"],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_CONTRACT_BOUNDARY",
+        "evaluateSafeSurfaceContract",
+        "storage_provider_configured",
+        "url_returned",
+        "payloadPersisted: false"
+      ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-adapters.ts",
+      "allowedRelativeImports": ["./governance-safe-metadata.js", "./safe-surface-contract.js"],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_ADAPTER_BOUNDARY",
+        "planProviderFreeSafeSurfaceAdapter",
+        "fake_repository",
+        "fake_endpoint",
+        "payloadAccepted: false"
+      ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-dtos.ts",
+      "allowedRelativeImports": ["./governance-safe-metadata.js", "./safe-surface-contract.js", "./types.js"],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_DTO_BOUNDARY",
+        "evaluateSafeSurfaceDto",
+        "SAFE_SURFACE_DTO_SCHEMAS",
+        "billing_safe_metadata",
+        "admin_support_access"
+      ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-composed-gate.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-dtos.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_COMPOSED_GATE_BOUNDARY",
+        "evaluateSafeSurfaceComposedGate",
+        "allow_composed_gate",
+        "deny_invalid_decision",
+        "responseBodyCreated: false"
+      ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-in-memory-port.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-composed-gate.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_IN_MEMORY_PORT_BOUNDARY",
+        "planProviderFreeInMemorySafeSurfacePort",
+        "allow_in_memory_port_plan",
+        "deny_invalid_composed_gate",
+        "inMemoryStorageCreated: false"
+      ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-local-fake-adapter.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-in-memory-port.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_LOCAL_FAKE_ADAPTER_BOUNDARY",
+        "planProviderFreeLocalSafeSurfaceFakeAdapter",
+        "allow_local_fake_adapter_plan",
+        "deny_invalid_in_memory_port_plan",
+        "localFakeRuntimeCreated: false"
+      ]
+    }
+  ],
+  "forbiddenImportFragments": [
+    "@aws-sdk",
+    "@nestjs",
+    "@prisma",
+    "@supabase",
+    "aws-sdk",
+    "bullmq",
+    "fastify",
+    "ioredis",
+    "mercadopago",
+    "next/",
+    "next-auth",
+    "node:child_process",
+    "node:fs",
+    "node:http",
+    "node:https",
+    "node:net",
+    "node:tls",
+    "openai",
+    "pg",
+    "pinecone",
+    "prisma",
+    "qdrant",
+    "redis",
+    "supabase"
+  ],
+  "forbiddenRuntimeMarkers": [
+    "fetch(",
+    "process.env",
+    "new PrismaClient",
+    "PrismaClient(",
+    "MercadoPago",
+    "OpenAI",
+    "createClient(",
+    "S3Client",
+    "new Queue",
+    "Queue(",
+    "BullMQ",
+    "Pinecone",
+    "Qdrant",
+    "localStorage",
+    "sessionStorage",
+    "indexedDB"
+  ],
+  "mustStayFalseKeys": [
+    "payloadAccepted",
+    "payloadReturned",
+    "payloadPersisted",
+    "repositoryWriteExecuted",
+    "routeHandlerExecuted",
+    "responseBodyCreated",
+    "providerBacked",
+    "databaseQueryPerformed",
+    "externalApiCalled",
+    "storageProviderCalled",
+    "queueJobCreated",
+    "realDataRequired"
+  ],
+  "additionalFalseKeys": [
+    "inMemoryStorageCreated",
+    "localFakeRuntimeCreated"
+  ]
+}

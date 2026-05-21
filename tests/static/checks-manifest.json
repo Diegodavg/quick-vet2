@@ -216,6 +216,27 @@
       ]
     },
     {
+      "id": "STATIC-SAFE-SURFACE-BOUNDARY",
+      "script": "scripts/check-safe-surface-boundary.mjs",
+      "expected": "tests/static/safe-surface-boundary-expected.json",
+      "purpose": "Validate provider-free safe-surface chain import allow-lists, runtime marker bans, required contract markers and false runtime flags.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "safe-surface-contract",
+        "safe-surface-dto",
+        "safe-surface-adapter",
+        "composed-gate",
+        "in-memory-port",
+        "local-fake-adapter",
+        "provider-free-boundary"
+      ],
+      "mustNot": [
+        "import Prisma, Next route handlers, provider SDKs, storage, queue, network, observability, auth or AI provider modules",
+        "use runtime markers such as fetch, process.env, provider clients, localStorage, sessionStorage or indexedDB",
+        "set payload, provider, database, route, response, storage, queue or real-data flags to true"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",

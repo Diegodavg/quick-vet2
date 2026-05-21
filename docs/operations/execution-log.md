@@ -1366,3 +1366,43 @@ Limites preservados:
 - Sem fake runtime real, repository real, endpoint real, Prisma Client, banco,
   storage, fila, Mercado Pago real, WhatsApp real, suporte real, exportacao
   real, observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-20 - Safe Surface Static Boundary Check
+
+Rodada criada para fechar o marco safe surface que nao dependia do usuario: a
+cadeia provider-free agora tem um check estatico dedicado contra importacoes e
+marcadores runtime indevidos.
+
+Threads abertas:
+
+- Boundary Checker Builder: criou o checker e a configuracao esperada para a
+  cadeia safe surface.
+- Static Suite Integrator: conectou o checker ao package, suite agregada e
+  manifest de checks.
+
+Escopo:
+
+- Criar `scripts/check-safe-surface-boundary.mjs`.
+- Criar `tests/static/safe-surface-boundary-expected.json`.
+- Validar allow-list de imports por arquivo.
+- Bloquear imports/markers de Prisma, providers, storage, queue, rede, auth,
+  Next routes, LLM, embeddings e vector DB.
+- Exigir markers de boundary e manter flags provider-free/non-executing como
+  falsas.
+- Registrar ADR, scorecard, specs, report e review.
+
+Validacao:
+
+- `npm run check:safe-surface` passou com 847 assertions.
+- `npm run test:unit` passou com 264 testes.
+- `npm run check:post-phase-1` passou.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou, incluindo o novo check safe-surface.
+- `npm run build` passou.
+
+Limites preservados:
+
+- Sem repository real, endpoint real, runtime fake real, Prisma Client, banco,
+  storage, fila, Mercado Pago real, WhatsApp real, suporte real, exportacao
+  real, observabilidade, LLM, embeddings, vector DB, dado real ou segredo.

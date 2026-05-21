@@ -1046,3 +1046,28 @@ Escopo desta rodada:
 - Nao criar fake runtime real, storage em memoria, repository real, endpoint
   real, rota, banco, storage, fila, provider, suporte, exportacao,
   observabilidade, LLM, embeddings, vector DB, dado real ou segredo.
+
+## Rodada 47 - Safe Surface Static Boundary Check
+
+Objetivo: transformar a cadeia safe surface provider-free em uma fronteira
+estatica permanente antes de qualquer repository, endpoint, rota, storage,
+fila, provider, observabilidade, auth, IA ou dado real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Boundary Checker Builder | Main thread | Criar check estatico com allow-list de imports, deny-list de providers/runtime markers e flags que devem permanecer falsas. | `scripts/check-safe-surface-boundary.mjs`, `tests/static/safe-surface-boundary-expected.json` |
+| Static Suite Integrator | Main thread | Ligar check ao `package.json`, suite estatica agregada e manifest. | `package.json`, `scripts/check-static-suite.mjs`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Registrar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- Validar imports permitidos por arquivo da cadeia safe surface.
+- Bloquear importacoes ou marcadores de Prisma, Next routes, storage, filas,
+  providers, auth, rede, IA, vector DB e runtime externo.
+- Exigir markers de boundary e funcoes principais em cada camada.
+- Garantir que flags como payload aceito/retornado/persistido, repository
+  write, route handler, response body, provider, DB, storage, queue e real data
+  nao aparecam como `true`.
+- Manter o marco sem endpoint real, repository real, runtime fake real, banco,
+  storage, fila, provider, observabilidade, LLM, embeddings, vector DB, dado
+  real ou segredo.

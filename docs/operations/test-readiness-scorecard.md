@@ -47,9 +47,10 @@ Current blockers:
   policy/citation safe-surface projection is now covered by provider-free unit
   tests. Salt readiness now has provider-free production-boundary tests that
   block placeholder salts in production. Safe repository/endpoint surface
-  contracts now have provider-free tests for tenant/correlation gates, consumer
-  flags and raw payload denial; real secret storage and provider integration
-  remain future hardening work.
+  contracts, DTO schemas, composed gates, in-memory port plans, local fake
+  adapter plans and the static safe-surface boundary check now protect the
+  provider-free chain; real secret storage and provider integration remain
+  future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -57,16 +58,17 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 215 tests and 215 passes;
+- `npm run test:unit` passed with 264 tests and 264 passes;
+- `npm run check:safe-surface` passed with 847 assertions;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest safe repository/endpoint update adds executable evidence that future
-persistence/HTTP boundaries can deny raw payloads before any DB, endpoint,
-provider, storage, queue, support or export runtime is connected. Full product
-validation is recorded in the milestone report.
+The latest safe-surface update adds static evidence that future
+persistence/HTTP boundaries remain provider-free before any DB, endpoint,
+provider, storage, queue, support, export runtime, LLM, embedding or vector DB
+is connected. Full product validation is recorded in the milestone report.
 
 ## Scorecard
 
@@ -662,6 +664,34 @@ Required next:
 - keep production repositories, endpoints, database, storage, queues, WhatsApp,
   Mercado Pago, observability, support tools and AI providers blocked until
   integration readiness gates are approved.
+
+### Gate 3S - Safe Surface Static Boundary Check
+
+Status: static provider-free guard added.
+
+Covered now:
+
+- `scripts/check-safe-surface-boundary.mjs` validates the safe-surface chain
+  without external dependencies;
+- expected coverage lives in
+  `tests/static/safe-surface-boundary-expected.json`;
+- each file in the chain has an explicit relative import allow-list;
+- parent-directory imports are denied;
+- provider/runtime import fragments for Prisma, Next routes, storage, queues,
+  auth, observability, network, provider SDKs, LLMs, embeddings and vector DBs
+  are denied;
+- runtime markers such as `fetch(`, `process.env`, provider clients, storage
+  clients, queue clients and browser storage APIs are denied;
+- provider-free and non-executing flags must not be set to `true`;
+- the check is wired into `npm run check` through
+  `scripts/check-static-suite.mjs`.
+
+Required next:
+
+- keep this check green while designing any local fake runtime;
+- add a separate ADR and executable tests before introducing repositories,
+  endpoints, database, storage, queues, WhatsApp, Mercado Pago, observability,
+  support tools or AI providers.
 
 ### Gate 4 - Broader Unit Tests
 

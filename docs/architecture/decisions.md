@@ -728,3 +728,30 @@ Justificativa: depois da porta in-memory, a proxima tentacao seria criar um
 fake local que ja se comporta como runtime. Esta ADR mantem o marco como plano
 audivel e testavel, sem pseudo-persistencia nem atalho para modulo clinico,
 Mercado Pago, WhatsApp, storage, observabilidade, LLM, embeddings ou vector DB.
+
+## ADR-0038 - Static safe surface boundary guard
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `scripts/check-safe-surface-boundary.mjs` e
+`tests/static/safe-surface-boundary-expected.json` como guarda estatica da cadeia
+safe surface provider-free. O check valida allow-list de imports relativos,
+marcadores obrigatorios, ausencia de imports/provider fragments proibidos,
+ausencia de marcadores runtime e flags que precisam permanecer falsas em:
+`safe-surface-contract`, `safe-surface-dtos`, `safe-surface-adapters`,
+`safe-surface-composed-gate`, `safe-surface-in-memory-port` e
+`safe-surface-local-fake-adapter`.
+
+O check passa a integrar a suite estatica agregada antes de traceability. Ele
+nao substitui testes unitarios, typecheck, lint, build, integracao, e2e,
+seguranca, avaliacao clinica ou revisao legal. Ele existe para impedir que a
+cadeia safe surface ganhe acoplamento prematuro com Prisma, Next routes,
+storage, filas, providers, auth, rede, IA ou runtime real enquanto estes
+contratos ainda forem provider-free.
+
+Justificativa: a cadeia safe surface agora tem varias camadas encadeadas. Mesmo
+com testes unitarios, uma importacao acidental de provider, uma flag runtime
+verdadeira ou um marker de execucao real poderia abrir caminho para banco, rota,
+storage, fila, API externa, LLM, observabilidade ou payload sensivel antes dos
+gates de integracao. Um check estatico dedicado transforma essa fronteira em
+contrato permanente dentro da suite de governanca.
