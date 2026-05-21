@@ -24,3 +24,12 @@
   payload bruto, CRMV, RA ou dados clinicos.
 - Eventos de auth usam perfil `AuthSafeMetadata` com apenas codigos, contagens,
   booleans e enums seguros.
+- Eventos de auditoria de auth usam contrato provider-free, mapeiam somente
+  subconjunto seguro para `AuditSafeMetadata`, permanecem append-only e nao
+  persistem evento real neste marco.
+- Auditoria de auth bloqueia metadata proibida, desconhecida, nao minimizada,
+  subject cru, payload bruto, PII, dados clinicos, credenciais, custo, dados
+  reais e producao antes de construir evento.
+- `auth.logout` e eventos tenant-scoped exigem tenant resolvido no servidor;
+  eventos pre-tenant nao podem revelar existencia de usuario, organizacao,
+  telefone, email, subject ou provider payload.

@@ -1222,3 +1222,31 @@ Clerk, Supabase Auth ou Auth.js de verdade, a fronteira de identidade precisa
 impedir cross-tenant, vazamento LGPD, subject bruto em logs, metadata editavel
 como autoridade, role de provider como CRMV/RA, e fallback local em operacao
 comercial.
+
+## ADR-0056 - Auth audit event contract
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuthAuditEventContract` no modulo `auth` para
+transformar eventos de autenticacao em candidatos de auditoria append-only,
+sem SDK, banco, rede, middleware, credenciais, custo, dados reais ou trafego de
+producao. O contrato recebe apenas acoes `auth.*`, passa a entrada por
+`AuthSafeMetadata`, mapeia somente um subconjunto seguro para `AuditSafeMetadata`
+e delega a decisao final para `evaluateAuditEventPolicy`.
+
+O contrato falha fechado quando a metadata de auth contem chaves proibidas,
+chaves desconhecidas, payload bruto de provider, subject cru, PII, dados
+clinicos, credenciais, metadata nao minimizada, custo, dados reais ou producao.
+`auth.provider_callback_rejected` e `auth.login_failed_pre_tenant` podem gerar
+eventos globais pre-tenant quando nao revelam existencia de usuario,
+organizacao ou provider payload. `auth.logout` e demais eventos tenant-scoped
+exigem organizacao resolvida no servidor quando aplicavel. O contrato nao
+persiste evento; ele apenas constroi uma decisao segura e append-only para o
+repository futuro.
+
+Justificativa: a trilha de auditoria precisa existir antes do provider real de
+auth, mas auditoria de auth e uma area de alto risco LGPD. Payloads de provider
+tendem a carregar subject, claims, sessao, email, telefone e tokens. Mapear
+somente reason code, outcome, provider seguro, route family, permissao e target
+family preserva rastreabilidade sem transformar auditoria em armazenamento
+duravel de dados sensiveis.

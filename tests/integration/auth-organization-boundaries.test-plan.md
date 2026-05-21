@@ -24,6 +24,7 @@ No real auth provider, Mercado Pago, WhatsApp, LLM, storage bucket, email, SMS, 
 | App Routes -> Access Policy | dashboard, onboarding, billing, admin and clinical screens apply server-side decisions |
 | Sensitive Actions -> Audit | role changes, denials, profile submissions and admin actions create minimized audit events |
 | Auth Events -> Safe Metadata | provider selection, route guard and identity mapping emit only `AuthSafeMetadata` fields |
+| Auth Safe Metadata -> Audit | auth events map only a minimized safe subset to append-only audit candidates |
 
 ## Seed Data
 
@@ -77,6 +78,9 @@ All seed data must be fake and generated for tests.
 | AUTH-ORG-I-029 | Provider identity link missing | trusted provider projection -> repository contract with missing link | require internal identity link; do not build mapping input | no fallback to `local_dev`; no user existence details |
 | AUTH-ORG-I-030 | Provider identity link ambiguous or stale | trusted provider projection -> ambiguous/stale internal links | reject before route, billing, admin, WhatsApp or clinical access | audit reason code only |
 | AUTH-ORG-I-031 | Provider identity repository returns unsafe objects | repository mock returns raw subject, Membership, ClinicalProfile or raw payload logging | contract blocks lookup output | unsafe values are absent from safe summary and audit metadata |
+| AUTH-ORG-I-032 | Auth provider callback rejected before tenant exists | provider callback -> auth audit event contract | global pre-tenant audit candidate allowed | no user/org existence, subject, email, phone, token or payload exposed |
+| AUTH-ORG-I-033 | Tenant logout without server tenant scope | logout event without server-resolved organization | reject before append | no client tenant fallback |
+| AUTH-ORG-I-034 | Auth audit metadata contains unsafe payload | auth metadata includes subject, claims, token, cookie, email, phone or clinical text | contract blocks audit event construction | unsafe values absent from serialized decision |
 
 ## Dashboard Access Matrix
 
@@ -107,6 +111,8 @@ All seed data must be fake and generated for tests.
 - Auth event mocks must assert `AuthSafeMetadata` excludes subject, session id,
   token, cookie, email, phone, display name, CRMV, RA, raw provider payload and
   clinical text.
+- Auth audit event mocks must assert only reason code, outcome, provider enum,
+  route family, permission and target family are mapped into audit metadata.
 
 ## Negative Cases
 
@@ -118,6 +124,8 @@ All seed data must be fake and generated for tests.
 - Provider identity link missing, ambiguous, stale, blocked, raw, or returning
   final domain objects blocks mapping before any clinical or WhatsApp action.
 - Provider mapping failure cannot select `LocalAuthAdapter` or fixture users.
+- Auth audit events with raw subject, raw provider payload, PII, credential,
+  clinical data, unknown metadata or missing server tenant scope fail closed.
 - Profile validation for one organization cannot be reused in another without explicit policy.
 - Trial status from client request body is ignored.
 - Billing status from client request body is ignored.

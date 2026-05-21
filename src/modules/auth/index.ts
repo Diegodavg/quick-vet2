@@ -82,6 +82,16 @@ export type {
 } from "./auth-provider-selection.js";
 
 export type {
+  AuthAuditEventAction,
+  AuthAuditEventBlocker,
+  AuthAuditEventBlockerCode,
+  AuthAuditEventContractInput,
+  AuthAuditEventContractResult,
+  AuthAuditEventDecision,
+  AuthAuditEventSafeSummary,
+} from "./auth-audit-event-contract.js";
+
+export type {
   AuthSafeMetadata,
   AuthSafeMetadataKey,
 } from "./auth-safe-metadata.js";
@@ -197,6 +207,12 @@ export {
   createUnavailableRealAuthAdapter,
   selectAuthProviderAdapter,
 } from "./auth-provider-selection.js";
+
+export {
+  AUTH_AUDIT_EVENT_CONTRACT_BOUNDARY,
+  buildDefaultAuthAuditEventContractInput,
+  evaluateAuthAuditEventContract,
+} from "./auth-audit-event-contract.js";
 
 export {
   AUTH_SAFE_METADATA_ALLOWED_KEYS,

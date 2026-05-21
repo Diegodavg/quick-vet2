@@ -20,6 +20,9 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
   `ClinicalProfile`.
 - Eventos e logs de auth devem passar por `AuthSafeMetadata`, expondo apenas
   codigos, contagens, booleans e enums seguros.
+- Eventos de auditoria de auth devem passar por contrato provider-free que
+  converte apenas metadata segura para `AuditSafeMetadata`; nao deve persistir
+  evento, acionar banco real ou aceitar payload bruto de provider.
 - Clerk, Supabase Auth e Auth.js sao candidatos de provider real, mas ainda
   ficam atras de contratos provider-free ate decisao final, credenciais,
   aprovacao de custo, LGPD e testes de integracao.
@@ -44,3 +47,5 @@ Permitir cadastro, login, sessao segura e associacao do usuario a uma organizaca
 - Role de provider sendo confundida com CRMV, RA ou vinculo institucional.
 - Repository de identidade retornando usuario, tenant, membership ou perfil
   clinico sem link interno unico e verificacao server-side.
+- Auditoria de auth persistindo subject cru, token, cookie, email, telefone,
+  payload bruto, dados clinicos ou identificadores externos duraveis.
