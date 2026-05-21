@@ -1493,3 +1493,51 @@ Limites preservados:
   response body, Prisma Client, banco, storage, fila, Mercado Pago real,
   WhatsApp real, suporte real, exportacao real, observabilidade, LLM,
   embeddings, vector DB, dado real ou segredo.
+
+## 2026-05-21 - Safe Surface Repository/Endpoint Shell Contracts
+
+Rodada criada a partir do pedido "acelera/bora" para continuar em marcos
+pequenos e seguros sem depender do usuario.
+
+Threads abertas:
+
+- Shell Builder: criou `safe-surface-repository-endpoint-shell`.
+- Shell Tester: criou testes unitarios para shells provider-free.
+- Static Boundary Integrator: incluiu o shell no check safe-surface.
+
+Escopo:
+
+- Criar `bindProviderFreeSafeSurfaceRepositoryEndpointShell`.
+- Consumir somente interfaces `allow_provider_free_interface_contract`.
+- Separar shell de repository e shell de endpoint.
+- Revalidar interface pronta, dry-run verificado, surface, operation, tenant,
+  correlation, versao, outcome e flags runtime forjadas.
+- Negar interface ausente, interface negada, shell errado, surface errada,
+  operation errada, interface nao pronta, scope ausente e flags runtime
+  verdadeiras.
+- Impedir eco de valores inseguros vindos de interfaces negadas ou forjadas.
+
+Validacao inicial:
+
+- `npm run test:unit` passou com 291 testes.
+- `npm run check:safe-surface` passou com 1357 assertions.
+
+Validacao final:
+
+- `npm run test:unit` passou com 291 testes e 291 passes.
+- `npm run check:safe-surface` passou com 1357 assertions.
+- `npm run typecheck` passou.
+- `npm run lint` passou.
+- `npm run check` passou; avisos sem blocker para `pnpm`/`yarn` ausentes e
+  referencias sensiveis documentais.
+- `npm run build` passou depois de remover `.next` com verificacao de caminho;
+  a primeira tentativa falhou por `readlink EINVAL` no cache local do Next em
+  OneDrive.
+- `git diff --check` passou; apenas avisos de conversao LF/CRLF do Windows.
+
+Limites preservados:
+
+- Sem metodo futuro, repository real, endpoint real, storage em memoria, route
+  handler, response body, Prisma Client, banco, storage, fila, Mercado Pago
+  real, WhatsApp real, suporte real, exportacao real, observabilidade, LLM,
+  embeddings, vector DB, dado real ou segredo.

@@ -1125,3 +1125,30 @@ Escopo desta rodada:
 - Nenhum repository real, endpoint real, storage em memoria, route handler,
   response body, DB, provider, storage, fila, rede, LLM, embeddings, vector DB,
   dado real ou segredo e criado.
+
+## Rodada 50 - Safe Surface Repository/Endpoint Shell Contracts
+
+Objetivo: criar shells provider-free para futuras camadas de repository e
+endpoint, exigindo interface aprovada antes de qualquer metodo futuro e ainda
+sem aceitar payload, persistir, responder HTTP, criar storage em memoria ou
+chamar providers.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Shell Builder | Main thread | Criar contrato provider-free de shell repository/endpoint. | `src/modules/core/safe-surface-repository-endpoint-shell.ts` |
+| Shell Tester | Main thread | Cobrir happy paths, mismatches, interfaces negadas/forjadas e ausencia de eco inseguro. | `tests/unit/safe-surface-repository-endpoint-shell.test.ts` |
+| Static Boundary Integrator | Main thread | Incluir o shell no guardrail estatico safe-surface. | `tests/static/safe-surface-boundary-expected.json`, `tests/static/checks-manifest.json` |
+| Docs/Coordinator | Main thread | Atualizar ADR, specs, scorecard, execution log, report e review. | `docs/**`, `specs/**` |
+
+Escopo desta rodada:
+
+- `provider_free_repository_shell` consome somente
+  `provider_free_repository_interface`.
+- `provider_free_endpoint_shell` consome somente
+  `provider_free_endpoint_interface`.
+- O shell exige `allow_provider_free_interface_contract`.
+- O shell revalida interface pronta, dry-run verificado, surface, operation,
+  tenant, correlation, versao, outcome e flags provider-free/non-executing.
+- Nenhum metodo futuro, payload, repository real, endpoint real, storage em
+  memoria, route handler, response body, DB, provider, storage, fila, rede,
+  LLM, embeddings, vector DB, dado real ou segredo e criado.

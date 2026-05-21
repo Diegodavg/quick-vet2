@@ -49,9 +49,9 @@ Current blockers:
   block placeholder salts in production. Safe repository/endpoint surface
   contracts, DTO schemas, composed gates, in-memory port plans, local fake
   adapter plans, local fake runtime dry-runs, repository/endpoint interface
-  contracts and the static safe-surface boundary check now protect the
-  provider-free chain; real secret storage and provider integration remain
-  future hardening work.
+  contracts, repository/endpoint shell contracts and the static safe-surface
+  boundary check now protect the provider-free chain; real secret storage and
+  provider integration remain future hardening work.
 - Integration, e2e, browser, clinical-eval and provider tests remain future
   gates.
 - Legal/clinical approval and production credential decisions are still
@@ -59,18 +59,18 @@ Current blockers:
 
 Current executable evidence:
 
-- `npm run test:unit` passed with 282 tests and 282 passes;
-- `npm run check:safe-surface` passed with 1169 assertions;
+- `npm run test:unit` passed with 291 tests and 291 passes;
+- `npm run check:safe-surface` passed with 1357 assertions;
 - `npm run check:post-phase-1` passed with 213 assertions and no warnings or
   blockers;
 - `npm run typecheck`, `npm run lint`, `npm run check` and `npm run build`
   passed.
 
-The latest safe-surface update adds a provider-free repository/endpoint
-interface contract and static evidence that future persistence/HTTP boundaries
-remain provider-free before any DB, endpoint, provider, storage, queue,
-support, export runtime, LLM, embedding or vector DB is connected. Full product
-validation is recorded in the milestone report.
+The latest safe-surface update adds provider-free repository/endpoint shell
+contracts after the interface contract. Future repository and endpoint layers
+must now pass through method-free, payload-free shells before any DB, endpoint,
+provider, storage, queue, support, export runtime, LLM, embedding or vector DB
+is connected. Full product validation is recorded in the milestone report.
 
 ## Scorecard
 
@@ -759,8 +759,43 @@ Covered now:
 
 Required next:
 
-- design no-payload repository and endpoint adapter shells that require this
-  interface contract before exposing any future method;
+- completed by Gate 3V with no-payload repository/endpoint shell contracts;
+- keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
+  observability, support tools and AI providers blocked until readiness gates
+  are approved.
+
+### Gate 3V - Safe Surface Repository/Endpoint Shell Contracts
+
+Status: executable provider-free shell contract added.
+
+Covered now:
+
+- `bindProviderFreeSafeSurfaceRepositoryEndpointShell` consumes only
+  repository/endpoint interface contracts and remains DB-free, route-free,
+  provider-free, storage-free, queue-free, network-free and real-data-free;
+- `provider_free_repository_shell` requires
+  `provider_free_repository_interface`;
+- `provider_free_endpoint_shell` requires `provider_free_endpoint_interface`;
+- optional `expectedSurface` and `expectedOperation` must match the approved
+  interface contract;
+- allowed shell contracts require interface readiness, verified dry-run,
+  surface, operation, tenant metadata and correlation metadata;
+- missing, denied and forged interface contracts fail closed before shell
+  readiness;
+- all provider-free operation families are covered for repository and endpoint
+  shell paths;
+- shell contracts never expose future methods, accept payload, return payload,
+  persist payload, create in-memory storage, write, route or create response
+  payloads;
+- denied shell contracts do not echo unsafe reasons or required actions from
+  forged input;
+- `npm run test:unit` passed with 291 tests and `npm run check:safe-surface`
+  passed with 1357 assertions.
+
+Required next:
+
+- design no-payload method descriptors that require this shell contract before
+  any future repository or endpoint method is exposed;
 - keep real database, routes, storage, queues, WhatsApp, Mercado Pago,
   observability, support tools and AI providers blocked until readiness gates
   are approved.

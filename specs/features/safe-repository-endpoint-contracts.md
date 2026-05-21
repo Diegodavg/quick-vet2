@@ -274,6 +274,40 @@ Denied interface contracts use fixed safe actions and metadata. They must not
 echo unsafe strings from forged `reasons`, forged `requiredActions`, raw
 payloads, clinical content, URLs, provider data or secrets.
 
+## Repository/Endpoint Shell Contracts
+
+`bindProviderFreeSafeSurfaceRepositoryEndpointShell` is a provider-free shell
+contract for future repository and endpoint adapter layers.
+
+It requires:
+
+- `SafeSurfaceRepositoryEndpointInterfaceContract`;
+- `interfaceContract.allowed=true`;
+- `interfaceContract.outcome=allow_provider_free_interface_contract`;
+- current interface contract version;
+- `dryRunVerified=true`;
+- `interfaceContractReady=true`;
+- `surface`, `operation`, tenant metadata and correlation metadata;
+- all provider-free and non-executing flags false.
+
+Shell mapping:
+
+- `provider_free_repository_shell` requires
+  `provider_free_repository_interface`;
+- `provider_free_endpoint_shell` requires `provider_free_endpoint_interface`;
+- `expectedSurface` and `expectedOperation`, when provided, must match the
+  interface contract.
+
+The shell contract never exposes future methods, accepts payload, returns
+payload, persists payload, creates in-memory storage, writes repository data,
+executes route handlers, creates response bodies, calls providers, queries DB,
+calls storage, creates queue jobs, calls LLMs, uses embeddings, uses vector DBs
+or requires real data.
+
+Denied shell contracts use fixed safe actions and metadata. They must not echo
+unsafe strings from forged `reasons`, forged `requiredActions`, raw payloads,
+clinical content, URLs, provider data or secrets.
+
 ## Static Boundary Guard
 
 `check-safe-surface-boundary` is the static guard for the whole safe-surface
@@ -300,6 +334,7 @@ The guard covers:
 - `safe-surface-local-fake-adapter`.
 - `safe-surface-local-fake-runtime`.
 - `safe-surface-repository-endpoint-interface`.
+- `safe-surface-repository-endpoint-shell`.
 
 This guard does not prove runtime correctness. It is a regression alarm that
 keeps the provider-free chain free from database, route, storage, queue, auth,

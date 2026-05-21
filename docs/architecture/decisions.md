@@ -805,3 +805,27 @@ precisa de uma fronteira mecanica que prove que a cadeia safe-surface completa
 foi executada e validada. A interface provider-free permite preparar o contrato
 de consumo futuro sem criar persistencia, rota, storage, provider ou superficie
 de vazamento de dados clinicos, pagamento, arquivo, prompt ou tenant.
+
+## ADR-0041 - Provider-free repository and endpoint shell contracts
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `bindProviderFreeSafeSurfaceRepositoryEndpointShell` como shell
+de repository/endpoint depois da interface provider-free. O shell de repository
+exige `provider_free_repository_interface`; o shell de endpoint exige
+`provider_free_endpoint_interface`. O contrato revalida versao, outcome,
+interface pronta, dry-run verificado, surface, operation, tenant, correlation e
+todos os flags provider-free/non-executing antes de retornar
+`allow_provider_free_shell_contract`.
+
+O shell nao expoe metodo futuro, nao aceita payload, nao retorna payload, nao
+persiste payload, nao cria storage em memoria, nao escreve repository, nao
+executa route handler, nao cria response body, nao chama DB, Prisma, auth,
+provider, storage, fila, observabilidade, rede, LLM, embeddings, vector DB,
+WhatsApp, Mercado Pago ou dado real.
+
+Justificativa: a interface provider-free prova que a cadeia safe-surface foi
+executada. O shell adiciona a proxima fronteira de consumo para futuros adapters
+sem ainda expor metodos ou aceitar payloads. Isso permite preparar a arquitetura
+de repositories/endpoints em marcos pequenos, mantendo LGPD, seguranca clinica e
+ausencia de dados reais antes de qualquer implementacao operacional.

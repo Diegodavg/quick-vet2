@@ -230,6 +230,7 @@
         "local-fake-adapter",
         "local-fake-runtime",
         "repository-endpoint-interface",
+        "repository-endpoint-shell",
         "provider-free-boundary"
       ],
       "mustNot": [

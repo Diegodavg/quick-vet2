@@ -114,6 +114,22 @@
         "dryRunVerified",
         "payloadAccepted: false"
       ]
+    },
+    {
+      "path": "src/modules/core/safe-surface-repository-endpoint-shell.ts",
+      "allowedRelativeImports": [
+        "./governance-safe-metadata.js",
+        "./safe-surface-adapters.js",
+        "./safe-surface-contract.js",
+        "./safe-surface-repository-endpoint-interface.js"
+      ],
+      "requiredMarkers": [
+        "PROVIDER_FREE_SAFE_SURFACE_REPOSITORY_ENDPOINT_SHELL_BOUNDARY",
+        "bindProviderFreeSafeSurfaceRepositoryEndpointShell",
+        "allow_provider_free_shell_contract",
+        "shellContractReady",
+        "payloadAccepted: false"
+      ]
     }
   ],
   "forbiddenImportFragments": [
@@ -175,7 +191,10 @@
     "realDataRequired"
   ],
   "additionalFalseKeys": [
+    "futureMethodsExposed",
     "inMemoryStorageCreated",
-    "localFakeRuntimeCreated"
+    "localFakeRuntimeCreated",
+    "repositoryMethodExposed",
+    "endpointMethodExposed"
   ]
 }
