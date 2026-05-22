@@ -62,6 +62,8 @@ Define integration-level coverage for boundaries between Quick Vet 2 and externa
 | IT-QJ-013 | Incident review asks for external communication | Contract returns must-ask-user for customer, DPO, legal, provider, cost, credential, real data or production approval | No external notification is sent |
 | IT-QJ-014 | Audit incident timeline | Timeline contract assembles only redacted metadata from incident review plan | No audit store query, DB read, export, ticket or raw payload exposure |
 | IT-QJ-015 | Timeline entries are unsafe or unordered | Timeline contract blocks untrusted, unordered, unredacted or unbounded entries | No chronology is created from raw clinical/provider data |
+| IT-QJ-016 | Audit incident evidence packet | Evidence packet contract assembles only minimized handoff metadata from redacted timeline | No file, PDF, storage object, ticket, audit store query or raw evidence is created |
+| IT-QJ-017 | Evidence packet requests external or production handoff | Contract returns must-ask-user for customer, DPO, legal, provider, cost, credential, real data or production approval | No external notification, export or provider call is performed |
 
 ## Billing Webhook Boundary
 

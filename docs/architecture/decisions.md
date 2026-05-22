@@ -1467,3 +1467,40 @@ varios sistemas. No Quick Vet 2, a cronologia deve nascer como metadados
 redigidos, hashes tenant-scoped e codigos seguros, sem busca real nem acesso a
 payloads, para preservar tenant isolation, LGPD e seguranca clinica antes de
 qualquer ferramenta operacional.
+
+## ADR-0064 - Audit incident evidence packet contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditIncidentEvidencePacketContract` no modulo `audit`
+para preparar um pacote minimo de evidencias redigidas a partir de um
+`AuditIncidentTimelineContractResult` com disposicao `redacted_timeline_ready`.
+O contrato aceita apenas a timeline canônica redigida e bloqueia timelines de
+gaps, sequencia, correlacao, ator, checkpoints, follow-up ou noop como fonte
+de pacote. O resultado e somente um plano de handoff interno, nao um arquivo,
+PDF, zip, ticket, exportacao, notificacao ou registro persistido.
+
+O contrato exige interface e politica de evidence packet, permissao do revisor,
+tenant scope, suporte com janela de tempo, justificativa codificada,
+correlacoes de incidente/timeline/pacote, hash de idempotencia, recurso no
+mesmo tenant, escopo limitado, papel destinatario, proposito do handoff, janela
+e quantidade de itens limitadas, resumo redigido da timeline e do incidente,
+manifesto de fontes minimizado, codigos de achados redigidos, indice de
+evidencias redigido, hashes tenant-scoped, ausencia de arquivos brutos,
+exportacao desabilitada, politica de retencao, politica de acesso, follow-up
+append-only e avaliacoes de seguranca, LGPD, seguranca clinica, provider
+boundary e billing/trial. Handoffs especificos exigem revisores especializados.
+
+O contrato nao le banco, audit store, fila, storage, provider, WhatsApp,
+billing, trial, IA ou RAG. Tambem nao cria arquivo, PDF, exportacao, ticket,
+incidente, notificacao ou remediacao. Payload bruto, dado clinico, referencia
+crua de provider, PII e credenciais bloqueiam o plano. Qualquer notificacao
+externa, aprovacao legal/clinica, custo, credencial, dado real ou producao
+retorna `must_ask_user`.
+
+Justificativa: depois de montar uma timeline redigida, a operacao precisa
+preparar evidencias para seguranca, LGPD, clinica, billing e provider boundary
+sem vazar o material sensivel que originou o incidente. O contrato transforma
+essa passagem em metadados seguros, codigos, contagens e hashes tenant-scoped,
+mantendo o pacote nao exportavel e sem efeitos colaterais ate existir uma
+ferramenta aprovada de suporte, DPO ou incident response.

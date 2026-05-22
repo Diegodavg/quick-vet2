@@ -125,6 +125,18 @@ export type {
   AuditIncidentTimelineSafeSummary,
 } from "./audit-incident-timeline-contract.js";
 
+export type {
+  AuditIncidentEvidencePacketAction,
+  AuditIncidentEvidencePacketBlocker,
+  AuditIncidentEvidencePacketBlockerCode,
+  AuditIncidentEvidencePacketContractInput,
+  AuditIncidentEvidencePacketContractResult,
+  AuditIncidentEvidencePacketDecision,
+  AuditIncidentEvidencePacketDisposition,
+  AuditIncidentEvidencePacketPlanCandidate,
+  AuditIncidentEvidencePacketSafeSummary,
+} from "./audit-incident-evidence-packet-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -207,3 +219,9 @@ export {
   buildDefaultAuditIncidentTimelineContractInput,
   evaluateAuditIncidentTimelineContract,
 } from "./audit-incident-timeline-contract.js";
+
+export {
+  AUDIT_INCIDENT_EVIDENCE_PACKET_CONTRACT_BOUNDARY,
+  buildDefaultAuditIncidentEvidencePacketContractInput,
+  evaluateAuditIncidentEvidencePacketContract,
+} from "./audit-incident-evidence-packet-contract.js";
