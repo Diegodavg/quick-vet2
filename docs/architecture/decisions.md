@@ -1277,3 +1277,31 @@ nao e apenas "quem entrou", mas "o que mudou depois que entrou". Sessao antiga,
 claim antiga, membership removida ou perfil clinico alterado nao podem continuar
 liberando atendimento. O estado interno atual do Quick Vet deve vencer claims do
 provider, cache de sessao e dados enviados pelo cliente.
+
+## ADR-0058 - Audit append repository contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditAppendRepositoryContract` no modulo `audit` para
+validar o limite entre candidatos de eventos de auditoria e o futuro repository
+append-only, sem banco, Prisma, fila, storage, rede, provider, credenciais,
+custo, dados reais ou trafego de producao. O contrato exige uma decisao previa
+de `evaluateAuditEventPolicy`, evento append-only, interface de repository
+declarada, chave de idempotencia preparada, metadados redigidos e, quando a
+acao exigir, tenant scope e correlation id.
+
+O contrato falha fechado quando a politica de auditoria nega o evento, quando o
+draft falta, quando `appendOnly` foi violado, quando nao ha idempotencia,
+quando metadados nao foram minimizados, quando ha payload bruto, referencia
+crua de provider, dados clinicos, PII, credenciais, tentativa de provider real,
+escrita em banco, Prisma, storage, fila, dados reais, producao ou custo. A
+saida nunca persiste evento; ela retorna apenas um candidato seguro com flags,
+tipo de acao, categoria, severidade, resultado, tipo de alvo, presenca de
+escopos e `AuditSafeMetadata`.
+
+Justificativa: a auditoria precisa ser preparada antes de ligar banco real,
+WhatsApp, Mercado Pago, RAG e IA clinica, mas ela nao pode virar um deposito de
+payloads sensiveis. Separar a decisao de append do provider real permite
+testar LGPD, idempotencia, correlation id, tenant scope e append-only agora, e
+deixa a implementacao de persistencia para um marco posterior com migracao,
+RLS/tenant isolation, retencao, backup, observabilidade e aprovacao explicita.

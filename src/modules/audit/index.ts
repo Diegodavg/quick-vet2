@@ -53,6 +53,16 @@ export type {
   AuditTenantScopeSource,
 } from "./types.js";
 
+export type {
+  AuditAppendRepositoryBlocker,
+  AuditAppendRepositoryBlockerCode,
+  AuditAppendRepositoryContractInput,
+  AuditAppendRepositoryContractResult,
+  AuditAppendRepositoryDecision,
+  AuditAppendRepositoryEventCandidate,
+  AuditAppendRepositorySafeSummary,
+} from "./audit-append-repository-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -99,3 +109,9 @@ export {
   normalizeAuditReadPagination,
   projectAuditReadRecord,
 } from "./audit-read-policy.js";
+
+export {
+  AUDIT_APPEND_REPOSITORY_CONTRACT_BOUNDARY,
+  buildDefaultAuditAppendRepositoryContractInput,
+  evaluateAuditAppendRepositoryContract,
+} from "./audit-append-repository-contract.js";

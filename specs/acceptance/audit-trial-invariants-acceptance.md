@@ -31,6 +31,9 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 - Given a clinical safety event, when audit metadata is stored, then it uses trigger codes, risk class and correlation id rather than raw case description.
 - Given a billing webhook event, when audit metadata is stored, then it uses provider name, provider event id, status and duplicate/stale flags only.
 - Given an audit write failure for a sensitive action, when the action cannot be audited or queued durably, then the action fails closed unless a documented recovery policy applies.
+- Given an audit repository append is prepared before real persistence exists, when the contract is evaluated, then it requires audit policy approval, append-only event draft, repository interface declaration, idempotency, redacted metadata and no provider, database, Prisma, storage, queue, cost, real data or production traffic.
+- Given raw payload, raw provider references, clinical content, PII or credentials are present in the append repository input, when the contract is evaluated, then append is blocked and the serialized decision does not echo those unsafe values.
+- Given a future tenant-scoped append requests tenant enforcement, when the event is global pre-tenant or lacks server tenant scope, then append is blocked before persistence.
 
 ## Trial counted rules
 

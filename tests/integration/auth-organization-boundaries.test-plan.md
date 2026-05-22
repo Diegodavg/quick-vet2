@@ -26,6 +26,7 @@ No real auth provider, Mercado Pago, WhatsApp, LLM, storage bucket, email, SMS, 
 | Auth Events -> Safe Metadata | provider selection, route guard and identity mapping emit only `AuthSafeMetadata` fields |
 | Auth Safe Metadata -> Audit | auth events map only a minimized safe subset to append-only audit candidates |
 | Anti-Stale Auth -> Access Policy | revoked or expired sessions, stale claims and removed memberships are denied before tenant, WhatsApp, RAG, billing, admin or clinical execution |
+| Audit Event Policy -> Append Repository | only policy-approved append-only events with idempotency, redacted metadata, tenant/correlation requirements and no raw payload can reach future persistence |
 
 ## Seed Data
 
@@ -86,6 +87,9 @@ All seed data must be fake and generated for tests.
 | AUTH-ORG-I-036 | Active session with malformed timestamp | session timestamp cannot be parsed | reject as malformed before tenant/RBAC | no tenant data loaded |
 | AUTH-ORG-I-037 | Provider claim is stale or client supplied | stale/client claim says role, tenant or profile is valid | reject claim as authority | internal state must be recomputed |
 | AUTH-ORG-I-038 | Session membership stale after removal | session shows active membership but server membership is removed/suspended/missing | reject before access | audit reason only, no foreign tenant or clinical data |
+| AUTH-ORG-I-039 | Audit append repository receives denied policy decision | denied audit policy -> append repository contract | reject before persistence | no event persisted; reason code only |
+| AUTH-ORG-I-040 | Audit append repository receives raw payload, raw provider reference or clinical text | audit event plus unsafe repository input | reject before persistence | unsafe values absent from serialized decision |
+| AUTH-ORG-I-041 | Audit append repository lacks idempotency or correlation | sensitive audit event without repository idempotency/correlation | reject before future durable append | required action is returned without raw data |
 
 ## Dashboard Access Matrix
 
@@ -133,6 +137,10 @@ All seed data must be fake and generated for tests.
 - Provider mapping failure cannot select `LocalAuthAdapter` or fixture users.
 - Auth audit events with raw subject, raw provider payload, PII, credential,
   clinical data, unknown metadata or missing server tenant scope fail closed.
+- Audit append repository contract with denied policy, non-append-only event,
+  missing idempotency, missing required correlation, raw payload, clinical
+  content, raw provider references, PII, credential, provider, database,
+  Prisma, storage or queue request fails closed before any persistence.
 - Revoked, expired, malformed, stale-claim, stale-membership, removed-membership
   and non-recomputed-RBAC states fail before provider, tenant, WhatsApp, RAG,
   billing, admin, file or clinical execution.
