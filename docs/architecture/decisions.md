@@ -1431,3 +1431,39 @@ e uma fronteira perigosa em produto veterinario com dados clinicos, LGPD,
 WhatsApp e billing. Antes de qualquer ferramenta real de suporte ou DPO, o
 contrato fixa que revisao de incidente e somente plano seguro, redigido,
 append-only e sem efeito colateral.
+
+## ADR-0063 - Audit incident timeline contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditIncidentTimelineContract` no modulo `audit` para
+preparar cronologia de incidente a partir de um
+`AuditIncidentReviewContractResult` com disposicao `timeline_review_ready`. O
+contrato monta apenas um plano de timeline redigida, com acoes provider-free
+para montar cronologia, classificar gaps, revisar sequencia, revisar
+correlacao, revisar escopo de ator, revisar checkpoints de contencao, revisar
+eventos de follow-up e fechar sem timeline.
+
+O contrato exige interface de timeline, politica de timeline, permissao do
+revisor, tenant scope, suporte com janela de tempo, justificativa codificada,
+correlacao do incidente, correlacao da timeline, hash de idempotencia, recurso
+confirmado no mesmo tenant, janela temporal valida, snapshot atual redigido,
+entradas de timeline redigidas, contagem limitada, ordem deterministica, fonte
+confiavel, continuidade de correlacao, continuidade de tenant, escopo de
+familias de evento limitado, politica de gaps, politica de clock skew, politica
+de sequencia, minimizacao de metadados, avaliacoes cross-tenant, clinica e
+LGPD, e exportacao desabilitada.
+
+O contrato nao le banco, audit store, fila, storage, provider, WhatsApp,
+billing, trial, IA ou RAG. Tambem nao cria exportacao, ticket, incidente,
+notificacao ou remediacao. Payload bruto, dados clinicos, referencia crua de
+provider, PII e credenciais bloqueiam o plano. Qualquer notificacao externa,
+aprovacao legal/clinica, custo, credencial, dado real ou producao retorna
+`must_ask_user`.
+
+Justificativa: timelines de incidente sao uteis para suporte, seguranca e
+LGPD, mas sao um ponto natural de vazamento porque costumam juntar eventos de
+varios sistemas. No Quick Vet 2, a cronologia deve nascer como metadados
+redigidos, hashes tenant-scoped e codigos seguros, sem busca real nem acesso a
+payloads, para preservar tenant isolation, LGPD e seguranca clinica antes de
+qualquer ferramenta operacional.

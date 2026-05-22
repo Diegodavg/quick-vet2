@@ -113,6 +113,18 @@ export type {
   AuditIncidentReviewSafeSummary,
 } from "./audit-incident-review-contract.js";
 
+export type {
+  AuditIncidentTimelineAction,
+  AuditIncidentTimelineBlocker,
+  AuditIncidentTimelineBlockerCode,
+  AuditIncidentTimelineContractInput,
+  AuditIncidentTimelineContractResult,
+  AuditIncidentTimelineDecision,
+  AuditIncidentTimelineDisposition,
+  AuditIncidentTimelinePlanCandidate,
+  AuditIncidentTimelineSafeSummary,
+} from "./audit-incident-timeline-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -189,3 +201,9 @@ export {
   buildDefaultAuditIncidentReviewContractInput,
   evaluateAuditIncidentReviewContract,
 } from "./audit-incident-review-contract.js";
+
+export {
+  AUDIT_INCIDENT_TIMELINE_CONTRACT_BOUNDARY,
+  buildDefaultAuditIncidentTimelineContractInput,
+  evaluateAuditIncidentTimelineContract,
+} from "./audit-incident-timeline-contract.js";

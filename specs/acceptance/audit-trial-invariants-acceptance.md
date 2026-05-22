@@ -49,6 +49,10 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 - Given incident review includes LGPD, clinical safety, cross-tenant or provider-boundary signals, when the provider-free contract is evaluated, then it requires the matching assessment plan and specialist reviewer without confirming foreign tenant details or exposing clinical content.
 - Given incident review requests ticket creation, incident record write, customer notification, remediation, WhatsApp, billing, trial, clinical processing, AI/RAG or provider runtime, when the contract is evaluated, then the plan is blocked before side effects.
 - Given incident review would require customer/DPO/legal/provider notification, legal approval, clinical approval, cost, credentials, real data or production traffic, when the contract is evaluated, then it returns `must_ask_user`.
+- Given incident timeline planning starts, when the provider-free contract is evaluated, then it requires incident review `timeline_review_ready`, reviewer permission, tenant scope, time-scoped support grant, coded justification, correlation, idempotency, same-tenant resource confirmation and a bounded timeline window.
+- Given timeline entries are prepared, when the provider-free contract is evaluated, then entries must be redacted, count-bounded, deterministically ordered, trusted, tenant-continuous, correlation-continuous and limited to approved event families.
+- Given timeline planning detects gaps, clock skew, sequence ambiguity, cross-tenant risk, clinical safety risk or LGPD risk, when the provider-free contract is evaluated, then it returns only review plans and never queries audit storage or exposes raw payloads.
+- Given timeline planning requests database read, audit store query, export, ticket, incident record, customer notification, remediation, WhatsApp, billing, trial, clinical processing, AI/RAG or provider runtime, when the contract is evaluated, then it is blocked before side effects.
 
 ## Trial counted rules
 

@@ -60,6 +60,8 @@ Define integration-level coverage for boundaries between Quick Vet 2 and externa
 | IT-QJ-011 | Manual audit replay | Replay is limited to audit delivery metadata | No duplicate trial, billing, WhatsApp, clinical or AI/RAG side effect |
 | IT-QJ-012 | Audit incident review | Incident review contract classifies incident from recovery plan | No ticket, notification, DB write, provider call or raw payload exposure |
 | IT-QJ-013 | Incident review asks for external communication | Contract returns must-ask-user for customer, DPO, legal, provider, cost, credential, real data or production approval | No external notification is sent |
+| IT-QJ-014 | Audit incident timeline | Timeline contract assembles only redacted metadata from incident review plan | No audit store query, DB read, export, ticket or raw payload exposure |
+| IT-QJ-015 | Timeline entries are unsafe or unordered | Timeline contract blocks untrusted, unordered, unredacted or unbounded entries | No chronology is created from raw clinical/provider data |
 
 ## Billing Webhook Boundary
 
