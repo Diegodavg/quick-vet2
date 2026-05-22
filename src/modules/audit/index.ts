@@ -88,6 +88,18 @@ export type {
   AuditWorkerSafeSummary,
 } from "./audit-worker-contract.js";
 
+export type {
+  AuditRecoveryAction,
+  AuditRecoveryBlocker,
+  AuditRecoveryBlockerCode,
+  AuditRecoveryContractInput,
+  AuditRecoveryContractResult,
+  AuditRecoveryDecision,
+  AuditRecoveryDisposition,
+  AuditRecoveryPlanCandidate,
+  AuditRecoverySafeSummary,
+} from "./audit-recovery-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -152,3 +164,9 @@ export {
   buildDefaultAuditWorkerContractInput,
   evaluateAuditWorkerContract,
 } from "./audit-worker-contract.js";
+
+export {
+  AUDIT_RECOVERY_CONTRACT_BOUNDARY,
+  buildDefaultAuditRecoveryContractInput,
+  evaluateAuditRecoveryContract,
+} from "./audit-recovery-contract.js";

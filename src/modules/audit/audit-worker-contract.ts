@@ -133,6 +133,7 @@ export interface AuditWorkerPlanCandidate {
   readonly sourceCategory: AuditOutboxEnvelopeCandidate["sourceCategory"];
   readonly sourceSeverity: AuditOutboxEnvelopeCandidate["sourceSeverity"];
   readonly sourceOutcome: AuditOutboxEnvelopeCandidate["sourceOutcome"];
+  readonly targetType: AuditOutboxEnvelopeCandidate["targetType"];
   readonly outboxDisposition: AuditOutboxDeliveryDisposition;
   readonly workerDisposition: AuditWorkerDisposition;
   readonly hasOrganizationScope: boolean;
@@ -700,6 +701,7 @@ function buildAuditWorkerPlanCandidate(
     sourceCategory: envelopeCandidate.sourceCategory,
     sourceSeverity: envelopeCandidate.sourceSeverity,
     sourceOutcome: envelopeCandidate.sourceOutcome,
+    targetType: envelopeCandidate.targetType,
     outboxDisposition: envelopeCandidate.deliveryDisposition,
     workerDisposition,
     hasOrganizationScope: envelopeCandidate.hasOrganizationScope,

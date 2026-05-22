@@ -56,6 +56,8 @@ Define integration-level coverage for boundaries between Quick Vet 2 and externa
 | IT-QJ-007 | Audit outbox missing retry/dead-letter/fail-closed | Contract blocks before future queue | No sensitive action continues silently |
 | IT-QJ-008 | Audit worker receives stale job | Worker revalidates tenant, org, membership, billing and clinical access | No dequeue ack, WhatsApp send, AI/RAG call or clinical side effect |
 | IT-QJ-009 | Audit worker handles retry/dead-letter disposition | Provider-free contract returns retry/dead-letter plan | No real worker starts and no provider is called |
+| IT-QJ-010 | Dead-letter review | Recovery contract requires permission, tenant, justification and correlations | No raw payload is exposed |
+| IT-QJ-011 | Manual audit replay | Replay is limited to audit delivery metadata | No duplicate trial, billing, WhatsApp, clinical or AI/RAG side effect |
 
 ## Billing Webhook Boundary
 

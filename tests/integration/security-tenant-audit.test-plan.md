@@ -71,6 +71,8 @@ Every test in this plan must assert:
 | STAI-028 | SEC-MAT-018 | Future audit outbox scenarios | Outbox input includes raw provider job id, clinical text, PII or credential. | Outbox planning is rejected. | Serialized decision omits unsafe values and uses hashes/codes only. |
 | STAI-029 | SEC-MAT-018 | Future audit worker scenarios | Audit worker receives stale job after org suspended, membership removed, trial expired or profile access changed. | Worker planning fails closed before dequeue/ack/side effects. | Worker decision has reason code and correlation only; no raw job payload. |
 | STAI-030 | SEC-MAT-018 | Future audit worker scenarios | Worker input requests Redis/BullMQ dequeue, queue ack, WhatsApp send or AI/RAG call in provider-free mode. | Worker planning is blocked. | No provider call, job ack, message, AI/RAG, database or storage action occurs. |
+| STAI-031 | SEC-MAT-018 | Future audit recovery scenarios | Reviewer tries to replay dead-letter without permission, tenant scope or justification. | Recovery planning is rejected. | No replay, no queue job and no raw dead-letter payload. |
+| STAI-032 | SEC-MAT-018 | Future audit recovery scenarios | Manual replay requests WhatsApp, billing, trial, clinical processing or AI/RAG side effect. | Recovery planning is rejected. | Audit-only replay invariant is preserved. |
 
 ## Minimum Implementation Order
 

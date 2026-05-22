@@ -41,6 +41,10 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 - Given an audit worker is prepared before Redis/BullMQ exists, when the contract is evaluated, then it requires outbox readiness, worker interface, dequeue contract, safe log metadata, enqueue timestamp, server now timestamp, bounded max staleness, lease/lock plan, idempotency hash, valid attempt, tenant/correlation requirements and no provider, queue, database, Prisma, storage, external API, WhatsApp, AI/RAG, cost, real data or production traffic.
 - Given a future worker receives a job older than the allowed stale window, when the provider-free contract is evaluated, then the worker blocks before dequeue ack or side effects and requires retry/dead-letter/revalidation policy.
 - Given a future worker sees duplicate, retry or dead-letter disposition, when the provider-free contract is evaluated, then it returns `duplicate_ignored`, `retry_planned` or `dead_letter_planned` without dequeueing, acknowledging or executing a real job.
+- Given dead-letter recovery is planned, when the provider-free contract is evaluated, then it requires reviewer permission, tenant scope, current state revalidation, same-tenant resource confirmation, coded justification, original and recovery correlation, idempotency hashes, bounded replay attempts and manual review policy.
+- Given manual replay is requested, when the provider-free contract is evaluated, then replay is audit-delivery-only and cannot duplicate trial usage, billing mutation, WhatsApp send, clinical processing, AI/RAG or file side effects.
+- Given incident or reconciliation review is requested, when the provider-free contract is evaluated, then it returns a review plan only and never exposes raw dead-letter payload, provider payload or clinical content.
+- Given recovery input contains raw payload, clinical content, provider references, PII or credentials, when the contract is evaluated, then recovery is blocked and serialized output omits unsafe values.
 
 ## Trial counted rules
 

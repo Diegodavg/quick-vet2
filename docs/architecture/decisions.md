@@ -1366,3 +1366,35 @@ removida, assinatura vencida, trial bloqueado, organizacao suspensa ou perfil
 clinico alterado nao podem deixar IA, RAG, arquivos, billing ou mensagens
 andarem por inercia de fila. O contrato provider-free fixa essa revalidacao
 antes de qualquer worker real.
+
+## ADR-0061 - Audit recovery and replay contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditRecoveryContract` no modulo `audit` para preparar
+a recuperacao manual de dead-letter e replay de entrega de auditoria antes de
+existir Redis, BullMQ, banco, Prisma, storage, rede, provider, credenciais,
+dados reais ou producao. O contrato depende de um `AuditWorkerContractResult`
+pronto e de um plano de worker minimizado. Ele exige interface de recuperacao,
+politica de revisao manual, permissao do revisor, tenant scope confirmado,
+estado atual revalidado, recurso confirmado no mesmo tenant, justificativa
+codificada, correlacao original preservada, nova correlacao de recuperacao,
+hash de idempotencia original preservado e hash de replay preparado.
+
+Replay neste contrato significa somente replay de entrega de auditoria. Ele
+nao pode refazer triagem, diagnostico, compliance, RAG, FarmacoVet, arquivos,
+WhatsApp, billing, trial ou qualquer efeito clinico/comercial. O contrato
+bloqueia se nao houver garantia contra duplicar consumo de trial, mutacao de
+billing, envio de WhatsApp, processamento clinico ou chamada AI/RAG. Alem de
+dead-letter review, o contrato tambem aceita planos provider-free de incident
+review e reconciliation review, sempre sem payload bruto. Tambem bloqueia
+payload bruto, referencia crua de provider, dados clinicos, PII, credenciais,
+Redis, BullMQ, fila, banco, Prisma, storage, provider, API externa, WhatsApp,
+billing, trial, clinica, AI/RAG, dados reais, producao ou custo.
+
+Justificativa: dead-letter e replay sao necessarios para operacao confiavel,
+mas podem ser perigosos se tratados como "rodar de novo". Em um produto
+veterinario com trial, billing e WhatsApp, replay inseguro pode duplicar
+mensagens, consumo, cobranca ou atendimento clinico. O contrato fixa que
+recuperacao e investigacao auditavel e replay e apenas da entrega de auditoria,
+sempre com autorizacao, justificativa e trilha segura.
