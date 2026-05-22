@@ -1,0 +1,80 @@
+import { resolveOfficialWhatsAppRuntimeConfig } from "../../src/modules/whatsapp/index.js";
+
+type NetlifyGlobal = typeof globalThis & {
+  readonly Netlify?: {
+    readonly env?: {
+      readonly get?: (key: string) => string | undefined;
+    };
+  };
+};
+
+export default function whatsappOfficialStatus(request: Request) {
+  if (request.method !== "GET") {
+    return Response.json(
+      {
+        ok: false,
+        error: "method_not_allowed",
+      },
+      {
+        status: 405,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  }
+
+  const runtimeConfig = resolveOfficialWhatsAppRuntimeConfig(readWhatsAppEnv());
+
+  return Response.json(
+    {
+      ok: true,
+      provider: "official_cloud_api",
+      status: runtimeConfig.safeStatus,
+      webhook: {
+        callbackUrl: runtimeConfig.publicWebhookUrl,
+        callbackUrlConfigured: runtimeConfig.safeStatus.publicWebhookUrlConfigured,
+      },
+      outbound: {
+        sendEnabled: runtimeConfig.sendEnabled,
+        realSendCostGate:
+          "Envio real pelo WhatsApp oficial fica bloqueado ate WHATSAPP_SEND_ENABLED=true.",
+      },
+    },
+    {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    },
+  );
+}
+
+export const config = {
+  path: "/api/whatsapp/official/status",
+  method: ["GET"],
+};
+
+function readWhatsAppEnv(): Readonly<Record<string, string | undefined>> {
+  const keys = [
+    "WHATSAPP_ACCESS_TOKEN",
+    "WHATSAPP_APP_SECRET",
+    "WHATSAPP_BUSINESS_ACCOUNT_ID",
+    "WHATSAPP_GRAPH_API_VERSION",
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_PUBLIC_WEBHOOK_URL",
+    "WHATSAPP_SEND_ENABLED",
+    "WHATSAPP_VERIFY_TOKEN",
+  ] as const;
+
+  return Object.fromEntries(
+    keys.map((key) => [key, readRuntimeEnv(key)]),
+  ) as Record<string, string | undefined>;
+}
+
+function readRuntimeEnv(key: string): string | undefined {
+  const netlifyEnv = (globalThis as NetlifyGlobal).Netlify?.env?.get?.(key);
+  const processEnv = process.env[key]?.trim();
+
+  return processEnv || netlifyEnv;
+}

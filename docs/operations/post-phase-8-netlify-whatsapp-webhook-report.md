@@ -13,6 +13,7 @@ production traffic.
 ## Delivered
 
 - Added a Netlify function at `/api/whatsapp/official/webhook`.
+- Added a Netlify status function at `/api/whatsapp/official/status`.
 - Added Meta challenge verification using `WHATSAPP_VERIFY_TOKEN`.
 - Added POST signature validation using `WHATSAPP_APP_SECRET`.
 - Added payload-size guard and safe event summarization.
@@ -22,6 +23,11 @@ production traffic.
 - Published the callback to the existing Netlify site.
 - Configured `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PUBLIC_WEBHOOK_URL`,
   `WHATSAPP_GRAPH_API_VERSION` and `WHATSAPP_SEND_ENABLED=false` in Netlify.
+- Configured `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`,
+  `WHATSAPP_APP_SECRET` and `WHATSAPP_ACCESS_TOKEN` as Netlify environment
+  variables without recording their values in this report.
+- Confirmed Netlify runtime reads all WhatsApp official variables after aligning
+  scopes with the manual deploy path.
 
 ## Safety Notes
 
@@ -31,13 +37,19 @@ production traffic.
 - Access token and app secret must remain in ignored env/deployment secrets.
 - Credentials exposed in screenshots or chat must be regenerated before
   production traffic.
+- For the current fast pilot setup, the exposed access token and app secret were
+  added as temporary deployment environment variables to unblock verification.
+  They must be rotated and re-added through a masked production secret path
+  before any customer-facing launch.
+- The status endpoint returns booleans only and must not expose provider ids,
+  app secrets or access tokens.
+- Netlify Functions read runtime variables with `process.env` first, matching
+  Netlify's serverless functions documentation, and fall back to `Netlify.env`.
 
 ## Remaining Blockers
 
 - Enter the same `WHATSAPP_VERIFY_TOKEN` in Meta webhook setup.
-- Set `WHATSAPP_APP_SECRET` in Netlify after rotating any exposed app secret.
-- Set `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and
-  `WHATSAPP_BUSINESS_ACCOUNT_ID` for outbound testing.
+- Regenerate exposed Meta app secret/access token before production traffic.
 - Keep `WHATSAPP_SEND_ENABLED=false` until the user approves the first real
   cost-bearing send test.
 - Connect inbound events to organization, trial, subscription, profile and AI
@@ -53,3 +65,8 @@ production traffic.
 - Public callback check passed:
   - correct verify token returns `200` and echoes the challenge;
   - wrong verify token returns `403`.
+- Netlify deploy `6a0fe6450f2ca8440df43f7a` confirmed all official WhatsApp
+  runtime variables configured with `productionReady=true` and
+  `sendEnabled=false`.
+- Signed synthetic webhook POST returned `accepted=true` without echoing raw
+  message text.

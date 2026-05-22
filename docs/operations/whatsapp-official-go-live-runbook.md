@@ -23,6 +23,7 @@ The codebase already has local readiness endpoints and the simulator panel. What
 | Domain contract module | `src/modules/whatsapp/official-cloud-api.ts` |
 | Runtime route adapter | `src/app/api/whatsapp/official/_runtime.ts` |
 | Netlify callback adapter | `netlify/functions/whatsapp-official-webhook.ts` |
+| Netlify status adapter | `netlify/functions/whatsapp-official-status.ts` |
 
 ## Required Environment Variables
 
