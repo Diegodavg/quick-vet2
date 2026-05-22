@@ -19,8 +19,10 @@ The codebase already has local readiness endpoints and the simulator panel. What
 | Official status endpoint | `/api/whatsapp/official/status` |
 | Official webhook endpoint | `/api/whatsapp/official/webhook` |
 | Official send-test endpoint | `/api/whatsapp/official/send-test` |
+| Netlify public webhook callback | `https://quick-vet-2.netlify.app/api/whatsapp/official/webhook` |
 | Domain contract module | `src/modules/whatsapp/official-cloud-api.ts` |
 | Runtime route adapter | `src/app/api/whatsapp/official/_runtime.ts` |
+| Netlify callback adapter | `netlify/functions/whatsapp-official-webhook.ts` |
 
 ## Required Environment Variables
 
@@ -36,6 +38,11 @@ These values must be stored only in ignored local env, deployment env, or a secr
 | `WHATSAPP_APP_SECRET` | Meta app | Runtime webhook signature validation |
 | `WHATSAPP_PUBLIC_WEBHOOK_URL` | Deployment/tunnel/domain | Meta callback URL |
 | `WHATSAPP_SEND_ENABLED` | Explicit cost gate | Real outbound send |
+
+If an app secret, access token or permanent token appears in chat, print,
+screen recording, support ticket or shared doc, treat it as exposed. It may be
+used only for a short local setup window, and must be regenerated in Meta before
+production traffic.
 
 ## Number Purchase Guidance
 
@@ -74,6 +81,17 @@ Production criteria:
 8. Configure webhook subscriptions for messages and statuses.
 9. Validate webhook verification.
 10. Keep `WHATSAPP_SEND_ENABLED=false` until the first cost-approved send test.
+
+For the current Netlify site, use:
+
+| Meta field | Value |
+| --- | --- |
+| Callback URL | `https://quick-vet-2.netlify.app/api/whatsapp/official/webhook` |
+| Verify token | Same value stored as `WHATSAPP_VERIFY_TOKEN` |
+| Webhook fields | `messages` and `message_template_status_update` only if needed; start with `messages` |
+
+Do not paste access tokens or app secrets into Meta callback fields. Those stay
+only in Netlify environment variables or local ignored `.env.local`.
 
 ## No-Cost Test Path
 
@@ -132,4 +150,3 @@ No need to ask before:
 - status endpoint checks;
 - build/lint/typecheck/unit tests;
 - UI changes that do not transmit data externally.
-
