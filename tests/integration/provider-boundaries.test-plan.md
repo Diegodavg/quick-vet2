@@ -52,6 +52,8 @@ Define integration-level coverage for boundaries between Quick Vet 2 and externa
 | IT-QJ-003 | Job dead-lettered | Audit failure and expose recoverable state | No silent loss of emergency event |
 | IT-QJ-004 | Billing state changes before job runs | Job rechecks access before AI processing | Expired user cannot process queued clinical job |
 | IT-QJ-005 | Organization disabled before job runs | Job stops safely | No cross-org fallback |
+| IT-QJ-006 | Audit outbox planned without Redis/BullMQ | Provider-free contract returns envelope plan only | No queue job, DB write, storage write or provider call |
+| IT-QJ-007 | Audit outbox missing retry/dead-letter/fail-closed | Contract blocks before future queue | No sensitive action continues silently |
 
 ## Billing Webhook Boundary
 

@@ -67,6 +67,8 @@ Every test in this plan must assert:
 | STAI-024 | SEC-MAT-017 | Future reconciliation scenarios | `messagesConsumed` lower than counted event sum. | Access uses stricter event-derived count until corrected. | Reconciliation audit has expected/actual/before/after counts only. |
 | STAI-025 | SEC-MAT-017 | Future manual adjustment scenarios | Manual negative adjustment after trial expired by days. | Clinical access stays blocked unless separate approved policy allows reactivation. | Audit includes actor, reason code, before/after count and no clinical content. |
 | STAI-026 | SEC-MAT-018 | Future queue scenarios | Worker receives stale job after membership removed or org suspended. | Worker revalidates tenant context and fails closed. | Job log has job id, organization id, outcome and correlation id only. |
+| STAI-027 | SEC-MAT-018 | Future audit outbox scenarios | Audit append is ready but outbox lacks retry, dead-letter or fail-closed policy. | Outbox planning is rejected before Redis/BullMQ/database work. | Audit/outbox decision has reason code only and no raw payload. |
+| STAI-028 | SEC-MAT-018 | Future audit outbox scenarios | Outbox input includes raw provider job id, clinical text, PII or credential. | Outbox planning is rejected. | Serialized decision omits unsafe values and uses hashes/codes only. |
 
 ## Minimum Implementation Order
 

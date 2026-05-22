@@ -34,6 +34,10 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 - Given an audit repository append is prepared before real persistence exists, when the contract is evaluated, then it requires audit policy approval, append-only event draft, repository interface declaration, idempotency, redacted metadata and no provider, database, Prisma, storage, queue, cost, real data or production traffic.
 - Given raw payload, raw provider references, clinical content, PII or credentials are present in the append repository input, when the contract is evaluated, then append is blocked and the serialized decision does not echo those unsafe values.
 - Given a future tenant-scoped append requests tenant enforcement, when the event is global pre-tenant or lacks server tenant scope, then append is blocked before persistence.
+- Given an audit outbox is prepared before Redis/BullMQ exists, when the contract is evaluated, then it requires append readiness, outbox interface, delivery policy, explicit disposition, bounded retry, dead-letter, fail-closed behavior, worker revalidation, idempotency hash, redacted metadata and no provider, queue, database, Prisma, storage, cost, real data or production traffic.
+- Given an outbox envelope is a duplicate, retry or dead-letter plan, when the provider-free contract is evaluated, then it records only `duplicate_ignored`, `retry_scheduled` or `dead_letter_planned` disposition without publishing a job or storing raw payload.
+- Given sensitive audit delivery cannot be appended or durably queued in the future implementation, when no documented recovery policy applies, then the sensitive action fails closed instead of continuing silently.
+- Given a future outbox worker processes a stale job, when membership, organization, billing or clinical access changed after enqueue, then the worker revalidates current server state before clinical, RAG, WhatsApp, file or billing side effects.
 
 ## Trial counted rules
 

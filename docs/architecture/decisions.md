@@ -1305,3 +1305,34 @@ payloads sensiveis. Separar a decisao de append do provider real permite
 testar LGPD, idempotencia, correlation id, tenant scope e append-only agora, e
 deixa a implementacao de persistencia para um marco posterior com migracao,
 RLS/tenant isolation, retencao, backup, observabilidade e aprovacao explicita.
+
+## ADR-0059 - Audit outbox contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditOutboxContract` no modulo `audit` para preparar a
+fronteira de outbox/fila de auditoria antes de existir Redis, BullMQ, banco,
+Prisma, storage, rede, provider, credenciais, dados reais ou producao. O
+contrato depende de um `AuditAppendRepositoryContractResult` pronto, exige
+interface de outbox, politica de entrega, disposicao explicita do envelope
+(`first_seen`, `duplicate_ignored`, `retry_scheduled` ou
+`dead_letter_planned`), retry limitado, dead-letter, fail-closed para eventos
+sensiveis, revalidacao futura de worker, correlation id preservado, hash de
+idempotencia preservado, tenant scope quando requerido e metadados redigidos.
+
+O contrato falha fechado quando append nao esta pronto, quando nao ha candidato
+de evento, interface, politica de entrega, disposicao do envelope, retry,
+dead-letter, fail-closed, revalidacao, idempotencia, correlation id, tenant
+scope ou metadados seguros.
+Tambem bloqueia payload bruto, referencia crua de provider, dados clinicos,
+PII, credenciais, Redis, BullMQ, publicacao em fila, escrita em banco, Prisma,
+storage, provider real, dados reais, producao ou custo. A saida nao persiste
+outbox nem cria job; ela apenas cria um envelope minimizado e seguro para a
+futura implementacao.
+
+Justificativa: eventos de auditoria sensiveis nao podem sumir silenciosamente,
+mas tambem nao podem forcar uma integracao de fila antes da governanca estar
+pronta. A outbox provider-free explicita a politica de retry e fail-closed
+agora, preserva LGPD e tenant isolation, e deixa Redis/BullMQ/PostgreSQL para
+um marco posterior com schema, transacao, idempotencia duravel, observabilidade
+e aprovacao de custo/credenciais.

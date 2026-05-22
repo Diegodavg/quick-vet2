@@ -63,6 +63,18 @@ export type {
   AuditAppendRepositorySafeSummary,
 } from "./audit-append-repository-contract.js";
 
+export type {
+  AuditOutboxBlocker,
+  AuditOutboxBlockerCode,
+  AuditOutboxContractInput,
+  AuditOutboxContractResult,
+  AuditOutboxDecision,
+  AuditOutboxDeliveryDisposition,
+  AuditOutboxEnvelopeCandidate,
+  AuditOutboxRetryPolicyInput,
+  AuditOutboxSafeSummary,
+} from "./audit-outbox-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -115,3 +127,9 @@ export {
   buildDefaultAuditAppendRepositoryContractInput,
   evaluateAuditAppendRepositoryContract,
 } from "./audit-append-repository-contract.js";
+
+export {
+  AUDIT_OUTBOX_CONTRACT_BOUNDARY,
+  buildDefaultAuditOutboxContractInput,
+  evaluateAuditOutboxContract,
+} from "./audit-outbox-contract.js";
