@@ -58,6 +58,8 @@ Define integration-level coverage for boundaries between Quick Vet 2 and externa
 | IT-QJ-009 | Audit worker handles retry/dead-letter disposition | Provider-free contract returns retry/dead-letter plan | No real worker starts and no provider is called |
 | IT-QJ-010 | Dead-letter review | Recovery contract requires permission, tenant, justification and correlations | No raw payload is exposed |
 | IT-QJ-011 | Manual audit replay | Replay is limited to audit delivery metadata | No duplicate trial, billing, WhatsApp, clinical or AI/RAG side effect |
+| IT-QJ-012 | Audit incident review | Incident review contract classifies incident from recovery plan | No ticket, notification, DB write, provider call or raw payload exposure |
+| IT-QJ-013 | Incident review asks for external communication | Contract returns must-ask-user for customer, DPO, legal, provider, cost, credential, real data or production approval | No external notification is sent |
 
 ## Billing Webhook Boundary
 

@@ -45,6 +45,10 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 - Given manual replay is requested, when the provider-free contract is evaluated, then replay is audit-delivery-only and cannot duplicate trial usage, billing mutation, WhatsApp send, clinical processing, AI/RAG or file side effects.
 - Given incident or reconciliation review is requested, when the provider-free contract is evaluated, then it returns a review plan only and never exposes raw dead-letter payload, provider payload or clinical content.
 - Given recovery input contains raw payload, clinical content, provider references, PII or credentials, when the contract is evaluated, then recovery is blocked and serialized output omits unsafe values.
+- Given incident review is planned from recovery, when the provider-free contract is evaluated, then it requires recovery `incident_review_ready`, reviewer permission, tenant scope, time-scoped support grant, coded justification, correlations, idempotency, redacted current-state snapshot, same-tenant resource confirmation, bounded affected scope and valid timeline window.
+- Given incident review includes LGPD, clinical safety, cross-tenant or provider-boundary signals, when the provider-free contract is evaluated, then it requires the matching assessment plan and specialist reviewer without confirming foreign tenant details or exposing clinical content.
+- Given incident review requests ticket creation, incident record write, customer notification, remediation, WhatsApp, billing, trial, clinical processing, AI/RAG or provider runtime, when the contract is evaluated, then the plan is blocked before side effects.
+- Given incident review would require customer/DPO/legal/provider notification, legal approval, clinical approval, cost, credentials, real data or production traffic, when the contract is evaluated, then it returns `must_ask_user`.
 
 ## Trial counted rules
 

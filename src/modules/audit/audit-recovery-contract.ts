@@ -138,6 +138,7 @@ export interface AuditRecoveryPlanCandidate {
   readonly sourceCategory: AuditWorkerPlanCandidate["sourceCategory"];
   readonly sourceSeverity: AuditWorkerPlanCandidate["sourceSeverity"];
   readonly sourceOutcome: AuditWorkerPlanCandidate["sourceOutcome"];
+  readonly targetType: AuditWorkerPlanCandidate["targetType"];
   readonly recoveryAction: AuditRecoveryAction;
   readonly recoveryDisposition: AuditRecoveryDisposition;
   readonly deadLetterReasonCode: AuditWorkerFailureCode;
@@ -758,6 +759,7 @@ function buildAuditRecoveryPlanCandidate(
     sourceCategory: workerPlan.sourceCategory,
     sourceSeverity: workerPlan.sourceSeverity,
     sourceOutcome: workerPlan.sourceOutcome,
+    targetType: workerPlan.targetType,
     recoveryAction: input.recoveryAction,
     recoveryDisposition,
     deadLetterReasonCode: input.deadLetterReasonCode ?? "none",

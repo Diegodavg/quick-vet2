@@ -100,6 +100,19 @@ export type {
   AuditRecoverySafeSummary,
 } from "./audit-recovery-contract.js";
 
+export type {
+  AuditIncidentKind,
+  AuditIncidentReviewAction,
+  AuditIncidentReviewBlocker,
+  AuditIncidentReviewBlockerCode,
+  AuditIncidentReviewContractInput,
+  AuditIncidentReviewContractResult,
+  AuditIncidentReviewDecision,
+  AuditIncidentReviewDisposition,
+  AuditIncidentReviewPlanCandidate,
+  AuditIncidentReviewSafeSummary,
+} from "./audit-incident-review-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -170,3 +183,9 @@ export {
   buildDefaultAuditRecoveryContractInput,
   evaluateAuditRecoveryContract,
 } from "./audit-recovery-contract.js";
+
+export {
+  AUDIT_INCIDENT_REVIEW_CONTRACT_BOUNDARY,
+  buildDefaultAuditIncidentReviewContractInput,
+  evaluateAuditIncidentReviewContract,
+} from "./audit-incident-review-contract.js";

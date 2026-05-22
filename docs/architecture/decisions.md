@@ -1398,3 +1398,36 @@ veterinario com trial, billing e WhatsApp, replay inseguro pode duplicar
 mensagens, consumo, cobranca ou atendimento clinico. O contrato fixa que
 recuperacao e investigacao auditavel e replay e apenas da entrega de auditoria,
 sempre com autorizacao, justificativa e trilha segura.
+
+## ADR-0062 - Audit incident review contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditIncidentReviewContract` no modulo `audit` para
+preparar revisao de incidentes a partir de um `AuditRecoveryContractResult`
+com disposicao `incident_review_ready`. O contrato classifica o incidente por
+tipo e severidade e permite planejar acoes provider-free como classificacao,
+contencao, linha do tempo, triagem LGPD, revisao de seguranca clinica, revisao
+de fronteira de provider, rascunho de postmortem e fechamento sem incidente.
+
+O contrato exige interface de revisao de incidente, politica de incidente,
+permissao do revisor, tenant scope, suporte com janela de tempo, justificativa
+codificada, correlacao original, correlacao do incidente, hash de
+idempotencia, snapshot atual redigido, recurso confirmado no mesmo tenant,
+escopo afetado limitado, janela temporal valida, taxonomia de causa raiz,
+plano de contencao, politica de escalonamento, politica de notificacao ao
+cliente, minimizacao de dados, avaliacoes LGPD/clinica/cross-tenant/provider
+quando aplicaveis, owner por papel e evento de auditoria de follow-up.
+
+O contrato nao executa investigacao real, nao cria ticket, nao grava incidente,
+nao notifica cliente/DPO/legal/provider, nao executa remediacao e nao acessa
+banco, fila, storage, provider, WhatsApp, billing, trial, IA ou RAG. Payload
+bruto, dados clinicos, referencia crua de provider, PII e credenciais bloqueiam
+o plano. Qualquer notificacao externa, aprovacao legal/clinica, custo,
+credencial, dado real ou producao retorna `must_ask_user`.
+
+Justificativa: investigacao de incidente e indispensavel para operacao, mas
+e uma fronteira perigosa em produto veterinario com dados clinicos, LGPD,
+WhatsApp e billing. Antes de qualquer ferramenta real de suporte ou DPO, o
+contrato fixa que revisao de incidente e somente plano seguro, redigido,
+append-only e sem efeito colateral.

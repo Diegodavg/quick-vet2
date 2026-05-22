@@ -73,6 +73,9 @@ Every test in this plan must assert:
 | STAI-030 | SEC-MAT-018 | Future audit worker scenarios | Worker input requests Redis/BullMQ dequeue, queue ack, WhatsApp send or AI/RAG call in provider-free mode. | Worker planning is blocked. | No provider call, job ack, message, AI/RAG, database or storage action occurs. |
 | STAI-031 | SEC-MAT-018 | Future audit recovery scenarios | Reviewer tries to replay dead-letter without permission, tenant scope or justification. | Recovery planning is rejected. | No replay, no queue job and no raw dead-letter payload. |
 | STAI-032 | SEC-MAT-018 | Future audit recovery scenarios | Manual replay requests WhatsApp, billing, trial, clinical processing or AI/RAG side effect. | Recovery planning is rejected. | Audit-only replay invariant is preserved. |
+| STAI-033 | SEC-MAT-018 | Future audit incident scenarios | Reviewer tries incident review without permission, tenant scope, time-scoped support grant, justification, bounded affected scope or correlation. | Incident planning is rejected. | No ticket, incident record, notification, provider call or raw payload exposure. |
+| STAI-034 | SEC-MAT-018 | Future audit incident scenarios | Incident review detects LGPD, clinical safety, cross-tenant or provider-boundary signal without matching assessment plan or specialist reviewer. | Incident planning is rejected. | No foreign tenant existence or clinical content is confirmed. |
+| STAI-035 | SEC-MAT-018 | Future audit incident scenarios | Incident review requests customer/DPO/legal notification, legal approval, clinical approval, cost, credentials, real data or production traffic. | Contract returns must-ask-user. | No external communication or production action occurs. |
 
 ## Minimum Implementation Order
 
