@@ -38,6 +38,9 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 - Given an outbox envelope is a duplicate, retry or dead-letter plan, when the provider-free contract is evaluated, then it records only `duplicate_ignored`, `retry_scheduled` or `dead_letter_planned` disposition without publishing a job or storing raw payload.
 - Given sensitive audit delivery cannot be appended or durably queued in the future implementation, when no documented recovery policy applies, then the sensitive action fails closed instead of continuing silently.
 - Given a future outbox worker processes a stale job, when membership, organization, billing or clinical access changed after enqueue, then the worker revalidates current server state before clinical, RAG, WhatsApp, file or billing side effects.
+- Given an audit worker is prepared before Redis/BullMQ exists, when the contract is evaluated, then it requires outbox readiness, worker interface, dequeue contract, safe log metadata, enqueue timestamp, server now timestamp, bounded max staleness, lease/lock plan, idempotency hash, valid attempt, tenant/correlation requirements and no provider, queue, database, Prisma, storage, external API, WhatsApp, AI/RAG, cost, real data or production traffic.
+- Given a future worker receives a job older than the allowed stale window, when the provider-free contract is evaluated, then the worker blocks before dequeue ack or side effects and requires retry/dead-letter/revalidation policy.
+- Given a future worker sees duplicate, retry or dead-letter disposition, when the provider-free contract is evaluated, then it returns `duplicate_ignored`, `retry_planned` or `dead_letter_planned` without dequeueing, acknowledging or executing a real job.
 
 ## Trial counted rules
 

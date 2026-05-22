@@ -1336,3 +1336,33 @@ pronta. A outbox provider-free explicita a politica de retry e fail-closed
 agora, preserva LGPD e tenant isolation, e deixa Redis/BullMQ/PostgreSQL para
 um marco posterior com schema, transacao, idempotencia duravel, observabilidade
 e aprovacao de custo/credenciais.
+
+## ADR-0060 - Audit worker contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `evaluateAuditWorkerContract` no modulo `audit` para preparar a
+fronteira de worker de auditoria antes de existir Redis, BullMQ, banco, Prisma,
+storage, rede, provider, credenciais, dados reais ou producao. O contrato
+depende de um `AuditOutboxContractResult` pronto e de um envelope minimizado.
+Ele exige interface de worker, contrato de dequeue futuro, metadata segura,
+janela de stale (`enqueuedAt`, `now`, `maxStalenessMs`), plano de lease/lock
+futuro, tentativa valida, hash de idempotencia, tenant/correlation quando
+requeridos e revalidacao de tenant, organizacao, membership, billing/trial e
+acesso clinico antes de qualquer efeito colateral futuro.
+
+O contrato tambem modela as decisoes de worker sem executar nada:
+`ready_to_process`, `duplicate_ignored`, `retry_planned` e
+`dead_letter_planned`. Jobs stale por organizacao inativa, membership removida,
+billing/trial bloqueado ou perfil/acesso clinico bloqueado falham fechado.
+Jobs fora da janela de stale tambem bloqueiam antes de dequeue/ack. Payload
+bruto, referencia crua de provider, dados clinicos, PII, credenciais, Redis,
+BullMQ, dequeue, ack, banco, Prisma, storage, provider, API externa, WhatsApp,
+AI/RAG, dados reais, producao ou custo bloqueiam o plano.
+
+Justificativa: depois de outbox, o maior risco e um job antigo executar quando
+o estado do cliente mudou. Em SaaS veterinario com WhatsApp, membership
+removida, assinatura vencida, trial bloqueado, organizacao suspensa ou perfil
+clinico alterado nao podem deixar IA, RAG, arquivos, billing ou mensagens
+andarem por inercia de fila. O contrato provider-free fixa essa revalidacao
+antes de qualquer worker real.

@@ -69,6 +69,8 @@ Every test in this plan must assert:
 | STAI-026 | SEC-MAT-018 | Future queue scenarios | Worker receives stale job after membership removed or org suspended. | Worker revalidates tenant context and fails closed. | Job log has job id, organization id, outcome and correlation id only. |
 | STAI-027 | SEC-MAT-018 | Future audit outbox scenarios | Audit append is ready but outbox lacks retry, dead-letter or fail-closed policy. | Outbox planning is rejected before Redis/BullMQ/database work. | Audit/outbox decision has reason code only and no raw payload. |
 | STAI-028 | SEC-MAT-018 | Future audit outbox scenarios | Outbox input includes raw provider job id, clinical text, PII or credential. | Outbox planning is rejected. | Serialized decision omits unsafe values and uses hashes/codes only. |
+| STAI-029 | SEC-MAT-018 | Future audit worker scenarios | Audit worker receives stale job after org suspended, membership removed, trial expired or profile access changed. | Worker planning fails closed before dequeue/ack/side effects. | Worker decision has reason code and correlation only; no raw job payload. |
+| STAI-030 | SEC-MAT-018 | Future audit worker scenarios | Worker input requests Redis/BullMQ dequeue, queue ack, WhatsApp send or AI/RAG call in provider-free mode. | Worker planning is blocked. | No provider call, job ack, message, AI/RAG, database or storage action occurs. |
 
 ## Minimum Implementation Order
 

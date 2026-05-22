@@ -54,6 +54,8 @@ Define integration-level coverage for boundaries between Quick Vet 2 and externa
 | IT-QJ-005 | Organization disabled before job runs | Job stops safely | No cross-org fallback |
 | IT-QJ-006 | Audit outbox planned without Redis/BullMQ | Provider-free contract returns envelope plan only | No queue job, DB write, storage write or provider call |
 | IT-QJ-007 | Audit outbox missing retry/dead-letter/fail-closed | Contract blocks before future queue | No sensitive action continues silently |
+| IT-QJ-008 | Audit worker receives stale job | Worker revalidates tenant, org, membership, billing and clinical access | No dequeue ack, WhatsApp send, AI/RAG call or clinical side effect |
+| IT-QJ-009 | Audit worker handles retry/dead-letter disposition | Provider-free contract returns retry/dead-letter plan | No real worker starts and no provider is called |
 
 ## Billing Webhook Boundary
 

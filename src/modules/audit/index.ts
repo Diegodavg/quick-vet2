@@ -75,6 +75,19 @@ export type {
   AuditOutboxSafeSummary,
 } from "./audit-outbox-contract.js";
 
+export type {
+  AuditWorkerBlocker,
+  AuditWorkerBlockerCode,
+  AuditWorkerContractInput,
+  AuditWorkerContractResult,
+  AuditWorkerCurrentStateInput,
+  AuditWorkerDecision,
+  AuditWorkerDisposition,
+  AuditWorkerFailureCode,
+  AuditWorkerPlanCandidate,
+  AuditWorkerSafeSummary,
+} from "./audit-worker-contract.js";
+
 export {
   AUDIT_ALLOWED_METADATA_KEYS,
   AUDIT_FORBIDDEN_METADATA_KEY_MARKERS,
@@ -133,3 +146,9 @@ export {
   buildDefaultAuditOutboxContractInput,
   evaluateAuditOutboxContract,
 } from "./audit-outbox-contract.js";
+
+export {
+  AUDIT_WORKER_CONTRACT_BOUNDARY,
+  buildDefaultAuditWorkerContractInput,
+  evaluateAuditWorkerContract,
+} from "./audit-worker-contract.js";
