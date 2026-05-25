@@ -49,11 +49,24 @@
         "tutor nao recebe acesso direto",
         "Mercado Pago not_connected",
         "sem checkout real",
+        "BetaOfferPanel",
         "PilotActivationChecklist",
         "PilotQualificationPanel",
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
         "ScientificEvidenceSalesPanel"
+      ]
+    },
+    {
+      "path": "src/app/components/BetaOfferPanel.tsx",
+      "markers": [
+        "BETA_OFFER_UI_V1",
+        "COMMERCIAL_BETA_OFFER_PACKET_V1",
+        "Oferta beta",
+        "Preco sob aprovacao",
+        "7 dias",
+        "30 mensagens",
+        "Sem checkout real"
       ]
     },
     {

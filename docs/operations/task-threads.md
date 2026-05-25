@@ -1791,3 +1791,29 @@ Escopo desta rodada:
 - Nenhum formulario real, banco, CRM, lead real, dado pessoal, dado clinico,
   dado financeiro, provider, custo, checkout, WhatsApp real ou IA/RAG real e
   ativado.
+
+## Rodada 64 - Commercial Beta Offer Packet
+
+Objetivo: criar pacote de oferta comercial provider-free para apresentar o
+beta fechado sem decidir preco, criar checkout ou acionar provider.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Offer Builder | Main thread | Criar `COMMERCIAL_BETA_OFFER_PACKET_V1`. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir oferta beta em `/sales`. | `src/app/components/BetaOfferPanel.tsx`, `src/app/sales/page.tsx` |
+| Billing Reviewer | Main thread | Garantir `price_requires_user_approval`, trial e ausencia de checkout real. | `src/modules/commercial/**`, `tests/unit/commercial-readiness.test.ts` |
+| Security/Clinical Reviewer | Main thread | Bloquear dados reais, tutor direto, diagnostico, prescricao e provider. | `docs/operations/beta-offer-packet-thread.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Docs/Coordinator | Main thread | Registrar trilha, ADR e checks estaticos. | `docs/**`, `tests/static/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- Oferta chama-se Beta fechado assistido.
+- Trial permanece 7 dias ou 30 mensagens, primeiro limite vence.
+- Respostas do assistente nao contam contra trial por padrao.
+- Preco final e cobranca real exigem aprovacao do usuario.
+- Bloqueia checkout, Mercado Pago ativo, WhatsApp real amplo, tutor direto,
+  diagnostico definitivo, prescricao autonoma, IA/RAG de producao e dados reais
+  sem aprovacoes.
+- Nenhum formulario real, CRM, banco, pagamento, provider, custo, credencial,
+  dado pessoal, dado clinico, dado financeiro ou decisao comercial irreversivel
+  e ativado.

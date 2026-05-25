@@ -10,6 +10,8 @@ import {
 } from "../quality/launch-readiness.js";
 import { listRagClinicalSourceFamilyPolicies } from "../agents/rag-clinical/source-registry.js";
 import type {
+  CommercialBetaOfferPacket,
+  CommercialBetaOfferTerm,
   CommercialPilotQualificationPacket,
   CommercialPilotQualificationQuestion,
   CommercialPilotDemoScenario,
@@ -309,6 +311,85 @@ const PILOT_QUALIFICATION_FORBIDDEN_DATA = [
   "texto clinico bruto ou conversa de WhatsApp real",
 ] as const;
 
+const BETA_OFFER_TERM_DEFINITIONS = [
+  {
+    id: "target_user",
+    label: "Usuario autorizado",
+    summary: "Uso restrito a veterinario, atendente vinculado, equipe designada ou estudante supervisionado.",
+  },
+  {
+    id: "trial_limit",
+    label: "Trial",
+    summary: "7 dias ou 30 mensagens consumidas pelo usuario, o que vencer primeiro.",
+  },
+  {
+    id: "manual_payment",
+    label: "Pagamento manual",
+    summary: "Preco e cobranca final dependem de aprovacao; sem checkout, Pix ou Mercado Pago real no app.",
+  },
+  {
+    id: "clinical_boundary",
+    label: "Limite clinico",
+    summary: "Apoio ao primeiro atendimento, sem diagnostico definitivo e sem prescricao autonoma.",
+  },
+  {
+    id: "support_review",
+    label: "Revisao assistida",
+    summary: "Primeiro uso, incidentes e valor percebido devem ter revisao de suporte.",
+  },
+  {
+    id: "activation_path",
+    label: "Ativacao",
+    summary: "Qualificacao, aceite, canal, teste assistido e handoff devem estar completos.",
+  },
+] as const satisfies readonly Omit<CommercialBetaOfferTerm, "requiredBeforeOffer">[];
+
+const BETA_OFFER_INCLUDED_ACCESS = [
+  "apoio por WhatsApp ou simulador definido para equipe profissional",
+  "triagem inicial e sinais de emergencia com encaminhamento presencial imediato",
+  "apoio ao raciocinio clinico sem diagnostico definitivo",
+  "limites de medicamento com bloqueio de prescricao autonoma",
+  "base cientifica planejada com RAG production false ate gates aprovados",
+  "billing-only e historico autorizado quando o acesso clinico estiver bloqueado",
+] as const;
+
+const BETA_OFFER_BUYER_RESPONSIBILITIES = [
+  "usar somente com veterinario, atendente vinculado ou equipe designada",
+  "nao repassar o contato da IA para tutor final",
+  "aceitar termos, privacidade e aviso clinico antes de qualquer uso real",
+  "encaminhar presencialmente sinais graves sem depender da IA",
+  "validar condutas clinicas e medicamentos com profissional habilitado",
+  "participar da revisao assistida de valor, seguranca e conversao",
+] as const;
+
+const BETA_OFFER_BLOCKED_CLAIMS = [
+  "preco final aprovado sem decisao do usuario",
+  "checkout ou assinatura Mercado Pago ativa",
+  "WhatsApp real liberado para qualquer cliente",
+  "uso direto pelo tutor final",
+  "diagnostico definitivo ou prescricao autonoma",
+  "RAG cientifico ou IA de producao sem gates aprovados",
+  "armazenamento de dados reais sem termos, privacidade, auditoria e tenant isolation",
+] as const;
+
+const BETA_OFFER_ALLOWED_MANUAL_RECORDS = [
+  "status da oferta beta",
+  "categoria de plano sem valor financeiro final",
+  "estado do trial",
+  "estado do pagamento manual",
+  "estado de aceite",
+  "canal escolhido como categoria",
+  "data planejada de revisao",
+] as const;
+
+const BETA_OFFER_FORBIDDEN_DATA = [
+  "preco final decidido sem aprovacao",
+  "link real de checkout Pix boleto cartao ou dados de pagador",
+  "token segredo webhook provider payload ou chave de API",
+  "nome telefone email CPF CRMV RA ou documento pessoal em tela publica",
+  "conversa clinica arquivo exame imagem audio PDF laudo tutor animal ou paciente real",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -362,6 +443,10 @@ export function buildCommercialReadinessSnapshot(
     canSellClosedBeta,
     launchClosedBetaAllowed,
   });
+  const betaOffer = buildCommercialBetaOfferPacket({
+    canSellClosedBeta,
+    launchClosedBetaAllowed,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -377,6 +462,7 @@ export function buildCommercialReadinessSnapshot(
     pilotDemoScript,
     scientificEvidenceSales,
     pilotQualification,
+    betaOffer,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -408,6 +494,43 @@ export function buildCommercialReadinessSnapshot(
       canViewHistory: input.billingAccessDecision.canViewHistory,
       canManageBilling: input.billingAccessDecision.canManageBilling,
       blockClinicalInteractions: input.billingAccessDecision.blockClinicalInteractions,
+    },
+  };
+}
+
+export function buildCommercialBetaOfferPacket(input: {
+  readonly canSellClosedBeta: boolean;
+  readonly launchClosedBetaAllowed: boolean;
+}): CommercialBetaOfferPacket {
+  const canPresentOffer = input.canSellClosedBeta && input.launchClosedBetaAllowed;
+  const terms = BETA_OFFER_TERM_DEFINITIONS.map((term) => ({
+    ...term,
+    requiredBeforeOffer: true,
+  })) satisfies readonly CommercialBetaOfferTerm[];
+
+  return {
+    marker: "COMMERCIAL_BETA_OFFER_PACKET_V1",
+    status: canPresentOffer ? "ready_for_manual_offer" : "blocked_until_closed_beta_ready",
+    canPresentOffer,
+    offerName: "Beta fechado assistido",
+    pricingPolicy: "price_requires_user_approval",
+    trialDays: 7,
+    trialMessageLimit: 30,
+    assistantResponsesCountAgainstTrial: false,
+    terms,
+    includedAccess: BETA_OFFER_INCLUDED_ACCESS,
+    buyerResponsibilities: BETA_OFFER_BUYER_RESPONSIBILITIES,
+    blockedOfferClaims: BETA_OFFER_BLOCKED_CLAIMS,
+    allowedManualRecords: BETA_OFFER_ALLOWED_MANUAL_RECORDS,
+    forbiddenData: BETA_OFFER_FORBIDDEN_DATA,
+    nextActions: buildBetaOfferNextActions(canPresentOffer),
+    safeSummary: {
+      canPresentOffer,
+      termCount: terms.length,
+      includedAccessCount: BETA_OFFER_INCLUDED_ACCESS.length,
+      buyerResponsibilityCount: BETA_OFFER_BUYER_RESPONSIBILITIES.length,
+      blockedClaimCount: BETA_OFFER_BLOCKED_CLAIMS.length,
+      forbiddenDataCount: BETA_OFFER_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -808,6 +931,21 @@ function buildPilotQualificationNextActions(canQualifyPilot: boolean): readonly 
     "Qualificar somente clinicas, hospitais, pet shops, veterinarios, atendentes vinculados ou estudantes com uso supervisionado.",
     "Registrar apenas metadados manuais minimizados fora da tela publica.",
     "Pausar lead se houver tutor direto, prescricao autonoma, diagnostico definitivo, dados reais sem aceite ou contorno de provider.",
+  ];
+}
+
+function buildBetaOfferNextActions(canPresentOffer: boolean): readonly string[] {
+  if (!canPresentOffer) {
+    return [
+      "Revalidar go/no-go de beta fechado antes de apresentar a oferta.",
+      "Nao informar preco, checkout ou assinatura publica enquanto os gates estiverem pendentes.",
+    ];
+  }
+
+  return [
+    "Apresentar beta fechado assistido com trial de 7 dias ou 30 mensagens.",
+    "Confirmar que preco final e cobranca real exigem aprovacao do usuario antes de qualquer custo.",
+    "Registrar somente status operacionais minimizados e manter dados reais fora da tela publica.",
   ];
 }
 

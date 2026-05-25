@@ -22,6 +22,7 @@ const requiredFiles = [
   "src/app/components/DataTable.tsx",
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
+  "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
   "src/app/components/PilotHandoffPacket.tsx",
@@ -96,6 +97,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "Mercado Pago not_connected",
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
+  "BetaOfferPanel",
   "PilotActivationChecklist",
   "PilotQualificationPanel",
   "PilotHandoffPacket",
@@ -122,6 +124,16 @@ requireMarkers("src/app/components/ManualBetaBillingPanel.tsx", [
   "MUST_BE_MANUAL",
   "billing-only",
   "nao libera clinica sem acesso ativo",
+]);
+
+requireMarkers("src/app/components/BetaOfferPanel.tsx", [
+  "BETA_OFFER_UI_V1",
+  "COMMERCIAL_BETA_OFFER_PACKET_V1",
+  "Oferta beta",
+  "Preco sob aprovacao",
+  "7 dias",
+  "30 mensagens",
+  "Sem checkout real",
 ]);
 
 requireMarkers("src/app/components/PilotActivationChecklist.tsx", [

@@ -49,6 +49,18 @@ export type CommercialPilotQualificationStatus =
   | "ready_for_manual_qualification"
   | "blocked_until_closed_beta_ready";
 
+export type CommercialBetaOfferStatus =
+  | "ready_for_manual_offer"
+  | "blocked_until_closed_beta_ready";
+
+export type CommercialBetaOfferTermId =
+  | "target_user"
+  | "trial_limit"
+  | "manual_payment"
+  | "clinical_boundary"
+  | "support_review"
+  | "activation_path";
+
 export type CommercialPilotQualificationQuestionId =
   | "organization_profile"
   | "clinical_responsible"
@@ -214,6 +226,39 @@ export interface CommercialPilotQualificationPacket {
   };
 }
 
+export interface CommercialBetaOfferTerm {
+  readonly id: CommercialBetaOfferTermId;
+  readonly label: string;
+  readonly summary: string;
+  readonly requiredBeforeOffer: true;
+}
+
+export interface CommercialBetaOfferPacket {
+  readonly marker: "COMMERCIAL_BETA_OFFER_PACKET_V1";
+  readonly status: CommercialBetaOfferStatus;
+  readonly canPresentOffer: boolean;
+  readonly offerName: "Beta fechado assistido";
+  readonly pricingPolicy: "price_requires_user_approval";
+  readonly trialDays: 7;
+  readonly trialMessageLimit: 30;
+  readonly assistantResponsesCountAgainstTrial: false;
+  readonly terms: readonly CommercialBetaOfferTerm[];
+  readonly includedAccess: readonly string[];
+  readonly buyerResponsibilities: readonly string[];
+  readonly blockedOfferClaims: readonly string[];
+  readonly allowedManualRecords: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canPresentOffer: boolean;
+    readonly termCount: number;
+    readonly includedAccessCount: number;
+    readonly buyerResponsibilityCount: number;
+    readonly blockedClaimCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -241,6 +286,7 @@ export interface CommercialReadinessSnapshot {
   readonly pilotDemoScript: CommercialPilotDemoScript;
   readonly scientificEvidenceSales: CommercialScientificEvidenceSalesPacket;
   readonly pilotQualification: CommercialPilotQualificationPacket;
+  readonly betaOffer: CommercialBetaOfferPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

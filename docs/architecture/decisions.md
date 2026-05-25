@@ -1678,3 +1678,27 @@ Justificativa: vender rapido exige uma conversa comercial operacional, mas a
 qualificacao tambem e um ponto de risco para dados pessoais, promessas clinicas
 e expectativas erradas. O pacote da ao comercial um criterio auditavel sem
 armazenar dados sensiveis ou simular runtime de venda.
+
+## ADR-0073 - Commercial beta offer packet provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_BETA_OFFER_PACKET_V1` para apresentar a oferta de beta fechado
+assistido sem decidir preco final, criar checkout, ligar Mercado Pago ou gerar
+custo. O pacote fica `ready_for_manual_offer` somente quando beta fechado e
+go/no-go manual estao prontos; caso contrario fica
+`blocked_until_closed_beta_ready`.
+
+A politica de preco deve permanecer `price_requires_user_approval`. A oferta
+pode declarar trial de 7 dias ou 30 mensagens, respostas do assistente fora da
+contagem por padrao, uso por equipe profissional designada, limites clinicos,
+responsabilidades do comprador e claims proibidos. A UI deve bloquear preco
+final, link real de pagamento, dados financeiros, segredos, dados pessoais,
+dados clinicos reais, tutor direto, diagnostico definitivo, prescricao
+autonoma e promessa de IA/RAG de producao.
+
+Justificativa: o usuario precisa de uma oferta comercial clara para vender,
+mas preco e cobranca sao decisoes financeiras. O pacote torna a conversa
+vendavel sem autorizar custo, provider, checkout ou compromisso comercial
+irreversivel.

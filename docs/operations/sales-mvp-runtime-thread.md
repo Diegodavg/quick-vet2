@@ -217,6 +217,19 @@ de dados. Ele bloqueia tutor final direto, diagnostico definitivo, prescricao
 autonoma, dados reais sem aceite, self-service prematuro e contorno de Meta,
 Mercado Pago, LGPD ou revisao clinica.
 
+Rodada complementar seguinte criou `COMMERCIAL_BETA_OFFER_PACKET_V1`. A tela
+`/sales` passa a mostrar a oferta beta que pode ser apresentada:
+
+- Beta fechado assistido;
+- trial de 7 dias ou 30 mensagens;
+- respostas do assistente nao contam contra trial por padrao;
+- preco sob aprovacao;
+- pagamento real e checkout continuam bloqueados;
+- responsabilidades do comprador e claims proibidos.
+
+O pacote permite vender a conversa comercial sem decidir preco, criar checkout,
+ligar Mercado Pago, capturar dado financeiro ou prometer producao clinica.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

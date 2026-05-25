@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialBetaOfferPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
@@ -60,6 +61,9 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.pilotQualification.marker, "COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1");
     assert.equal(snapshot.pilotQualification.canQualifyPilot, true);
     assert.equal(snapshot.pilotQualification.safeSummary.questionCount, 8);
+    assert.equal(snapshot.betaOffer.marker, "COMMERCIAL_BETA_OFFER_PACKET_V1");
+    assert.equal(snapshot.betaOffer.canPresentOffer, true);
+    assert.equal(snapshot.betaOffer.pricingPolicy, "price_requires_user_approval");
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -261,6 +265,41 @@ describe("commercial readiness runtime", () => {
     assert.equal(JSON.stringify(packet.safeSummary).includes("CRMV"), false);
     assert.equal(JSON.stringify(packet).includes("OPENAI_API_KEY"), false);
     assert.equal(JSON.stringify(packet).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free beta offer packet without deciding price or checkout", () => {
+    const offer = buildCommercialBetaOfferPacket({
+      canSellClosedBeta: true,
+      launchClosedBetaAllowed: true,
+    });
+
+    assert.equal(offer.marker, "COMMERCIAL_BETA_OFFER_PACKET_V1");
+    assert.equal(offer.status, "ready_for_manual_offer");
+    assert.equal(offer.canPresentOffer, true);
+    assert.equal(offer.offerName, "Beta fechado assistido");
+    assert.equal(offer.pricingPolicy, "price_requires_user_approval");
+    assert.equal(offer.trialDays, 7);
+    assert.equal(offer.trialMessageLimit, 30);
+    assert.equal(offer.assistantResponsesCountAgainstTrial, false);
+    assert.equal(offer.safeSummary.termCount, 6);
+    assert.ok(offer.blockedOfferClaims.includes("preco final aprovado sem decisao do usuario"));
+    assert.ok(offer.blockedOfferClaims.includes("checkout ou assinatura Mercado Pago ativa"));
+    assert.ok(offer.forbiddenData.includes("preco final decidido sem aprovacao"));
+    assert.equal(JSON.stringify(offer.safeSummary).includes("Mercado Pago"), false);
+    assert.equal(JSON.stringify(offer).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
+    assert.equal(JSON.stringify(offer).includes("OPENAI_API_KEY"), false);
+  });
+
+  test("blocks beta offer packet until closed beta go/no-go is ready", () => {
+    const offer = buildCommercialBetaOfferPacket({
+      canSellClosedBeta: true,
+      launchClosedBetaAllowed: false,
+    });
+
+    assert.equal(offer.status, "blocked_until_closed_beta_ready");
+    assert.equal(offer.canPresentOffer, false);
+    assert.ok(offer.nextActions.some((action) => action.includes("Revalidar go/no-go")));
+    assert.equal(JSON.stringify(offer).includes("WHATSAPP_ACCESS_TOKEN"), false);
   });
 
   test("blocks pilot qualification packet until closed beta is allowed", () => {

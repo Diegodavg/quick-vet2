@@ -330,6 +330,33 @@ When ela listar dados proibidos,
 Then deve bloquear nome, telefone, email, CRMV, RA, CPF, dados clinicos reais,
 dados financeiros, segredos, payloads de provider e conversas reais.
 
+## Oferta comercial beta
+
+Given `COMMERCIAL_BETA_OFFER_PACKET_V1`,
+When beta fechado e go/no-go manual estiverem prontos,
+Then o pacote pode ficar `ready_for_manual_offer`.
+
+Given `COMMERCIAL_BETA_OFFER_PACKET_V1`,
+When beta fechado ou go/no-go manual estiver pendente,
+Then o pacote deve ficar `blocked_until_closed_beta_ready`.
+
+Given a oferta beta,
+When ela for apresentada,
+Then deve declarar Beta fechado assistido, trial de 7 dias ou 30 mensagens e
+preco sob aprovacao.
+
+Given a oferta beta,
+When houver preco final, checkout, assinatura Mercado Pago ativa, WhatsApp real
+amplo, tutor direto, diagnostico definitivo, prescricao autonoma, IA/RAG de
+producao ou dados reais sem aprovacoes,
+Then a oferta deve bloquear ou corrigir o claim.
+
+Given a tela da oferta,
+When ela listar dados proibidos,
+Then deve bloquear preco final decidido sem aprovacao, link real de pagamento,
+Pix, boleto, cartao, pagador, segredos, payloads de provider, PII e dados
+clinicos reais.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.
