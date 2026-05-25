@@ -13,6 +13,7 @@ const routeExports = [
   ["billing.html", "billing/index.html"],
   ["dashboard.html", "dashboard/index.html"],
   ["onboarding.html", "onboarding/index.html"],
+  ["sales.html", "sales/index.html"],
   ["security.html", "security/index.html"],
   ["whatsapp.html", "whatsapp/index.html"],
   [join("whatsapp", "simulator.html"), "whatsapp/simulator/index.html"],

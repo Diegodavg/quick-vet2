@@ -23,6 +23,8 @@ It is not yet ready for public self-service subscription sales.
 What is already live:
 
 - public beta landing: `https://quick-vet-2.netlify.app/`;
+- static Netlify app routes for dashboard, billing, sales, onboarding, admin,
+  WhatsApp and simulator;
 - public WhatsApp official webhook/status functions;
 - commercial readiness endpoint;
 - provider-free safety, billing, trial, RAG-source and audit contracts;

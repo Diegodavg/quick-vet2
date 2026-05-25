@@ -48,6 +48,7 @@
       "markers": [
         "routeExports",
         "dashboard/index.html",
+        "sales/index.html",
         "whatsapp/simulator/index.html",
         "Exported"
       ]
@@ -63,6 +64,7 @@
   "requiredPublicAppRoutes": [
     "netlify-public/dashboard/index.html",
     "netlify-public/billing/index.html",
+    "netlify-public/sales/index.html",
     "netlify-public/onboarding/index.html",
     "netlify-public/admin/index.html",
     "netlify-public/whatsapp/index.html",
