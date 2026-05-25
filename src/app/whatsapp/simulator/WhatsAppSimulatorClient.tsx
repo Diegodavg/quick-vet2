@@ -64,6 +64,8 @@ type WhatsAppOfficialStatusResponse = {
     readonly inboundReady?: boolean;
     readonly outboundReady?: boolean;
     readonly productionReady?: boolean;
+    readonly pilotAllowedContactListConfigured?: boolean;
+    readonly pilotAllowedContactCount?: number;
     readonly missingConfig?: readonly string[];
   };
   readonly webhook?: {
@@ -74,6 +76,9 @@ type WhatsAppOfficialStatusResponse = {
     readonly realSendCostGate?: string;
   };
 };
+
+const officialPilotStatusMarker =
+  "WHATSAPP_OFFICIAL_PILOT_STATUS_UI_V1 Piloto fechado Lista autorizada Contatos autorizados telefones nao exibidos";
 
 const quickMessages = [
   {
@@ -394,20 +399,27 @@ function OfficialWhatsAppPanel({ state }: { state: WhatsAppOfficialStatusState }
 
   const status = state.data.status;
   const missingConfig = status?.missingConfig ?? [];
+  const pilotListConfigured = status?.pilotAllowedContactListConfigured === true;
+  const pilotContactCount = status?.pilotAllowedContactCount ?? 0;
+  const closedPilotReady = Boolean(
+    status?.productionReady && status?.sendEnabled && pilotListConfigured,
+  );
 
   return (
     <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <span className="sr-only">{officialPilotStatusMarker}</span>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-amber-900">
             WhatsApp oficial
           </p>
           <p className="mt-1 text-sm leading-6 text-amber-950">
-            Conector Meta pronto para configurar. Envio real segue travado por custo.
+            Conector Meta para teste controlado. Auto-resposta real exige piloto fechado
+            com contato autorizado.
           </p>
         </div>
         <span className="w-fit rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
-          {status?.productionReady ? "pronto" : "pendente"}
+          {closedPilotReady ? "piloto pronto" : status?.productionReady ? "gate pendente" : "pendente"}
         </span>
       </div>
 
@@ -416,6 +428,17 @@ function OfficialWhatsAppPanel({ state }: { state: WhatsAppOfficialStatusState }
         <Gate label="Phone Number ID" value={status?.phoneNumberIdConfigured ? "ok" : "pendente"} />
         <Gate label="Verify token" value={status?.verifyTokenConfigured ? "ok" : "pendente"} />
         <Gate label="Envio real" value={status?.sendEnabled ? "ligado" : "travado"} />
+        <Gate label="Lista piloto" value={pilotListConfigured ? "ok" : "pendente"} />
+        <Gate label="Contatos autorizados" value={String(pilotContactCount)} />
+      </div>
+
+      <div className="mt-4 rounded-lg border border-amber-200 bg-white/80 p-3">
+        <p className="text-sm font-semibold text-amber-950">Piloto fechado</p>
+        <p className="mt-1 text-sm leading-6 text-amber-950">
+          {pilotListConfigured
+            ? "A lista de contatos autorizados existe. A tela mostra apenas a contagem; telefones nao sao exibidos."
+            : "Sem lista autorizada, o webhook pode aceitar eventos, mas nao deve enviar auto-resposta real."}
+        </p>
       </div>
 
       <div className="mt-4 rounded-lg bg-white/80 p-3 text-sm text-amber-950">

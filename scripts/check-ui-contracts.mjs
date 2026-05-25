@@ -121,6 +121,15 @@ requireMarkers("src/app/billing/page.tsx", [
   "Billing e trial",
 ]);
 
+requireMarkers("src/app/whatsapp/simulator/WhatsAppSimulatorClient.tsx", [
+  "WHATSAPP_OFFICIAL_PILOT_STATUS_UI_V1",
+  "Piloto fechado",
+  "Lista autorizada",
+  "Contatos autorizados",
+  "telefones nao exibidos",
+  "contato autorizado",
+]);
+
 requireMarkers("src/app/components/ManualBetaBillingPanel.tsx", [
   "MANUAL_BETA_BILLING_UI_V1",
   "pagamento manual aprovado",
