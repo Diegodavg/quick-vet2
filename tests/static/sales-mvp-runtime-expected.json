@@ -38,6 +38,18 @@
         "Cenario 6 - Billing-only em bloqueio",
         "Cenario 8 - Mercado Pago fake/provider-free"
       ]
+    },
+    {
+      "path": "src/app/sales/page.tsx",
+      "markers": [
+        "SALES_READINESS_UI_V1",
+        "canSellClosedBeta",
+        "beta fechado manual",
+        "venda publica automatica bloqueada",
+        "tutor nao recebe acesso direto",
+        "Mercado Pago not_connected",
+        "sem checkout real"
+      ]
     }
   ],
   "commercialStates": [

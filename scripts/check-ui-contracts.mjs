@@ -10,6 +10,7 @@ const requiredFiles = [
   "src/app/layout.tsx",
   "src/app/page.tsx",
   "src/app/dashboard/page.tsx",
+  "src/app/sales/page.tsx",
   "src/app/onboarding/page.tsx",
   "src/app/billing/page.tsx",
   "src/app/whatsapp/page.tsx",
@@ -40,6 +41,7 @@ requireMarkers("src/app/page.tsx", [
 
 requireMarkers("src/app/components/AppShell.tsx", [
   "Dashboard",
+  "Venda",
   "Onboarding",
   "Billing",
   "WhatsApp",
@@ -60,6 +62,17 @@ requireMarkers("src/app/dashboard/page.tsx", [
   "Trial",
   "Validacao",
   "Beta fechado",
+]);
+
+requireMarkers("src/app/sales/page.tsx", [
+  "SALES_READINESS_UI_V1",
+  "canSellClosedBeta",
+  "beta fechado manual",
+  "venda publica automatica bloqueada",
+  "tutor nao recebe acesso direto",
+  "Mercado Pago not_connected",
+  "sem checkout real",
+  "buildDefaultCommercialReadinessSnapshot",
 ]);
 
 requireMarkers("src/app/onboarding/page.tsx", [

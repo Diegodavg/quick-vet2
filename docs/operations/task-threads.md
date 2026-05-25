@@ -2,6 +2,32 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 64 - Sales Readiness UI
+
+Objetivo: criar a tela `/sales` para responder, de forma testavel e honesta,
+o que pode ser vendido agora e o que segue bloqueado, consumindo somente o
+snapshot comercial provider-free existente e sem checkout, provider, banco,
+auth real, WhatsApp real, IA, dado real ou segredo.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Sales UI Builder | Main thread | Criar pagina de prontidao comercial com beta fechado, bloqueios e gates. | `src/app/sales/page.tsx`, `src/app/components/AppShell.tsx` |
+| Auth Registry Keeper | Main thread | Registrar a nova rota protegida e manter drift check consistente. | `src/modules/auth/auth-route-registry.ts`, `tests/static/auth-route-registry-expected.json`, `tests/unit/auth-route-registry.test.ts` |
+| Static Contract Tester | Main thread | Amarrar marcadores da UI nos checks provider-free. | `scripts/check-ui-contracts.mjs`, `tests/static/sales-mvp-runtime-expected.json` |
+| Docs/Specs | Main thread | Registrar contrato de tela comercial e aceite. | `docs/operations/sales-readiness-ui-thread.md`, `specs/features/sales-mvp-runtime.md`, `specs/acceptance/sales-mvp-runtime-acceptance.md` |
+| Coordinator | Main thread | Validar, verificar visualmente e commit verde. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Mostrar `canSellClosedBeta` como beta fechado manual.
+- Mostrar venda publica automatica bloqueada.
+- Explicar que tutor nao recebe acesso direto ao WhatsApp da IA no modelo
+  inicial.
+- Mostrar Mercado Pago `not_connected`, sem checkout real.
+- Listar gates e proximas acoes sem custo.
+- Nao criar cobranca, provider, rota API nova, banco, storage, fila, IA, RAG,
+  dado real ou segredo.
+
 ## Rodada 63 - RAG Admin Readiness Static UI Fixture
 
 Objetivo: criar uma fixture visual estatica no Admin para a readiness do RAG,

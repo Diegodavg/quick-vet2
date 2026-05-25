@@ -131,6 +131,23 @@ Qualquer provider real futuro deve adicionar idempotencia, assinatura de
 webhook, reconciliacao, logs seguros, persistencia e testes antes de trafego
 real.
 
+## Tela de prontidao comercial
+
+A rota `/sales` deve transformar este contrato em uma resposta executiva para
+operacao comercial:
+
+- mostrar `canSellClosedBeta` como permissao de beta fechado manual quando
+  landing, WhatsApp piloto e seguranca clinica estiverem prontos;
+- mostrar venda publica automatica bloqueada enquanto houver bloqueios de auth,
+  organizacao, trial, billing, persistencia, auditoria ou aprovacao
+  juridica/clinica;
+- deixar claro que o tutor nao recebe acesso direto ao WhatsApp da IA na oferta
+  inicial;
+- mostrar Mercado Pago como `not_connected`, sem checkout real e sem promessa
+  de assinatura recorrente ativa;
+- listar proximas acoes sem custo e gates obrigatorios antes de venda publica;
+- nao chamar API, provider, banco, storage, fila, IA, RAG ou pagamento real.
+
 ## Preservacao de historico
 
 Bloqueio comercial nunca apaga historico. O usuario autorizado pode consultar

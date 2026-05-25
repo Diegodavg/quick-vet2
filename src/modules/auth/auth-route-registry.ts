@@ -4,6 +4,7 @@ import type { AuthRouteGuardRoute, AuthRouteKind } from "./auth-route-guard.js";
 export type AuthRouteRegistryPath =
   | "/"
   | "/dashboard"
+  | "/sales"
   | "/onboarding"
   | "/billing"
   | "/whatsapp"
@@ -71,6 +72,14 @@ export const AUTH_ROUTE_REGISTRY = [
     surface: "app_page",
     requiredPermission: "organization.read",
     description: "Clinic dashboard scaffold with organization status and usage overview.",
+  }),
+  protectedEntry({
+    id: "sales",
+    path: "/sales",
+    kind: "billing",
+    surface: "app_page",
+    requiredPermission: "billing.read",
+    description: "Commercial readiness scaffold for closed beta sales and public subscription blockers.",
   }),
   protectedEntry({
     id: "onboarding",

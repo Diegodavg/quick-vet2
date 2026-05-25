@@ -74,6 +74,17 @@ E `checkout_url = null`
 E `provider_subscription_id = null`
 E deve impedir qualquer promessa de cobranca recorrente ativa.
 
+### Cenario 8.1 - Tela de prontidao comercial
+
+Dado o contrato provider-free de venda
+Quando owner/admin acessa `/sales`
+Entao a tela deve mostrar `canSellClosedBeta`
+E deve explicar beta fechado manual
+E deve manter venda publica automatica bloqueada
+E deve dizer que tutor nao recebe acesso direto
+E deve mostrar Mercado Pago `not_connected`
+E deve deixar claro que nao existe checkout real.
+
 ### Cenario 9 - Usuario sem organizacao
 
 Dado um usuario sem vinculo a organizacao autorizada

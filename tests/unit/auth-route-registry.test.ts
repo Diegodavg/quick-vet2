@@ -86,6 +86,7 @@ describe("auth route registry", () => {
     assert.equal(onboardingRoute.requireActiveOrganization, false);
     assert.equal(onboardingRoute.humanSessionRequired, true);
     assert.equal(getAuthRouteRegistryEntry("/billing").requiredPermission, "billing.manage");
+    assert.equal(getAuthRouteRegistryEntry("/sales").requiredPermission, "billing.read");
     assert.equal(getAuthRouteRegistryEntry("/whatsapp").requiredPermission, "whatsapp.configure");
     assert.equal(getAuthRouteRegistryEntry("/security").requiredPermission, "audit.read");
     assert.equal(getAuthRouteRegistryEntry("/admin").requiredPermission, "admin.manage");
@@ -187,6 +188,7 @@ function expectedPaths(): readonly AuthRouteRegistryPath[] {
   return [
     "/",
     "/dashboard",
+    "/sales",
     "/onboarding",
     "/billing",
     "/whatsapp",

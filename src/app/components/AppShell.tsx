@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 type AppShellProps = {
-  active: "dashboard" | "onboarding" | "billing" | "whatsapp" | "security" | "admin";
+  active: "dashboard" | "sales" | "onboarding" | "billing" | "whatsapp" | "security" | "admin";
   title: string;
   eyebrow: string;
   children: ReactNode;
@@ -10,6 +10,7 @@ type AppShellProps = {
 
 const navigation = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard" },
+  { id: "sales", label: "Venda", href: "/sales" },
   { id: "onboarding", label: "Onboarding", href: "/onboarding" },
   { id: "billing", label: "Billing", href: "/billing" },
   { id: "whatsapp", label: "WhatsApp", href: "/whatsapp" },

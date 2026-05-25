@@ -114,6 +114,22 @@ O check valida:
 - proibicao de marcadores de segredo;
 - ausencia de promessa de provider real nesta fatia.
 
+## UI de prontidao comercial
+
+Rodada complementar criou `/sales` com o marcador `SALES_READINESS_UI_V1`.
+A tela consome o snapshot provider-free e mostra:
+
+- `canSellClosedBeta`;
+- beta fechado manual;
+- venda publica automatica bloqueada;
+- tutor nao recebe acesso direto;
+- Mercado Pago `not_connected`;
+- sem checkout real;
+- gates e proximas acoes antes de venda publica.
+
+Essa UI nao chama API, provider, banco, storage, fila, IA, RAG, WhatsApp real,
+checkout ou dado real.
+
 ## Riscos remanescentes
 
 - Esta trilha e contrato/check; nao implementa banco, auth, provider ou UI nova.

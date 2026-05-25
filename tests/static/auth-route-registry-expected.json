@@ -12,6 +12,7 @@
     "/billing",
     "/dashboard",
     "/onboarding",
+    "/sales",
     "/security",
     "/whatsapp",
     "/whatsapp/simulator"
