@@ -15,6 +15,17 @@
       ]
     },
     {
+      "path": "docs/operations/beta-invite-packet-thread.md",
+      "markers": [
+        "BETA_INVITE_PACKET_THREAD_V1",
+        "COMMERCIAL_BETA_INVITE_PACKET_V1",
+        "ready_for_manual_invite",
+        "blocked_until_close_ready",
+        "Convite",
+        "Claims bloqueados"
+      ]
+    },
+    {
       "path": "specs/features/sales-mvp-runtime.md",
       "markers": [
         "SALES_MVP_RUNTIME_SPEC_V1",
@@ -50,6 +61,7 @@
         "Mercado Pago not_connected",
         "sem checkout real",
         "BetaClosePanel",
+        "BetaInvitePanel",
         "BetaOfferPanel",
         "PilotActivationChecklist",
         "PilotQualificationPanel",
@@ -67,6 +79,17 @@
         "Fechar beta manual",
         "Stop conditions",
         "Sem pagamento real"
+      ]
+    },
+    {
+      "path": "src/app/components/BetaInvitePanel.tsx",
+      "markers": [
+        "BETA_INVITE_UI_V1",
+        "COMMERCIAL_BETA_INVITE_PACKET_V1",
+        "Convite beta",
+        "Enviar convite manual",
+        "Sem primeiro uso automatico",
+        "Sem dados reais"
       ]
     },
     {

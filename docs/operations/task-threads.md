@@ -2,6 +2,32 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 67 - Commercial Beta Invite Packet
+
+Objetivo: transformar o fechamento manual do beta em convite manual controlado,
+sem ativar cliente real, sem primeiro uso automatico, sem checkout, sem
+provider e sem dado real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Invite Architect | Main thread | Definir contrato entre fechamento, ativacao e handoff. | `src/modules/commercial/types.ts`, `src/modules/commercial/commercial-readiness.ts` |
+| Invite UI Builder | Main thread | Exibir convite beta em `/sales`. | `src/app/components/BetaInvitePanel.tsx`, `src/app/sales/page.tsx` |
+| Clinical/Security Reviewer | Main thread | Bloquear tutor direto, promessa clinica, dados reais, pagamento e provider. | `docs/operations/beta-invite-packet-thread.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Static Tester | Main thread | Amarrar marcadores em UI e sales runtime checks. | `scripts/check-ui-contracts.mjs`, `tests/static/sales-mvp-runtime-expected.json`, `tests/unit/commercial-readiness.test.ts` |
+| Coordinator | Main thread | Validar, verificar navegador e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Criar `COMMERCIAL_BETA_INVITE_PACKET_V1`.
+- Exibir `BETA_INVITE_UI_V1`.
+- Permitir convite manual somente depois do fechamento manual pronto.
+- Deixar claro que convite nao libera primeiro uso: ativacao e handoff seguem
+  obrigatorios.
+- Bloquear dados pessoais, clinicos, financeiros, segredos, acesso direto ao
+  tutor e claims de provider/producao.
+- Nao criar formulario, CRM, banco, provider, checkout, WhatsApp real, IA, RAG,
+  dado real, segredo ou cliente real.
+
 ## Rodada 66 - Public Closed Beta CTA
 
 Objetivo: adicionar na landing uma secao publica de solicitacao de beta fechado,

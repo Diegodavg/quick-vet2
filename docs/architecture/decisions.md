@@ -1725,3 +1725,29 @@ Justificativa: depois de qualificar e apresentar a oferta, o comercial precisa
 de uma decisao operacional objetiva para fechar ou pausar. O contrato permite
 avancar na venda manual sem transformar fechamento em pagamento, provisionamento
 ou producao clinica.
+
+## ADR-0075 - Commercial beta invite packet provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_BETA_INVITE_PACKET_V1` para transformar fechamento manual do beta
+em convite manual controlado. O pacote fica `ready_for_manual_invite` somente
+quando o fechamento manual esta pronto; caso contrario permanece
+`blocked_until_close_ready`.
+
+O convite pode explicar escopo de beta fechado assistido, uso por equipe
+profissional designada, limites clinicos, trial, pagamento manual sob
+aprovacao e proximos passos de onboarding. Ele nao libera primeiro uso
+automatico: ativacao e handoff continuam obrigatorios antes de qualquer
+atendimento assistido.
+
+O pacote bloqueia assinatura publica self-service, checkout, Mercado Pago
+recorrente, WhatsApp oficial sem verificacao, acesso direto ao tutor,
+diagnostico definitivo, prescricao autonoma, RAG cientifico live, uso clinico
+real antes dos gates, dados pessoais, dados financeiros, dados clinicos reais,
+segredos, payloads de provider e link real do WhatsApp da IA para tutor final.
+
+Justificativa: convite e o ponto em que a venda manual pode parecer ativacao.
+Separar convite de primeiro uso reduz risco comercial, juridico, LGPD e
+clinico sem travar a conversa de venda do beta fechado.

@@ -57,6 +57,10 @@ export type CommercialBetaCloseStatus =
   | "ready_for_manual_close"
   | "blocked_until_offer_and_qualification_ready";
 
+export type CommercialBetaInviteStatus =
+  | "ready_for_manual_invite"
+  | "blocked_until_close_ready";
+
 export type CommercialBetaOfferTermId =
   | "target_user"
   | "trial_limit"
@@ -72,6 +76,14 @@ export type CommercialBetaCloseStepId =
   | "manual_terms_confirmed"
   | "payment_path_confirmed"
   | "activation_slot_scheduled";
+
+export type CommercialBetaInviteStepId =
+  | "invite_scope_confirmed"
+  | "authorized_roles_confirmed"
+  | "terms_links_prepared"
+  | "activation_owner_assigned"
+  | "trial_policy_restated"
+  | "first_use_window_reserved";
 
 export type CommercialPilotQualificationQuestionId =
   | "organization_profile"
@@ -298,6 +310,36 @@ export interface CommercialBetaClosePacket {
   };
 }
 
+export interface CommercialBetaInviteStep {
+  readonly id: CommercialBetaInviteStepId;
+  readonly label: string;
+  readonly owner: string;
+  readonly requiredBeforeInvite: true;
+  readonly summary: string;
+}
+
+export interface CommercialBetaInvitePacket {
+  readonly marker: "COMMERCIAL_BETA_INVITE_PACKET_V1";
+  readonly status: CommercialBetaInviteStatus;
+  readonly canSendManualInvite: boolean;
+  readonly sourceCloseReady: boolean;
+  readonly activationStillRequired: boolean;
+  readonly handoffStillRequired: boolean;
+  readonly inviteSteps: readonly CommercialBetaInviteStep[];
+  readonly allowedInviteContent: readonly string[];
+  readonly blockedInviteClaims: readonly string[];
+  readonly requiredBeforeFirstUse: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canSendManualInvite: boolean;
+    readonly inviteStepCount: number;
+    readonly blockedClaimCount: number;
+    readonly requiredBeforeFirstUseCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -327,6 +369,7 @@ export interface CommercialReadinessSnapshot {
   readonly pilotQualification: CommercialPilotQualificationPacket;
   readonly betaOffer: CommercialBetaOfferPacket;
   readonly betaClose: CommercialBetaClosePacket;
+  readonly betaInvite: CommercialBetaInvitePacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

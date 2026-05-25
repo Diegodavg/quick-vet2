@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 
 import {
   buildCommercialBetaClosePacket,
+  buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
@@ -68,6 +69,11 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.betaClose.marker, "COMMERCIAL_BETA_CLOSE_PACKET_V1");
     assert.equal(snapshot.betaClose.canCloseManualBeta, true);
     assert.equal(snapshot.betaClose.safeSummary.stepCount, 6);
+    assert.equal(snapshot.betaInvite.marker, "COMMERCIAL_BETA_INVITE_PACKET_V1");
+    assert.equal(snapshot.betaInvite.canSendManualInvite, true);
+    assert.equal(snapshot.betaInvite.activationStillRequired, true);
+    assert.equal(snapshot.betaInvite.handoffStillRequired, true);
+    assert.equal(snapshot.betaInvite.safeSummary.inviteStepCount, 6);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -327,6 +333,58 @@ describe("commercial readiness runtime", () => {
     assert.equal(close.sourceOfferReady, false);
     assert.ok(close.nextActions.some((action) => action.includes("Revalidar qualificacao")));
     assert.equal(JSON.stringify(close).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free beta invite packet after manual close", () => {
+    const activation = buildCommercialPilotActivationSnapshot();
+    const handoff = buildCommercialPilotHandoffPacket(activation);
+    const invite = buildCommercialBetaInvitePacket({
+      close: { canCloseManualBeta: true },
+      activation,
+      handoff,
+    });
+
+    assert.equal(invite.marker, "COMMERCIAL_BETA_INVITE_PACKET_V1");
+    assert.equal(invite.status, "ready_for_manual_invite");
+    assert.equal(invite.canSendManualInvite, true);
+    assert.equal(invite.sourceCloseReady, true);
+    assert.equal(invite.activationStillRequired, true);
+    assert.equal(invite.handoffStillRequired, true);
+    assert.equal(invite.safeSummary.inviteStepCount, 6);
+    assert.ok(invite.inviteSteps.some((step) => step.id === "terms_links_prepared"));
+    assert.ok(invite.allowedInviteContent.some((item) => item.includes("equipe profissional")));
+    assert.ok(invite.blockedInviteClaims.includes("acesso direto para tutor final"));
+    assert.ok(invite.requiredBeforeFirstUse.includes("handoff de suporte pronto"));
+    assert.ok(invite.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(invite.safeSummary).includes("tutor"), false);
+    assert.equal(JSON.stringify(invite).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(invite).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("blocks beta invite packet until manual close is ready", () => {
+    const activation = buildCommercialPilotActivationSnapshot({
+      client_qualified: true,
+      responsible_identified: true,
+      profiles_validated: true,
+      terms_accepted: true,
+      beta_plan_approved: true,
+      channel_defined: true,
+      first_assisted_test_passed: true,
+      review_scheduled: true,
+    });
+    const handoff = buildCommercialPilotHandoffPacket(activation);
+    const invite = buildCommercialBetaInvitePacket({
+      close: { canCloseManualBeta: false },
+      activation,
+      handoff,
+    });
+
+    assert.equal(invite.status, "blocked_until_close_ready");
+    assert.equal(invite.canSendManualInvite, false);
+    assert.equal(invite.activationStillRequired, false);
+    assert.equal(invite.handoffStillRequired, false);
+    assert.ok(invite.nextActions.some((action) => action.includes("Nao enviar convite")));
+    assert.equal(JSON.stringify(invite).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 
   test("blocks beta offer packet until closed beta go/no-go is ready", () => {

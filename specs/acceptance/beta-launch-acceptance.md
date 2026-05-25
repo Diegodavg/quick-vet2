@@ -383,6 +383,39 @@ When ela listar dados proibidos,
 Then deve bloquear preco final, dados de pagamento, PII, dados clinicos reais,
 segredos, payloads de provider e confirmacao de producao clinica real.
 
+## Convite comercial beta
+
+Given `COMMERCIAL_BETA_INVITE_PACKET_V1`,
+When fechamento manual estiver pronto,
+Then o pacote pode ficar `ready_for_manual_invite`.
+
+Given `COMMERCIAL_BETA_INVITE_PACKET_V1`,
+When fechamento manual estiver pendente,
+Then o pacote deve ficar `blocked_until_close_ready`.
+
+Given convite manual,
+When ativacao ou handoff ainda estiverem pendentes,
+Then o convite pode orientar proximos passos, mas nao deve liberar primeiro
+uso automatico.
+
+Given convite manual,
+When o conteudo permitido for listado,
+Then deve incluir beta fechado assistido, equipe profissional designada,
+limites clinicos, trial de 7 dias ou 30 mensagens, pagamento manual sob
+aprovacao e proximos passos de onboarding.
+
+Given convite manual,
+When houver promessa de assinatura publica self-service, checkout, Mercado
+Pago recorrente, WhatsApp oficial sem verificacao, tutor direto, diagnostico
+definitivo, prescricao autonoma, RAG cientifico live ou uso clinico real antes
+dos gates,
+Then o convite deve ser bloqueado ou corrigido.
+
+Given a tela de convite,
+When ela listar dados proibidos,
+Then deve bloquear PII, dados financeiros, dados clinicos reais, segredos,
+payloads de provider e link real de WhatsApp da IA para tutor final.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

@@ -12,6 +12,8 @@ import { listRagClinicalSourceFamilyPolicies } from "../agents/rag-clinical/sour
 import type {
   CommercialBetaClosePacket,
   CommercialBetaCloseStep,
+  CommercialBetaInvitePacket,
+  CommercialBetaInviteStep,
   CommercialBetaOfferPacket,
   CommercialBetaOfferTerm,
   CommercialPilotQualificationPacket,
@@ -459,6 +461,82 @@ const BETA_CLOSE_FORBIDDEN_DATA = [
   "confirmacao de producao clinica real antes de aprovacao juridica e clinica",
 ] as const;
 
+const BETA_INVITE_STEP_DEFINITIONS = [
+  {
+    id: "invite_scope_confirmed",
+    label: "Escopo do convite",
+    owner: "Comercial",
+    summary: "Convite fala beta fechado assistido, sem self-service publico ou tutor direto.",
+  },
+  {
+    id: "authorized_roles_confirmed",
+    label: "Papeis autorizados",
+    owner: "Onboarding",
+    summary: "Convite cita somente veterinario, atendente vinculado, equipe designada ou estudante supervisionado.",
+  },
+  {
+    id: "terms_links_prepared",
+    label: "Termos preparados",
+    owner: "Privacy",
+    summary: "Termos, privacidade e aviso clinico devem ser enviados antes de qualquer uso real.",
+  },
+  {
+    id: "activation_owner_assigned",
+    label: "Responsavel pela ativacao",
+    owner: "Suporte",
+    summary: "Um responsavel interno acompanha ativacao, primeiro teste e criterio de pausa.",
+  },
+  {
+    id: "trial_policy_restated",
+    label: "Trial reforcado",
+    owner: "Billing",
+    summary: "Convite reforca 7 dias ou 30 mensagens, sem checkout real e sem cobranca automatica.",
+  },
+  {
+    id: "first_use_window_reserved",
+    label: "Janela do primeiro uso",
+    owner: "Operacao",
+    summary: "Primeiro uso continua assistido e depende de ativacao e handoff prontos.",
+  },
+] as const satisfies readonly Omit<CommercialBetaInviteStep, "requiredBeforeInvite">[];
+
+const BETA_INVITE_ALLOWED_CONTENT = [
+  "nome do produto e escopo de beta fechado assistido",
+  "uso por equipe profissional designada",
+  "limites clinicos e aviso de nao substituicao da consulta presencial",
+  "trial de 7 dias ou 30 mensagens",
+  "pagamento manual ou contrato assistido sob aprovacao",
+  "proximos passos de termos, onboarding, canal e primeiro teste assistido",
+] as const;
+
+const BETA_INVITE_BLOCKED_CLAIMS = [
+  "assinatura publica self-service liberada",
+  "checkout ou Mercado Pago recorrente ativo",
+  "WhatsApp oficial liberado sem verificacao",
+  "acesso direto para tutor final",
+  "diagnostico definitivo",
+  "prescricao autonoma",
+  "RAG cientifico live ou base completa indexada",
+  "uso clinico real antes de ativacao e handoff",
+] as const;
+
+const BETA_INVITE_REQUIRED_BEFORE_FIRST_USE = [
+  "perfil e papel validados",
+  "termos privacidade e aviso clinico aceitos",
+  "canal definido e criterio de pausa aceito",
+  "plano beta ou pagamento manual aprovado pelo usuario",
+  "checklist de ativacao completa",
+  "handoff de suporte pronto",
+] as const;
+
+const BETA_INVITE_FORBIDDEN_DATA = [
+  "nome telefone email CPF CRMV RA documento pessoal ou dado de tutor",
+  "dados de pagamento comprovante Pix boleto cartao checkout ou pagador",
+  "conversa clinica exame imagem audio PDF laudo animal paciente ou arquivo real",
+  "token segredo provider payload webhook callback ou chave de API",
+  "link de acesso real ao WhatsApp da IA para tutor final",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -520,6 +598,11 @@ export function buildCommercialReadinessSnapshot(
     qualification: pilotQualification,
     offer: betaOffer,
   });
+  const betaInvite = buildCommercialBetaInvitePacket({
+    close: betaClose,
+    activation: pilotActivation,
+    handoff: pilotHandoff,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -537,6 +620,7 @@ export function buildCommercialReadinessSnapshot(
     pilotQualification,
     betaOffer,
     betaClose,
+    betaInvite,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -600,6 +684,46 @@ export function buildCommercialBetaClosePacket(input: {
       stepCount: closeSteps.length,
       stopConditionCount: BETA_CLOSE_STOP_CONDITIONS.length,
       forbiddenDataCount: BETA_CLOSE_FORBIDDEN_DATA.length,
+    },
+  };
+}
+
+export function buildCommercialBetaInvitePacket(input: {
+  readonly close: Pick<CommercialBetaClosePacket, "canCloseManualBeta">;
+  readonly activation: Pick<CommercialPilotActivationSnapshot, "canActivateFirstPilot">;
+  readonly handoff: Pick<CommercialPilotHandoffPacket, "canStartAssistedPilot">;
+}): CommercialBetaInvitePacket {
+  const canSendManualInvite = input.close.canCloseManualBeta;
+  const activationStillRequired = !input.activation.canActivateFirstPilot;
+  const handoffStillRequired = !input.handoff.canStartAssistedPilot;
+  const inviteSteps = BETA_INVITE_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    requiredBeforeInvite: true,
+  })) satisfies readonly CommercialBetaInviteStep[];
+
+  return {
+    marker: "COMMERCIAL_BETA_INVITE_PACKET_V1",
+    status: canSendManualInvite ? "ready_for_manual_invite" : "blocked_until_close_ready",
+    canSendManualInvite,
+    sourceCloseReady: input.close.canCloseManualBeta,
+    activationStillRequired,
+    handoffStillRequired,
+    inviteSteps,
+    allowedInviteContent: BETA_INVITE_ALLOWED_CONTENT,
+    blockedInviteClaims: BETA_INVITE_BLOCKED_CLAIMS,
+    requiredBeforeFirstUse: BETA_INVITE_REQUIRED_BEFORE_FIRST_USE,
+    forbiddenData: BETA_INVITE_FORBIDDEN_DATA,
+    nextActions: buildBetaInviteNextActions({
+      canSendManualInvite,
+      activationStillRequired,
+      handoffStillRequired,
+    }),
+    safeSummary: {
+      canSendManualInvite,
+      inviteStepCount: inviteSteps.length,
+      blockedClaimCount: BETA_INVITE_BLOCKED_CLAIMS.length,
+      requiredBeforeFirstUseCount: BETA_INVITE_REQUIRED_BEFORE_FIRST_USE.length,
+      forbiddenDataCount: BETA_INVITE_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -1068,6 +1192,35 @@ function buildBetaCloseNextActions(canCloseManualBeta: boolean): readonly string
     "Registrar apenas status operacionais minimizados e agendar primeiro teste assistido.",
     "Parar se aparecer tutor direto, prescricao, diagnostico definitivo, dados reais ou provider bloqueado.",
   ];
+}
+
+function buildBetaInviteNextActions(input: {
+  readonly canSendManualInvite: boolean;
+  readonly activationStillRequired: boolean;
+  readonly handoffStillRequired: boolean;
+}): readonly string[] {
+  if (!input.canSendManualInvite) {
+    return [
+      "Nao enviar convite beta antes de fechamento manual pronto.",
+      "Revalidar qualificacao, oferta e aceite do escopo antes de convidar.",
+    ];
+  }
+
+  const actions = [
+    "Enviar convite manual somente com escopo, trial, limites clinicos e proximos passos.",
+  ];
+
+  if (input.activationStillRequired) {
+    actions.push("Manter primeiro uso bloqueado ate checklist de ativacao ficar completo.");
+  }
+
+  if (input.handoffStillRequired) {
+    actions.push("Preparar handoff de suporte antes de qualquer atendimento assistido.");
+  }
+
+  actions.push("Nao incluir dado pessoal, dado clinico, link de pagamento, token ou acesso direto ao tutor.");
+
+  return actions;
 }
 
 function buildScientificEvidenceSalesNextActions(): readonly string[] {

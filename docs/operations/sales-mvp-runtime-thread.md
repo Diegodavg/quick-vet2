@@ -246,6 +246,26 @@ clinico automaticamente. Qualquer preco, cobranca, checkout, tutor direto,
 diagnostico definitivo, prescricao autonoma, provider bloqueado ou risco
 juridico/clinico/LGPD interrompe o fechamento.
 
+Rodada complementar seguinte criou `COMMERCIAL_BETA_INVITE_PACKET_V1`. A tela
+`/sales` passa a mostrar o convite manual do beta:
+
+- escopo do convite;
+- papeis autorizados;
+- termos preparados;
+- responsavel pela ativacao;
+- trial reforcado;
+- janela do primeiro uso.
+
+O convite depende de fechamento manual pronto. Ele pode orientar o cliente
+piloto, mas nao libera primeiro uso, nao cria cliente real, nao gera link de
+pagamento, nao liga WhatsApp/Meta, Mercado Pago, banco, IA ou RAG. Ativacao e
+handoff continuam obrigatorios antes de qualquer uso assistido.
+
+O convite deve bloquear assinatura publica self-service, checkout ou Mercado
+Pago ativo, WhatsApp oficial sem verificacao, acesso direto ao tutor,
+diagnostico definitivo, prescricao autonoma, RAG cientifico live e uso clinico
+real antes dos gates.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

@@ -3,6 +3,10 @@ export type {
   CommercialBetaCloseStatus,
   CommercialBetaCloseStep,
   CommercialBetaCloseStepId,
+  CommercialBetaInvitePacket,
+  CommercialBetaInviteStatus,
+  CommercialBetaInviteStep,
+  CommercialBetaInviteStepId,
   CommercialBetaOfferPacket,
   CommercialBetaOfferStatus,
   CommercialBetaOfferTerm,
@@ -36,6 +40,7 @@ export type {
 
 export {
   buildCommercialBetaClosePacket,
+  buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,

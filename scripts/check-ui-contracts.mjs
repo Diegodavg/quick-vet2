@@ -23,6 +23,7 @@ const requiredFiles = [
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/components/BetaClosePanel.tsx",
+  "src/app/components/BetaInvitePanel.tsx",
   "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
@@ -99,6 +100,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
   "BetaClosePanel",
+  "BetaInvitePanel",
   "BetaOfferPanel",
   "PilotActivationChecklist",
   "PilotQualificationPanel",
@@ -145,6 +147,15 @@ requireMarkers("src/app/components/BetaClosePanel.tsx", [
   "Fechar beta manual",
   "Stop conditions",
   "Sem pagamento real",
+]);
+
+requireMarkers("src/app/components/BetaInvitePanel.tsx", [
+  "BETA_INVITE_UI_V1",
+  "COMMERCIAL_BETA_INVITE_PACKET_V1",
+  "Convite beta",
+  "Enviar convite manual",
+  "Sem primeiro uso automatico",
+  "Sem dados reais",
 ]);
 
 requireMarkers("src/app/components/PilotActivationChecklist.tsx", [
