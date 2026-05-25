@@ -22,6 +22,8 @@ export type OfficialWhatsAppRuntimeStatusKey =
   | "inboundReady"
   | "outboundReady"
   | "productionReady"
+  | "pilotAllowedContactListConfigured"
+  | "pilotAllowedContactCount"
   | "missingConfigCount";
 
 export type OfficialWhatsAppRuntimeSafeMetadata =
@@ -37,6 +39,7 @@ export interface OfficialWhatsAppRuntimeConfig {
   readonly appSecret?: string;
   readonly publicWebhookUrl?: string;
   readonly sendEnabled: boolean;
+  readonly pilotAllowedContacts: readonly string[];
   readonly safeStatus: OfficialWhatsAppRuntimeSafeStatus;
 }
 
@@ -53,6 +56,8 @@ export interface OfficialWhatsAppRuntimeSafeStatus {
   readonly inboundReady: boolean;
   readonly outboundReady: boolean;
   readonly productionReady: boolean;
+  readonly pilotAllowedContactListConfigured: boolean;
+  readonly pilotAllowedContactCount: number;
   readonly missingConfig: readonly string[];
   readonly metadataRedacted: OfficialWhatsAppRuntimeSafeMetadata;
 }
@@ -105,6 +110,24 @@ export type OfficialWhatsAppSendResult =
       readonly retryable: boolean;
     };
 
+export type OfficialWhatsAppPilotContactDecisionReason =
+  | "pilot_contact_allowed"
+  | "pilot_allow_list_missing"
+  | "pilot_contact_missing"
+  | "pilot_contact_not_allowed";
+
+export interface OfficialWhatsAppPilotContactAccessDecision {
+  readonly allowed: boolean;
+  readonly reason: OfficialWhatsAppPilotContactDecisionReason;
+  readonly requiredActions: readonly string[];
+  readonly safeLog: {
+    readonly mode: "allow_list";
+    readonly contactPresent: boolean;
+    readonly allowedContactCount: number;
+    readonly rawContactLogged: false;
+  };
+}
+
 export type OfficialWhatsAppSignatureDecision =
   | {
       readonly ok: true;
@@ -131,6 +154,8 @@ const WHATSAPP_RUNTIME_SAFE_METADATA_ALLOWED_KEYS = [
   "inboundReady",
   "outboundReady",
   "productionReady",
+  "pilotAllowedContactListConfigured",
+  "pilotAllowedContactCount",
   "missingConfigCount",
 ] as const satisfies readonly OfficialWhatsAppRuntimeStatusKey[];
 
@@ -153,6 +178,9 @@ export function resolveOfficialWhatsAppRuntimeConfig(
   const appSecret = readOptionalEnv(env.WHATSAPP_APP_SECRET);
   const publicWebhookUrl = readOptionalEnv(env.WHATSAPP_PUBLIC_WEBHOOK_URL);
   const sendEnabled = env.WHATSAPP_SEND_ENABLED === "true";
+  const pilotAllowedContacts = parseAllowedPilotContacts(
+    env.WHATSAPP_PILOT_ALLOWED_CONTACTS,
+  );
   const missingConfig = buildMissingConfig({
     accessToken,
     appSecret,
@@ -179,6 +207,8 @@ export function resolveOfficialWhatsAppRuntimeConfig(
     inboundReady,
     outboundReady,
     productionReady,
+    pilotAllowedContactListConfigured: pilotAllowedContacts.length > 0,
+    pilotAllowedContactCount: pilotAllowedContacts.length,
     missingConfig,
     metadataRedacted: createSafeMetadata(
       {
@@ -194,6 +224,8 @@ export function resolveOfficialWhatsAppRuntimeConfig(
         inboundReady,
         outboundReady,
         productionReady,
+        pilotAllowedContactListConfigured: pilotAllowedContacts.length > 0,
+        pilotAllowedContactCount: pilotAllowedContacts.length,
         missingConfigCount: missingConfig.length,
       },
       WHATSAPP_RUNTIME_SAFE_METADATA_PROFILE,
@@ -210,6 +242,7 @@ export function resolveOfficialWhatsAppRuntimeConfig(
     appSecret,
     publicWebhookUrl,
     sendEnabled,
+    pilotAllowedContacts,
     safeStatus,
   };
 }
@@ -237,6 +270,58 @@ export function buildOfficialWhatsAppTextPayload(
       preview_url: input.previewUrl ?? false,
       body,
     },
+  };
+}
+
+export function decideOfficialWhatsAppPilotContactAccess(input: {
+  readonly contactPhone?: string;
+  readonly allowedContacts: string | readonly string[] | undefined;
+}): OfficialWhatsAppPilotContactAccessDecision {
+  const contact = normalizeRecipient(input.contactPhone ?? "");
+  const allowedContacts = parseAllowedPilotContacts(input.allowedContacts);
+  const safeLog = {
+    mode: "allow_list",
+    contactPresent: Boolean(contact),
+    allowedContactCount: allowedContacts.length,
+    rawContactLogged: false,
+  } as const;
+
+  if (allowedContacts.length === 0) {
+    return {
+      allowed: false,
+      reason: "pilot_allow_list_missing",
+      requiredActions: [
+        "Configure WHATSAPP_PILOT_ALLOWED_CONTACTS in secret environment before pilot auto-replies.",
+      ],
+      safeLog,
+    };
+  }
+
+  if (!contact) {
+    return {
+      allowed: false,
+      reason: "pilot_contact_missing",
+      requiredActions: ["Process only WhatsApp message events with a sender id."],
+      safeLog,
+    };
+  }
+
+  if (!allowedContacts.includes(contact)) {
+    return {
+      allowed: false,
+      reason: "pilot_contact_not_allowed",
+      requiredActions: [
+        "Add the professional test contact to WHATSAPP_PILOT_ALLOWED_CONTACTS after authorization.",
+      ],
+      safeLog,
+    };
+  }
+
+  return {
+    allowed: true,
+    reason: "pilot_contact_allowed",
+    requiredActions: [],
+    safeLog,
   };
 }
 
@@ -432,6 +517,18 @@ function normalizeRecipient(value: string): string {
   const digitsOnly = value.replace(/\D/g, "");
 
   return digitsOnly.length >= 8 && digitsOnly.length <= 15 ? digitsOnly : "";
+}
+
+function parseAllowedPilotContacts(
+  value: string | readonly string[] | undefined,
+): readonly string[] {
+  const entries: readonly string[] =
+    typeof value === "string" ? value.split(/[\s,;]+/u) : (value ?? []);
+  const normalized = entries
+    .map((entry) => normalizeRecipient(entry))
+    .filter(Boolean);
+
+  return [...new Set(normalized)];
 }
 
 function readOptionalEnv(value: string | undefined): string | undefined {

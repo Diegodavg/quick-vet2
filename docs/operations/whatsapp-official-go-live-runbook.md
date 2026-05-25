@@ -39,6 +39,7 @@ These values must be stored only in ignored local env, deployment env, or a secr
 | `WHATSAPP_APP_SECRET` | Meta app | Runtime webhook signature validation |
 | `WHATSAPP_PUBLIC_WEBHOOK_URL` | Deployment/tunnel/domain | Meta callback URL |
 | `WHATSAPP_SEND_ENABLED` | Explicit cost gate | Real outbound send |
+| `WHATSAPP_PILOT_ALLOWED_CONTACTS` | Secret environment allow-list | Closed pilot auto-replies |
 
 If an app secret, access token or permanent token appears in chat, print,
 screen recording, support ticket or shared doc, treat it as exposed. It may be
@@ -82,11 +83,19 @@ Production criteria:
 8. Configure webhook subscriptions for messages and statuses.
 9. Validate webhook verification.
 10. Keep `WHATSAPP_SEND_ENABLED=false` until the first cost-approved send test.
+11. Configure `WHATSAPP_PILOT_ALLOWED_CONTACTS` with only the professional
+    test numbers approved for the closed pilot.
 
 Update 2026-05-24: the user explicitly approved the real send gate for a
 controlled pilot. `WHATSAPP_SEND_ENABLED=true` is allowed only for pilot traffic
 to validate inbound WhatsApp -> safe auto-reply behavior. This does not approve
 customer-facing clinical use.
+
+Update 2026-05-25: pilot auto-replies must also pass the
+`WHATSAPP_PILOT_ALLOWED_CONTACTS` allow-list. If the list is empty or the sender
+is not authorized, the webhook accepts the event but does not send a WhatsApp
+reply. The allow-list belongs only in ignored local env, Netlify env or a secret
+manager; it must not be committed, logged or shown in support output.
 
 For the current Netlify site, use:
 
@@ -123,6 +132,7 @@ Before the first real WhatsApp send, confirm:
 - no raw clinical content is logged;
 - message content is non-clinical test copy;
 - `WHATSAPP_SEND_ENABLED=true` is set only for the controlled test window.
+- the destination/sender is present in `WHATSAPP_PILOT_ALLOWED_CONTACTS`.
 
 ## Production Blockers
 
@@ -132,6 +142,7 @@ Do not route real customer messages until all blockers are cleared:
 - public HTTPS webhook is deployed;
 - signature validation is enforced;
 - organization/channel mapping is implemented;
+- closed pilot allow-list is replaced by tenant/channel mapping before scale;
 - idempotency persists outside memory;
 - trial and subscription gates are connected;
 - clinical access policy is connected;

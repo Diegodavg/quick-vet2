@@ -107,6 +107,7 @@ describe("Netlify WhatsApp official webhook", () => {
     process.env.WHATSAPP_ACCESS_TOKEN = ACCESS_TOKEN;
     process.env.WHATSAPP_APP_SECRET = APP_SECRET;
     process.env.WHATSAPP_PHONE_NUMBER_ID = PHONE_NUMBER_ID;
+    process.env.WHATSAPP_PILOT_ALLOWED_CONTACTS = "5511999999999";
     process.env.WHATSAPP_SEND_ENABLED = "true";
 
     let capturedRequest:
@@ -189,6 +190,67 @@ describe("Netlify WhatsApp official webhook", () => {
     assert.equal(JSON.stringify(body).includes("dificuldade respiratoria"), false);
     assert.equal(JSON.stringify(body).includes("5511999999999"), false);
     assert.equal(JSON.stringify(body).includes(ACCESS_TOKEN), false);
+  });
+
+  test("blocks pilot auto-reply when sender is outside the allow-list", async () => {
+    process.env.WHATSAPP_ACCESS_TOKEN = ACCESS_TOKEN;
+    process.env.WHATSAPP_APP_SECRET = APP_SECRET;
+    process.env.WHATSAPP_PHONE_NUMBER_ID = PHONE_NUMBER_ID;
+    process.env.WHATSAPP_PILOT_ALLOWED_CONTACTS = "5511888888888";
+    process.env.WHATSAPP_SEND_ENABLED = "true";
+
+    let fetchCalled = false;
+
+    globalThis.fetch = async () => {
+      fetchCalled = true;
+
+      return Response.json({}, { status: 200 });
+    };
+
+    const payload = JSON.stringify({
+      object: "whatsapp_business_account",
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                messages: [
+                  {
+                    from: "5511999999999",
+                    id: "wamid.synthetic",
+                    type: "text",
+                    text: {
+                      body: "teste quick vet",
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    const signature = `sha256=${createHmac("sha256", APP_SECRET)
+      .update(payload, "utf8")
+      .digest("hex")}`;
+    const response = await whatsappOfficialWebhook(
+      new Request("https://quick-vet-2.netlify.app/api/whatsapp/official/webhook", {
+        method: "POST",
+        headers: {
+          "x-hub-signature-256": signature,
+        },
+        body: payload,
+      }),
+    );
+    const body = await readJsonRecord(response);
+    const autoReply = readNestedRecord(body, "autoReply");
+
+    assert.equal(response.status, 200);
+    assert.equal(autoReply.attempted, false);
+    assert.equal(autoReply.reason, "pilot_contact_not_allowed");
+    assert.equal(fetchCalled, false);
+    assert.equal(JSON.stringify(body).includes("5511999999999"), false);
+    assert.equal(JSON.stringify(body).includes("teste quick vet"), false);
   });
 });
 

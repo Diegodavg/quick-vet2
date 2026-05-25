@@ -1962,3 +1962,26 @@ Escopo desta rodada:
   aprovacoes e provider/conta externa bloqueados.
 - Nenhum pagamento, checkout, cliente real, uso clinico, provider, custo,
   credencial, dado pessoal, dado clinico ou decisao irreversivel e ativado.
+
+## Rodada 66 - WhatsApp Official Closed Pilot Access Gate
+
+Objetivo: fechar o WhatsApp oficial em piloto controlado apos verificacao do
+numero, impedindo auto-resposta real para contatos nao autorizados.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| WhatsApp Security Gate | Security Reviewer | Definir allow-list e safe log sem telefone. | `src/modules/whatsapp/**` |
+| Runtime Builder | Builder | Aplicar gate na funcao publica e envio de teste. | `netlify/functions/**`, `src/app/api/**` |
+| Clinical Safety Reviewer | Clinical Safety Reviewer | Preservar resposta de triagem segura, sem diagnostico/prescricao. | `netlify/functions/whatsapp-official-webhook.ts` |
+| Tester | Tester | Cobrir allow-list, lista vazia e ausencia de vazamento. | `tests/unit/whatsapp-contracts.test.ts` |
+| Docs Writer | Docs Writer | Atualizar runbook, ADR e trilha. | `docs/**`, `.env.example` |
+
+Escopo desta rodada:
+
+- Auto-resposta real exige `WHATSAPP_SEND_ENABLED=true` e contato permitido em
+  `WHATSAPP_PILOT_ALLOWED_CONTACTS`.
+- Lista vazia, contato ausente ou contato fora da allow-list aceitam o webhook
+  sem enviar resposta.
+- Status exibe apenas configurado/contagem da lista.
+- Nenhum telefone real, segredo, payload de provider, texto clinico real,
+  billing, banco, fila, RAG, IA real ou atendimento aberto e ativado.

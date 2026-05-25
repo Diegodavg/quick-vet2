@@ -84,6 +84,8 @@ export {
 
 export type {
   OfficialWhatsAppPreparedTextRequest,
+  OfficialWhatsAppPilotContactAccessDecision,
+  OfficialWhatsAppPilotContactDecisionReason,
   OfficialWhatsAppRuntimeConfig,
   OfficialWhatsAppRuntimeSafeMetadata,
   OfficialWhatsAppRuntimeSafeStatus,
@@ -98,6 +100,7 @@ export {
   DEFAULT_WHATSAPP_GRAPH_API_VERSION,
   WHATSAPP_TEXT_BODY_MAX_LENGTH,
   buildOfficialWhatsAppTextPayload,
+  decideOfficialWhatsAppPilotContactAccess,
   normalizeOfficialWhatsAppChallenge,
   prepareOfficialWhatsAppTextRequest,
   resolveOfficialWhatsAppRuntimeConfig,

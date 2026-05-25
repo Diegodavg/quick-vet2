@@ -12,6 +12,7 @@ export interface OfficialRuntimeConfig {
   readonly appSecret?: string;
   readonly publicWebhookUrl?: string;
   readonly sendEnabled: boolean;
+  readonly pilotAllowedContacts: readonly string[];
   readonly safeStatus: {
     readonly provider: "official_cloud_api";
     readonly graphApiVersion: string;
@@ -25,6 +26,8 @@ export interface OfficialRuntimeConfig {
     readonly inboundReady: boolean;
     readonly outboundReady: boolean;
     readonly productionReady: boolean;
+    readonly pilotAllowedContactListConfigured: boolean;
+    readonly pilotAllowedContactCount: number;
     readonly missingConfig: readonly string[];
   };
 }
@@ -80,6 +83,9 @@ export function resolveOfficialRuntimeConfig(
   const appSecret = readEnv(env.WHATSAPP_APP_SECRET);
   const publicWebhookUrl = readEnv(env.WHATSAPP_PUBLIC_WEBHOOK_URL);
   const sendEnabled = env.WHATSAPP_SEND_ENABLED === "true";
+  const pilotAllowedContacts = parseAllowedPilotContacts(
+    env.WHATSAPP_PILOT_ALLOWED_CONTACTS,
+  );
   const inboundReady = Boolean(verifyToken);
   const outboundReady = Boolean(accessToken && phoneNumberId);
   const productionReady = Boolean(inboundReady && outboundReady && appSecret && publicWebhookUrl);
@@ -93,6 +99,7 @@ export function resolveOfficialRuntimeConfig(
     appSecret,
     publicWebhookUrl,
     sendEnabled,
+    pilotAllowedContacts,
     safeStatus: {
       provider: "official_cloud_api",
       graphApiVersion,
@@ -106,6 +113,8 @@ export function resolveOfficialRuntimeConfig(
       inboundReady,
       outboundReady,
       productionReady,
+      pilotAllowedContactListConfigured: pilotAllowedContacts.length > 0,
+      pilotAllowedContactCount: pilotAllowedContacts.length,
       missingConfig: buildMissingConfig({
         accessToken,
         appSecret,
@@ -379,6 +388,15 @@ function readEnv(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
 
   return trimmed ? trimmed : undefined;
+}
+
+function parseAllowedPilotContacts(value: string | undefined): readonly string[] {
+  const normalized = (value ?? "")
+    .split(/[\s,;]+/u)
+    .map((entry) => entry.replace(/\D/g, ""))
+    .filter((entry) => entry.length >= 8 && entry.length <= 15);
+
+  return [...new Set(normalized)];
 }
 
 function readProviderErrorMessage(payload: unknown): string {

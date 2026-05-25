@@ -4,9 +4,11 @@ import { describe, test } from "node:test";
 import {
   buildWhatsAppIdempotencyKey,
   createWhatsAppIngestionSafeMetadata,
+  decideOfficialWhatsAppPilotContactAccess,
   decideWhatsAppWebhookAcceptance,
   getWhatsAppProviderProfile,
   normalizeWhatsAppInboundEvent,
+  resolveOfficialWhatsAppRuntimeConfig,
 } from "../../src/modules/whatsapp/index.js";
 import type {
   WhatsAppNormalizationFailure,
@@ -258,6 +260,65 @@ describe("WhatsApp provider-free contracts", () => {
         warning.includes("must not be used for production clinical traffic"),
       ),
     );
+  });
+
+  test("gates official WhatsApp pilot auto-replies by an allow-list without logging phones", () => {
+    const allowed = decideOfficialWhatsAppPilotContactAccess({
+      contactPhone: "+55 (11) 90000-0001",
+      allowedContacts: "5511900000001, 5511900000002",
+    });
+
+    assert.equal(allowed.allowed, true);
+    assert.equal(allowed.reason, "pilot_contact_allowed");
+    assert.deepEqual(allowed.requiredActions, []);
+    assert.deepEqual(allowed.safeLog, {
+      mode: "allow_list",
+      contactPresent: true,
+      allowedContactCount: 2,
+      rawContactLogged: false,
+    });
+    assert.equal(JSON.stringify(allowed).includes("5511900000001"), false);
+
+    const blocked = decideOfficialWhatsAppPilotContactAccess({
+      contactPhone: "+55 (11) 90000-9999",
+      allowedContacts: "5511900000001",
+    });
+
+    assert.equal(blocked.allowed, false);
+    assert.equal(blocked.reason, "pilot_contact_not_allowed");
+    assert.equal(blocked.safeLog.contactPresent, true);
+    assert.equal(blocked.safeLog.allowedContactCount, 1);
+    assert.equal(JSON.stringify(blocked).includes("5511900009999"), false);
+
+    const missingList = decideOfficialWhatsAppPilotContactAccess({
+      contactPhone: "+55 (11) 90000-0001",
+      allowedContacts: "",
+    });
+
+    assert.equal(missingList.allowed, false);
+    assert.equal(missingList.reason, "pilot_allow_list_missing");
+    assert.equal(missingList.safeLog.allowedContactCount, 0);
+  });
+
+  test("official runtime status exposes only pilot allow-list readiness counts", () => {
+    const runtime = resolveOfficialWhatsAppRuntimeConfig({
+      WHATSAPP_ACCESS_TOKEN: "synthetic-token",
+      WHATSAPP_APP_SECRET: "synthetic-secret",
+      WHATSAPP_BUSINESS_ACCOUNT_ID: "synthetic-business-account",
+      WHATSAPP_GRAPH_API_VERSION: "v23.0",
+      WHATSAPP_PHONE_NUMBER_ID: "synthetic-phone-id",
+      WHATSAPP_PILOT_ALLOWED_CONTACTS: "5511900000001 5511900000002",
+      WHATSAPP_PUBLIC_WEBHOOK_URL: "https://callback.example.test/webhook",
+      WHATSAPP_SEND_ENABLED: "true",
+      WHATSAPP_VERIFY_TOKEN: "synthetic-verify-token",
+    });
+
+    assert.equal(runtime.safeStatus.pilotAllowedContactListConfigured, true);
+    assert.equal(runtime.safeStatus.pilotAllowedContactCount, 2);
+    assert.equal(runtime.safeStatus.metadataRedacted.pilotAllowedContactListConfigured, true);
+    assert.equal(runtime.safeStatus.metadataRedacted.pilotAllowedContactCount, 2);
+    assert.equal(JSON.stringify(runtime.safeStatus).includes("5511900000001"), false);
+    assert.equal(JSON.stringify(runtime.safeStatus).includes("synthetic-token"), false);
   });
 });
 

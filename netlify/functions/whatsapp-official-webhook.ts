@@ -1,4 +1,5 @@
 import {
+  decideOfficialWhatsAppPilotContactAccess,
   normalizeOfficialWhatsAppChallenge,
   resolveOfficialWhatsAppRuntimeConfig,
   sendOfficialWhatsAppTextMessage,
@@ -158,6 +159,20 @@ async function maybeSendPilotAutoReply(input: {
     };
   }
 
+  const pilotAccess = decideOfficialWhatsAppPilotContactAccess({
+    contactPhone: candidate.to,
+    allowedContacts: input.runtimeConfig.pilotAllowedContacts,
+  });
+
+  if (!pilotAccess.allowed) {
+    return {
+      attempted: false,
+      reason: pilotAccess.reason,
+      pilotAccess: pilotAccess.safeLog,
+      requiredActions: pilotAccess.requiredActions,
+    };
+  }
+
   const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
     to: candidate.to,
     body: buildPilotReply(candidate),
@@ -190,6 +205,7 @@ function readWhatsAppEnv(): Readonly<Record<string, string | undefined>> {
     "WHATSAPP_BUSINESS_ACCOUNT_ID",
     "WHATSAPP_GRAPH_API_VERSION",
     "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_PILOT_ALLOWED_CONTACTS",
     "WHATSAPP_PUBLIC_WEBHOOK_URL",
     "WHATSAPP_SEND_ENABLED",
     "WHATSAPP_VERIFY_TOKEN",

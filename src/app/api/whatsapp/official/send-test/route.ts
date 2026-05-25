@@ -74,6 +74,32 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const recipient = parsed.value.to.replace(/\D/g, "");
+
+  if (config.pilotAllowedContacts.length === 0) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "pilot_allow_list_missing",
+        message:
+          "Configure WHATSAPP_PILOT_ALLOWED_CONTACTS antes de enviar teste real.",
+      },
+      { status: 423 },
+    );
+  }
+
+  if (!config.pilotAllowedContacts.includes(recipient)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "pilot_contact_not_allowed",
+        message:
+          "Envio real permitido apenas para contato de piloto autorizado.",
+      },
+      { status: 403 },
+    );
+  }
+
   const result = await sendOfficialTextMessage({
     config,
     to: parsed.value.to,

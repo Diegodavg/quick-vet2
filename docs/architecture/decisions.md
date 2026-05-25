@@ -1857,3 +1857,23 @@ Justificativa: o produto pode vender a arquitetura baseada em evidencia, mas
 nao deve confundir fonte planejada com artigo legalmente aprovado, indexado e
 pronto para resposta clinica. O intake explicita essa fronteira antes de RAG
 live.
+
+## ADR-0080 - WhatsApp official closed pilot allow-list
+
+Status: Aceita para piloto controlado.
+
+Decisao: a auto-resposta real do WhatsApp oficial deve passar por uma
+allow-list de piloto fechada antes de chamar a Graph API. O contrato usa
+`WHATSAPP_PILOT_ALLOWED_CONTACTS` em ambiente secreto e helper
+`decideOfficialWhatsAppPilotContactAccess`. Lista vazia, contato ausente ou
+contato fora da lista bloqueiam envio; o webhook ainda pode aceitar o evento e
+retornar safe log sem telefone bruto.
+
+O status publico pode informar apenas se a lista existe e quantos contatos
+normalizados foram configurados. Ele nao deve expor telefone, nome, payload,
+segredo, token, texto clinico, identificador real de cliente ou dado de tutor.
+
+Justificativa: a verificacao do numero oficial habilita teste real, mas nao
+autoriza atendimento aberto. A allow-list cria uma trava operacional ate que
+tenant/channel mapping, trial, billing, perfil clinico, idempotencia persistida
+e aprovacao clinica/juridica estejam prontos para escala.
