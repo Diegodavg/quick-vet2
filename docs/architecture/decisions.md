@@ -1633,3 +1633,25 @@ Justificativa: a operacao precisa demonstrar valor para vender, mas uma demo
 clinica pode induzir promessa indevida. O contrato permite mostrar o produto
 sem dados reais, sem provider, sem IA real, sem RAG live, sem WhatsApp real e
 sem cobranca, mantendo limites clinicos, LGPD e comerciais explicitos.
+
+## ADR-0071 - Scientific evidence sales surface provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1`, derivado do source registry
+provider-free do RAG clinico. A superficie comercial pode listar PubMed/MEDLINE,
+PubMed Central, NLM Veterinary Science Search, WSAVA, AAHA, consensos
+veterinarios e journals veterinarios revisados como familias planejadas.
+
+O contrato deve manter `productionRagLive = false`, porque ainda nao ha
+indexacao real, embeddings, vector DB, fonte baixada, citacao validada em
+cliente real ou resposta clinica final baseada em RAG de producao. Claims
+permitidos e proibidos devem aparecer explicitamente para evitar falsa
+autoridade cientifica.
+
+Justificativa: "baseado em evidencia cientifica" e central para venda, mas
+tambem e um dos maiores riscos de promessa indevida. A superficie permite
+explicar a arquitetura e o criterio de qualidade sem simular RAG real, sem
+chamar fontes externas e sem transformar evidencia planejada em garantia
+clinica.

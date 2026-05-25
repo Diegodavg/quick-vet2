@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
   buildCommercialPilotHandoffPacket,
   buildCommercialPilotActivationSnapshot,
@@ -52,6 +53,9 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.pilotDemoScript.marker, "COMMERCIAL_PILOT_DEMO_SCRIPT_V1");
     assert.equal(snapshot.pilotDemoScript.canRunSafeDemo, true);
     assert.equal(snapshot.pilotDemoScript.safeSummary.scenarioCount, 6);
+    assert.equal(snapshot.scientificEvidenceSales.marker, "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1");
+    assert.equal(snapshot.scientificEvidenceSales.productionRagLive, false);
+    assert.equal(snapshot.scientificEvidenceSales.safeSummary.sourceFamilyCount, 7);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -246,5 +250,22 @@ describe("commercial readiness runtime", () => {
     assert.equal(script.safeSummary.blockedScenarioCount, 6);
     assert.ok(script.nextActions.some((action) => action.includes("Revalidar go/no-go")));
     assert.equal(JSON.stringify(script).includes("OPENAI_API_KEY"), false);
+  });
+
+  test("builds scientific evidence sales packet from the provider-free RAG source registry", () => {
+    const packet = buildCommercialScientificEvidenceSalesPacket();
+
+    assert.equal(packet.marker, "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1");
+    assert.equal(packet.status, "ready_to_explain_provider_free_basis");
+    assert.equal(packet.canDescribeScientificBasis, true);
+    assert.equal(packet.productionRagLive, false);
+    assert.equal(packet.safeSummary.sourceFamilyCount, 7);
+    assert.equal(packet.safeSummary.citationRequiredCount, 6);
+    assert.ok(packet.sourceFamilies.some((source) => source.label === "PubMed/MEDLINE"));
+    assert.ok(packet.sourceFamilies.some((source) => source.label === "Peer-Reviewed Veterinary Journals"));
+    assert.ok(packet.forbiddenClaims.includes("RAG cientifico em producao"));
+    assert.equal(JSON.stringify(packet.safeSummary).includes("PubMed"), false);
+    assert.equal(JSON.stringify(packet).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(packet).includes("WHATSAPP_ACCESS_TOKEN"), false);
   });
 });

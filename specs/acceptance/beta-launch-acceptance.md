@@ -280,6 +280,26 @@ substituicao da consulta, WhatsApp em producao sem verificacao, Mercado Pago
 recorrente ativo, RAG live sem indexacao aprovada ou uso direto pelo tutor,
 Then a demonstracao deve ser corrigida ou pausada.
 
+## Promessa comercial de evidencia cientifica
+
+Given `COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1`,
+When a tela comercial explicar a base cientifica,
+Then ela pode listar PubMed/MEDLINE, PubMed Central, NLM Veterinary Science
+Search, WSAVA, AAHA, consensos veterinarios e journals veterinarios revisados
+como familias planejadas.
+
+Given `COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1`,
+When `productionRagLive` for exibido,
+Then ele deve permanecer falso ate indexacao, embeddings, vector DB, citacoes,
+tenant isolation, licencas e revisao clinica estarem aprovados.
+
+Given venda ou demo,
+When houver claim de RAG cientifico em producao, base completa indexada,
+citacoes validadas em cliente real, revistas pagas liberadas sem licenca,
+evidencia fraca como consenso, documento do usuario como literatura cientifica
+ou resposta clinica final sem Coordenador AI/Compliance,
+Then o claim deve ser bloqueado ou corrigido.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

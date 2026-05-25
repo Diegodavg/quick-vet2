@@ -1,4 +1,7 @@
 export type {
+  CommercialScientificEvidenceSalesPacket,
+  CommercialScientificEvidenceSalesSource,
+  CommercialScientificEvidenceSalesStatus,
   CommercialPilotDemoScenario,
   CommercialPilotDemoScenarioId,
   CommercialPilotDemoScenarioStatus,
@@ -20,6 +23,7 @@ export type {
 } from "./types.js";
 
 export {
+  buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
   buildCommercialPilotHandoffPacket,
   buildCommercialPilotActivationSnapshot,

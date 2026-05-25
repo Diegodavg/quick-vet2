@@ -51,7 +51,8 @@
         "sem checkout real",
         "PilotActivationChecklist",
         "PilotHandoffPacket",
-        "PilotDemoScriptPanel"
+        "PilotDemoScriptPanel",
+        "ScientificEvidenceSalesPanel"
       ]
     },
     {
@@ -89,6 +90,19 @@
         "Limite de diagnostico",
         "Limite medicamentoso",
         "Sem dados reais"
+      ]
+    },
+    {
+      "path": "src/app/components/ScientificEvidenceSalesPanel.tsx",
+      "markers": [
+        "SCIENTIFIC_EVIDENCE_SALES_UI_V1",
+        "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1",
+        "PubMed/MEDLINE",
+        "PubMed Central",
+        "WSAVA Global Guidelines",
+        "AAHA Guidelines",
+        "Peer-Reviewed Veterinary Journals",
+        "RAG production false"
       ]
     },
     {

@@ -41,6 +41,10 @@ export type CommercialPilotDemoScenarioId =
   | "scientific_evidence_boundary"
   | "billing_block_boundary";
 
+export type CommercialScientificEvidenceSalesStatus =
+  | "ready_to_explain_provider_free_basis"
+  | "blocked_until_source_registry_ready";
+
 export interface CommercialReadinessGate {
   readonly id:
     | "landing"
@@ -142,6 +146,33 @@ export interface CommercialPilotDemoScript {
   };
 }
 
+export interface CommercialScientificEvidenceSalesSource {
+  readonly sourceFamilyId: string;
+  readonly label: string;
+  readonly evidenceRole: string;
+  readonly claimStatus: "can_explain_as_planned_source" | "manual_review_required";
+  readonly citationRequired: boolean;
+  readonly productionReady: false;
+}
+
+export interface CommercialScientificEvidenceSalesPacket {
+  readonly marker: "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1";
+  readonly status: CommercialScientificEvidenceSalesStatus;
+  readonly canDescribeScientificBasis: boolean;
+  readonly productionRagLive: false;
+  readonly sourceFamilies: readonly CommercialScientificEvidenceSalesSource[];
+  readonly allowedClaims: readonly string[];
+  readonly forbiddenClaims: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canDescribeScientificBasis: boolean;
+    readonly productionRagLive: false;
+    readonly sourceFamilyCount: number;
+    readonly citationRequiredCount: number;
+    readonly manualReviewSourceCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -167,6 +198,7 @@ export interface CommercialReadinessSnapshot {
   readonly pilotActivation: CommercialPilotActivationSnapshot;
   readonly pilotHandoff: CommercialPilotHandoffPacket;
   readonly pilotDemoScript: CommercialPilotDemoScript;
+  readonly scientificEvidenceSales: CommercialScientificEvidenceSalesPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

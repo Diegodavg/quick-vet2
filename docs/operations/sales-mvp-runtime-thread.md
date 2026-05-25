@@ -187,6 +187,22 @@ diagnostico definitivo, prescricao autonoma, substituicao da consulta,
 WhatsApp em producao sem verificacao, Mercado Pago recorrente ativo, RAG live
 sem indexacao aprovada e uso direto pelo tutor final.
 
+Rodada complementar seguinte criou `COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1`.
+A tela `/sales` passa a explicar a base cientifica planejada com:
+
+- PubMed/MEDLINE;
+- PubMed Central;
+- NLM Veterinary Science Search;
+- WSAVA Global Guidelines;
+- AAHA Guidelines;
+- Veterinary Guidelines And Consensus;
+- Peer-Reviewed Veterinary Journals.
+
+A tela mostra `RAG production false` e separa claims permitidos de claims
+proibidos. Isso permite vender a arquitetura baseada em evidencia sem afirmar
+que RAG, indexacao, embeddings, citacoes reais ou producao clinica ja estao
+ativos.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

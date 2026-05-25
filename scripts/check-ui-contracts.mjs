@@ -25,6 +25,7 @@ const requiredFiles = [
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotHandoffPacket.tsx",
   "src/app/components/PilotDemoScriptPanel.tsx",
+  "src/app/components/ScientificEvidenceSalesPanel.tsx",
   "src/app/components/BetaRequestSection.tsx",
   "src/app/components/ManualBetaBillingPanel.tsx",
   "src/app/globals.css",
@@ -97,6 +98,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "PilotActivationChecklist",
   "PilotHandoffPacket",
   "PilotDemoScriptPanel",
+  "ScientificEvidenceSalesPanel",
 ]);
 
 requireMarkers("src/app/billing/page.tsx", [
@@ -149,6 +151,17 @@ requireMarkers("src/app/components/PilotDemoScriptPanel.tsx", [
   "Limite de diagnostico",
   "Limite medicamentoso",
   "Sem dados reais",
+]);
+
+requireMarkers("src/app/components/ScientificEvidenceSalesPanel.tsx", [
+  "SCIENTIFIC_EVIDENCE_SALES_UI_V1",
+  "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1",
+  "PubMed/MEDLINE",
+  "PubMed Central",
+  "WSAVA Global Guidelines",
+  "AAHA Guidelines",
+  "Peer-Reviewed Veterinary Journals",
+  "RAG production false",
 ]);
 
 requireMarkers("src/app/onboarding/page.tsx", [

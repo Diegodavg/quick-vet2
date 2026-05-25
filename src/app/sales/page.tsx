@@ -8,6 +8,7 @@ import { AppShell } from "../components/AppShell";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
 import { PilotHandoffPacket } from "../components/PilotHandoffPacket";
+import { ScientificEvidenceSalesPanel } from "../components/ScientificEvidenceSalesPanel";
 import { StatusCard } from "../components/StatusCard";
 
 const salesContractMarker =
@@ -101,6 +102,8 @@ export default function SalesReadinessPage() {
       <PilotHandoffPacket handoff={snapshot.pilotHandoff} />
 
       <PilotDemoScriptPanel script={snapshot.pilotDemoScript} />
+
+      <ScientificEvidenceSalesPanel packet={snapshot.scientificEvidenceSales} />
 
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

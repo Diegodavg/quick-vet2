@@ -1740,3 +1740,28 @@ Escopo desta rodada:
 - Nenhum provider, credencial, custo, checkout, WhatsApp real, IA real, RAG
   real, dado clinico real, arquivo real, telefone real ou dado de pagamento e
   ativado.
+
+## Rodada 62 - Scientific Evidence Sales Surface
+
+Objetivo: transformar o source registry provider-free do RAG cientifico em uma
+superficie comercial segura, deixando claro o que pode ser prometido sobre
+revistas cientificas e o que continua bloqueado ate RAG real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Scientific Sales Builder | Main thread | Criar `COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1`. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir base cientifica planejada em `/sales`. | `src/app/components/ScientificEvidenceSalesPanel.tsx`, `src/app/sales/page.tsx` |
+| Runtime Tester | Main thread | Cobrir source families, contagens, RAG production false e safe summary. | `tests/unit/commercial-readiness.test.ts` |
+| Docs/Coordinator | Main thread | Registrar trilha, ADR, aceite e checks estaticos. | `docs/**`, `specs/**`, `tests/static/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- Usar familias do source registry: PubMed/MEDLINE, PubMed Central, NLM,
+  WSAVA, AAHA, guidelines/consensos e journals veterinarios revisados.
+- Permitir explicar arquitetura cientifica planejada.
+- Manter `productionRagLive = false`.
+- Bloquear promessa de RAG em producao, indexacao completa, citacoes validadas
+  em cliente real, licencas pagas liberadas, evidencia fraca como consenso e
+  resposta clinica final sem Coordenador AI/Compliance.
+- Nenhum PubMed, PMC, NLM, publisher, OpenAI, embedding, vector DB, banco,
+  storage, provider, dado real ou resposta clinica final e ativado.

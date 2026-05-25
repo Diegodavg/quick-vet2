@@ -8,9 +8,12 @@ import {
   buildDefaultQuickVetLaunchReadiness,
   buildLaunchGoNoGoReport,
 } from "../quality/launch-readiness.js";
+import { listRagClinicalSourceFamilyPolicies } from "../agents/rag-clinical/source-registry.js";
 import type {
   CommercialPilotDemoScenario,
   CommercialPilotDemoScript,
+  CommercialScientificEvidenceSalesPacket,
+  CommercialScientificEvidenceSalesSource,
   CommercialPilotHandoffItem,
   CommercialPilotHandoffPacket,
   CommercialPilotActivationSnapshot,
@@ -215,6 +218,24 @@ const PILOT_DEMO_FORBIDDEN_CLAIMS = [
   "uso direto pelo tutor final",
 ] as const;
 
+const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
+  "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
+  "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
+  "Toda resposta futura com RAG deve declarar origem, citacao e tipo de evidencia.",
+  "Casos praticos, documentos do usuario e inferencia do modelo nao substituem evidencia cientifica.",
+  "RAG em producao depende de indexacao aprovada, revisao clinica, tenant isolation e gates de custo/provider.",
+] as const;
+
+const SCIENTIFIC_EVIDENCE_FORBIDDEN_CLAIMS = [
+  "RAG cientifico em producao",
+  "base cientifica completa ja indexada",
+  "citacoes automaticas ja validadas em cliente real",
+  "revistas pagas liberadas sem licenca",
+  "evidencia fraca como consenso",
+  "documento do usuario como literatura cientifica",
+  "resposta clinica final sem Coordenador AI e Compliance",
+] as const;
+
 export function buildCommercialReadinessSnapshot(
   input: CommercialReadinessInput,
 ): CommercialReadinessSnapshot {
@@ -250,6 +271,7 @@ export function buildCommercialReadinessSnapshot(
     canSellClosedBeta,
     launchClosedBetaAllowed,
   });
+  const scientificEvidenceSales = buildCommercialScientificEvidenceSalesPacket();
 
   return {
     canSellClosedBeta,
@@ -258,6 +280,7 @@ export function buildCommercialReadinessSnapshot(
     pilotActivation,
     pilotHandoff,
     pilotDemoScript,
+    scientificEvidenceSales,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -317,6 +340,44 @@ export function buildCommercialPilotDemoScript(input: {
       scenarioCount: scenarios.length,
       blockedScenarioCount,
       forbiddenClaimCount: PILOT_DEMO_FORBIDDEN_CLAIMS.length,
+    },
+  };
+}
+
+export function buildCommercialScientificEvidenceSalesPacket(): CommercialScientificEvidenceSalesPacket {
+  const sourceFamilies = listRagClinicalSourceFamilyPolicies().map((policy) => ({
+    sourceFamilyId: policy.id,
+    label: policy.name,
+    evidenceRole: policy.evidenceRole,
+    claimStatus: policy.paidOrLicenseApprovalRequired
+      ? "manual_review_required"
+      : "can_explain_as_planned_source",
+    citationRequired: policy.citationRequired,
+    productionReady: false,
+  })) satisfies readonly CommercialScientificEvidenceSalesSource[];
+  const citationRequiredCount = sourceFamilies.filter((source) => source.citationRequired).length;
+  const manualReviewSourceCount = sourceFamilies.filter(
+    (source) => source.claimStatus === "manual_review_required",
+  ).length;
+  const canDescribeScientificBasis = sourceFamilies.length > 0;
+
+  return {
+    marker: "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1",
+    status: canDescribeScientificBasis
+      ? "ready_to_explain_provider_free_basis"
+      : "blocked_until_source_registry_ready",
+    canDescribeScientificBasis,
+    productionRagLive: false,
+    sourceFamilies,
+    allowedClaims: SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS,
+    forbiddenClaims: SCIENTIFIC_EVIDENCE_FORBIDDEN_CLAIMS,
+    nextActions: buildScientificEvidenceSalesNextActions(),
+    safeSummary: {
+      canDescribeScientificBasis,
+      productionRagLive: false,
+      sourceFamilyCount: sourceFamilies.length,
+      citationRequiredCount,
+      manualReviewSourceCount,
     },
   };
 }
@@ -604,6 +665,14 @@ function buildPilotDemoNextActions(canRunSafeDemo: boolean): readonly string[] {
     "Executar demo somente com cenarios sinteticos e sem arquivos, telefones ou dados reais.",
     "Encerrar a demo com limites clinicos, trial, pagamento manual e proximos passos de piloto.",
     "Nao prometer WhatsApp, checkout, RAG ou IA de producao sem gates externos aprovados.",
+  ];
+}
+
+function buildScientificEvidenceSalesNextActions(): readonly string[] {
+  return [
+    "Usar a promessa comercial como arquitetura e criterio de qualidade, nao como RAG live.",
+    "Antes de producao, aprovar whitelist, licencas, indexacao, embeddings, tenant isolation e revisao clinica.",
+    "Em demo, mostrar familias de fontes e politica de citacao sem baixar artigo, chamar provider ou gerar resposta clinica final.",
   ];
 }
 
