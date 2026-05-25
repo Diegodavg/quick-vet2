@@ -97,8 +97,9 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free scientific retrieval ranking
-contract. It should define how registry-approved metadata candidates become
-ranked evidence candidates for the RAG clinical agent, still without real
-network calls, embeddings, database, vector DB, article bodies or clinical
-final answers.
+The next no-cost milestone was completed by
+`docs/operations/scientific-rag-retrieval-ranking-thread.md`.
+
+After that, the next safe milestone is a provider-free evidence extraction
+contract that still avoids article bodies, embeddings, database, vector DB, LLM
+calls and clinical final answer text.

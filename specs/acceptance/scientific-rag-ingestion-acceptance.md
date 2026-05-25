@@ -45,6 +45,24 @@ Status: planned acceptance, no real ingestion yet.
 - Adapter results record no real PubMed, PMC, NLM, OpenAI, embedding, vector DB,
   database, storage, WhatsApp, Mercado Pago or network call.
 
+### Retrieval Ranking
+
+- Retrieval ranking accepts only metadata adapter results.
+- Retrieval ranking blocks metadata results that are not ready, not
+  provider-free, called network or paid APIs, returned full text, logged raw
+  provider payloads or contain registry-denied candidates.
+- Retrieval ranking blocks embedding, vector DB, database, raw content and
+  network attempts.
+- Ranking scores use only safe metadata: source family, evidence strength,
+  query-term matches, year/version recency and citable status.
+- NLM veterinary discovery may appear as discovery-only candidate context but
+  must not become a retrieval result or citation.
+- Retrieval results must contain normalized references and safe metadata only,
+  with no raw article body, provider payload, clinical prompt, patient data or
+  secret.
+- Ranking results record no real PubMed, PMC, NLM, OpenAI, embedding, vector DB,
+  database, storage, WhatsApp, Mercado Pago or network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -94,6 +112,7 @@ Status: planned acceptance, no real ingestion yet.
 - `scripts/check-scientific-rag-sources.mjs` passes.
 - `tests/unit/rag-clinical-source-registry.test.ts` passes.
 - `tests/unit/rag-clinical-metadata-adapter.test.ts` passes.
+- `tests/unit/rag-clinical-retrieval-ranker.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

@@ -445,6 +445,99 @@ export interface RagClinicalMetadataAdapter {
   readonly lookup: (request: RagClinicalMetadataAdapterRequest) => RagClinicalMetadataAdapterResult;
 }
 
+export type RagClinicalRetrievalRankingStatus =
+  | "ready"
+  | "empty"
+  | "discovery_only"
+  | "blocked_by_metadata_policy"
+  | "blocked_by_ranking_policy";
+
+export type RagClinicalRetrievalRankingUse =
+  | "retrieval_result"
+  | "discovery_only";
+
+export type RagClinicalRetrievalRankingReasonCode =
+  | "source_family_priority"
+  | "strong_evidence"
+  | "moderate_evidence"
+  | "weak_or_unknown_evidence"
+  | "query_term_match"
+  | "recent_source"
+  | "older_source"
+  | "citable_source"
+  | "discovery_only_source";
+
+export type RagClinicalRetrievalRankingBlockCode =
+  | "metadata_result_not_ready"
+  | "metadata_provider_not_free"
+  | "metadata_network_called"
+  | "metadata_paid_api_called"
+  | "metadata_full_text_returned"
+  | "metadata_raw_result_logged"
+  | "registry_decision_blocked"
+  | "embeddings_not_allowed"
+  | "vector_db_not_allowed"
+  | "database_not_allowed"
+  | "raw_content_not_allowed"
+  | "network_not_allowed";
+
+export interface RagClinicalRetrievalRankingRequest {
+  readonly metadataResult: RagClinicalMetadataAdapterResult;
+  readonly queryTerms: readonly string[];
+  readonly species?: string;
+  readonly maxResults: number;
+  readonly allowEmbeddings: false;
+  readonly allowVectorDb: false;
+  readonly allowDatabase: false;
+  readonly allowRawContent: false;
+  readonly allowNetwork: false;
+}
+
+export interface RagClinicalRetrievalRankingBlock {
+  readonly code: RagClinicalRetrievalRankingBlockCode;
+  readonly severity: "critical" | "high";
+  readonly sourceId?: string;
+  readonly message: string;
+  readonly requiredAction: string;
+}
+
+export interface RagClinicalRetrievalRankingCandidate {
+  readonly rank: number;
+  readonly score: number;
+  readonly sourceId: string;
+  readonly sourceFamilyId: RagClinicalSourceFamilyId;
+  readonly candidateUse: RagClinicalRetrievalRankingUse;
+  readonly evidenceStrength: EvidenceStrength;
+  readonly citable: boolean;
+  readonly reference?: SourceReference;
+  readonly matchedQueryTerms: readonly string[];
+  readonly reasonCodes: readonly RagClinicalRetrievalRankingReasonCode[];
+  readonly registryDecision: RagClinicalSourceRegistryDecision;
+}
+
+export interface RagClinicalRetrievalRankingResult {
+  readonly status: RagClinicalRetrievalRankingStatus;
+  readonly providerFree: true;
+  readonly rankingExecutedHere: true;
+  readonly retrievalExecutedHere: false;
+  readonly embeddingsCalled: false;
+  readonly vectorDbCalled: false;
+  readonly databaseCalled: false;
+  readonly networkCalled: false;
+  readonly rawContentReturned: false;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+  readonly blocks: readonly RagClinicalRetrievalRankingBlock[];
+  readonly candidates: readonly RagClinicalRetrievalRankingCandidate[];
+  readonly retrievalResults: readonly RagClinicalRetrievalResult[];
+  readonly requiredActions: readonly string[];
+}
+
+export interface RagClinicalRetrievalRanker {
+  readonly rank: (
+    request: RagClinicalRetrievalRankingRequest,
+  ) => RagClinicalRetrievalRankingResult;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

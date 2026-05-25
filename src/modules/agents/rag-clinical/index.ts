@@ -26,6 +26,15 @@ export type {
   RagClinicalRequesterProfile,
   RagClinicalRequestKind,
   RagClinicalRetrievalPackage,
+  RagClinicalRetrievalRanker,
+  RagClinicalRetrievalRankingBlock,
+  RagClinicalRetrievalRankingBlockCode,
+  RagClinicalRetrievalRankingCandidate,
+  RagClinicalRetrievalRankingReasonCode,
+  RagClinicalRetrievalRankingRequest,
+  RagClinicalRetrievalRankingResult,
+  RagClinicalRetrievalRankingStatus,
+  RagClinicalRetrievalRankingUse,
   RagClinicalRetrievalResult,
   RagClinicalRetrievalStatus,
   RagClinicalSafeMetadata,
@@ -70,6 +79,11 @@ export {
   getRagClinicalMetadataAdapterProfile,
   listRagClinicalMetadataAdapterProfiles,
 } from "./metadata-adapter.js";
+
+export {
+  createProviderFreeRagClinicalRetrievalRanker,
+  rankProviderFreeRagClinicalMetadata,
+} from "./retrieval-ranker.js";
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,

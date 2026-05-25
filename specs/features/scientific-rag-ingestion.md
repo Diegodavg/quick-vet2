@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy and metadata adapter only.
+Status: planned, no-dependency source policy, metadata adapter and retrieval ranking only.
 
 ## Goal
 
@@ -85,6 +85,22 @@ block network, paid API, full-text access, raw provider logging, wrong provider
 profile, unsupported lookup kind, unsupported source family and any candidate
 blocked by the source registry.
 
+## Retrieval Ranking Contract
+
+The provider-free retrieval ranking milestone now has executable contracts in
+`src/modules/agents/rag-clinical/retrieval-ranker.ts`. It defines how
+registry-approved metadata candidates are ordered before evidence extraction.
+
+The ranker may score only safe metadata. It may consider source family,
+evidence strength, query-term matches, year/version recency and whether the
+candidate is citable. It must keep discovery-only sources out of
+`retrievalResults`.
+
+The ranker must block metadata results that are not ready, not provider-free,
+called network or paid APIs, returned full text, logged raw provider payloads or
+contain registry-denied candidates. It must also block embeddings, vector DB,
+database, raw content and network attempts in the ranking layer.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -168,6 +184,8 @@ The ingestion process must reject:
 - Unit tests cover source registry allow/block behavior.
 - Unit tests cover metadata adapter profile, lookup and provider-free block
   behavior.
+- Unit tests cover retrieval ranking, discovery-only handling and provider-free
+  block behavior.
 - Acceptance spec exists.
 - Operation thread report exists.
 - No secrets, real patient data, provider calls or paid services are used.

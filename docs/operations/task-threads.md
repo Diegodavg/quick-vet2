@@ -2,6 +2,32 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 58 - RAG Retrieval Ranking Provider-Free
+
+Objetivo: criar o contrato provider-free que transforma metadados cientificos
+aprovados em candidatos ordenados de recuperacao, ainda sem embeddings, vector
+DB, banco, storage, rede, artigo real, snippet real ou resposta clinica final.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Ranking Architect | Main thread | Definir contrato de entrada/saida, status, blocos e scores explicaveis. | `src/modules/agents/rag-clinical/types.ts` |
+| Ranking Builder | Main thread | Criar ranker provider-free sobre resultados do metadata adapter. | `src/modules/agents/rag-clinical/retrieval-ranker.ts`, `src/modules/agents/rag-clinical/index.ts` |
+| Ranking Tester | Main thread | Cobrir ranking positivo, discovery-only, bloqueios de provider e proibicoes de embedding/vector DB/banco/rede/raw content. | `tests/unit/rag-clinical-retrieval-ranker.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional e aceite do ranking cientifico. | `docs/operations/scientific-rag-retrieval-ranking-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter parada antes de custo, credenciais e producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Rankear apenas resultados `ready` ou `empty` do metadata adapter.
+- Revalidar que metadados sao provider-free e nao chamaram rede, API paga,
+  full text ou raw logging.
+- Bloquear embedding, vector DB, database, network e raw content nessa camada.
+- Ordenar candidatos por familia de fonte, forca de evidencia, match de termos,
+  recencia e capacidade de citacao.
+- Manter NLM discovery-only fora de `retrievalResults`.
+- Entregar `retrievalResults` seguros para o RAG clinical agent, sem excerpt,
+  artigo, provider payload, dado clinico real ou segredo.
+
 ## Rodada 57 - RAG Metadata Adapter Provider-Free
 
 Objetivo: criar o contrato de adaptador de metadados PubMed/PMC/NLM em modo

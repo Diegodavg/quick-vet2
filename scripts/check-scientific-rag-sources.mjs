@@ -241,10 +241,11 @@ function validateDocs() {
   ]);
 
   requireMarkers(files.feature, feature, [
-    "Status: planned, no-dependency source policy and metadata adapter only.",
+    "Status: planned, no-dependency source policy, metadata adapter and retrieval ranking only.",
     "Source Families",
     "Source Registry Contract",
     "Metadata Adapter Contract",
+    "Retrieval Ranking Contract",
     "Evidence Strength Contract",
     "Citation Requirement",
     "Prohibited Sources",
