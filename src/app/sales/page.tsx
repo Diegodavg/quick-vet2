@@ -11,6 +11,7 @@ import { BetaExpansionApprovalPanel } from "../components/BetaExpansionApprovalP
 import { BetaInvitePanel } from "../components/BetaInvitePanel";
 import { BetaOfferPanel } from "../components/BetaOfferPanel";
 import { BetaPilotReviewPanel } from "../components/BetaPilotReviewPanel";
+import { ClosedBetaReleasePacketPanel } from "../components/ClosedBetaReleasePacketPanel";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { PilotDailyOpsPanel } from "../components/PilotDailyOpsPanel";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
@@ -104,6 +105,8 @@ export default function SalesReadinessPage() {
           value={snapshot.billingAccessDecision.allowBillingAccess ? "Acessivel" : "Revisar"}
         />
       </div>
+
+      <ClosedBetaReleasePacketPanel />
 
       <PilotQualificationPanel qualification={snapshot.pilotQualification} />
 

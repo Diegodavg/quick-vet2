@@ -3,6 +3,19 @@
   "purpose": "Provider-free sales MVP runtime contract for closed beta sales without paid providers.",
   "requiredDocuments": [
     {
+      "path": "docs/operations/closed-beta-release-packet.md",
+      "markers": [
+        "CLOSED_BETA_RELEASE_PACKET_V1",
+        "OK_FOR_CLOSED_BETA",
+        "MUST_BE_MANUAL",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "BLOCKER_PUBLIC_SALE",
+        "BLOCKED_UNTIL_APPROVAL",
+        "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1"
+      ]
+    },
+    {
       "path": "docs/operations/sales-mvp-runtime-thread.md",
       "markers": [
         "SALES_MVP_RUNTIME_THREAD_V1",
@@ -77,11 +90,24 @@
         "BetaInvitePanel",
         "BetaOfferPanel",
         "BetaPilotReviewPanel",
+        "ClosedBetaReleasePacketPanel",
         "PilotActivationChecklist",
         "PilotQualificationPanel",
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
         "ScientificEvidenceSalesPanel"
+      ]
+    },
+    {
+      "path": "src/app/components/ClosedBetaReleasePacketPanel.tsx",
+      "markers": [
+        "CLOSED_BETA_RELEASE_PACKET_UI_V1",
+        "CLOSED_BETA_RELEASE_PACKET_V1",
+        "OK_FOR_CLOSED_BETA",
+        "BLOCKER_PUBLIC_SALE",
+        "MUST_BE_MANUAL",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION"
       ]
     },
     {

@@ -21,6 +21,7 @@ const requiredFiles = [
   "src/app/components/ProgressList.tsx",
   "src/app/components/DataTable.tsx",
   "src/app/components/AuthReadinessPanel.tsx",
+  "src/app/components/ClosedBetaReleasePacketPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/components/BetaAssistedActivationPanel.tsx",
   "src/app/components/BetaClosePanel.tsx",
@@ -90,6 +91,16 @@ requireMarkers("src/app/components/AuthReadinessPanel.tsx", [
   "cookies reais",
 ]);
 
+requireMarkers("src/app/components/ClosedBetaReleasePacketPanel.tsx", [
+  "CLOSED_BETA_RELEASE_PACKET_UI_V1",
+  "CLOSED_BETA_RELEASE_PACKET_V1",
+  "OK_FOR_CLOSED_BETA",
+  "BLOCKER_PUBLIC_SALE",
+  "MUST_BE_MANUAL",
+  "ASK_BEFORE_COST",
+  "ASK_BEFORE_PRODUCTION",
+]);
+
 requireMarkers("src/app/dashboard/page.tsx", [
   "AuthReadinessPanel",
   "Trial",
@@ -106,6 +117,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "Mercado Pago not_connected",
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
+  "ClosedBetaReleasePacketPanel",
   "BetaAssistedActivationPanel",
   "BetaExpansionApprovalPanel",
   "BetaClosePanel",

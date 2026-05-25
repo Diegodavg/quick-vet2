@@ -3,6 +3,18 @@
   "purpose": "Closed beta launch readiness gates for Quick Vet 2.",
   "requiredDocuments": [
     {
+      "path": "docs/operations/closed-beta-release-packet.md",
+      "markers": [
+        "CLOSED_BETA_RELEASE_PACKET_V1",
+        "OK_FOR_CLOSED_BETA",
+        "MUST_BE_MANUAL",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "BLOCKER_PUBLIC_SALE",
+        "BLOCKED_UNTIL_APPROVAL"
+      ]
+    },
+    {
       "path": "docs/operations/launch-blocker-checklist.md",
       "markers": [
         "LAUNCH_BLOCKER_CHECKLIST_V1",
