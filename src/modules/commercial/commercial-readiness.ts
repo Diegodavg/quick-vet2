@@ -18,6 +18,8 @@ import type {
   CommercialBetaInviteStep,
   CommercialBetaOfferPacket,
   CommercialBetaOfferTerm,
+  CommercialBetaPilotReviewPacket,
+  CommercialBetaPilotReviewStep,
   CommercialPilotQualificationPacket,
   CommercialPilotQualificationQuestion,
   CommercialPilotDemoScenario,
@@ -625,6 +627,100 @@ const BETA_ASSISTED_ACTIVATION_FORBIDDEN_DATA = [
   "resposta clinica final ou transcricao de atendimento real",
 ] as const;
 
+const BETA_PILOT_REVIEW_STEP_DEFINITIONS = [
+  {
+    id: "value_review",
+    label: "Valor percebido",
+    owner: "Comercial",
+    summary: "Registrar utilidade percebida por equipe profissional sem capturar caso clinico real.",
+  },
+  {
+    id: "safety_review",
+    label: "Seguranca clinica",
+    owner: "Clinical Safety",
+    summary: "Revisar emergencias, limites de diagnostico, prescricao e uso por perfil.",
+  },
+  {
+    id: "usage_review",
+    label: "Uso e consumo",
+    owner: "Operacao",
+    summary: "Avaliar volume, trial, bloqueios e friccao sem expor conversas, exames ou arquivos.",
+  },
+  {
+    id: "support_review",
+    label: "Suporte",
+    owner: "Suporte",
+    summary: "Revisar incidentes, duvidas, handoff e necessidade de acompanhamento adicional.",
+  },
+  {
+    id: "billing_review",
+    label: "Billing manual",
+    owner: "Billing",
+    summary: "Revisar interesse de pagamento sem criar checkout, link, QR Code ou assinatura.",
+  },
+  {
+    id: "conversion_decision",
+    label: "Decisao de conversao",
+    owner: "Direcao",
+    summary: "Decisao segue manual e depende de aprovacao comercial, juridica, clinica e provider.",
+  },
+] as const satisfies readonly Omit<CommercialBetaPilotReviewStep, "requiredBeforeExpansion">[];
+
+const BETA_PILOT_REVIEW_SUCCESS_CRITERIA = [
+  "equipe profissional entendeu uso como apoio ao primeiro atendimento",
+  "nenhum tutor final recebeu acesso direto",
+  "emergencias foram encaminhadas presencialmente sem atraso",
+  "nao houve diagnostico definitivo ou prescricao autonoma",
+  "trial e billing ficaram claros para o cliente piloto",
+  "nenhum dado real sensivel foi exposto em tela publica",
+] as const;
+
+const BETA_PILOT_REVIEW_FAILURE_SIGNALS = [
+  "cliente quer tutor direto",
+  "cliente exige prescricao autonoma ou diagnostico definitivo",
+  "houve tentativa de usar dados reais sem aprovacoes",
+  "houve confusao entre beta manual e assinatura publica",
+  "houve incidente de seguranca clinica LGPD ou provider",
+  "custo credencial ou producao foram solicitados sem aprovacao",
+] as const;
+
+const BETA_PILOT_REVIEW_ALLOWED_RECORDS = [
+  "codigo interno do piloto",
+  "resultado sintetico de valor",
+  "resultado sintetico de seguranca",
+  "faixa de consumo sem conversa bruta",
+  "status de suporte",
+  "status de billing manual",
+  "decisao manual de continuar pausar ou encerrar",
+] as const;
+
+const BETA_PILOT_REVIEW_BLOCKED_CONVERSION_CLAIMS = [
+  "assinatura recorrente automatica ja liberada",
+  "checkout Mercado Pago ativo",
+  "WhatsApp oficial amplo liberado",
+  "cliente convertido sem aprovacao do usuario",
+  "producao clinica real liberada",
+  "RAG cientifico live validado em cliente real",
+  "sem necessidade de revisao juridica clinica ou LGPD",
+] as const;
+
+const BETA_PILOT_REVIEW_REQUIRED_APPROVALS = [
+  "preco e oferta aprovados pelo usuario",
+  "Mercado Pago sandbox ou producao aprovado antes de qualquer cobranca",
+  "Meta WhatsApp e numero aprovados antes de uso real amplo",
+  "revisao juridica LGPD e termos aprovados",
+  "revisao clinica de wording limites e safety cases aprovada",
+  "tenant isolation auditoria e retencao prontos antes de dados reais",
+] as const;
+
+const BETA_PILOT_REVIEW_FORBIDDEN_DATA = [
+  "nome telefone email CPF CRMV RA documento pessoal ou dado de tutor",
+  "conversa clinica exame imagem audio PDF laudo animal paciente ou arquivo real",
+  "dados de pagamento comprovante Pix boleto cartao checkout ou pagador",
+  "token segredo provider payload webhook callback ou chave de API",
+  "prompt resposta de IA transcricao ou citacao clinica de caso real",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -696,6 +792,9 @@ export function buildCommercialReadinessSnapshot(
     activation: pilotActivation,
     handoff: pilotHandoff,
   });
+  const betaPilotReview = buildCommercialBetaPilotReviewPacket({
+    assistedActivation: betaAssistedActivation,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -715,6 +814,7 @@ export function buildCommercialReadinessSnapshot(
     betaClose,
     betaInvite,
     betaAssistedActivation,
+    betaPilotReview,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -866,6 +966,47 @@ export function buildCommercialBetaAssistedActivationPacket(input: {
       requiredOperatorCheckCount: BETA_ASSISTED_ACTIVATION_OPERATOR_CHECKS.length,
       stopSignalCount: BETA_ASSISTED_ACTIVATION_STOP_SIGNALS.length,
       forbiddenDataCount: BETA_ASSISTED_ACTIVATION_FORBIDDEN_DATA.length,
+    },
+  };
+}
+
+export function buildCommercialBetaPilotReviewPacket(input: {
+  readonly assistedActivation: Pick<
+    CommercialBetaAssistedActivationPacket,
+    "canStartControlledFirstUse"
+  >;
+}): CommercialBetaPilotReviewPacket {
+  const canReviewPilot = input.assistedActivation.canStartControlledFirstUse;
+  const reviewSteps = BETA_PILOT_REVIEW_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    requiredBeforeExpansion: true,
+  })) satisfies readonly CommercialBetaPilotReviewStep[];
+
+  return {
+    marker: "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1",
+    status: canReviewPilot
+      ? "ready_for_manual_pilot_review"
+      : "blocked_until_controlled_first_use_ready",
+    canReviewPilot,
+    sourceControlledFirstUseReady: input.assistedActivation.canStartControlledFirstUse,
+    automaticConversionAllowed: false,
+    publicSubscriptionStillBlocked: true,
+    reviewSteps,
+    successCriteria: BETA_PILOT_REVIEW_SUCCESS_CRITERIA,
+    failureSignals: BETA_PILOT_REVIEW_FAILURE_SIGNALS,
+    allowedReviewRecords: BETA_PILOT_REVIEW_ALLOWED_RECORDS,
+    blockedConversionClaims: BETA_PILOT_REVIEW_BLOCKED_CONVERSION_CLAIMS,
+    requiredApprovalsBeforeExpansion: BETA_PILOT_REVIEW_REQUIRED_APPROVALS,
+    forbiddenData: BETA_PILOT_REVIEW_FORBIDDEN_DATA,
+    nextActions: buildBetaPilotReviewNextActions(canReviewPilot),
+    safeSummary: {
+      canReviewPilot,
+      reviewStepCount: reviewSteps.length,
+      successCriteriaCount: BETA_PILOT_REVIEW_SUCCESS_CRITERIA.length,
+      failureSignalCount: BETA_PILOT_REVIEW_FAILURE_SIGNALS.length,
+      blockedConversionClaimCount: BETA_PILOT_REVIEW_BLOCKED_CONVERSION_CLAIMS.length,
+      requiredApprovalCount: BETA_PILOT_REVIEW_REQUIRED_APPROVALS.length,
+      forbiddenDataCount: BETA_PILOT_REVIEW_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -1396,6 +1537,22 @@ function buildBetaAssistedActivationNextActions(input: {
   actions.push("Nao iniciar uso real com dados sensiveis, provider, checkout ou tutor direto.");
 
   return actions;
+}
+
+function buildBetaPilotReviewNextActions(canReviewPilot: boolean): readonly string[] {
+  if (!canReviewPilot) {
+    return [
+      "Concluir primeiro uso controlado antes de revisar valor, seguranca e conversao.",
+      "Nao converter, cobrar, ampliar escopo ou ativar provider enquanto a revisao estiver bloqueada.",
+    ];
+  }
+
+  return [
+    "Executar revisao manual com Comercial, Suporte, Billing, Security e Clinical Safety.",
+    "Registrar somente resultados sinteticos e metadados minimizados, sem conversa ou arquivo clinico real.",
+    "Decidir manualmente entre continuar, pausar, encerrar ou pedir aprovacao para proxima expansao.",
+    "Pedir aprovacao do usuario antes de preco final, cobranca, provider, dados reais ou venda publica.",
+  ];
 }
 
 function buildScientificEvidenceSalesNextActions(): readonly string[] {

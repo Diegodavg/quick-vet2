@@ -26,6 +26,7 @@ const requiredFiles = [
   "src/app/components/BetaClosePanel.tsx",
   "src/app/components/BetaInvitePanel.tsx",
   "src/app/components/BetaOfferPanel.tsx",
+  "src/app/components/BetaPilotReviewPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
   "src/app/components/PilotHandoffPacket.tsx",
@@ -104,6 +105,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "BetaClosePanel",
   "BetaInvitePanel",
   "BetaOfferPanel",
+  "BetaPilotReviewPanel",
   "PilotActivationChecklist",
   "PilotQualificationPanel",
   "PilotHandoffPacket",
@@ -157,6 +159,15 @@ requireMarkers("src/app/components/BetaAssistedActivationPanel.tsx", [
   "Ativacao assistida",
   "Primeiro uso controlado",
   "Sem producao clinica",
+  "Sem dados reais",
+]);
+
+requireMarkers("src/app/components/BetaPilotReviewPanel.tsx", [
+  "BETA_PILOT_REVIEW_UI_V1",
+  "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1",
+  "Revisao do piloto",
+  "Decisao manual",
+  "Sem conversao automatica",
   "Sem dados reais",
 ]);
 

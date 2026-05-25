@@ -449,6 +449,43 @@ Then deve confirmar usuario profissional, termos, privacidade, aviso clinico,
 trial ou acesso comercial, canal, suporte, sinais de emergencia e ausencia de
 dado real sensivel sem aprovacao.
 
+## Revisao manual do piloto beta
+
+Given `COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1`,
+When o primeiro uso controlado estiver pronto,
+Then o pacote pode ficar `ready_for_manual_pilot_review`.
+
+Given `COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1`,
+When o primeiro uso controlado ainda estiver bloqueado,
+Then o pacote deve ficar `blocked_until_controlled_first_use_ready`.
+
+Given revisao manual do piloto,
+When o pacote estiver pronto,
+Then `automaticConversionAllowed` deve ser `false`
+And assinatura publica deve continuar bloqueada.
+
+Given revisao manual do piloto,
+When os passos forem listados,
+Then devem incluir valor percebido, seguranca clinica, uso e consumo, suporte,
+billing manual e decisao de conversao.
+
+Given revisao manual do piloto,
+When houver conversao automatica, checkout, Mercado Pago ativo, WhatsApp amplo,
+cliente convertido sem aprovacao, producao clinica real, RAG live em cliente
+real ou dispensa de revisao juridica, clinica e LGPD,
+Then o claim deve ser bloqueado ou corrigido.
+
+Given a tela de revisao,
+When ela listar registros permitidos,
+Then deve permitir somente codigo interno, resultados sinteticos, faixa de
+consumo, status de suporte, status de billing manual e decisao manual.
+
+Given a tela de revisao,
+When ela listar dados proibidos,
+Then deve bloquear PII, dados de tutor, conversa clinica, exame, imagem, audio,
+PDF, laudo, dados financeiros, segredos, payloads de provider, prompts e
+respostas de caso real.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

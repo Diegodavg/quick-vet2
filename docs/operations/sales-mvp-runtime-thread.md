@@ -286,6 +286,28 @@ Esse gate bloqueia producao clinica ampla, tutor direto, checkout, cobranca
 automatica, WhatsApp amplo sem verificacao, diagnostico definitivo, prescricao
 autonoma, RAG live como fonte final, dados reais e segredos.
 
+Rodada complementar seguinte criou
+`COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1`. A tela `/sales` passa a mostrar a
+revisao manual depois do primeiro uso controlado:
+
+- valor percebido;
+- seguranca clinica;
+- uso e consumo;
+- suporte;
+- billing manual;
+- decisao de conversao.
+
+O pacote fica `ready_for_manual_pilot_review` somente quando o primeiro uso
+controlado esta pronto. Caso contrario fica
+`blocked_until_controlled_first_use_ready`. Mesmo pronto, a decisao continua
+manual: `automaticConversionAllowed = false`, assinatura publica segue
+bloqueada, e qualquer proxima expansao exige aprovacao de preco, billing,
+Meta/WhatsApp, juridico, LGPD, clinica, tenant isolation, auditoria e RAG.
+
+Essa revisao registra apenas resultados sinteticos e metadados minimizados. Ela
+nao captura dado clinico real, nao cria cliente real, nao cobra, nao liga
+provider e nao libera producao.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

@@ -1777,3 +1777,30 @@ provider.
 Justificativa: apos convite, existe risco de confundir cliente piloto com uso
 liberado. O gate composto permite avancar no beta fechado sem burlar ativacao,
 suporte, seguranca clinica, LGPD ou aprovacoes externas.
+
+## ADR-0077 - Commercial beta pilot review provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1` para revisar manualmente valor,
+seguranca, uso, suporte, billing e decisao de conversao depois do primeiro uso
+controlado. O pacote fica `ready_for_manual_pilot_review` somente quando o
+primeiro uso controlado esta pronto; caso contrario fica
+`blocked_until_controlled_first_use_ready`.
+
+Mesmo pronto, o pacote deve manter `automaticConversionAllowed = false` e a
+assinatura publica bloqueada. A revisao nao cria cliente real, nao cobra, nao
+liga Mercado Pago, nao ativa WhatsApp amplo, nao liga IA/RAG de producao, nao
+captura dado real e nao autoriza trafego clinico.
+
+A expansao apos a revisao exige aprovacao de preco e oferta pelo usuario,
+Mercado Pago, Meta/WhatsApp, juridico, LGPD, revisao clinica, tenant isolation,
+auditoria, retencao e RAG. Conversao automatica, checkout ativo, cliente
+convertido sem aprovacao, diagnostico definitivo, prescricao autonoma, tutor
+direto e claims de producao devem ser bloqueados.
+
+Justificativa: depois do primeiro uso controlado, o produto precisa medir
+valor e seguranca sem transformar entusiasmo comercial em cobranca, producao ou
+risco clinico. A revisao cria a ponte correta entre piloto assistido e proxima
+decisao manual.

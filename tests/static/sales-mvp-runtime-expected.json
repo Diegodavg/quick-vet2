@@ -75,6 +75,7 @@
         "BetaClosePanel",
         "BetaInvitePanel",
         "BetaOfferPanel",
+        "BetaPilotReviewPanel",
         "PilotActivationChecklist",
         "PilotQualificationPanel",
         "PilotHandoffPacket",
@@ -90,6 +91,28 @@
         "Ativacao assistida",
         "Primeiro uso controlado",
         "Sem producao clinica",
+        "Sem dados reais"
+      ]
+    },
+    {
+      "path": "docs/operations/beta-pilot-review-thread.md",
+      "markers": [
+        "BETA_PILOT_REVIEW_THREAD_V1",
+        "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1",
+        "ready_for_manual_pilot_review",
+        "blocked_until_controlled_first_use_ready",
+        "Decisao manual",
+        "Sem conversao automatica"
+      ]
+    },
+    {
+      "path": "src/app/components/BetaPilotReviewPanel.tsx",
+      "markers": [
+        "BETA_PILOT_REVIEW_UI_V1",
+        "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1",
+        "Revisao do piloto",
+        "Decisao manual",
+        "Sem conversao automatica",
         "Sem dados reais"
       ]
     },

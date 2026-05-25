@@ -65,6 +65,10 @@ export type CommercialBetaAssistedActivationStatus =
   | "ready_for_controlled_first_use"
   | "blocked_until_invite_activation_handoff_ready";
 
+export type CommercialBetaPilotReviewStatus =
+  | "ready_for_manual_pilot_review"
+  | "blocked_until_controlled_first_use_ready";
+
 export type CommercialBetaOfferTermId =
   | "target_user"
   | "trial_limit"
@@ -96,6 +100,14 @@ export type CommercialBetaAssistedActivationStepId =
   | "channel_and_support_ready"
   | "safety_stop_ready"
   | "review_window_ready";
+
+export type CommercialBetaPilotReviewStepId =
+  | "value_review"
+  | "safety_review"
+  | "usage_review"
+  | "support_review"
+  | "billing_review"
+  | "conversion_decision";
 
 export type CommercialPilotQualificationQuestionId =
   | "organization_profile"
@@ -386,6 +398,40 @@ export interface CommercialBetaAssistedActivationPacket {
   };
 }
 
+export interface CommercialBetaPilotReviewStep {
+  readonly id: CommercialBetaPilotReviewStepId;
+  readonly label: string;
+  readonly owner: string;
+  readonly requiredBeforeExpansion: true;
+  readonly summary: string;
+}
+
+export interface CommercialBetaPilotReviewPacket {
+  readonly marker: "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1";
+  readonly status: CommercialBetaPilotReviewStatus;
+  readonly canReviewPilot: boolean;
+  readonly sourceControlledFirstUseReady: boolean;
+  readonly automaticConversionAllowed: false;
+  readonly publicSubscriptionStillBlocked: true;
+  readonly reviewSteps: readonly CommercialBetaPilotReviewStep[];
+  readonly successCriteria: readonly string[];
+  readonly failureSignals: readonly string[];
+  readonly allowedReviewRecords: readonly string[];
+  readonly blockedConversionClaims: readonly string[];
+  readonly requiredApprovalsBeforeExpansion: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canReviewPilot: boolean;
+    readonly reviewStepCount: number;
+    readonly successCriteriaCount: number;
+    readonly failureSignalCount: number;
+    readonly blockedConversionClaimCount: number;
+    readonly requiredApprovalCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -417,6 +463,7 @@ export interface CommercialReadinessSnapshot {
   readonly betaClose: CommercialBetaClosePacket;
   readonly betaInvite: CommercialBetaInvitePacket;
   readonly betaAssistedActivation: CommercialBetaAssistedActivationPacket;
+  readonly betaPilotReview: CommercialBetaPilotReviewPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

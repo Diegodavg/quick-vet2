@@ -6,6 +6,7 @@ import {
   buildCommercialBetaClosePacket,
   buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
+  buildCommercialBetaPilotReviewPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
@@ -83,6 +84,14 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.betaAssistedActivation.firstUseMode, "assisted_only");
     assert.equal(snapshot.betaAssistedActivation.clinicalProductionTrafficAllowed, false);
     assert.equal(snapshot.betaAssistedActivation.safeSummary.activationStepCount, 6);
+    assert.equal(
+      snapshot.betaPilotReview.marker,
+      "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1",
+    );
+    assert.equal(snapshot.betaPilotReview.canReviewPilot, false);
+    assert.equal(snapshot.betaPilotReview.automaticConversionAllowed, false);
+    assert.equal(snapshot.betaPilotReview.publicSubscriptionStillBlocked, true);
+    assert.equal(snapshot.betaPilotReview.safeSummary.reviewStepCount, 6);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -454,6 +463,61 @@ describe("commercial readiness runtime", () => {
     assert.ok(packet.nextActions.some((action) => action.includes("Completar checklist")));
     assert.ok(packet.nextActions.some((action) => action.includes("Preparar handoff")));
     assert.equal(JSON.stringify(packet).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free beta pilot review packet after controlled first use is ready", () => {
+    const activation = buildCommercialPilotActivationSnapshot({
+      client_qualified: true,
+      responsible_identified: true,
+      profiles_validated: true,
+      terms_accepted: true,
+      beta_plan_approved: true,
+      channel_defined: true,
+      first_assisted_test_passed: true,
+      review_scheduled: true,
+    });
+    const handoff = buildCommercialPilotHandoffPacket(activation);
+    const assistedActivation = buildCommercialBetaAssistedActivationPacket({
+      invite: { canSendManualInvite: true },
+      activation,
+      handoff,
+    });
+    const review = buildCommercialBetaPilotReviewPacket({ assistedActivation });
+
+    assert.equal(review.marker, "COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1");
+    assert.equal(review.status, "ready_for_manual_pilot_review");
+    assert.equal(review.canReviewPilot, true);
+    assert.equal(review.sourceControlledFirstUseReady, true);
+    assert.equal(review.automaticConversionAllowed, false);
+    assert.equal(review.publicSubscriptionStillBlocked, true);
+    assert.equal(review.safeSummary.reviewStepCount, 6);
+    assert.equal(review.safeSummary.successCriteriaCount, 6);
+    assert.ok(review.reviewSteps.some((step) => step.id === "conversion_decision"));
+    assert.ok(review.failureSignals.includes("cliente quer tutor direto"));
+    assert.ok(review.blockedConversionClaims.includes("checkout Mercado Pago ativo"));
+    assert.ok(review.requiredApprovalsBeforeExpansion.some((item) => item.includes("LGPD")));
+    assert.ok(review.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(review.safeSummary).includes("tutor"), false);
+    assert.equal(JSON.stringify(review).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(review).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("blocks beta pilot review packet until controlled first use is ready", () => {
+    const assistedActivation = buildCommercialBetaAssistedActivationPacket({
+      invite: { canSendManualInvite: true },
+      activation: { canActivateFirstPilot: false },
+      handoff: { canStartAssistedPilot: false },
+    });
+    const review = buildCommercialBetaPilotReviewPacket({ assistedActivation });
+
+    assert.equal(review.status, "blocked_until_controlled_first_use_ready");
+    assert.equal(review.canReviewPilot, false);
+    assert.equal(review.sourceControlledFirstUseReady, false);
+    assert.equal(review.automaticConversionAllowed, false);
+    assert.equal(review.publicSubscriptionStillBlocked, true);
+    assert.ok(review.nextActions.some((action) => action.includes("Concluir primeiro uso")));
+    assert.ok(review.nextActions.some((action) => action.includes("Nao converter")));
+    assert.equal(JSON.stringify(review).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 
   test("blocks beta offer packet until closed beta go/no-go is ready", () => {

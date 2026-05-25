@@ -2,6 +2,29 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 69 - Commercial Beta Pilot Review Packet
+
+Objetivo: revisar manualmente o resultado do primeiro uso controlado antes de
+conversao, cobranca automatica, ampliacao de escopo ou venda publica.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Review Architect | Main thread | Definir contrato de revisao depois do primeiro uso controlado. | `src/modules/commercial/types.ts`, `src/modules/commercial/commercial-readiness.ts` |
+| Review UI Builder | Main thread | Exibir revisao manual em `/sales`. | `src/app/components/BetaPilotReviewPanel.tsx`, `src/app/sales/page.tsx` |
+| Clinical/Security Reviewer | Main thread | Bloquear conversao automatica, tutor direto, dado real, provider, prescricao e diagnostico definitivo. | `docs/operations/beta-pilot-review-thread.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Static Tester | Main thread | Amarrar marcadores em UI e sales runtime checks. | `scripts/check-ui-contracts.mjs`, `tests/static/sales-mvp-runtime-expected.json`, `tests/unit/commercial-readiness.test.ts` |
+| Coordinator | Main thread | Validar, verificar navegador e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Criar `COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1`.
+- Exibir `BETA_PILOT_REVIEW_UI_V1`.
+- Liberar revisao somente quando o primeiro uso controlado estiver pronto.
+- Manter `automaticConversionAllowed = false`.
+- Manter assinatura publica, checkout, provider, WhatsApp amplo, RAG live,
+  dados reais, diagnostico definitivo, prescricao autonoma e tutor direto
+  bloqueados.
+
 ## Rodada 68 - Commercial Beta Assisted Activation Packet
 
 Objetivo: criar gate composto para primeiro uso controlado do piloto beta,
