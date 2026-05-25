@@ -35,6 +35,14 @@ export type {
   RagClinicalPipelineRankingRequest,
   RagClinicalPipelineRequest,
   RagClinicalPipelineResult,
+  RagClinicalPipelineSafeHandoffBlockCode,
+  RagClinicalPipelineSafeHandoffInput,
+  RagClinicalPipelineSafeHandoffProjection,
+  RagClinicalPipelineSafeHandoffStatus,
+  RagClinicalPipelineSafeSignalProjection,
+  RagClinicalPipelineSafeSourceFamilyCount,
+  RagClinicalPipelineSafeStageProjection,
+  RagClinicalPipelineSafeStageStatus,
   RagClinicalPipelineStage,
   RagClinicalPipelineStatus,
   RagClinicalProfileMode,
@@ -110,6 +118,10 @@ export {
   createProviderFreeRagClinicalPipeline,
   runProviderFreeRagClinicalPipeline,
 } from "./pipeline.js";
+
+export {
+  projectRagClinicalPipelineForSafeHandoff,
+} from "./pipeline-handoff.js";
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,

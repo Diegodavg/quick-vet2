@@ -103,8 +103,10 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free coordinator handoff projection
-for RAG pipeline results. It should expose safe, enum/count-based status for
-future admin and UI readiness screens without raw clinical content, provider
-payloads, article bodies, secrets, storage writes, network calls or final
-clinical answer text.
+Completed by `docs/operations/scientific-rag-pipeline-handoff-thread.md`.
+
+The next no-cost milestone is a provider-free admin readiness surface contract
+for RAG pipeline summaries. It should consume only the safe handoff projection
+and define what a future dashboard may display without raw clinical content,
+provider payloads, article bodies, secrets, storage writes, network calls or
+final clinical answer text.

@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction and pipeline dry run only.
+Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run and safe handoff projection only.
 
 ## Goal
 
@@ -133,6 +133,23 @@ database, storage, WhatsApp, Mercado Pago, paid providers, LLMs or network. It
 must not read article bodies, generate final clinical answer text, produce a
 diagnosis or prescribe autonomously.
 
+## Pipeline Safe Handoff Projection Contract
+
+The provider-free pipeline safe handoff milestone now has executable contracts
+in `src/modules/agents/rag-clinical/pipeline-handoff.ts`. It defines the only
+safe shape that future Coordinator, Admin, Audit and Support surfaces may
+consume from the pipeline.
+
+The projection may expose statuses, counts, booleans, stage names, block codes,
+source-family ids and tenant-scoped hashes. It must not expose question text,
+metadata lookup values, matched query terms, excerpts, findings, citation
+labels, source references, block messages, required action text, raw content,
+provider payloads, article bodies or secrets.
+
+The projection must block handoff if a forged or unsafe pipeline result reports
+non-provider-free execution, an external provider call or final clinical answer
+generation.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -221,6 +238,8 @@ The ingestion process must reject:
 - Unit tests cover evidence extraction, RAG clinical packaging and provider-free
   block behavior.
 - Unit tests cover pipeline dry-run assembly and provider-free block behavior.
+- Unit tests cover pipeline safe handoff projection and unsafe-runtime block
+  behavior.
 - Acceptance spec exists.
 - Operation thread report exists.
 - No secrets, real patient data, provider calls or paid services are used.

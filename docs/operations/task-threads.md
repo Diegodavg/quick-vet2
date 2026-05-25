@@ -2,6 +2,34 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 61 - RAG Pipeline Safe Handoff Projection
+
+Objetivo: criar uma projecao provider-free e segura do pipeline RAG para
+Coordenador, Admin, Auditoria e Suporte, expondo apenas status, contagens,
+codigos, hashes tenant-scoped e familias de fonte, sem texto clinico cru,
+pergunta, achado, citacao textual, artigo, payload de provedor ou acao
+executavel.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Handoff Architect | Main thread | Definir contrato de handoff seguro, status, blocos e sinais por etapa. | `src/modules/agents/rag-clinical/types.ts` |
+| Handoff Builder | Main thread | Criar projector seguro para resultado completo do pipeline RAG. | `src/modules/agents/rag-clinical/pipeline-handoff.ts`, `src/modules/agents/rag-clinical/index.ts` |
+| Handoff Tester | Main thread | Cobrir ready, metadata block, discovery-only e pipeline forjado com runtime inseguro. | `tests/unit/rag-clinical-pipeline-handoff.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional, feature spec e aceite do handoff seguro. | `docs/operations/scientific-rag-pipeline-handoff-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter parada antes de custo, credenciais e producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Projetar resultado do pipeline com enums, contagens, codigos e hashes.
+- Incluir status de metadata, ranking, extraction e package.
+- Bloquear handoff quando resultado forjado indicar provider, API externa ou
+  resposta clinica final.
+- Reutilizar a projecao segura do package RAG quando ela existir.
+- Nao expor pergunta, lookup value, termos, excerpt, finding, label de citacao,
+  source reference, mensagens de bloco ou textos de acao.
+- Nao criar endpoint, tela, banco, storage, rede, LLM, vector DB, WhatsApp,
+  Mercado Pago, dado real ou segredo.
+
 ## Rodada 60 - RAG Pipeline Dry Run Provider-Free
 
 Objetivo: criar o contrato provider-free que compoe adaptador de metadados,

@@ -686,6 +686,98 @@ export interface RagClinicalPipeline {
   readonly run: (request: RagClinicalPipelineRequest) => RagClinicalPipelineResult;
 }
 
+export type RagClinicalPipelineSafeHandoffStatus =
+  | "safe_to_handoff"
+  | "blocked_unsafe_pipeline_result";
+
+export type RagClinicalPipelineSafeHandoffBlockCode =
+  | "pipeline_not_provider_free"
+  | "external_provider_call_present"
+  | "final_clinical_answer_generated";
+
+export type RagClinicalPipelineSafeStageStatus =
+  | RagClinicalMetadataAdapterStatus
+  | RagClinicalRetrievalRankingStatus
+  | RagClinicalEvidenceExtractionStatus
+  | RagClinicalPackageStatus
+  | "not_built";
+
+export interface RagClinicalPipelineSafeStageProjection {
+  readonly stage: RagClinicalPipelineStage;
+  readonly status: RagClinicalPipelineSafeStageStatus;
+  readonly outputCount: number;
+  readonly blockCount: number;
+  readonly providerRuntimeCalled: boolean;
+  readonly rawContentIncluded: boolean;
+}
+
+export interface RagClinicalPipelineSafeSignalProjection {
+  readonly stage: RagClinicalPipelineStage;
+  readonly code: string;
+  readonly severity: "critical" | "high";
+}
+
+export interface RagClinicalPipelineSafeSourceFamilyCount {
+  readonly sourceFamilyId: RagClinicalSourceFamilyId;
+  readonly count: number;
+}
+
+export interface RagClinicalPipelineSafeHandoffInput {
+  readonly pipelineResult: RagClinicalPipelineResult;
+  readonly organizationId?: OrganizationId;
+  readonly requestId?: string;
+  readonly surface?: RagClinicalSafeSurface;
+}
+
+export interface RagClinicalPipelineSafeHandoffProjection {
+  readonly agent: "rag_clinical_pipeline";
+  readonly version: RagClinicalAgentVersion;
+  readonly surface: RagClinicalSafeSurface;
+  readonly handoffStatus: RagClinicalPipelineSafeHandoffStatus;
+  readonly handoffAllowed: boolean;
+  readonly handoffBlockCodes: readonly RagClinicalPipelineSafeHandoffBlockCode[];
+  readonly pipelineStatus: RagClinicalPipelineStatus;
+  readonly organizationScoped: boolean;
+  readonly safeForDurableSurface: true;
+  readonly pipelineProviderFree: boolean;
+  readonly pipelineExecutedHere: boolean;
+  readonly unsafeRuntimeDetected: boolean;
+  readonly externalProviderCallDetected: boolean;
+  readonly finalClinicalAnswerGeneratedDetected: boolean;
+  readonly metadataStatus: RagClinicalMetadataAdapterStatus;
+  readonly rankingStatus: RagClinicalRetrievalRankingStatus;
+  readonly extractionStatus: RagClinicalEvidenceExtractionStatus;
+  readonly coordinatorPackageStatus?: RagClinicalPackageStatus;
+  readonly stageProjections: readonly RagClinicalPipelineSafeStageProjection[];
+  readonly blockSignals: readonly RagClinicalPipelineSafeSignalProjection[];
+  readonly requiredActionCount: number;
+  readonly metadataRegistryEntryCount: number;
+  readonly metadataRegistryDecisionCount: number;
+  readonly retrievalCandidateCount: number;
+  readonly retrievalResultCount: number;
+  readonly discoveryOnlyCandidateCount: number;
+  readonly skippedDiscoveryOnlySourceCount: number;
+  readonly evidenceItemCount: number;
+  readonly citationCount: number;
+  readonly sourceFamilyCounts: readonly RagClinicalPipelineSafeSourceFamilyCount[];
+  readonly requestIdHash?: TenantScopedReferenceHash["value"];
+  readonly coordinatorPackageProjection?: RagClinicalSafeSurfaceProjection;
+  readonly queryTextIncluded: false;
+  readonly metadataLookupValueIncluded: false;
+  readonly matchedQueryTermsIncluded: false;
+  readonly sanitizedExcerptIncluded: false;
+  readonly sanitizedFindingIncluded: false;
+  readonly citationLabelIncluded: false;
+  readonly sourceReferenceIncluded: false;
+  readonly blockMessageIncluded: false;
+  readonly requiredActionTextIncluded: false;
+  readonly rawContentIncluded: false;
+  readonly providerPayloadIncluded: false;
+  readonly databaseQueryPerformed: false;
+  readonly externalApiCalled: false;
+  readonly realDataRequired: false;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

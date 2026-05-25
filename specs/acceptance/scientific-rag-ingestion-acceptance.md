@@ -95,6 +95,22 @@ Status: planned acceptance, no real ingestion yet.
 - Pipeline dry-run results record no real PubMed, PMC, NLM, OpenAI, embedding,
   vector DB, database, storage, WhatsApp, Mercado Pago, LLM or network call.
 
+### Pipeline Safe Handoff Projection
+
+- Pipeline safe handoff accepts only pipeline results and emits projection
+  metadata for Coordinator, Admin, Audit and Support surfaces.
+- Pipeline safe handoff exposes only statuses, counts, booleans, stage names,
+  block codes, source-family ids and tenant-scoped hashes.
+- Pipeline safe handoff must not expose question text, metadata lookup values,
+  matched query terms, excerpts, findings, citation labels, source references,
+  block messages, required action text, raw content, provider payloads, article
+  bodies, secrets or real clinical data.
+- Pipeline safe handoff blocks unsafe or forged results that report
+  non-provider-free execution, external provider calls or final clinical answer
+  generation.
+- Pipeline safe handoff records no real PubMed, PMC, NLM, OpenAI, embedding,
+  vector DB, database, storage, WhatsApp, Mercado Pago, LLM or network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -147,6 +163,7 @@ Status: planned acceptance, no real ingestion yet.
 - `tests/unit/rag-clinical-retrieval-ranker.test.ts` passes.
 - `tests/unit/rag-clinical-evidence-extractor.test.ts` passes.
 - `tests/unit/rag-clinical-pipeline.test.ts` passes.
+- `tests/unit/rag-clinical-pipeline-handoff.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.
