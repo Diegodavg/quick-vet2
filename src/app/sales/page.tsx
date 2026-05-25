@@ -1,6 +1,7 @@
 import {
   buildDefaultCommercialReadinessSnapshot,
   buildCommercialFirstClientGoNoGoPacket,
+  buildDefaultCommercialPaidPilotReadinessPacket,
   type CommercialReadinessGate,
   type CommercialReadinessGateStatus,
   type CommercialSalesMotion,
@@ -20,11 +21,12 @@ import { PilotDailyOpsPanel } from "../components/PilotDailyOpsPanel";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
 import { PilotHandoffPacket } from "../components/PilotHandoffPacket";
 import { PilotQualificationPanel } from "../components/PilotQualificationPanel";
+import { PaidPilotReadinessPanel } from "../components/PaidPilotReadinessPanel";
 import { ScientificEvidenceSalesPanel } from "../components/ScientificEvidenceSalesPanel";
 import { StatusCard } from "../components/StatusCard";
 
 const salesContractMarker =
-  "SALES_READINESS_UI_V1 LAUNCH_GO_NO_GO_REPORT_V1 canSellClosedBeta beta fechado manual venda publica automatica bloqueada tutor nao recebe acesso direto Mercado Pago not_connected sem checkout real BetaInvitePanel BetaAssistedActivationPanel BetaPilotReviewPanel BetaExpansionApprovalPanel";
+  "SALES_READINESS_UI_V1 LAUNCH_GO_NO_GO_REPORT_V1 COMMERCIAL_PAID_PILOT_READINESS_PACKET_V1 canSellClosedBeta beta fechado manual venda publica automatica bloqueada tutor nao recebe acesso direto Mercado Pago not_connected sem checkout real PaidPilotReadinessPanel BetaInvitePanel BetaAssistedActivationPanel BetaPilotReviewPanel BetaExpansionApprovalPanel";
 
 const salesMotionLabels: Record<CommercialSalesMotion, string> = {
   closed_beta_manual: "Beta manual",
@@ -69,6 +71,7 @@ const betaRules = [
 export default function SalesReadinessPage() {
   const snapshot = buildDefaultCommercialReadinessSnapshot();
   const firstClientGoNoGo = buildCommercialFirstClientGoNoGoPacket(snapshot);
+  const paidPilotReadiness = buildDefaultCommercialPaidPilotReadinessPacket();
   const blockedReasons = snapshot.blockedPublicSaleReasons.length
     ? snapshot.blockedPublicSaleReasons
     : ["Nenhum bloqueio publico no contrato local."];
@@ -115,6 +118,8 @@ export default function SalesReadinessPage() {
       <BetaSalesDemoScriptPanel />
 
       <FirstClientGoNoGoPanel packet={firstClientGoNoGo} />
+
+      <PaidPilotReadinessPanel packet={paidPilotReadiness} />
 
       <PilotQualificationPanel qualification={snapshot.pilotQualification} />
 

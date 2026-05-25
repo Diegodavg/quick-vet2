@@ -43,6 +43,7 @@ const requiredFiles = [
   "src/app/components/PilotSupportIncidentPanel.tsx",
   "src/app/components/BetaRequestSection.tsx",
   "src/app/components/ManualBetaBillingPanel.tsx",
+  "src/app/components/PaidPilotReadinessPanel.tsx",
   "src/app/components/PilotConsentPacketPanel.tsx",
   "src/app/globals.css",
 ];
@@ -130,12 +131,27 @@ requireMarkers("src/app/sales/page.tsx", [
   "BetaPilotReviewPanel",
   "BetaSalesDemoScriptPanel",
   "FirstClientGoNoGoPanel",
+  "PaidPilotReadinessPanel",
   "PilotActivationChecklist",
   "PilotDailyOpsPanel",
   "PilotQualificationPanel",
   "PilotHandoffPacket",
   "PilotDemoScriptPanel",
   "ScientificEvidenceSalesPanel",
+]);
+
+requireMarkers("src/app/components/PaidPilotReadinessPanel.tsx", [
+  "PAID_PILOT_READINESS_UI_V1",
+  "COMMERCIAL_PAID_PILOT_READINESS_PACKET_V1",
+  "ready_for_assisted_paid_pilot",
+  "blocked_until_whatsapp_number_active",
+  "blocked_until_consent_acceptance",
+  "blocked_until_payment_or_cost_approval",
+  "checkoutAllowed false",
+  "provider-free",
+  "sem checkout real",
+  "sem cobranca automatica",
+  "tutor direto bloqueado",
 ]);
 
 requireMarkers("src/app/billing/page.tsx", [

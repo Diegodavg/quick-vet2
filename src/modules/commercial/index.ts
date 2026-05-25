@@ -58,6 +58,14 @@ export type {
   CommercialFirstClientGoNoGoPacket,
   CommercialFirstClientGoNoGoStatus,
 } from "./first-client-go-no-go.js";
+export type {
+  CommercialPaidPilotReadinessCheck,
+  CommercialPaidPilotReadinessCheckId,
+  CommercialPaidPilotReadinessCheckStatus,
+  CommercialPaidPilotReadinessInput,
+  CommercialPaidPilotReadinessPacket,
+  CommercialPaidPilotReadinessStatus,
+} from "./paid-pilot-readiness.js";
 
 export {
   buildCommercialBetaAssistedActivationPacket,
@@ -76,3 +84,7 @@ export {
   buildDefaultCommercialReadinessSnapshot,
 } from "./commercial-readiness.js";
 export { buildCommercialFirstClientGoNoGoPacket } from "./first-client-go-no-go.js";
+export {
+  buildCommercialPaidPilotReadinessPacket,
+  buildDefaultCommercialPaidPilotReadinessPacket,
+} from "./paid-pilot-readiness.js";
