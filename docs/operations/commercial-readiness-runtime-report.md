@@ -22,6 +22,9 @@ Publicar uma fatia comercial testavel sem ativar checkout real nem novas cobranc
   clinico de producao.
 - Release beta fechado: `CLOSED_BETA_RELEASE_PACKET_V1` documenta o que esta
   liberado para piloto assistido e o que segue bloqueado para venda publica.
+- Roteiro comercial: `BETA_SALES_DEMO_SCRIPT_V1` orienta a demonstracao curta
+  sem prometer tutor direto, diagnostico definitivo, prescricao autonoma,
+  RAG live ou Mercado Pago recorrente.
 - Operacao diaria: `COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1` decide se o piloto
   pode rodar no dia ou fica apenas em demo sintetica.
 

@@ -44,6 +44,19 @@
       ]
     },
     {
+      "path": "docs/operations/beta-sales-demo-script.md",
+      "markers": [
+        "BETA_SALES_DEMO_SCRIPT_V1",
+        "tutor nao conversa direto",
+        "nao substitui consulta presencial",
+        "nao fecha diagnostico definitivo",
+        "nao prescreve sozinho",
+        "RAG cientifico",
+        "Mercado Pago recorrente",
+        "PAUSE_PILOT_FIRST"
+      ]
+    },
+    {
       "path": "docs/operations/whatsapp-official-number-activation-runbook.md",
       "markers": [
         "WHATSAPP_OFFICIAL_NUMBER_ACTIVATION_RUNBOOK_V1",

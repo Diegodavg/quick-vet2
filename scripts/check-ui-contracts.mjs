@@ -29,6 +29,7 @@ const requiredFiles = [
   "src/app/components/BetaInvitePanel.tsx",
   "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/BetaPilotReviewPanel.tsx",
+  "src/app/components/BetaSalesDemoScriptPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotDailyOpsPanel.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
@@ -124,6 +125,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "BetaInvitePanel",
   "BetaOfferPanel",
   "BetaPilotReviewPanel",
+  "BetaSalesDemoScriptPanel",
   "PilotActivationChecklist",
   "PilotDailyOpsPanel",
   "PilotQualificationPanel",
@@ -207,6 +209,16 @@ requireMarkers("src/app/components/BetaPilotReviewPanel.tsx", [
   "Decisao manual",
   "Sem conversao automatica",
   "Sem dados reais",
+]);
+
+requireMarkers("src/app/components/BetaSalesDemoScriptPanel.tsx", [
+  "BETA_SALES_DEMO_SCRIPT_UI_V1",
+  "BETA_SALES_DEMO_SCRIPT_V1",
+  "tutor nao conversa direto",
+  "sem diagnostico definitivo",
+  "sem prescricao autonoma",
+  "RAG cientifico planejado",
+  "Mercado Pago recorrente bloqueado",
 ]);
 
 requireMarkers("src/app/components/BetaExpansionApprovalPanel.tsx", [

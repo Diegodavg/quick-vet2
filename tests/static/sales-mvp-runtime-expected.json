@@ -16,6 +16,19 @@
       ]
     },
     {
+      "path": "docs/operations/beta-sales-demo-script.md",
+      "markers": [
+        "BETA_SALES_DEMO_SCRIPT_V1",
+        "tutor nao conversa direto",
+        "nao substitui consulta presencial",
+        "nao fecha diagnostico definitivo",
+        "nao prescreve sozinho",
+        "RAG cientifico",
+        "Mercado Pago recorrente",
+        "PAUSE_PILOT_FIRST"
+      ]
+    },
+    {
       "path": "docs/operations/sales-mvp-runtime-thread.md",
       "markers": [
         "SALES_MVP_RUNTIME_THREAD_V1",
@@ -95,6 +108,7 @@
         "PilotQualificationPanel",
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
+        "BetaSalesDemoScriptPanel",
         "ScientificEvidenceSalesPanel"
       ]
     },
@@ -152,6 +166,18 @@
         "Decisao manual",
         "Sem conversao automatica",
         "Sem dados reais"
+      ]
+    },
+    {
+      "path": "src/app/components/BetaSalesDemoScriptPanel.tsx",
+      "markers": [
+        "BETA_SALES_DEMO_SCRIPT_UI_V1",
+        "BETA_SALES_DEMO_SCRIPT_V1",
+        "tutor nao conversa direto",
+        "sem diagnostico definitivo",
+        "sem prescricao autonoma",
+        "RAG cientifico planejado",
+        "Mercado Pago recorrente bloqueado"
       ]
     },
     {

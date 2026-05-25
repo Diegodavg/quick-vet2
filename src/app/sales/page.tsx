@@ -11,6 +11,7 @@ import { BetaExpansionApprovalPanel } from "../components/BetaExpansionApprovalP
 import { BetaInvitePanel } from "../components/BetaInvitePanel";
 import { BetaOfferPanel } from "../components/BetaOfferPanel";
 import { BetaPilotReviewPanel } from "../components/BetaPilotReviewPanel";
+import { BetaSalesDemoScriptPanel } from "../components/BetaSalesDemoScriptPanel";
 import { ClosedBetaReleasePacketPanel } from "../components/ClosedBetaReleasePacketPanel";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { PilotDailyOpsPanel } from "../components/PilotDailyOpsPanel";
@@ -107,6 +108,8 @@ export default function SalesReadinessPage() {
       </div>
 
       <ClosedBetaReleasePacketPanel />
+
+      <BetaSalesDemoScriptPanel />
 
       <PilotQualificationPanel qualification={snapshot.pilotQualification} />
 
