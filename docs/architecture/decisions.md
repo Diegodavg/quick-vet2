@@ -1918,3 +1918,23 @@ Justificativa: durante ativacao comercial rapida, e comum credenciais passarem
 por telas e conversas de setup. O produto pode continuar como beta manual e demo
 segura, mas trafego real, WhatsApp amplo, checkout, storage clinico e RAG live
 exigem rotacao antes de producao.
+
+## ADR-0083 - Pilot support incident pause gate
+
+Status: Aceita para piloto controlado.
+
+Decisao: o primeiro piloto deve ter suporte manual com estado
+`PILOT_SUPPORT_READY` antes do uso acompanhado. Qualquer sinal de risco
+clinico, LGPD, WhatsApp, billing, trial, segredo exposto ou uso direto pelo
+tutor aplica `PAUSE_PILOT_FIRST`. O caso entra em
+`INCIDENT_REVIEW_REQUIRED`, e a retomada so pode ocorrer como
+`RESUME_ONLY_AFTER_REVIEW`.
+
+O registro de suporte deve conter apenas data/hora, codigo interno do cliente,
+categoria, severidade, owner, status e decisao. Texto clinico bruto, telefone,
+arquivo, midia, payload de provider, segredo, dado de pagamento e identificador
+completo de documento profissional permanecem proibidos.
+
+Justificativa: beta rapido sem suporte definido vira risco clinico e
+operacional. Pausar primeiro reduz dano, preserva LGPD e evita que uma falha de
+canal, billing ou resposta clinica vire atendimento aberto sem revisao.

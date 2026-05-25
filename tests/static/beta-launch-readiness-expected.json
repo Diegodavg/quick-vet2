@@ -57,9 +57,24 @@
       ]
     },
     {
+      "path": "docs/operations/pilot-support-incident-runbook.md",
+      "markers": [
+        "PILOT_SUPPORT_INCIDENT_RUNBOOK_V1",
+        "PILOT_SUPPORT_READY",
+        "PAUSE_PILOT_FIRST",
+        "INCIDENT_REVIEW_REQUIRED",
+        "RESUME_ONLY_AFTER_REVIEW",
+        "support-lead",
+        "clinical-safety-reviewer",
+        "security-reviewer"
+      ]
+    },
+    {
       "path": "docs/operations/customer-pilot-onboarding-runbook.md",
       "markers": [
         "CUSTOMER_PILOT_ONBOARDING_RUNBOOK_V1",
+        "PILOT_SUPPORT_INCIDENT_RUNBOOK_V1",
+        "PAUSE_PILOT_FIRST",
         "tutor nao recebe acesso direto",
         "aceite de termos",
         "politica de privacidade",
@@ -80,7 +95,10 @@
         "prescricao autonoma",
         "segredo exposto",
         "EXPOSED_SECRET_ROTATION_REQUIRED",
-        "ROTATE_BEFORE_PRODUCTION"
+        "ROTATE_BEFORE_PRODUCTION",
+        "PAUSE_PILOT_FIRST",
+        "INCIDENT_REVIEW_REQUIRED",
+        "RESUME_ONLY_AFTER_REVIEW"
       ]
     },
     {
@@ -104,6 +122,7 @@
     "LGPD",
     "suporte",
     "incidente",
+    "PAUSE_PILOT_FIRST",
     "onboarding",
     "limites clinicos",
     "juridica",

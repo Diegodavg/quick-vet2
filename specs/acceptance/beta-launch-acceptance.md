@@ -98,6 +98,14 @@ Given envio real por WhatsApp,
 When ativado,
 Then deve haver aprovacao de producao e mecanismo para pausar envio.
 
+Given um cliente piloto em uso acompanhado,
+When aparecer risco clinico, LGPD, WhatsApp, billing, trial, segredo exposto
+ou tutor final tentando usar a IA diretamente,
+Then o estado deve ser `PAUSE_PILOT_FIRST`
+E o caso deve virar `INCIDENT_REVIEW_REQUIRED`
+E novas interacoes clinicas devem ficar bloqueadas ate
+`RESUME_ONLY_AFTER_REVIEW`.
+
 ### Billing e trial
 
 Given beta fechado,

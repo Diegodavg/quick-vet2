@@ -144,6 +144,7 @@ Agentes: operator, support-lead, tester, security-reviewer.
 Responsabilidade:
 
 - acompanhar piloto;
+- aplicar `PAUSE_PILOT_FIRST` quando houver risco operacional, clinico ou LGPD;
 - registrar incidentes e pedidos de suporte;
 - monitorar status de WhatsApp, billing, AI, storage e auditoria;
 - executar rollback quando necessario.
@@ -153,6 +154,7 @@ Bloqueios:
 - nenhum canal de suporte operacional;
 - nenhum dono de plantao durante piloto;
 - ausencia de criterios de rollback;
+- incidente aberto em `INCIDENT_REVIEW_REQUIRED`;
 - falhas sem registro de auditoria.
 
 ## Checklist A-Z para vender com seguranca
@@ -272,6 +274,20 @@ Obrigatorio:
 - preservar historico;
 - liberar billing mesmo em bloqueio;
 - avisar no app e WhatsApp.
+
+### H2 - Suporte e incidente de piloto
+
+Status: MUST_BE_MANUAL no beta fechado.
+
+Obrigatorio:
+
+- seguir `PILOT_SUPPORT_INCIDENT_RUNBOOK_V1`;
+- manter `PILOT_SUPPORT_READY` antes do primeiro uso acompanhado;
+- aplicar `PAUSE_PILOT_FIRST` para risco clinico, LGPD, WhatsApp, billing,
+  segredo, trial ou uso direto por tutor;
+- tratar incidente aberto como `INCIDENT_REVIEW_REQUIRED`;
+- permitir retomada somente como `RESUME_ONLY_AFTER_REVIEW`;
+- registrar evidencia minima, redigida e sem dado clinico bruto.
 
 ### I - Autenticacao
 

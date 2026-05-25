@@ -149,12 +149,19 @@ Responsavel: support-lead.
 
 Primeiros 7 dias:
 
+- seguir `PILOT_SUPPORT_INCIDENT_RUNBOOK_V1`;
 - revisar feedback diariamente;
 - registrar duvidas recorrentes;
 - registrar falhas de WhatsApp;
 - registrar falhas de entendimento;
 - registrar incidentes;
 - nao ampliar acesso sem revisao.
+
+Regra:
+
+- aplicar `PAUSE_PILOT_FIRST` se houver risco clinico, LGPD, WhatsApp,
+  billing, segredo ou uso direto por tutor;
+- retomar somente em `RESUME_ONLY_AFTER_REVIEW`.
 
 ## Fase 7 - Revisao de valor
 

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "../components/AppShell";
 import { CredentialRotationPanel } from "../components/CredentialRotationPanel";
 import { DataTable } from "../components/DataTable";
+import { PilotSupportIncidentPanel } from "../components/PilotSupportIncidentPanel";
 import { ProgressList, type ProgressItem } from "../components/ProgressList";
 import { StatusCard } from "../components/StatusCard";
 import { buildDefaultQuickVetLaunchReadiness } from "../../modules/quality/launch-readiness";
@@ -350,6 +351,8 @@ export default function SecurityPage() {
       </div>
 
       <CredentialRotationPanel />
+
+      <PilotSupportIncidentPanel />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <section className="surface rounded-lg p-5">
