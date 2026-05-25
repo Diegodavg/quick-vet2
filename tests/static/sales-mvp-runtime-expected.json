@@ -15,6 +15,17 @@
       ]
     },
     {
+      "path": "docs/operations/beta-assisted-activation-thread.md",
+      "markers": [
+        "BETA_ASSISTED_ACTIVATION_THREAD_V1",
+        "COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1",
+        "ready_for_controlled_first_use",
+        "blocked_until_invite_activation_handoff_ready",
+        "Escopo permitido",
+        "Escopo bloqueado"
+      ]
+    },
+    {
       "path": "docs/operations/beta-invite-packet-thread.md",
       "markers": [
         "BETA_INVITE_PACKET_THREAD_V1",
@@ -60,6 +71,7 @@
         "tutor nao recebe acesso direto",
         "Mercado Pago not_connected",
         "sem checkout real",
+        "BetaAssistedActivationPanel",
         "BetaClosePanel",
         "BetaInvitePanel",
         "BetaOfferPanel",
@@ -68,6 +80,17 @@
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
         "ScientificEvidenceSalesPanel"
+      ]
+    },
+    {
+      "path": "src/app/components/BetaAssistedActivationPanel.tsx",
+      "markers": [
+        "BETA_ASSISTED_ACTIVATION_UI_V1",
+        "COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1",
+        "Ativacao assistida",
+        "Primeiro uso controlado",
+        "Sem producao clinica",
+        "Sem dados reais"
       ]
     },
     {

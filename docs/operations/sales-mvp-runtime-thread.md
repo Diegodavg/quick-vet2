@@ -266,6 +266,26 @@ Pago ativo, WhatsApp oficial sem verificacao, acesso direto ao tutor,
 diagnostico definitivo, prescricao autonoma, RAG cientifico live e uso clinico
 real antes dos gates.
 
+Rodada complementar seguinte criou
+`COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1`. A tela `/sales` passa a
+mostrar o gate de primeiro uso controlado:
+
+- convite manual pronto;
+- perfil e termos prontos;
+- acesso comercial pronto;
+- canal e suporte prontos;
+- parada de seguranca pronta;
+- revisao agendada.
+
+O gate fica `ready_for_controlled_first_use` somente quando convite, ativacao e
+handoff estao prontos juntos. Caso contrario fica
+`blocked_until_invite_activation_handoff_ready`. Mesmo pronto, o modo permitido
+e `assisted_only` e `clinicalProductionTrafficAllowed = false`.
+
+Esse gate bloqueia producao clinica ampla, tutor direto, checkout, cobranca
+automatica, WhatsApp amplo sem verificacao, diagnostico definitivo, prescricao
+autonoma, RAG live como fonte final, dados reais e segredos.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

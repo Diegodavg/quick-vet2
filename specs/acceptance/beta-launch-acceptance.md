@@ -416,6 +416,39 @@ When ela listar dados proibidos,
 Then deve bloquear PII, dados financeiros, dados clinicos reais, segredos,
 payloads de provider e link real de WhatsApp da IA para tutor final.
 
+## Ativacao assistida beta
+
+Given `COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1`,
+When convite, checklist de ativacao e handoff estiverem prontos,
+Then o pacote pode ficar `ready_for_controlled_first_use`.
+
+Given `COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1`,
+When convite, ativacao ou handoff estiver pendente,
+Then o pacote deve ficar `blocked_until_invite_activation_handoff_ready`.
+
+Given ativacao assistida,
+When o pacote estiver pronto,
+Then `firstUseMode` deve ser `assisted_only`
+And `clinicalProductionTrafficAllowed` deve ser `false`.
+
+Given ativacao assistida,
+When modos permitidos forem listados,
+Then devem incluir primeiro uso assistido com suporte, simulador ou canal
+aprovado, cenarios sinteticos ou dados autorizados de baixo risco, triagem
+operacional para equipe designada e bloqueio por trial/acesso vencido.
+
+Given ativacao assistida,
+When modos bloqueados forem listados,
+Then devem bloquear producao clinica ampla, tutor direto, checkout, cobranca
+automatica, WhatsApp amplo sem verificacao, diagnostico definitivo, prescricao
+autonoma e RAG live como fonte clinica final.
+
+Given ativacao assistida,
+When o operador iniciar o primeiro uso,
+Then deve confirmar usuario profissional, termos, privacidade, aviso clinico,
+trial ou acesso comercial, canal, suporte, sinais de emergencia e ausencia de
+dado real sensivel sem aprovacao.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

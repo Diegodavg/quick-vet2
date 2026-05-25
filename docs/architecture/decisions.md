@@ -1751,3 +1751,29 @@ segredos, payloads de provider e link real do WhatsApp da IA para tutor final.
 Justificativa: convite e o ponto em que a venda manual pode parecer ativacao.
 Separar convite de primeiro uso reduz risco comercial, juridico, LGPD e
 clinico sem travar a conversa de venda do beta fechado.
+
+## ADR-0076 - Commercial beta assisted activation provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1` para compor convite, checklist
+de ativacao e handoff em uma decisao de primeiro uso controlado. O pacote fica
+`ready_for_controlled_first_use` somente quando convite, ativacao e handoff
+estao prontos; caso contrario fica
+`blocked_until_invite_activation_handoff_ready`.
+
+Mesmo quando pronto, o pacote deve manter `firstUseMode = assisted_only` e
+`clinicalProductionTrafficAllowed = false`. O primeiro uso permitido e
+assistido por suporte, em simulador ou canal aprovado, com equipe profissional
+designada e sem ampliacao para producao clinica.
+
+O pacote bloqueia producao clinica ampla, atendimento direto ao tutor final,
+checkout, cobranca automatica, WhatsApp amplo sem verificacao, diagnostico
+definitivo, prescricao autonoma, RAG live como fonte clinica final, dados
+pessoais, dados clinicos reais, dados financeiros, segredos e payloads de
+provider.
+
+Justificativa: apos convite, existe risco de confundir cliente piloto com uso
+liberado. O gate composto permite avancar no beta fechado sem burlar ativacao,
+suporte, seguranca clinica, LGPD ou aprovacoes externas.

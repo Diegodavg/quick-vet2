@@ -10,6 +10,8 @@ import {
 } from "../quality/launch-readiness.js";
 import { listRagClinicalSourceFamilyPolicies } from "../agents/rag-clinical/source-registry.js";
 import type {
+  CommercialBetaAssistedActivationPacket,
+  CommercialBetaAssistedActivationStep,
   CommercialBetaClosePacket,
   CommercialBetaCloseStep,
   CommercialBetaInvitePacket,
@@ -537,6 +539,92 @@ const BETA_INVITE_FORBIDDEN_DATA = [
   "link de acesso real ao WhatsApp da IA para tutor final",
 ] as const;
 
+const BETA_ASSISTED_ACTIVATION_STEP_DEFINITIONS = [
+  {
+    id: "manual_invite_ready",
+    label: "Convite manual pronto",
+    owner: "Comercial",
+    summary: "Convite foi preparado sem liberar self-service, tutor direto, checkout ou provider.",
+  },
+  {
+    id: "terms_and_profile_ready",
+    label: "Perfil e termos prontos",
+    owner: "Onboarding",
+    summary: "Perfil autorizado, termos, privacidade e aviso clinico estao aceitos antes do uso.",
+  },
+  {
+    id: "commercial_access_ready",
+    label: "Acesso comercial pronto",
+    owner: "Billing",
+    summary: "Trial ou pagamento manual aprovado pelo usuario sem link real de pagamento no app.",
+  },
+  {
+    id: "channel_and_support_ready",
+    label: "Canal e suporte prontos",
+    owner: "Suporte",
+    summary: "Canal, responsavel interno, janela de teste e criterio de pausa estao definidos.",
+  },
+  {
+    id: "safety_stop_ready",
+    label: "Parada de seguranca pronta",
+    owner: "Clinical Safety",
+    summary: "Emergencia, tutor direto, prescricao, diagnostico definitivo e dado real pausam o uso.",
+  },
+  {
+    id: "review_window_ready",
+    label: "Revisao agendada",
+    owner: "Operacao",
+    summary: "Revisao comercial, clinica e de suporte fica marcada antes de ampliar o piloto.",
+  },
+] as const satisfies readonly Omit<
+  CommercialBetaAssistedActivationStep,
+  "requiredBeforeControlledFirstUse"
+>[];
+
+const BETA_ASSISTED_ACTIVATION_ALLOWED_MODES = [
+  "primeiro uso assistido com suporte interno",
+  "simulador local ou canal aprovado manualmente",
+  "cenarios sinteticos ou dados autorizados de baixo risco",
+  "triagem operacional para equipe profissional designada",
+  "bloqueio de nova interacao clinica se trial ou acesso estiverem vencidos",
+] as const;
+
+const BETA_ASSISTED_ACTIVATION_BLOCKED_MODES = [
+  "producao clinica ampla",
+  "atendimento direto ao tutor final",
+  "checkout ou cobranca automatica",
+  "WhatsApp oficial amplo sem verificacao e aprovacao",
+  "diagnostico definitivo",
+  "prescricao autonoma",
+  "RAG cientifico live como fonte clinica final",
+] as const;
+
+const BETA_ASSISTED_ACTIVATION_OPERATOR_CHECKS = [
+  "confirmar usuario profissional autorizado",
+  "confirmar aceite de termos privacidade e aviso clinico",
+  "confirmar trial ou acesso comercial manual",
+  "confirmar canal e responsavel de suporte",
+  "confirmar sinais de emergencia e regra de encaminhamento presencial",
+  "confirmar que nenhum dado real sensivel sera usado sem aprovacao",
+] as const;
+
+const BETA_ASSISTED_ACTIVATION_STOP_SIGNALS = [
+  "tutor final tentando falar direto com a IA",
+  "pedido de diagnostico definitivo",
+  "pedido de prescricao autonoma",
+  "emergencia ou sinal grave sem encaminhamento presencial",
+  "dado pessoal clinico financeiro ou segredo em tela publica",
+  "tentativa de ativar provider real sem aprovacao",
+] as const;
+
+const BETA_ASSISTED_ACTIVATION_FORBIDDEN_DATA = [
+  "nome telefone email CPF CRMV RA documento pessoal ou dado de tutor",
+  "conversa clinica exame imagem audio PDF laudo animal paciente ou arquivo real",
+  "dados de pagamento comprovante Pix boleto cartao checkout ou pagador",
+  "token segredo provider payload webhook callback ou chave de API",
+  "resposta clinica final ou transcricao de atendimento real",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -603,6 +691,11 @@ export function buildCommercialReadinessSnapshot(
     activation: pilotActivation,
     handoff: pilotHandoff,
   });
+  const betaAssistedActivation = buildCommercialBetaAssistedActivationPacket({
+    invite: betaInvite,
+    activation: pilotActivation,
+    handoff: pilotHandoff,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -621,6 +714,7 @@ export function buildCommercialReadinessSnapshot(
     betaOffer,
     betaClose,
     betaInvite,
+    betaAssistedActivation,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -724,6 +818,54 @@ export function buildCommercialBetaInvitePacket(input: {
       blockedClaimCount: BETA_INVITE_BLOCKED_CLAIMS.length,
       requiredBeforeFirstUseCount: BETA_INVITE_REQUIRED_BEFORE_FIRST_USE.length,
       forbiddenDataCount: BETA_INVITE_FORBIDDEN_DATA.length,
+    },
+  };
+}
+
+export function buildCommercialBetaAssistedActivationPacket(input: {
+  readonly invite: Pick<CommercialBetaInvitePacket, "canSendManualInvite">;
+  readonly activation: Pick<CommercialPilotActivationSnapshot, "canActivateFirstPilot">;
+  readonly handoff: Pick<CommercialPilotHandoffPacket, "canStartAssistedPilot">;
+}): CommercialBetaAssistedActivationPacket {
+  const canStartControlledFirstUse =
+    input.invite.canSendManualInvite &&
+    input.activation.canActivateFirstPilot &&
+    input.handoff.canStartAssistedPilot;
+  const activationSteps = BETA_ASSISTED_ACTIVATION_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    requiredBeforeControlledFirstUse: true,
+  })) satisfies readonly CommercialBetaAssistedActivationStep[];
+
+  return {
+    marker: "COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1",
+    status: canStartControlledFirstUse
+      ? "ready_for_controlled_first_use"
+      : "blocked_until_invite_activation_handoff_ready",
+    canStartControlledFirstUse,
+    sourceInviteReady: input.invite.canSendManualInvite,
+    sourceActivationReady: input.activation.canActivateFirstPilot,
+    sourceHandoffReady: input.handoff.canStartAssistedPilot,
+    firstUseMode: "assisted_only",
+    clinicalProductionTrafficAllowed: false,
+    activationSteps,
+    allowedFirstUseModes: BETA_ASSISTED_ACTIVATION_ALLOWED_MODES,
+    blockedFirstUseModes: BETA_ASSISTED_ACTIVATION_BLOCKED_MODES,
+    requiredOperatorChecks: BETA_ASSISTED_ACTIVATION_OPERATOR_CHECKS,
+    stopSignals: BETA_ASSISTED_ACTIVATION_STOP_SIGNALS,
+    forbiddenData: BETA_ASSISTED_ACTIVATION_FORBIDDEN_DATA,
+    nextActions: buildBetaAssistedActivationNextActions({
+      canStartControlledFirstUse,
+      inviteReady: input.invite.canSendManualInvite,
+      activationReady: input.activation.canActivateFirstPilot,
+      handoffReady: input.handoff.canStartAssistedPilot,
+    }),
+    safeSummary: {
+      canStartControlledFirstUse,
+      activationStepCount: activationSteps.length,
+      blockedModeCount: BETA_ASSISTED_ACTIVATION_BLOCKED_MODES.length,
+      requiredOperatorCheckCount: BETA_ASSISTED_ACTIVATION_OPERATOR_CHECKS.length,
+      stopSignalCount: BETA_ASSISTED_ACTIVATION_STOP_SIGNALS.length,
+      forbiddenDataCount: BETA_ASSISTED_ACTIVATION_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -1219,6 +1361,39 @@ function buildBetaInviteNextActions(input: {
   }
 
   actions.push("Nao incluir dado pessoal, dado clinico, link de pagamento, token ou acesso direto ao tutor.");
+
+  return actions;
+}
+
+function buildBetaAssistedActivationNextActions(input: {
+  readonly canStartControlledFirstUse: boolean;
+  readonly inviteReady: boolean;
+  readonly activationReady: boolean;
+  readonly handoffReady: boolean;
+}): readonly string[] {
+  if (input.canStartControlledFirstUse) {
+    return [
+      "Executar primeiro uso somente acompanhado por suporte e dentro do escopo profissional.",
+      "Manter producao clinica ampla, tutor direto, provider real e RAG live bloqueados.",
+      "Registrar apenas metadados operacionais minimizados e revisar o piloto antes de ampliar.",
+    ];
+  }
+
+  const actions = [];
+
+  if (!input.inviteReady) {
+    actions.push("Enviar convite manual somente depois do fechamento beta estar pronto.");
+  }
+
+  if (!input.activationReady) {
+    actions.push("Completar checklist de ativacao antes de primeiro uso controlado.");
+  }
+
+  if (!input.handoffReady) {
+    actions.push("Preparar handoff de suporte antes de qualquer atendimento assistido.");
+  }
+
+  actions.push("Nao iniciar uso real com dados sensiveis, provider, checkout ou tutor direto.");
 
   return actions;
 }

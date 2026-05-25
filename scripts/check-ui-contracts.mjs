@@ -22,6 +22,7 @@ const requiredFiles = [
   "src/app/components/DataTable.tsx",
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
+  "src/app/components/BetaAssistedActivationPanel.tsx",
   "src/app/components/BetaClosePanel.tsx",
   "src/app/components/BetaInvitePanel.tsx",
   "src/app/components/BetaOfferPanel.tsx",
@@ -99,6 +100,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "Mercado Pago not_connected",
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
+  "BetaAssistedActivationPanel",
   "BetaClosePanel",
   "BetaInvitePanel",
   "BetaOfferPanel",
@@ -147,6 +149,15 @@ requireMarkers("src/app/components/BetaClosePanel.tsx", [
   "Fechar beta manual",
   "Stop conditions",
   "Sem pagamento real",
+]);
+
+requireMarkers("src/app/components/BetaAssistedActivationPanel.tsx", [
+  "BETA_ASSISTED_ACTIVATION_UI_V1",
+  "COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1",
+  "Ativacao assistida",
+  "Primeiro uso controlado",
+  "Sem producao clinica",
+  "Sem dados reais",
 ]);
 
 requireMarkers("src/app/components/BetaInvitePanel.tsx", [

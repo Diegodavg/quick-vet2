@@ -2,6 +2,30 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 68 - Commercial Beta Assisted Activation Packet
+
+Objetivo: criar gate composto para primeiro uso controlado do piloto beta,
+consumindo convite, ativacao e handoff, sem liberar producao clinica, tutor
+direto, checkout, provider, dado real ou cliente real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Activation Architect | Main thread | Definir contrato composto entre convite, ativacao e handoff. | `src/modules/commercial/types.ts`, `src/modules/commercial/commercial-readiness.ts` |
+| Activation UI Builder | Main thread | Exibir ativacao assistida em `/sales`. | `src/app/components/BetaAssistedActivationPanel.tsx`, `src/app/sales/page.tsx` |
+| Clinical/Security Reviewer | Main thread | Bloquear tutor direto, prescricao, diagnostico, dado real, provider e segredo. | `docs/operations/beta-assisted-activation-thread.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Static Tester | Main thread | Amarrar marcadores em UI e sales runtime checks. | `scripts/check-ui-contracts.mjs`, `tests/static/sales-mvp-runtime-expected.json`, `tests/unit/commercial-readiness.test.ts` |
+| Coordinator | Main thread | Validar, verificar navegador e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Criar `COMMERCIAL_BETA_ASSISTED_ACTIVATION_PACKET_V1`.
+- Exibir `BETA_ASSISTED_ACTIVATION_UI_V1`.
+- Liberar somente `ready_for_controlled_first_use` quando convite, ativacao e
+  handoff estiverem prontos.
+- Manter `clinicalProductionTrafficAllowed = false`.
+- Bloquear producao clinica ampla, tutor direto, checkout, provider, RAG live,
+  diagnostico definitivo, prescricao autonoma, dados reais e segredos.
+
 ## Rodada 67 - Commercial Beta Invite Packet
 
 Objetivo: transformar o fechamento manual do beta em convite manual controlado,
