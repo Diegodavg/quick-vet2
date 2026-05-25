@@ -32,6 +32,18 @@
       ]
     },
     {
+      "path": "docs/operations/whatsapp-official-number-activation-runbook.md",
+      "markers": [
+        "WHATSAPP_OFFICIAL_NUMBER_ACTIVATION_RUNBOOK_V1",
+        "VERIFIED_NOT_ACTIVE",
+        "ACTIVE_ON_WHATSAPP_REQUIRED",
+        "wa.me",
+        "WhatsApp Manager",
+        "Phone numbers",
+        "DO_NOT_DEBUG_WEBHOOK_FIRST"
+      ]
+    },
+    {
       "path": "docs/operations/customer-pilot-onboarding-runbook.md",
       "markers": [
         "CUSTOMER_PILOT_ONBOARDING_RUNBOOK_V1",
@@ -85,6 +97,8 @@
     "env vars",
     "rollback",
     "monitoramento",
+    "numero ativo",
+    "wa.me",
     "criterios de pronto"
   ],
   "requiredAgents": [

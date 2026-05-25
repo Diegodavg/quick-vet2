@@ -1877,3 +1877,23 @@ Justificativa: a verificacao do numero oficial habilita teste real, mas nao
 autoriza atendimento aberto. A allow-list cria uma trava operacional ate que
 tenant/channel mapping, trial, billing, perfil clinico, idempotencia persistida
 e aprovacao clinica/juridica estejam prontos para escala.
+
+## ADR-0081 - WhatsApp official number activation gate
+
+Status: Aceita para piloto controlado.
+
+Decisao: o go-live do WhatsApp oficial deve separar verificacao por codigo de
+ativacao real do numero no WhatsApp. O estado `VERIFIED_NOT_ACTIVE` significa
+que a Meta aceitou a posse do numero, mas o celular ainda nao reconhece o
+numero como WhatsApp conversavel. Nesse estado, webhook, IA, RAG, billing e
+trial nao devem ser tratados como causa primaria.
+
+O estado minimo para piloto real e `ACTIVE_ON_WHATSAPP_REQUIRED`: o numero abre
+conversa por `wa.me` a partir de outro WhatsApp, aparece na WABA correta em
+WhatsApp Manager > Phone numbers, esta conectado/ativo/pronto para mensagens e
+continua atras da allow-list `WHATSAPP_PILOT_ALLOWED_CONTACTS`.
+
+Justificativa: repetir configuracao de callback, token ou webhook enquanto o
+numero nem aparece como WhatsApp gera retrabalho e risco operacional. O gate
+torna o diagnostico mais curto, protege segredos e impede promessa comercial de
+canal oficial antes da ativacao real.

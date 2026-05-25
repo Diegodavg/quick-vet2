@@ -86,6 +86,23 @@ Production criteria:
 11. Configure `WHATSAPP_PILOT_ALLOWED_CONTACTS` with only the professional
     test numbers approved for the closed pilot.
 
+## Number Activation Gate
+
+Use `docs/operations/whatsapp-official-number-activation-runbook.md` before
+debugging webhook or AI behavior.
+
+Verification by SMS/voice proves number ownership, but it does not by itself
+prove that the number is active and reachable as a WhatsApp account. If
+`https://wa.me/<numero_em_E164>` does not open a conversation from another
+WhatsApp account, classify the state as `VERIFIED_NOT_ACTIVE` and resolve it in
+WhatsApp Manager > Phone numbers first.
+
+Do not repeat callback URL, verify token, webhook subscription or AI debugging
+while the number is not reachable in WhatsApp. The required state for first real
+pilot is `ACTIVE_ON_WHATSAPP_REQUIRED`: number reachable by `wa.me`, listed in
+the correct WABA, active/connected/pronto for messages, and tested from a
+different WhatsApp account.
+
 Update 2026-05-24: the user explicitly approved the real send gate for a
 controlled pilot. `WHATSAPP_SEND_ENABLED=true` is allowed only for pilot traffic
 to validate inbound WhatsApp -> safe auto-reply behavior. This does not approve

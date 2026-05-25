@@ -33,6 +33,7 @@ const requiredFiles = [
   "src/app/components/PilotHandoffPacket.tsx",
   "src/app/components/PilotDemoScriptPanel.tsx",
   "src/app/components/ScientificEvidenceSalesPanel.tsx",
+  "src/app/components/WhatsAppNumberActivationPanel.tsx",
   "src/app/components/BetaRequestSection.tsx",
   "src/app/components/ManualBetaBillingPanel.tsx",
   "src/app/globals.css",
@@ -128,6 +129,16 @@ requireMarkers("src/app/whatsapp/simulator/WhatsAppSimulatorClient.tsx", [
   "Contatos autorizados",
   "telefones nao exibidos",
   "contato autorizado",
+]);
+
+requireMarkers("src/app/components/WhatsAppNumberActivationPanel.tsx", [
+  "WHATSAPP_NUMBER_ACTIVATION_UI_V1",
+  "VERIFIED_NOT_ACTIVE",
+  "ACTIVE_ON_WHATSAPP_REQUIRED",
+  "DO_NOT_DEBUG_WEBHOOK_FIRST",
+  "wa.me",
+  "WhatsApp Manager",
+  "Phone numbers",
 ]);
 
 requireMarkers("src/app/components/ManualBetaBillingPanel.tsx", [

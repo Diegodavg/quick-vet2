@@ -74,8 +74,17 @@ Then consentimento, finalidade e retencao devem estar documentados.
 
 Given o canal oficial,
 When o piloto for ativado,
-Then o numero deve estar verificado ou o cliente deve aceitar uso temporario de
-simulador.
+Then o numero deve estar verificado na Meta e ativo no WhatsApp
+E deve abrir conversa por `wa.me` a partir de outro WhatsApp
+E deve estar listado no WhatsApp Manager > Phone numbers como conectado, ativo
+ou pronto
+Ou o cliente deve aceitar uso temporario de simulador.
+
+Given o numero foi verificado por codigo,
+When ele ainda nao aparece como WhatsApp no celular,
+Then o estado deve ser `VERIFIED_NOT_ACTIVE`
+E a equipe nao deve investigar webhook, IA, RAG ou billing como causa primaria
+ate a ativacao do numero ser corrigida na Meta.
 
 Given envio real por WhatsApp,
 When ativado,

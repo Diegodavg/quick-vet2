@@ -87,6 +87,7 @@ Agentes: whatsapp-specialist, builder, tester, security-reviewer.
 Responsabilidade:
 
 - verificar numero oficial no Meta WhatsApp Business Platform;
+- confirmar que numero verificado tambem esta ativo e conversavel no WhatsApp;
 - manter webhook verificado;
 - validar recebimento e resposta controlada;
 - documentar fallback quando Meta bloquear verificacao.
@@ -94,6 +95,7 @@ Responsabilidade:
 Bloqueios:
 
 - numero nao verificado;
+- numero verificado por codigo, mas ainda `VERIFIED_NOT_ACTIVE`;
 - app Meta sem assinatura do evento messages;
 - token com permissao incorreta;
 - envio real ativado sem aprovacao de producao.
@@ -216,11 +218,14 @@ Obrigatorio:
 
 ### F - WhatsApp oficial
 
-Status: BLOCKER_PUBLIC_SALE enquanto numero nao estiver verificado e monitorado.
+Status: BLOCKER_PUBLIC_SALE enquanto numero nao estiver verificado, ativo no
+WhatsApp e monitorado.
 
 Obrigatorio:
 
 - numero oficial verificado na Meta;
+- numero oficial ativo e conversavel por `wa.me` a partir de outro WhatsApp;
+- status em WhatsApp Manager > Phone numbers como conectado, ativo ou pronto;
 - webhook publicado e confirmado;
 - evento messages assinado;
 - envio real testado com mensagem controlada;
