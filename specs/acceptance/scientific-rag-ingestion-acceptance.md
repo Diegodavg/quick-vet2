@@ -14,6 +14,20 @@ Status: planned acceptance, no real ingestion yet.
 - NLM Veterinary Science Search is marked as discovery-only, not direct clinical
   evidence.
 
+### Source Registry
+
+- The source registry exposes the same approved source families as executable
+  provider-free policies.
+- Citation sources require source id, source family, source type, title, issuer,
+  year/version and URL, PMID, PMCID or DOI locator.
+- Discovery-only sources remain retrievable as metadata context but cannot
+  become citations, full text or embeddings.
+- User documents cannot be registered as scientific literature.
+- Full-text use is blocked until license or public guideline status is approved.
+- Embeddings are blocked until provider, budget and approval gates are explicit.
+- Registry evaluation records no real PubMed, PMC, OpenAI, embedding, vector DB,
+  database, storage, WhatsApp, Mercado Pago or network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -61,6 +75,7 @@ Status: planned acceptance, no real ingestion yet.
 ### Static Validation
 
 - `scripts/check-scientific-rag-sources.mjs` passes.
+- `tests/unit/rag-clinical-source-registry.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

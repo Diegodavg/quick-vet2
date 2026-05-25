@@ -55,6 +55,16 @@ Every approved source must have:
 - retrieval date;
 - ingestion status.
 
+The provider-free source registry milestone now has executable contracts in
+`src/modules/agents/rag-clinical/source-registry.ts`. It supports source-family
+policies, citation-source versus discovery-only use, citation normalization,
+review/license status and hard stop gates before full text, embeddings or
+provider calls.
+
+The registry must keep NLM Veterinary Science Search as discovery-only. User
+documents, WhatsApp history and field cases can never be promoted to scientific
+evidence.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -129,9 +139,13 @@ The ingestion process must reject:
 ## Done Criteria
 
 - Whitelist document exists and separates all required source families.
+- Source registry evaluator exists and blocks unapproved families, missing
+  citation metadata, discovery-only promotion, raw full text, external provider
+  calls and embedding approval before budget gate.
 - Expected source JSON exists and is no-dependency.
 - Static check validates required families, prohibited sources, evidence labels
   and no-provider boundaries.
+- Unit tests cover source registry allow/block behavior.
 - Acceptance spec exists.
 - Operation thread report exists.
 - No secrets, real patient data, provider calls or paid services are used.

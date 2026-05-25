@@ -230,6 +230,135 @@ export interface RagClinicalExternalProviderCalls {
   readonly whatsapp: false;
 }
 
+export type RagClinicalSourceFamilyId =
+  | "pubmed_medline"
+  | "pubmed_central"
+  | "nlm_veterinary_science_search"
+  | "wsava_guidelines"
+  | "aaha_guidelines"
+  | "veterinary_guidelines_consensus"
+  | "peer_reviewed_veterinary_journals";
+
+export type RagClinicalSourceRegistryTier =
+  | "primary"
+  | "primary_full_text"
+  | "discovery"
+  | "guideline"
+  | "guideline_or_consensus"
+  | "journal_family";
+
+export type RagClinicalSourceRegistryUse =
+  | "citation_source"
+  | "source_discovery_only";
+
+export type RagClinicalSourceEvidenceRole =
+  | "scientific_evidence"
+  | "veterinary_guideline"
+  | "discovery_only";
+
+export type RagClinicalSourceReviewStatus =
+  | "draft"
+  | "manual_review_required"
+  | "approved_for_metadata"
+  | "approved_for_full_text"
+  | "rejected";
+
+export type RagClinicalSourceLicenseStatus =
+  | "metadata_only"
+  | "license_pending"
+  | "open_access_checked"
+  | "official_guideline_public"
+  | "restricted";
+
+export type RagClinicalSourceTenantVisibility =
+  | "global_scientific"
+  | "organization_private"
+  | "discovery_only";
+
+export interface RagClinicalSourceFamilyPolicy {
+  readonly id: RagClinicalSourceFamilyId;
+  readonly name: string;
+  readonly tier: RagClinicalSourceRegistryTier;
+  readonly defaultUse: RagClinicalSourceRegistryUse;
+  readonly evidenceRole: RagClinicalSourceEvidenceRole;
+  readonly citationRequired: boolean;
+  readonly allowedResponseSourceTypes: readonly ResponseSourceType[];
+  readonly officialUrl: string;
+  readonly paidOrLicenseApprovalRequired: boolean;
+}
+
+export interface RagClinicalSourceRegistryCitationMetadata {
+  readonly title?: string;
+  readonly organizationOrJournal?: string;
+  readonly yearOrVersion?: string;
+  readonly url?: string;
+  readonly pmid?: string;
+  readonly pmcid?: string;
+  readonly doi?: string;
+  readonly retrievedAt?: ISODateTimeString;
+}
+
+export interface RagClinicalSourceRegistryEntry {
+  readonly sourceFamilyId: RagClinicalSourceFamilyId;
+  readonly sourceId: string;
+  readonly registryUse: RagClinicalSourceRegistryUse;
+  readonly responseSourceType?: ResponseSourceType;
+  readonly citation: RagClinicalSourceRegistryCitationMetadata;
+  readonly evidenceStrength: EvidenceStrength;
+  readonly reviewStatus: RagClinicalSourceReviewStatus;
+  readonly licenseStatus: RagClinicalSourceLicenseStatus;
+  readonly tenantVisibility: RagClinicalSourceTenantVisibility;
+  readonly approvedForMetadata: boolean;
+  readonly approvedForFullText: boolean;
+  readonly approvedForEmbedding: boolean;
+  readonly rawFullTextIncluded: false;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+}
+
+export type RagClinicalSourceRegistryBlockCode =
+  | "source_family_not_whitelisted"
+  | "source_id_missing"
+  | "citation_metadata_missing"
+  | "response_source_type_missing"
+  | "response_source_type_mismatch"
+  | "discovery_source_used_as_citation"
+  | "review_not_approved_for_metadata"
+  | "full_text_license_not_approved"
+  | "embedding_approval_requires_budget_gate"
+  | "raw_full_text_included"
+  | "external_provider_call_present"
+  | "user_document_promoted_as_science";
+
+export type RagClinicalSourceRegistryWarningCode =
+  | "manual_review_required"
+  | "metadata_only_source"
+  | "weak_or_unknown_evidence"
+  | "not_approved_for_embedding";
+
+export interface RagClinicalSourceRegistrySignal {
+  readonly code: RagClinicalSourceRegistryBlockCode | RagClinicalSourceRegistryWarningCode;
+  readonly severity: "critical" | "high" | "warning";
+  readonly message: string;
+  readonly requiredAction?: string;
+}
+
+export interface RagClinicalSourceRegistryDecision {
+  readonly allowedForRetrieval: boolean;
+  readonly allowedForCitation: boolean;
+  readonly allowedForEmbedding: false;
+  readonly sourceFamilyId?: RagClinicalSourceFamilyId;
+  readonly sourceId?: string;
+  readonly registryUse?: RagClinicalSourceRegistryUse;
+  readonly responseSourceType?: ResponseSourceType;
+  readonly evidenceStrength?: EvidenceStrength;
+  readonly blocks: readonly RagClinicalSourceRegistrySignal[];
+  readonly warnings: readonly RagClinicalSourceRegistrySignal[];
+  readonly normalizedReference?: SourceReference;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+  readonly providerFree: true;
+  readonly rawFullTextIncluded: false;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

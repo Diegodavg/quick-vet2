@@ -25,6 +25,10 @@ export type {
   RagClinicalSafePolicySignalProjection,
   RagClinicalSafeSurface,
   RagClinicalSafeSurfaceProjection,
+  RagClinicalSourceEvidenceRole,
+  RagClinicalSourceFamilyId,
+  RagClinicalSourceFamilyPolicy,
+  RagClinicalSourceLicenseStatus,
   RagClinicalSourceAccess,
   RagClinicalSourcePolicyBlock,
   RagClinicalSourcePolicyBlockCode,
@@ -33,6 +37,15 @@ export type {
   RagClinicalSourcePolicyOutcome,
   RagClinicalSourcePolicyWarning,
   RagClinicalSourcePolicyWarningCode,
+  RagClinicalSourceRegistryBlockCode,
+  RagClinicalSourceRegistryDecision,
+  RagClinicalSourceRegistryEntry,
+  RagClinicalSourceRegistrySignal,
+  RagClinicalSourceRegistryTier,
+  RagClinicalSourceRegistryUse,
+  RagClinicalSourceRegistryWarningCode,
+  RagClinicalSourceReviewStatus,
+  RagClinicalSourceTenantVisibility,
   RagClinicalUse,
 } from "./types.js";
 
@@ -41,6 +54,13 @@ export {
   evaluateRagClinicalSourcePolicy,
   resolveRagClinicalEvidenceBucket,
 } from "./source-policy.js";
+
+export {
+  RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,
+  evaluateRagClinicalSourceRegistryEntry,
+  getRagClinicalSourceFamilyPolicy,
+  listRagClinicalSourceFamilyPolicies,
+} from "./source-registry.js";
 
 export {
   RAG_CLINICAL_AGENT_VERSION,

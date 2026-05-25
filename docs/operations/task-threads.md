@@ -2,6 +2,31 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 56 - RAG Scientific Source Registry
+
+Objetivo: transformar a whitelist cientifica em um contrato provider-free de
+source registry, ainda sem PubMed ao vivo, embeddings, vector DB, storage, banco
+ou artigo real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Registry Builder | Main thread | Criar politicas e avaliador provider-free para familias cientificas permitidas. | `src/modules/agents/rag-clinical/source-registry.ts`, `src/modules/agents/rag-clinical/types.ts` |
+| Registry Tester | Main thread | Cobrir fonte aprovada, metadados faltantes, discovery-only, user document como ciencia, full-text/licenca e bloqueio de provider. | `tests/unit/rag-clinical-source-registry.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional e aceite do source registry. | `docs/operations/scientific-rag-source-registry-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter bloqueios de custo/credencial/producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Registrar familias: PubMed/MEDLINE, PubMed Central, NLM Veterinary Science
+  Search, WSAVA, AAHA, guidelines/consensos e journals veterinarios revisados.
+- Permitir somente metadados aprovados e citacao normalizada em modo
+  provider-free.
+- Manter NLM Veterinary Science Search como discovery-only.
+- Bloquear user documents promovidos a ciencia, full text sem licenca,
+  embeddings antes de budget gate, provider calls e raw full text.
+- Nenhum PubMed, PMC, OpenAI, embedding, vector DB, banco, storage, rede,
+  WhatsApp, Mercado Pago, artigo real, dado clinico real ou segredo e usado.
+
 ## Rodada 55 - Launch A-Z para venda
 
 Objetivo: enquanto a verificacao do numero na Meta esta bloqueada por limite de
