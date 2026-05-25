@@ -1525,3 +1525,26 @@ Um evento antigo recusado nao pode bloquear assinatura ja aprovada, e um evento
 antigo aprovado nao pode reativar assinatura cancelada ou bloqueada depois. A
 regra provider-free reduz risco comercial e clinico sem chamar Mercado Pago,
 sem banco, sem fila, sem rede e sem armazenar payload bruto.
+
+## ADR-0066 - Launch go/no-go report provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: criar `LAUNCH_GO_NO_GO_REPORT_V1` no modulo `quality` para separar
+decisoes de lancamento em tres alvos: beta fechado manual, venda publica
+self-service e trafego clinico de producao. O alvo `closed_beta_manual_sale`
+pode retornar `go_closed_beta_manual_pre_activation` quando a demo local esta
+validada, ha owner de suporte, termos manuais prontos e check local do pacote
+publico Netlify passou.
+
+Esse "go" nao autoriza checkout publico, cobranca automatica, WhatsApp real,
+IA/RAG clinico real, dados reais, producao, uso direto por tutor final ou
+alegacao de produto finalizado. Venda publica self-service e trafego clinico
+de producao seguem `no_go` enquanto existirem bloqueios externos, de contrato
+ou seguranca.
+
+Justificativa: o produto precisa de uma resposta operacional clara para venda
+sem confundir beta fechado manual com go-live completo. O contrato permite
+preparar e vender pre-ativacao assistida sem custo/provider, mantendo paradas
+obrigatorias para credenciais, custos, Meta/WhatsApp, Mercado Pago, OpenAI,
+dados reais e aprovacoes juridicas/clinicas.

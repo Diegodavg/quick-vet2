@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildDefaultQuickVetLaunchGoNoGoReport,
   buildDefaultQuickVetLaunchReadiness,
+  buildLaunchGoNoGoReport,
   evaluateLaunchReadiness,
 } from "../../src/modules/quality/index.js";
 import type { LaunchGateInput } from "../../src/modules/quality/index.js";
@@ -96,6 +98,74 @@ describe("launch readiness contract", () => {
     assert.equal(blockerAreas.has("storage"), true);
     assert.equal(blockerAreas.has("rag"), true);
     assert.equal(blockerAreas.has("clinical_legal"), true);
+  });
+
+  test("builds a closed-beta manual sale go report without allowing production traffic", () => {
+    const report = buildDefaultQuickVetLaunchGoNoGoReport("2026-05-25T09:59:05.000Z");
+
+    assert.equal(report.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
+    assert.equal(report.target, "closed_beta_manual_sale");
+    assert.equal(report.decision, "go_closed_beta_manual_pre_activation");
+    assert.equal(report.closedBetaManualSaleAllowed, true);
+    assert.equal(report.publicSelfServiceSaleAllowed, false);
+    assert.equal(report.clinicalProductionTrafficAllowed, false);
+    assert.equal(report.mustAskUserBeforeCostCredentialProductionOrApproval, true);
+    assert.ok(report.blockerCount > 0);
+    assert.ok(report.requiredExternalApprovals.includes("Credenciais reais fora do repositorio"));
+    assert.ok(report.requiredExternalApprovals.includes("Revisao clinica responsavel"));
+    assert.ok(
+      report.operatingLimits.some((limit) =>
+        limit.includes("Sem checkout publico"),
+      ),
+    );
+  });
+
+  test("blocks closed-beta manual sale when support terms or public release check are missing", () => {
+    const readiness = buildDefaultQuickVetLaunchReadiness();
+    const report = buildLaunchGoNoGoReport({
+      readiness,
+      target: "closed_beta_manual_sale",
+      generatedAt: "2026-05-25T09:59:05.000Z",
+      supportOwnerAssigned: false,
+      manualTermsReady: false,
+      netlifyPublicReleaseCheckPassed: false,
+    });
+
+    assert.equal(report.closedBetaManualSaleAllowed, false);
+    assert.equal(report.decision, "no_go_public_sale");
+    assert.equal(report.safeSummary.supportOwnerAssigned, false);
+    assert.equal(report.safeSummary.manualTermsReady, false);
+    assert.equal(report.safeSummary.netlifyPublicReleaseCheckPassed, false);
+    assert.ok(report.operatingLimits.some((limit) => limit.includes("falta owner")));
+    assert.ok(report.operatingLimits.some((limit) => limit.includes("falta aceite")));
+    assert.ok(report.operatingLimits.some((limit) => limit.includes("falta check")));
+  });
+
+  test("does not expose raw evidence strings in go/no-go safe summary", () => {
+    const readiness = evaluateLaunchReadiness({
+      gates: [
+        {
+          area: "deploy",
+          status: "blocked_contract",
+          reasons: ["needs_deploy_hardening"],
+          localEvidence: ["raw deploy evidence should stay out of safe summary"],
+          owner: "Release manager",
+          canProgressWithoutUser: true,
+        },
+      ],
+      localDemoValidated: true,
+    });
+    const report = buildLaunchGoNoGoReport({
+      readiness,
+      target: "closed_beta_manual_sale",
+      generatedAt: "2026-05-25T09:59:05.000Z",
+      supportOwnerAssigned: true,
+      manualTermsReady: true,
+      netlifyPublicReleaseCheckPassed: true,
+    });
+
+    assert.equal(JSON.stringify(report.safeSummary).includes("raw deploy evidence"), false);
+    assert.equal(report.safeSummary.localEvidenceCount, 1);
   });
 });
 

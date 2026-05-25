@@ -37,6 +37,10 @@ export type {
   LaunchDecision,
   LaunchGateInput,
   LaunchGateStatus,
+  LaunchGoNoGoDecision,
+  LaunchGoNoGoReport,
+  LaunchGoNoGoReportInput,
+  LaunchGoNoGoTarget,
   LaunchReadinessArea,
   LaunchReadinessBlocker,
   LaunchReadinessDecision,
@@ -63,6 +67,8 @@ export {
 
 export {
   DEFAULT_QUICK_VET_LAUNCH_GATES,
+  buildDefaultQuickVetLaunchGoNoGoReport,
   buildDefaultQuickVetLaunchReadiness,
+  buildLaunchGoNoGoReport,
   evaluateLaunchReadiness,
 } from "./launch-readiness.js";

@@ -83,6 +83,49 @@ export interface LaunchReadinessDecision {
   readonly safeSummary: LaunchReadinessSafeSummary;
 }
 
+export type LaunchGoNoGoTarget =
+  | "closed_beta_manual_sale"
+  | "public_self_service_sale"
+  | "clinical_production_traffic";
+
+export type LaunchGoNoGoDecision =
+  | "go_closed_beta_manual_pre_activation"
+  | "go_public_self_service_sale"
+  | "go_clinical_production_traffic"
+  | "no_go_public_sale"
+  | "no_go_clinical_production";
+
+export interface LaunchGoNoGoReportInput {
+  readonly readiness: LaunchReadinessDecision;
+  readonly target: LaunchGoNoGoTarget;
+  readonly generatedAt: string;
+  readonly supportOwnerAssigned: boolean;
+  readonly manualTermsReady: boolean;
+  readonly netlifyPublicReleaseCheckPassed: boolean;
+}
+
+export interface LaunchGoNoGoReport {
+  readonly marker: "LAUNCH_GO_NO_GO_REPORT_V1";
+  readonly generatedAt: string;
+  readonly target: LaunchGoNoGoTarget;
+  readonly decision: LaunchGoNoGoDecision;
+  readonly closedBetaManualSaleAllowed: boolean;
+  readonly publicSelfServiceSaleAllowed: boolean;
+  readonly clinicalProductionTrafficAllowed: boolean;
+  readonly mustAskUserBeforeCostCredentialProductionOrApproval: true;
+  readonly blockerCount: number;
+  readonly externalBlockerCount: number;
+  readonly safetyBlockerCount: number;
+  readonly requiredExternalApprovals: readonly string[];
+  readonly nextLocalActions: readonly string[];
+  readonly operatingLimits: readonly string[];
+  readonly safeSummary: LaunchReadinessSafeSummary & {
+    readonly supportOwnerAssigned: boolean;
+    readonly manualTermsReady: boolean;
+    readonly netlifyPublicReleaseCheckPassed: boolean;
+  };
+}
+
 const EXTERNAL_ASK_REASONS = new Set<LaunchBlockerReason>([
   "needs_credentials",
   "needs_cost_approval",
@@ -171,6 +214,61 @@ export function buildDefaultQuickVetLaunchReadiness(): LaunchReadinessDecision {
   return evaluateLaunchReadiness({
     gates: DEFAULT_QUICK_VET_LAUNCH_GATES,
     localDemoValidated: true,
+  });
+}
+
+export function buildLaunchGoNoGoReport(
+  input: LaunchGoNoGoReportInput,
+): LaunchGoNoGoReport {
+  const closedBetaManualSaleAllowed = canSellClosedBetaManually(input);
+  const publicSelfServiceSaleAllowed =
+    input.target === "public_self_service_sale" &&
+    input.readiness.canStartRealTraffic &&
+    input.readiness.safeSummary.blockerCount === 0;
+  const clinicalProductionTrafficAllowed =
+    input.target === "clinical_production_traffic" &&
+    input.readiness.canStartRealTraffic &&
+    input.readiness.safeSummary.blockerCount === 0;
+
+  return {
+    marker: "LAUNCH_GO_NO_GO_REPORT_V1",
+    generatedAt: input.generatedAt,
+    target: input.target,
+    decision: resolveGoNoGoDecision({
+      target: input.target,
+      closedBetaManualSaleAllowed,
+      publicSelfServiceSaleAllowed,
+      clinicalProductionTrafficAllowed,
+    }),
+    closedBetaManualSaleAllowed,
+    publicSelfServiceSaleAllowed,
+    clinicalProductionTrafficAllowed,
+    mustAskUserBeforeCostCredentialProductionOrApproval: true,
+    blockerCount: input.readiness.safeSummary.blockerCount,
+    externalBlockerCount: input.readiness.safeSummary.externalBlockerCount,
+    safetyBlockerCount: input.readiness.safeSummary.safetyBlockerCount,
+    requiredExternalApprovals: buildRequiredExternalApprovals(input.readiness),
+    nextLocalActions: input.readiness.nextLocalActions,
+    operatingLimits: buildGoNoGoOperatingLimits(input),
+    safeSummary: {
+      ...input.readiness.safeSummary,
+      supportOwnerAssigned: input.supportOwnerAssigned,
+      manualTermsReady: input.manualTermsReady,
+      netlifyPublicReleaseCheckPassed: input.netlifyPublicReleaseCheckPassed,
+    },
+  };
+}
+
+export function buildDefaultQuickVetLaunchGoNoGoReport(
+  generatedAt: string,
+): LaunchGoNoGoReport {
+  return buildLaunchGoNoGoReport({
+    readiness: buildDefaultQuickVetLaunchReadiness(),
+    target: "closed_beta_manual_sale",
+    generatedAt,
+    supportOwnerAssigned: true,
+    manualTermsReady: true,
+    netlifyPublicReleaseCheckPassed: true,
   });
 }
 
@@ -279,6 +377,94 @@ function resolveDecision(input: {
   }
 
   return "local_demo_allowed";
+}
+
+function canSellClosedBetaManually(input: LaunchGoNoGoReportInput): boolean {
+  return (
+    input.target === "closed_beta_manual_sale" &&
+    input.readiness.decision === "local_demo_allowed" &&
+    input.readiness.canContinueLocally &&
+    !input.readiness.mustAskUserNow &&
+    input.supportOwnerAssigned &&
+    input.manualTermsReady &&
+    input.netlifyPublicReleaseCheckPassed
+  );
+}
+
+function resolveGoNoGoDecision(input: {
+  readonly target: LaunchGoNoGoTarget;
+  readonly closedBetaManualSaleAllowed: boolean;
+  readonly publicSelfServiceSaleAllowed: boolean;
+  readonly clinicalProductionTrafficAllowed: boolean;
+}): LaunchGoNoGoDecision {
+  if (input.target === "closed_beta_manual_sale" && input.closedBetaManualSaleAllowed) {
+    return "go_closed_beta_manual_pre_activation";
+  }
+
+  if (input.target === "clinical_production_traffic" || input.clinicalProductionTrafficAllowed) {
+    return input.clinicalProductionTrafficAllowed
+      ? "go_clinical_production_traffic"
+      : "no_go_clinical_production";
+  }
+
+  return input.publicSelfServiceSaleAllowed
+    ? "go_public_self_service_sale"
+    : "no_go_public_sale";
+}
+
+function buildRequiredExternalApprovals(
+  readiness: LaunchReadinessDecision,
+): readonly string[] {
+  const approvals = new Set<string>();
+
+  for (const blocker of readiness.blockers) {
+    for (const reason of blocker.reasons) {
+      if (reason === "needs_credentials") {
+        approvals.add("Credenciais reais fora do repositorio");
+      }
+      if (reason === "needs_cost_approval") {
+        approvals.add("Aprovacao antes de qualquer custo");
+      }
+      if (reason === "needs_production_approval") {
+        approvals.add("Aprovacao formal de producao/go-live");
+      }
+      if (reason === "needs_legal_lgpd_review") {
+        approvals.add("Revisao juridica/LGPD");
+      }
+      if (reason === "needs_clinical_approval") {
+        approvals.add("Revisao clinica responsavel");
+      }
+    }
+  }
+
+  return Array.from(approvals);
+}
+
+function buildGoNoGoOperatingLimits(
+  input: LaunchGoNoGoReportInput,
+): readonly string[] {
+  const limits = [
+    "Beta fechado manual pode ser vendido apenas como pre-ativacao assistida.",
+    "Tutor final nao conversa diretamente com a IA no modelo inicial.",
+    "Sem checkout publico, cobranca automatica ou Mercado Pago real neste contrato.",
+    "Sem trafego clinico real por WhatsApp ate verificacao Meta e aprovacao de producao.",
+    "Sem IA clinica real ou RAG de producao ate credenciais, custos e revisao clinica/legal.",
+    "Historico, billing e suporte devem permanecer acessiveis quando clinica estiver bloqueada.",
+  ];
+
+  if (!input.supportOwnerAssigned) {
+    limits.push("No-go: falta owner de suporte para acompanhar piloto.");
+  }
+
+  if (!input.manualTermsReady) {
+    limits.push("No-go: falta aceite manual de termos, privacidade e aviso clinico.");
+  }
+
+  if (!input.netlifyPublicReleaseCheckPassed) {
+    limits.push("No-go: falta check local do pacote publico Netlify.");
+  }
+
+  return limits;
 }
 
 function buildSummary(

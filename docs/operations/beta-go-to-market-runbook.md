@@ -228,6 +228,16 @@ Go se:
 - fluxo de incidente e rollback existe;
 - segredos expostos foram rotacionados antes de trafego real sensivel.
 
+Relatorio provider-free:
+
+- `LAUNCH_GO_NO_GO_REPORT_V1` pode retornar
+  `go_closed_beta_manual_pre_activation` para preparar venda manual assistida;
+- esse go nao libera venda publica self-service, checkout automatico, trafego
+  clinico real, IA/RAG de producao ou tutor final falando direto com IA;
+- `publicSelfServiceSaleAllowed` e `clinicalProductionTrafficAllowed` devem
+  continuar falsos ate todos os gates externos, juridicos, clinicos e de
+  provider estarem aprovados.
+
 No-go se:
 
 - cliente espera produto publico completo;

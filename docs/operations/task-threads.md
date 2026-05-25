@@ -1620,3 +1620,28 @@ Escopo desta rodada:
   entrega.
 - Nenhum provider, credencial, custo, checkout, webhook real, banco, fila, rede,
   dado real, dado de pagador ou trafego real e ativado.
+
+## Rodada 57 - Launch Go/No-Go Report Contract
+
+Objetivo: transformar readiness local em um relatorio deterministico de venda,
+separando beta fechado manual, venda publica self-service e trafego clinico de
+producao.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Release Manager | Main thread | Criar contrato provider-free `LAUNCH_GO_NO_GO_REPORT_V1`. | `src/modules/quality/launch-readiness.ts` |
+| Launch Tester | Main thread | Cobrir go para beta manual, no-go sem owner/termos/check e safe summary sem evidencia bruta. | `tests/unit/launch-readiness.test.ts` |
+| Acceptance Writer | Main thread | Atualizar aceite de beta launch com decisao go/no-go. | `specs/acceptance/beta-launch-acceptance.md` |
+| Docs/Coordinator | Main thread | Registrar trilha, ADR e riscos. | `docs/operations/launch-go-no-go-report-thread.md`, `docs/architecture/decisions.md` |
+
+Escopo desta rodada:
+
+- `closed_beta_manual_sale` pode receber
+  `go_closed_beta_manual_pre_activation` somente para venda manual assistida.
+- Venda publica self-service e trafego clinico de producao continuam
+  bloqueados enquanto houver bloqueios externos, de contrato ou seguranca.
+- O relatorio lista aprovacoes externas pendentes e proximas acoes locais.
+- `safeSummary` publica somente contagens e flags, sem evidencia textual bruta.
+- Nenhum provider, credencial, custo, deploy externo, checkout, WhatsApp real,
+  IA real, RAG real, dado clinico real ou aprovacao juridica/clinica e
+  ativado.

@@ -173,6 +173,37 @@ aberto:
 - registro de rotacao de segredos;
 - relatorio final de go/no-go.
 
+## Relatorio go/no-go provider-free
+
+Given o alvo `closed_beta_manual_sale`,
+When `LAUNCH_GO_NO_GO_REPORT_V1` for gerado,
+Then ele pode retornar `go_closed_beta_manual_pre_activation` somente quando:
+
+- demo local esta validada;
+- trabalho local ainda pode continuar;
+- nao ha pedido atual de custo, credencial, producao ou saida clinica real;
+- suporte tem owner definido;
+- termos manuais, privacidade e aviso clinico estao prontos para aceite;
+- check local do pacote publico Netlify passou.
+
+Given `go_closed_beta_manual_pre_activation`,
+When o relatorio for usado comercialmente,
+Then ele deve manter `publicSelfServiceSaleAllowed = false`
+E `clinicalProductionTrafficAllowed = false`
+E deve listar limites operacionais: sem checkout publico, sem cobranca
+automatica, sem trafego clinico real por WhatsApp, sem IA/RAG de producao e sem
+tutor final falando direto com IA.
+
+Given o alvo `public_self_service_sale` ou `clinical_production_traffic`,
+When ainda houver bloqueios externos, contrato ou seguranca,
+Then o relatorio deve retornar `no_go_public_sale` ou
+`no_go_clinical_production`.
+
+Given evidencias locais sensiveis,
+When o relatorio expuser `safeSummary`,
+Then ele deve publicar apenas contagens e flags, nunca texto bruto de evidencia,
+dados clinicos, segredos, payloads de provider ou identificadores reais.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.
