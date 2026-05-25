@@ -17,6 +17,9 @@ Publicar uma fatia comercial testavel sem ativar checkout real nem novas cobranc
 - WhatsApp oficial: webhook e envio piloto seguem configurados.
 - Venda publica automatica: bloqueada ate auth, persistencia, trial real, Mercado Pago recorrente e revisao juridica/clinica.
 - Venda beta fechado: permitida com acompanhamento manual.
+- Go/no-go comercial: `LAUNCH_GO_NO_GO_REPORT_V1` exposto no snapshot seguro
+  para separar pre-ativacao manual de beta fechado, venda publica e trafego
+  clinico de producao.
 
 ## Validacoes executadas
 
@@ -32,6 +35,9 @@ Publicar uma fatia comercial testavel sem ativar checkout real nem novas cobranc
 - A landing comunica beta fechado, planos piloto e limite claro de que Mercado Pago recorrente ainda esta em implantacao.
 - O estado `pending_subscription` bloqueia interacoes clinicas, mas preserva billing e historico.
 - O endpoint comercial nao expoe segredo e retorna somente status operacional seguro.
+- O endpoint comercial agora inclui resumo provider-free de go/no-go, sem
+  evidencia bruta, payload de provider, segredo, dado de pagador ou dado
+  clinico.
 - O Next.js recebeu `extensionAlias` para empacotar imports TypeScript ESM usados nos contratos provider-free.
 
 ## Riscos pendentes

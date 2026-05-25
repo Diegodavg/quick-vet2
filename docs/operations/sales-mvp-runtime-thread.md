@@ -120,6 +120,8 @@ Rodada complementar criou `/sales` com o marcador `SALES_READINESS_UI_V1`.
 A tela consome o snapshot provider-free e mostra:
 
 - `canSellClosedBeta`;
+- `LAUNCH_GO_NO_GO_REPORT_V1`;
+- `go_closed_beta_manual_pre_activation`;
 - beta fechado manual;
 - venda publica automatica bloqueada;
 - tutor nao recebe acesso direto;
@@ -129,6 +131,16 @@ A tela consome o snapshot provider-free e mostra:
 
 Essa UI nao chama API, provider, banco, storage, fila, IA, RAG, WhatsApp real,
 checkout ou dado real.
+
+Rodada complementar posterior conectou o relatorio go/no-go ao snapshot
+comercial. A API `/api/commercial/readiness` passa a carregar um resumo seguro
+do go/no-go com:
+
+- decisao de pre-ativacao manual do beta fechado;
+- venda publica self-service falsa;
+- trafego clinico de producao falso;
+- aprovacoes externas pendentes;
+- limites operacionais sem evidencias brutas.
 
 ## UI de billing manual de beta
 

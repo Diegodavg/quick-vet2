@@ -40,6 +40,15 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.canSellClosedBeta, true);
     assert.equal(snapshot.canSellPublicSubscription, false);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
+    assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
+    assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
+    assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, true);
+    assert.equal(snapshot.launchGoNoGoReport.publicSelfServiceSaleAllowed, false);
+    assert.equal(snapshot.launchGoNoGoReport.clinicalProductionTrafficAllowed, false);
+    assert.equal(
+      snapshot.launchGoNoGoReport.mustAskUserBeforeCostCredentialProductionOrApproval,
+      true,
+    );
     assert.equal(snapshot.billingAccessDecision.allowBillingAccess, true);
     assert.equal(snapshot.billingAccessDecision.blockClinicalInteractions, true);
     assert.ok(snapshot.blockedPublicSaleReasons.some((reason) => reason.includes("Mercado Pago")));
@@ -65,6 +74,7 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.canSellClosedBeta, true);
     assert.equal(snapshot.canSellPublicSubscription, true);
     assert.equal(snapshot.recommendedSalesMotion, "public_subscription_ready");
+    assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, true);
     assert.deepEqual(snapshot.blockedPublicSaleReasons, []);
     assert.equal(snapshot.billingAccessDecision.allowed, true);
   });
@@ -86,7 +96,33 @@ describe("commercial readiness runtime", () => {
 
     assert.equal(snapshot.canSellClosedBeta, false);
     assert.equal(snapshot.canSellPublicSubscription, false);
+    assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, false);
     assert.equal(snapshot.recommendedSalesMotion, "public_subscription_blocked");
     assert.ok(snapshot.summary.includes("Ainda nao vender"));
+  });
+
+  test("blocks go/no-go beta flag when manual operational prerequisites are missing", () => {
+    const snapshot = buildCommercialReadinessSnapshot({
+      whatsappPilotReady: true,
+      whatsappSendEnabled: true,
+      landingPublished: true,
+      supportOwnerAssigned: false,
+      manualTermsReady: false,
+      netlifyPublicReleaseCheckPassed: false,
+      authRuntimeReady: false,
+      organizationRuntimeReady: false,
+      trialRuntimeReady: false,
+      billingRuntimeReady: false,
+      persistenceRuntimeReady: false,
+      auditRuntimeReady: false,
+      legalClinicalApproved: false,
+      billingAccessDecision: BLOCKED_ACCESS,
+    });
+
+    assert.equal(snapshot.canSellClosedBeta, true);
+    assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, false);
+    assert.equal(snapshot.launchGoNoGoReport.decision, "no_go_public_sale");
+    assert.ok(snapshot.launchGoNoGoReport.operatingLimits.some((limit) => limit.includes("owner")));
+    assert.equal(JSON.stringify(snapshot.launchGoNoGoReport).includes("WHATSAPP_ACCESS_TOKEN"), false);
   });
 });

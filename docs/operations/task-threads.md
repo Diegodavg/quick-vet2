@@ -1645,3 +1645,25 @@ Escopo desta rodada:
 - Nenhum provider, credencial, custo, deploy externo, checkout, WhatsApp real,
   IA real, RAG real, dado clinico real ou aprovacao juridica/clinica e
   ativado.
+
+## Rodada 58 - Commercial Go/No-Go Surface
+
+Objetivo: conectar o relatorio go/no-go ao snapshot comercial e a pagina de
+vendas, mantendo a comunicacao vendavel sem liberar checkout, producao clinica
+ou provider real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Commercial Builder | Main thread | Incluir resumo seguro do go/no-go no snapshot comercial. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir decisao go/no-go em `/sales` sem prometer producao. | `src/app/sales/page.tsx` |
+| Runtime Tester | Main thread | Cobrir snapshot comercial com go/no-go e pre-requisitos manuais. | `tests/unit/commercial-readiness.test.ts` |
+| Docs/Coordinator | Main thread | Registrar trilha, relatorio e ADR. | `docs/operations/commercial-go-no-go-surface-thread.md`, `docs/operations/sales-mvp-runtime-thread.md`, `docs/architecture/decisions.md` |
+
+Escopo desta rodada:
+
+- API comercial herda `LAUNCH_GO_NO_GO_REPORT_V1` no snapshot seguro.
+- `/sales` mostra "Go beta" apenas para pre-ativacao manual assistida.
+- Venda publica, trafego clinico real, checkout publico, custo, credenciais,
+  WhatsApp real, IA real e RAG real seguem bloqueados.
+- Nenhum dado real, segredo, provider, deploy externo, aprovacao juridica ou
+  aprovacao clinica e ativado.

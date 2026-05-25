@@ -1548,3 +1548,23 @@ sem confundir beta fechado manual com go-live completo. O contrato permite
 preparar e vender pre-ativacao assistida sem custo/provider, mantendo paradas
 obrigatorias para credenciais, custos, Meta/WhatsApp, Mercado Pago, OpenAI,
 dados reais e aprovacoes juridicas/clinicas.
+
+## ADR-0067 - Commercial go/no-go surface provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir um resumo seguro de
+`LAUNCH_GO_NO_GO_REPORT_V1`, e a pagina `/sales` deve exibir a decisao
+comercial atual como "Go beta" somente para beta fechado manual em
+pre-ativacao assistida. Essa superficie nao altera o estado de venda publica,
+nao cria checkout, nao liga provider e nao habilita trafego clinico real.
+
+O resumo comercial pode expor decisao, flags, contagem de bloqueios, aprovacoes
+externas pendentes e limites operacionais. Ele nao deve expor evidencias brutas,
+payloads de provider, segredo, dado de pagador, dado clinico real ou
+identificador sensivel.
+
+Justificativa: o usuario precisa enxergar a "cara" operacional de venda sem
+confundir isso com producao. Ao mostrar go/no-go diretamente na tela comercial,
+o app fica mais vendavel para beta fechado e preserva os bloqueios tecnicos,
+clinicos, juridicos e financeiros ate a ativacao real.

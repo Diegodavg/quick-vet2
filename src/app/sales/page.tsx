@@ -9,7 +9,7 @@ import { PilotActivationChecklist } from "../components/PilotActivationChecklist
 import { StatusCard } from "../components/StatusCard";
 
 const salesContractMarker =
-  "SALES_READINESS_UI_V1 canSellClosedBeta beta fechado manual venda publica automatica bloqueada tutor nao recebe acesso direto Mercado Pago not_connected sem checkout real";
+  "SALES_READINESS_UI_V1 LAUNCH_GO_NO_GO_REPORT_V1 canSellClosedBeta beta fechado manual venda publica automatica bloqueada tutor nao recebe acesso direto Mercado Pago not_connected sem checkout real";
 
 const salesMotionLabels: Record<CommercialSalesMotion, string> = {
   closed_beta_manual: "Beta manual",
@@ -61,7 +61,7 @@ export default function SalesReadinessPage() {
     <AppShell active="sales" eyebrow="Prontidao comercial" title="Venda e beta fechado">
       <span className="sr-only">{salesContractMarker}</span>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <StatusCard
           detail="Permitido somente com processo manual, cliente piloto selecionado e equipe profissional designada."
           title="Beta fechado"
@@ -73,6 +73,12 @@ export default function SalesReadinessPage() {
           title="Venda publica"
           tone={snapshot.canSellPublicSubscription ? "good" : "danger"}
           value={snapshot.canSellPublicSubscription ? "Liberada" : "Bloqueada"}
+        />
+        <StatusCard
+          detail="Relatorio provider-free permite pre-ativacao assistida, sem liberar producao clinica."
+          title="Go/no-go"
+          tone={snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed ? "good" : "danger"}
+          value={snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed ? "Go beta" : "No-go"}
         />
         <StatusCard
           detail="Recomendacao operacional do contrato provider-free atual."
@@ -106,6 +112,17 @@ export default function SalesReadinessPage() {
           <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
             Sem checkout real
           </span>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+          <p className="text-sm font-semibold text-emerald-950">
+            {snapshot.launchGoNoGoReport.decision}
+          </p>
+          <p className="mt-2 text-sm leading-6 text-emerald-900">
+            O relatorio libera somente venda manual assistida: venda publica,
+            trafego clinico real, checkout automatico, custo e credenciais reais seguem
+            bloqueados ate aprovacao.
+          </p>
         </div>
 
         <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">

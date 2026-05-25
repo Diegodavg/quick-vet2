@@ -4,6 +4,10 @@ import {
   decideBillingClinicalAccess,
 } from "../billing/billing-policy.js";
 import type { BillingPlanCode } from "../billing/types.js";
+import {
+  buildDefaultQuickVetLaunchReadiness,
+  buildLaunchGoNoGoReport,
+} from "../quality/launch-readiness.js";
 import type {
   CommercialReadinessGate,
   CommercialReadinessInput,
@@ -28,6 +32,15 @@ export function buildCommercialReadinessSnapshot(
     input.whatsappSendEnabled &&
     hasGate(gates, "clinical_safety", "ready");
   const canSellPublicSubscription = blockedPublicSaleReasons.length === 0;
+  const launchGoNoGoReport = buildLaunchGoNoGoReport({
+    readiness: buildDefaultQuickVetLaunchReadiness(),
+    target: "closed_beta_manual_sale",
+    generatedAt: DEFAULT_NOW,
+    supportOwnerAssigned: input.supportOwnerAssigned ?? input.whatsappPilotReady,
+    manualTermsReady: input.manualTermsReady ?? input.landingPublished,
+    netlifyPublicReleaseCheckPassed:
+      input.netlifyPublicReleaseCheckPassed ?? input.landingPublished,
+  });
   const recommendedSalesMotion = getRecommendedSalesMotion({
     canSellClosedBeta,
     canSellPublicSubscription,
@@ -38,6 +51,21 @@ export function buildCommercialReadinessSnapshot(
     canSellClosedBeta,
     canSellPublicSubscription,
     recommendedSalesMotion,
+    launchGoNoGoReport: {
+      marker: launchGoNoGoReport.marker,
+      target: launchGoNoGoReport.target,
+      decision: launchGoNoGoReport.decision,
+      closedBetaManualSaleAllowed: canSellClosedBeta && launchGoNoGoReport.closedBetaManualSaleAllowed,
+      publicSelfServiceSaleAllowed:
+        canSellPublicSubscription && launchGoNoGoReport.publicSelfServiceSaleAllowed,
+      clinicalProductionTrafficAllowed:
+        canSellPublicSubscription && launchGoNoGoReport.clinicalProductionTrafficAllowed,
+      mustAskUserBeforeCostCredentialProductionOrApproval:
+        launchGoNoGoReport.mustAskUserBeforeCostCredentialProductionOrApproval,
+      blockerCount: launchGoNoGoReport.blockerCount,
+      requiredExternalApprovals: launchGoNoGoReport.requiredExternalApprovals,
+      operatingLimits: launchGoNoGoReport.operatingLimits,
+    },
     summary: canSellPublicSubscription
       ? "Venda publica automatica liberada."
       : canSellClosedBeta
