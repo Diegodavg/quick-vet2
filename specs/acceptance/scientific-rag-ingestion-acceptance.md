@@ -80,6 +80,21 @@ Status: planned acceptance, no real ingestion yet.
   embedding, vector DB, database, storage, WhatsApp, Mercado Pago, LLM or
   network call.
 
+### Pipeline Dry Run
+
+- Pipeline dry-run accepts only provider-free metadata candidates and
+  configured provider-free requests.
+- Pipeline dry-run composes metadata adapter, retrieval ranking, evidence
+  extraction and RAG clinical package.
+- Pipeline dry-run stops or blocks by stage for metadata, ranking, extraction
+  and source policy failures.
+- Pipeline dry-run does not call LLM, read raw content, call providers,
+  generate final clinical answers or prescribe autonomously.
+- Discovery-only and no-sources statuses remain explicit and cannot be treated
+  as clinical evidence.
+- Pipeline dry-run results record no real PubMed, PMC, NLM, OpenAI, embedding,
+  vector DB, database, storage, WhatsApp, Mercado Pago, LLM or network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -131,6 +146,7 @@ Status: planned acceptance, no real ingestion yet.
 - `tests/unit/rag-clinical-metadata-adapter.test.ts` passes.
 - `tests/unit/rag-clinical-retrieval-ranker.test.ts` passes.
 - `tests/unit/rag-clinical-evidence-extractor.test.ts` passes.
+- `tests/unit/rag-clinical-pipeline.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy, metadata adapter, retrieval ranking and evidence extraction only.
+Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction and pipeline dry run only.
 
 ## Goal
 
@@ -117,6 +117,22 @@ The extractor must block LLM calls, raw content use, final clinical answer
 generation and autonomous prescription. Discovery-only sources may be tracked
 for search refinement, but must not become evidence items or citations.
 
+## Pipeline Dry Run Contract
+
+The provider-free pipeline dry-run milestone now has executable contracts in
+`src/modules/agents/rag-clinical/pipeline.ts`. It defines how safe local RAG
+contracts are composed before any external provider is connected.
+
+The pipeline may compose only metadata lookup, retrieval ranking, evidence
+extraction and RAG clinical packaging. It must stop by stage when metadata,
+ranking, extraction or source policy blocks the flow. It must preserve explicit
+statuses for citable evidence, discovery-only context and no available source.
+
+The pipeline must not call PubMed, PMC, NLM, OpenAI, embeddings, vector DB,
+database, storage, WhatsApp, Mercado Pago, paid providers, LLMs or network. It
+must not read article bodies, generate final clinical answer text, produce a
+diagnosis or prescribe autonomously.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -204,6 +220,7 @@ The ingestion process must reject:
   block behavior.
 - Unit tests cover evidence extraction, RAG clinical packaging and provider-free
   block behavior.
+- Unit tests cover pipeline dry-run assembly and provider-free block behavior.
 - Acceptance spec exists.
 - Operation thread report exists.
 - No secrets, real patient data, provider calls or paid services are used.

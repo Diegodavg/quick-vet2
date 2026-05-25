@@ -2,6 +2,35 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 60 - RAG Pipeline Dry Run Provider-Free
+
+Objetivo: criar o contrato provider-free que compoe adaptador de metadados,
+ranking de recuperacao, extracao de evidencias e pacote do RAG clinical agent
+em uma unica trilha dry-run, ainda sem rede, LLM, artigo real, embeddings,
+vector DB, banco, storage, WhatsApp, Mercado Pago, resposta clinica final ou
+prescricao.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Pipeline Architect | Main thread | Definir contrato de request, status por etapa, blocos e resultado coordenavel. | `src/modules/agents/rag-clinical/types.ts` |
+| Pipeline Builder | Main thread | Compor metadata adapter, retrieval ranker, evidence extractor e RAG package. | `src/modules/agents/rag-clinical/pipeline.ts`, `src/modules/agents/rag-clinical/index.ts` |
+| Pipeline Tester | Main thread | Cobrir happy path, discovery-only, no-sources e bloqueios por politica. | `tests/unit/rag-clinical-pipeline.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional, feature spec e aceite do pipeline dry-run. | `docs/operations/scientific-rag-pipeline-dry-run-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter parada antes de custo, credenciais e producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Executar a cadeia local apenas com fixtures sinteticas e contratos aprovados.
+- Interromper por etapa quando metadata, ranking, extraction ou source policy
+  bloquear o fluxo.
+- Entregar um pacote seguro para Coordenador e Compliance quando houver
+  evidencias metadata-only citaveis.
+- Preservar status explicitos para discovery-only e ausencia de fontes.
+- Registrar que nenhuma chamada real a PubMed, PMC, NLM, OpenAI, embeddings,
+  vector DB, banco, storage, rede, WhatsApp, Mercado Pago ou LLM foi feita.
+- Nao gerar resposta clinica final, diagnostico definitivo ou prescricao
+  autonoma.
+
 ## Rodada 59 - RAG Evidence Extraction Provider-Free
 
 Objetivo: criar o contrato provider-free que transforma resultados cientificos

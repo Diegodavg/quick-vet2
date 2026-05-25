@@ -614,6 +614,78 @@ export interface RagClinicalEvidenceExtractor {
   ) => RagClinicalEvidenceExtractionResult;
 }
 
+export type RagClinicalPipelineStatus =
+  | "ready_for_coordinator"
+  | "no_sources_available"
+  | "discovery_only"
+  | "needs_evidence_extraction"
+  | "blocked_by_metadata_policy"
+  | "blocked_by_ranking_policy"
+  | "blocked_by_extraction_policy"
+  | "blocked_by_source_policy";
+
+export type RagClinicalPipelineStage =
+  | "metadata"
+  | "retrieval_ranking"
+  | "evidence_extraction"
+  | "rag_clinical_package";
+
+export interface RagClinicalPipelineRankingRequest {
+  readonly queryTerms?: readonly string[];
+  readonly species?: string;
+  readonly maxResults: number;
+  readonly allowEmbeddings: false;
+  readonly allowVectorDb: false;
+  readonly allowDatabase: false;
+  readonly allowRawContent: false;
+  readonly allowNetwork: false;
+}
+
+export interface RagClinicalPipelineExtractionRequest {
+  readonly maxEvidenceItems: number;
+  readonly allowLlm: false;
+  readonly allowRawContent: false;
+  readonly allowFinalClinicalAnswer: false;
+  readonly allowAutonomousPrescription: false;
+}
+
+export interface RagClinicalPipelineRequest {
+  readonly query: RagClinicalQuery;
+  readonly requester: RagClinicalRequesterProfile;
+  readonly documentPermissions: RagClinicalDocumentPermission;
+  readonly metadataProvider: RagClinicalMetadataAdapterProvider;
+  readonly metadataCandidates: readonly RagClinicalMetadataAdapterCandidate[];
+  readonly metadataRequest: RagClinicalMetadataAdapterRequest;
+  readonly rankingRequest: RagClinicalPipelineRankingRequest;
+  readonly extractionRequest: RagClinicalPipelineExtractionRequest;
+}
+
+export interface RagClinicalPipelineBlock {
+  readonly stage: RagClinicalPipelineStage;
+  readonly code: string;
+  readonly severity: "critical" | "high";
+  readonly message: string;
+  readonly requiredAction: string;
+}
+
+export interface RagClinicalPipelineResult {
+  readonly status: RagClinicalPipelineStatus;
+  readonly providerFree: true;
+  readonly pipelineExecutedHere: true;
+  readonly metadataResult: RagClinicalMetadataAdapterResult;
+  readonly rankingResult: RagClinicalRetrievalRankingResult;
+  readonly extractionResult: RagClinicalEvidenceExtractionResult;
+  readonly coordinatorPackage?: RagClinicalCoordinatorPackage;
+  readonly blocks: readonly RagClinicalPipelineBlock[];
+  readonly requiredActions: readonly string[];
+  readonly finalClinicalAnswerGenerated: false;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+}
+
+export interface RagClinicalPipeline {
+  readonly run: (request: RagClinicalPipelineRequest) => RagClinicalPipelineResult;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

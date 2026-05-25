@@ -98,8 +98,11 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free RAG pipeline assembly contract.
-It should compose metadata lookup, retrieval ranking, evidence extraction and
-RAG clinical packaging into one dry-run path, still without network, LLM,
-article bodies, embeddings, database, vector DB, provider calls or final
-clinical answer text.
+Completed by `docs/operations/scientific-rag-pipeline-dry-run-thread.md`.
+
+The next no-cost milestone is a provider-free coordinator handoff projection
+for the RAG pipeline package. It should expose only safe status, evidence
+counts, citation metadata presence, source-family summaries and block reasons
+to future UI/admin surfaces, still without network, LLM, article bodies,
+embeddings, database, vector DB, provider calls, final clinical answer text or
+raw clinical data.

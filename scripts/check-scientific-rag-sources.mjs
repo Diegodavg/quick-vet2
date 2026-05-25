@@ -241,12 +241,13 @@ function validateDocs() {
   ]);
 
   requireMarkers(files.feature, feature, [
-    "Status: planned, no-dependency source policy, metadata adapter, retrieval ranking and evidence extraction only.",
+    "Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction and pipeline dry run only.",
     "Source Families",
     "Source Registry Contract",
     "Metadata Adapter Contract",
     "Retrieval Ranking Contract",
     "Evidence Extraction Contract",
+    "Pipeline Dry Run Contract",
     "Evidence Strength Contract",
     "Citation Requirement",
     "Prohibited Sources",
@@ -258,6 +259,7 @@ function validateDocs() {
 
   requireMarkers(files.acceptance, acceptance, [
     "Source Whitelist",
+    "Pipeline Dry Run",
     "Prohibited Sources",
     "Citation And Provenance",
     "Evidence Strength",

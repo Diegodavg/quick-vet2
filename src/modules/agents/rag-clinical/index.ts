@@ -29,6 +29,14 @@ export type {
   RagClinicalMetadataAdapterStatus,
   RagClinicalMetadataLookupKind,
   RagClinicalPackageStatus,
+  RagClinicalPipeline,
+  RagClinicalPipelineBlock,
+  RagClinicalPipelineExtractionRequest,
+  RagClinicalPipelineRankingRequest,
+  RagClinicalPipelineRequest,
+  RagClinicalPipelineResult,
+  RagClinicalPipelineStage,
+  RagClinicalPipelineStatus,
   RagClinicalProfileMode,
   RagClinicalQuery,
   RagClinicalRequesterProfile,
@@ -97,6 +105,11 @@ export {
   createProviderFreeRagClinicalEvidenceExtractor,
   extractProviderFreeRagClinicalEvidence,
 } from "./evidence-extractor.js";
+
+export {
+  createProviderFreeRagClinicalPipeline,
+  runProviderFreeRagClinicalPipeline,
+} from "./pipeline.js";
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,
