@@ -1830,3 +1830,30 @@ prescricao autonoma e uso direto pelo tutor.
 Justificativa: expansao e o ponto em que um beta fechado pode gerar custo,
 risco clinico, risco LGPD e promessa comercial irreversivel. O contrato separa
 evidencia de piloto de autorizacao operacional, financeira e clinica.
+
+## ADR-0079 - Scientific RAG journal intake provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o RAG clinico deve expor
+`SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1` para revisar revistas veterinarias e
+artigos antes de qualquer ingestao real. O pacote fica
+`ready_for_manual_journal_intake` quando a whitelist possui familias de fontes
+e pelo menos uma familia de revistas revisadas por pares. Caso contrario fica
+`blocked_until_source_whitelist_ready`.
+
+Mesmo pronto, o pacote deve manter `productionRagLive = false`,
+`externalProviderCallsAllowed = false`, `rawFullTextAllowed = false` e
+`embeddingAllowed = false`. A revisao exige autoridade da revista, escopo do
+artigo, metadados de citacao, licenca, forca de evidencia, aplicabilidade por
+especie, gate de embeddings e revisao clinica.
+
+O pacote bloqueia texto completo restrito sem licenca, embedding sem aprovacao
+de custo/provider, artigo sem citacao minima, revista predatoria, conteudo
+humano sem limitacao de especie, documento do usuario promovido como ciencia e
+resumo gerado por IA sem fonte primaria.
+
+Justificativa: o produto pode vender a arquitetura baseada em evidencia, mas
+nao deve confundir fonte planejada com artigo legalmente aprovado, indexado e
+pronto para resposta clinica. O intake explicita essa fronteira antes de RAG
+live.

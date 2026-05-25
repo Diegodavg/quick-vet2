@@ -18,6 +18,10 @@ export type {
   RagClinicalEvidenceItem,
   RagClinicalExternalProviderCalls,
   RagClinicalGuardrails,
+  RagClinicalJournalIntakePacket,
+  RagClinicalJournalIntakeStatus,
+  RagClinicalJournalIntakeStep,
+  RagClinicalJournalIntakeStepId,
   RagClinicalMetadataAdapter,
   RagClinicalMetadataAdapterBlock,
   RagClinicalMetadataAdapterBlockCode,
@@ -138,6 +142,7 @@ export {
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,
+  buildRagClinicalJournalIntakePacket,
   evaluateRagClinicalSourceRegistryEntry,
   getRagClinicalSourceFamilyPolicy,
   listRagClinicalSourceFamilyPolicies,

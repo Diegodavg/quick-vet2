@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import type { RagClinicalPipelineAdminReadinessProjection } from "../../modules/agents/rag-clinical";
+import {
+  buildRagClinicalJournalIntakePacket,
+  type RagClinicalPipelineAdminReadinessProjection,
+} from "../../modules/agents/rag-clinical";
 
 const ragReadinessFixture = {
   agent: "rag_clinical_pipeline_admin_readiness",
@@ -98,7 +101,7 @@ const ragReadinessFixture = {
 } satisfies RagClinicalPipelineAdminReadinessProjection;
 
 const scientificSourceMarker =
-  "SCIENTIFIC_RAG_SOURCES_UI_V1 PubMed/MEDLINE PubMed Central NLM Veterinary Science Search WSAVA Guidelines AAHA Guidelines Veterinary Guidelines And Consensus Peer-Reviewed Veterinary Journals citation required source registry provider-free nao indica ingestao real";
+  "SCIENTIFIC_RAG_SOURCES_UI_V1 SCIENTIFIC_RAG_JOURNAL_INTAKE_UI_V1 SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1 PubMed/MEDLINE PubMed Central NLM Veterinary Science Search WSAVA Guidelines AAHA Guidelines Veterinary Guidelines And Consensus Peer-Reviewed Veterinary Journals Revistas veterinarias Aprovacao manual Sem ingestao real Sem texto completo citation required source registry provider-free nao indica ingestao real";
 
 const scientificSourceFamilies = [
   {
@@ -187,6 +190,7 @@ const stageLabels = {
 
 export function RagAdminReadinessPanel() {
   const projection = ragReadinessFixture;
+  const journalIntake = buildRagClinicalJournalIntakePacket();
   const safetyFlags = [
     ["Pergunta na tela", projection.queryTextIncluded],
     ["Lookup na tela", projection.metadataLookupValueIncluded],
@@ -323,6 +327,51 @@ export function RagAdminReadinessPanel() {
           ))}
         </div>
       </div>
+
+      <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-slate-950">
+              Revistas veterinarias e intake de artigos
+            </p>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+              Pacote provider-free para revisar revistas e artigos antes de qualquer ingestao.
+              Ele separa fonte permitida de artigo aprovado, sem texto completo, embeddings,
+              provider, rede ou RAG em producao.
+            </p>
+          </div>
+          <Badge severity="warning">Aprovacao manual</Badge>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-5">
+          <Metric label="Status" value={journalIntake.status} />
+          <Metric label="Familias" value={String(journalIntake.safeSummary.sourceFamilyCount)} />
+          <Metric label="Journals" value={String(journalIntake.safeSummary.journalFamilyCount)} />
+          <Metric label="Embeddings" value={journalIntake.embeddingAllowed ? "true" : "false"} />
+          <Metric label="RAG live" value={journalIntake.productionRagLive ? "true" : "false"} />
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {journalIntake.intakeSteps.map((step) => (
+            <article
+              className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+              key={step.id}
+            >
+              <p className="font-semibold text-slate-950">{step.label}</p>
+              <p className="mt-1 text-xs font-semibold uppercase text-slate-500">
+                {step.owner}
+              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{step.summary}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <RagListBlock title="Usos permitidos" items={journalIntake.allowedSourceUses} />
+          <RagListBlock title="Usos bloqueados" items={journalIntake.blockedSourceUses} />
+          <RagListBlock title="Dados proibidos" items={journalIntake.forbiddenData} />
+        </div>
+      </div>
     </section>
   );
 }
@@ -348,6 +397,21 @@ function Metric({ label, value }: { label: string; value: string }) {
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className="mt-1 break-words font-semibold text-slate-950">{value}</p>
+    </div>
+  );
+}
+
+function RagListBlock({ title, items }: { readonly title: string; readonly items: readonly string[] }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <p className="font-semibold text-slate-950">{title}</p>
+      <div className="mt-3 grid gap-2">
+        {items.slice(0, 5).map((item) => (
+          <p className="text-sm leading-6 text-slate-600" key={item}>
+            {item}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

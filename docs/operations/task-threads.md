@@ -2,6 +2,29 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 71 - Scientific RAG Journal Intake Packet
+
+Objetivo: criar pacote provider-free de intake para revistas veterinarias e
+artigos, separando whitelist de fonte, artigo aprovado, licenca, citacao,
+evidencia e gate de embeddings.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| RAG Source Architect | Main thread | Definir contrato `SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1`. | `src/modules/agents/rag-clinical/types.ts`, `src/modules/agents/rag-clinical/source-registry.ts` |
+| RAG Admin UI Builder | Main thread | Exibir intake em `RagAdminReadinessPanel`. | `src/app/components/RagAdminReadinessPanel.tsx` |
+| Clinical/Security Reviewer | Main thread | Bloquear fonte fraca como evidencia forte, texto completo restrito, dado real, segredo e prescricao autonoma. | `docs/operations/scientific-rag-journal-intake-thread.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Static Tester | Main thread | Amarrar markers, unit tests e checks scientific RAG. | `scripts/check-ui-contracts.mjs`, `scripts/check-scientific-rag-sources.mjs`, `tests/unit/rag-clinical-source-registry.test.ts` |
+| Coordinator | Main thread | Validar, verificar navegador e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Criar `SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1`.
+- Exibir `SCIENTIFIC_RAG_JOURNAL_INTAKE_UI_V1`.
+- Manter `productionRagLive = false`.
+- Manter `externalProviderCallsAllowed = false`.
+- Manter `rawFullTextAllowed = false`.
+- Manter `embeddingAllowed = false`.
+
 ## Rodada 70 - Commercial Beta Expansion Approval Packet
 
 Objetivo: criar gate de aprovacao manual para qualquer expansao apos revisao do

@@ -150,6 +150,27 @@ Status: planned acceptance, no real ingestion yet.
 - Static admin UI fixture must stay explicit that it is synthetic and
   provider-free.
 
+### Journal Intake Packet
+
+- `SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1` can be
+  `ready_for_manual_journal_intake` only when the source whitelist has approved
+  source families and at least one peer-reviewed veterinary journal family.
+- The packet must keep `productionRagLive = false`,
+  `externalProviderCallsAllowed = false`, `rawFullTextAllowed = false` and
+  `embeddingAllowed = false`.
+- Journal intake must require authority review, article scope review, citation
+  metadata review, license review, evidence strength review, species
+  applicability review, embedding budget gate and clinical safety review.
+- Journal intake can allow metadata review, verified citation and open access
+  article use only after license review.
+- Journal intake must block restricted full text without license, embedding
+  without budget/provider approval, missing citation metadata, predatory or
+  unverified journals, human-only evidence without species limitation, user
+  uploads promoted as science and AI summaries without primary source.
+- `SCIENTIFIC_RAG_JOURNAL_INTAKE_UI_V1` must show only status, counts, allowed
+  uses, blocked uses and forbidden data. It must not show article body, query,
+  clinical text, provider payload, credentials or real data.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified

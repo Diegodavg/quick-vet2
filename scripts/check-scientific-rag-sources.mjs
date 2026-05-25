@@ -279,6 +279,8 @@ function validateDocs() {
 
   requireMarkers(files.ui, ui, [
     "SCIENTIFIC_RAG_SOURCES_UI_V1",
+    "SCIENTIFIC_RAG_JOURNAL_INTAKE_UI_V1",
+    "SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1",
     "PubMed/MEDLINE",
     "PubMed Central",
     "NLM Veterinary Science Search",
@@ -286,6 +288,10 @@ function validateDocs() {
     "AAHA Guidelines",
     "Veterinary Guidelines And Consensus",
     "Peer-Reviewed Veterinary Journals",
+    "Revistas veterinarias",
+    "Aprovacao manual",
+    "Sem ingestao real",
+    "Sem texto completo",
     "citation required",
     "source registry provider-free",
     "nao indica ingestao real",

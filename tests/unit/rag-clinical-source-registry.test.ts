@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 
 import {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,
+  buildRagClinicalJournalIntakePacket,
   evaluateRagClinicalSourceRegistryEntry,
   getRagClinicalSourceFamilyPolicy,
   listRagClinicalSourceFamilyPolicies,
@@ -37,6 +38,30 @@ describe("rag clinical scientific source registry", () => {
       getRagClinicalSourceFamilyPolicy("nlm_veterinary_science_search")?.defaultUse,
       "source_discovery_only",
     );
+  });
+
+  test("builds a provider-free journal intake packet for manual scientific source review", () => {
+    const packet = buildRagClinicalJournalIntakePacket();
+
+    assert.equal(packet.marker, "SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1");
+    assert.equal(packet.status, "ready_for_manual_journal_intake");
+    assert.equal(packet.canPrepareJournalIntake, true);
+    assert.equal(packet.providerFree, true);
+    assert.equal(packet.productionRagLive, false);
+    assert.equal(packet.externalProviderCallsAllowed, false);
+    assert.equal(packet.rawFullTextAllowed, false);
+    assert.equal(packet.embeddingAllowed, false);
+    assert.equal(packet.safeSummary.sourceFamilyCount, 7);
+    assert.equal(packet.safeSummary.journalFamilyCount, 1);
+    assert.equal(packet.safeSummary.intakeStepCount, 8);
+    assert.ok(packet.sourceFamilies.some((family) => family.id === "peer_reviewed_veterinary_journals"));
+    assert.ok(packet.intakeSteps.some((step) => step.id === "license_review"));
+    assert.ok(packet.requiredCitationFields.includes("pmid_pmcid_doi_or_url"));
+    assert.ok(packet.blockedSourceUses.includes("embedding sem aprovacao de custo e provider"));
+    assert.ok(packet.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(packet.safeSummary).includes("PubMed"), false);
+    assert.equal(JSON.stringify(packet).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(packet).includes("WHATSAPP_ACCESS_TOKEN"), false);
   });
 
   test("allows an approved PubMed/MEDLINE metadata source for citation without provider calls", () => {

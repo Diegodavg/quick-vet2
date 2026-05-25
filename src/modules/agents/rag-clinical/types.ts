@@ -275,6 +275,20 @@ export type RagClinicalSourceTenantVisibility =
   | "organization_private"
   | "discovery_only";
 
+export type RagClinicalJournalIntakeStatus =
+  | "ready_for_manual_journal_intake"
+  | "blocked_until_source_whitelist_ready";
+
+export type RagClinicalJournalIntakeStepId =
+  | "journal_authority_review"
+  | "article_scope_review"
+  | "citation_metadata_review"
+  | "license_review"
+  | "evidence_strength_review"
+  | "species_applicability_review"
+  | "embedding_budget_gate"
+  | "clinical_safety_review";
+
 export interface RagClinicalSourceFamilyPolicy {
   readonly id: RagClinicalSourceFamilyId;
   readonly name: string;
@@ -313,6 +327,44 @@ export interface RagClinicalSourceRegistryEntry {
   readonly approvedForEmbedding: boolean;
   readonly rawFullTextIncluded: false;
   readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+}
+
+export interface RagClinicalJournalIntakeStep {
+  readonly id: RagClinicalJournalIntakeStepId;
+  readonly label: string;
+  readonly owner: string;
+  readonly requiredBeforeJournalIntake: true;
+  readonly summary: string;
+}
+
+export interface RagClinicalJournalIntakePacket {
+  readonly marker: "SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1";
+  readonly status: RagClinicalJournalIntakeStatus;
+  readonly canPrepareJournalIntake: boolean;
+  readonly providerFree: true;
+  readonly productionRagLive: false;
+  readonly externalProviderCallsAllowed: false;
+  readonly rawFullTextAllowed: false;
+  readonly embeddingAllowed: false;
+  readonly sourceFamilies: readonly RagClinicalSourceFamilyPolicy[];
+  readonly intakeSteps: readonly RagClinicalJournalIntakeStep[];
+  readonly allowedSourceUses: readonly string[];
+  readonly blockedSourceUses: readonly string[];
+  readonly requiredCitationFields: readonly string[];
+  readonly requiredBeforeIngestion: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canPrepareJournalIntake: boolean;
+    readonly sourceFamilyCount: number;
+    readonly journalFamilyCount: number;
+    readonly intakeStepCount: number;
+    readonly allowedUseCount: number;
+    readonly blockedUseCount: number;
+    readonly requiredCitationFieldCount: number;
+    readonly requiredBeforeIngestionCount: number;
+    readonly forbiddenDataCount: number;
+  };
 }
 
 export type RagClinicalSourceRegistryBlockCode =

@@ -1,6 +1,8 @@
 import type { SourceReference } from "../../core/source-types.js";
 import type {
   RagClinicalExternalProviderCalls,
+  RagClinicalJournalIntakePacket,
+  RagClinicalJournalIntakeStep,
   RagClinicalSourceFamilyId,
   RagClinicalSourceFamilyPolicy,
   RagClinicalSourceLicenseStatus,
@@ -113,8 +115,151 @@ const SOURCE_FAMILY_POLICIES = [
   },
 ] as const satisfies readonly RagClinicalSourceFamilyPolicy[];
 
+const JOURNAL_INTAKE_STEP_DEFINITIONS = [
+  {
+    id: "journal_authority_review",
+    label: "Autoridade da revista",
+    owner: "RAG Clinical",
+    summary: "Confirmar indexacao, editora, escopo veterinario e ausencia de predatory journal.",
+  },
+  {
+    id: "article_scope_review",
+    label: "Escopo do artigo",
+    owner: "Clinical Safety",
+    summary: "Validar especie, tema clinico, tipo de estudo e limites de aplicacao.",
+  },
+  {
+    id: "citation_metadata_review",
+    label: "Metadados de citacao",
+    owner: "Docs Writer",
+    summary: "Exigir titulo, autores, revista, ano, locator estavel e retrieved_at.",
+  },
+  {
+    id: "license_review",
+    label: "Licenca",
+    owner: "Security",
+    summary: "Separar metadados, open access, guideline publico, texto restrito e fonte paga.",
+  },
+  {
+    id: "evidence_strength_review",
+    label: "Forca da evidencia",
+    owner: "Clinical Safety",
+    summary: "Classificar evidencia como strong, moderate, weak, insufficient ou context_only.",
+  },
+  {
+    id: "species_applicability_review",
+    label: "Aplicabilidade por especie",
+    owner: "Clinical Safety",
+    summary: "Bloquear extrapolacao sem limite claro de especie, idade, contexto e desfecho.",
+  },
+  {
+    id: "embedding_budget_gate",
+    label: "Gate de embeddings",
+    owner: "Platform",
+    summary: "Embeddings e vector DB exigem aprovacao de custo, provider, storage e retencao.",
+  },
+  {
+    id: "clinical_safety_review",
+    label: "Revisao clinica",
+    owner: "Clinical Safety",
+    summary: "Impedir diagnostico definitivo, prescricao autonoma e claim sem citacao.",
+  },
+] as const satisfies readonly Omit<RagClinicalJournalIntakeStep, "requiredBeforeJournalIntake">[];
+
+const JOURNAL_INTAKE_ALLOWED_SOURCE_USES = [
+  "metadados aprovados para descoberta",
+  "citacao com locator estavel e fonte revisada",
+  "guideline publico com organizacao emissora clara",
+  "artigo open access apos revisao de licenca",
+  "contexto de evidencia com limitacao explicita",
+] as const;
+
+const JOURNAL_INTAKE_BLOCKED_SOURCE_USES = [
+  "texto completo restrito sem licenca aprovada",
+  "embedding sem aprovacao de custo e provider",
+  "artigo sem citacao minima",
+  "revista predatoria ou nao verificada",
+  "conteudo humano sem limitacao de especie",
+  "documento do usuario promovido como ciencia",
+  "resumo gerado por IA sem fonte primaria",
+] as const;
+
+const JOURNAL_INTAKE_REQUIRED_CITATION_FIELDS = [
+  "source_family",
+  "source_id",
+  "title",
+  "authors_or_organization",
+  "journal_or_issuer",
+  "year_or_version",
+  "pmid_pmcid_doi_or_url",
+  "retrieved_at",
+  "evidence_strength",
+] as const;
+
+const JOURNAL_INTAKE_REQUIRED_BEFORE_INGESTION = [
+  "manual authority review",
+  "license status reviewed",
+  "citation metadata complete",
+  "evidence strength assigned",
+  "species applicability recorded",
+  "tenant visibility set",
+  "embedding budget gate approved",
+  "clinical safety review completed",
+] as const;
+
+const JOURNAL_INTAKE_FORBIDDEN_DATA = [
+  "raw full text de artigo restrito",
+  "PDF completo copiado sem licenca",
+  "credencial token segredo chave de API ou payload provider",
+  "texto clinico de paciente tutor animal exame imagem audio ou laudo real",
+  "prompt resposta de IA ou citacao inventada",
+] as const;
+
 export function listRagClinicalSourceFamilyPolicies(): readonly RagClinicalSourceFamilyPolicy[] {
   return SOURCE_FAMILY_POLICIES;
+}
+
+export function buildRagClinicalJournalIntakePacket(): RagClinicalJournalIntakePacket {
+  const journalFamilyCount = SOURCE_FAMILY_POLICIES.filter(
+    (policy) => policy.tier === "journal_family",
+  ).length;
+  const canPrepareJournalIntake = SOURCE_FAMILY_POLICIES.length > 0 && journalFamilyCount > 0;
+  const intakeSteps = JOURNAL_INTAKE_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    requiredBeforeJournalIntake: true,
+  })) satisfies readonly RagClinicalJournalIntakeStep[];
+
+  return {
+    marker: "SCIENTIFIC_RAG_JOURNAL_INTAKE_PACKET_V1",
+    status: canPrepareJournalIntake
+      ? "ready_for_manual_journal_intake"
+      : "blocked_until_source_whitelist_ready",
+    canPrepareJournalIntake,
+    providerFree: true,
+    productionRagLive: false,
+    externalProviderCallsAllowed: false,
+    rawFullTextAllowed: false,
+    embeddingAllowed: false,
+    sourceFamilies: SOURCE_FAMILY_POLICIES,
+    intakeSteps,
+    allowedSourceUses: JOURNAL_INTAKE_ALLOWED_SOURCE_USES,
+    blockedSourceUses: JOURNAL_INTAKE_BLOCKED_SOURCE_USES,
+    requiredCitationFields: JOURNAL_INTAKE_REQUIRED_CITATION_FIELDS,
+    requiredBeforeIngestion: JOURNAL_INTAKE_REQUIRED_BEFORE_INGESTION,
+    forbiddenData: JOURNAL_INTAKE_FORBIDDEN_DATA,
+    nextActions: buildJournalIntakeNextActions(canPrepareJournalIntake),
+    safeSummary: {
+      canPrepareJournalIntake,
+      sourceFamilyCount: SOURCE_FAMILY_POLICIES.length,
+      journalFamilyCount,
+      intakeStepCount: intakeSteps.length,
+      allowedUseCount: JOURNAL_INTAKE_ALLOWED_SOURCE_USES.length,
+      blockedUseCount: JOURNAL_INTAKE_BLOCKED_SOURCE_USES.length,
+      requiredCitationFieldCount: JOURNAL_INTAKE_REQUIRED_CITATION_FIELDS.length,
+      requiredBeforeIngestionCount: JOURNAL_INTAKE_REQUIRED_BEFORE_INGESTION.length,
+      forbiddenDataCount: JOURNAL_INTAKE_FORBIDDEN_DATA.length,
+    },
+  };
 }
 
 export function getRagClinicalSourceFamilyPolicy(
@@ -338,6 +483,23 @@ function registryRequiredAction(code: RagClinicalSourceRegistryBlockCode): strin
   };
 
   return actions[code];
+}
+
+function buildJournalIntakeNextActions(
+  canPrepareJournalIntake: boolean,
+): readonly string[] {
+  if (!canPrepareJournalIntake) {
+    return [
+      "Completar whitelist de familias de fonte antes de revisar revistas e artigos.",
+      "Manter RAG live, embeddings, provider e texto completo bloqueados.",
+    ];
+  }
+
+  return [
+    "Revisar revistas e artigos por metadados, escopo veterinario, licenca e forca de evidencia.",
+    "Permitir citacao somente com locator estavel, fonte verificavel e classificacao de evidencia.",
+    "Pedir aprovacao antes de embeddings, texto completo, provider, dados reais ou RAG em producao.",
+  ];
 }
 
 function uniqueSignals(
