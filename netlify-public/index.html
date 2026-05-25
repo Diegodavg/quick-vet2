@@ -3,152 +3,645 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Quick Vet 2</title>
+    <title>Quick Vet 2 - beta fechado</title>
     <meta
       name="description"
-      content="Quick Vet 2 e um SaaS de apoio ao primeiro atendimento veterinario com IA e WhatsApp para veterinarios e equipes autorizadas."
+      content="Quick Vet 2 e um SaaS de assistencia veterinaria com IA para apoio ao primeiro atendimento via WhatsApp oficial, em venda beta fechada para clinicas e equipes autorizadas."
     />
     <style>
       :root {
         color-scheme: light;
         font-family:
           Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: #f7faf9;
-        color: #12211e;
+        --ink: #10201d;
+        --muted: #52615d;
+        --surface: #ffffff;
+        --surface-soft: #f6f8f5;
+        --line: rgba(16, 32, 29, 0.14);
+        --green: #0f6b5c;
+        --blue: #24527a;
+        --amber: #8d6a10;
+        --coral: #a2462e;
       }
 
       * {
         box-sizing: border-box;
       }
 
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        padding: 32px;
-        background:
-          linear-gradient(145deg, rgba(20, 134, 113, 0.14), transparent 36%),
-          linear-gradient(315deg, rgba(38, 91, 166, 0.12), transparent 34%),
-          #f7faf9;
+      html {
+        scroll-behavior: smooth;
       }
 
-      main {
-        width: min(920px, 100%);
-        display: grid;
-        gap: 24px;
+      body {
+        margin: 0;
+        background: var(--surface-soft);
+        color: var(--ink);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .site-header {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 22px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .brand {
+        font-size: 1rem;
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .nav a {
+        text-decoration: none;
+      }
+
+      .nav a:hover,
+      .nav a:focus {
+        color: var(--green);
+      }
+
+      .hero {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: #eef5f0;
+      }
+
+      .hero-inner {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 54px 0 40px;
       }
 
       .eyebrow {
-        margin: 0;
-        color: #287567;
-        font-size: 0.82rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
+        margin: 0 0 12px;
+        color: var(--green);
+        font-size: 0.9rem;
+        font-weight: 800;
+        letter-spacing: 0;
         text-transform: uppercase;
       }
 
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
       h1 {
-        margin: 0;
-        max-width: 760px;
-        font-size: clamp(2.4rem, 7vw, 5.8rem);
-        line-height: 0.95;
+        margin-bottom: 18px;
+        max-width: 780px;
+        font-size: 4.5rem;
+        line-height: 0.96;
         letter-spacing: 0;
       }
 
+      h2 {
+        margin-bottom: 14px;
+        font-size: 2rem;
+        line-height: 1.12;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        margin-bottom: 10px;
+        font-size: 1.05rem;
+        line-height: 1.25;
+      }
+
       .lead {
+        max-width: 820px;
+        color: #243b35;
+        font-size: 1.18rem;
+        line-height: 1.65;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 26px 0 20px;
+      }
+
+      .button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        font-weight: 800;
+        text-decoration: none;
+      }
+
+      .button.primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: #ffffff;
+      }
+
+      .button.secondary {
+        background: #ffffff;
+        color: var(--ink);
+      }
+
+      .hero-notes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
         margin: 0;
-        max-width: 720px;
-        color: #334541;
-        font-size: clamp(1.05rem, 2vw, 1.28rem);
-        line-height: 1.6;
+        padding: 0;
+        list-style: none;
+      }
+
+      .hero-notes li {
+        min-height: 74px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .hero-notes strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ink);
+      }
+
+      .status-board {
+        margin-top: 32px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+
+      .status-item {
+        min-height: 152px;
+        padding: 18px;
+        border-right: 1px solid var(--line);
+      }
+
+      .status-item:last-child {
+        border-right: 0;
+      }
+
+      .status-label {
+        display: inline-flex;
+        margin-bottom: 16px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #eef5f0;
+        color: var(--green);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .status-item:nth-child(2) .status-label {
+        background: #eef3f8;
+        color: var(--blue);
+      }
+
+      .status-item:nth-child(3) .status-label {
+        background: #f8f3df;
+        color: var(--amber);
+      }
+
+      .status-item:nth-child(4) .status-label {
+        background: #f8ebe7;
+        color: var(--coral);
+      }
+
+      .status-item p {
+        margin-bottom: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .section {
+        padding: 56px 0;
+      }
+
+      .section.alt {
+        background: #ffffff;
+      }
+
+      .section-inner {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      .section-heading {
+        max-width: 760px;
+      }
+
+      .section-heading p {
+        color: var(--muted);
+        line-height: 1.65;
       }
 
       .grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 14px;
+        margin-top: 24px;
       }
 
-      .item {
-        min-height: 136px;
-        padding: 18px;
-        border: 1px solid rgba(18, 33, 30, 0.12);
+      .card {
+        min-height: 182px;
+        padding: 20px;
+        border: 1px solid var(--line);
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.72);
+        background: var(--surface);
       }
 
-      .item strong {
-        display: block;
-        margin-bottom: 8px;
-      }
-
-      .item span {
-        color: #53625f;
-        line-height: 1.45;
-      }
-
-      footer {
-        color: #64716e;
-        font-size: 0.94rem;
+      .card p,
+      .card li {
+        color: var(--muted);
         line-height: 1.5;
       }
 
-      nav {
+      .card ul {
+        display: grid;
+        gap: 9px;
+        margin: 14px 0 0;
+        padding-left: 18px;
+      }
+
+      .tag {
+        display: inline-flex;
+        margin-bottom: 14px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #eef5f0;
+        color: var(--green);
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .card.featured {
+        border-color: rgba(15, 107, 92, 0.34);
+        box-shadow: inset 0 4px 0 var(--green);
+      }
+
+      .safety {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .safety-list {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .safety-list li {
+        padding: 16px;
+        border-left: 4px solid var(--coral);
+        background: #fff7f4;
+        color: #43231b;
+        line-height: 1.5;
+      }
+
+      .beta-box {
+        padding: 28px;
+        border: 1px solid rgba(36, 82, 122, 0.22);
+        border-radius: 8px;
+        background: #edf4f8;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 22px 0;
+      }
+
+      .step {
+        min-height: 150px;
+        padding: 18px;
+        border: 1px solid rgba(36, 82, 122, 0.22);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .step strong {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--blue);
+      }
+
+      .step span {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 28px 0;
+        background: #ffffff;
+        color: var(--muted);
+      }
+
+      .footer-inner {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .footer-links {
         display: flex;
         gap: 16px;
         flex-wrap: wrap;
       }
 
-      a {
-        color: #1e6659;
-        font-weight: 700;
+      .footer-links a {
+        font-weight: 800;
       }
 
-      @media (max-width: 720px) {
-        body {
-          padding: 22px;
-          place-items: start;
+      @media (max-width: 900px) {
+        h1 {
+          font-size: 3.25rem;
         }
 
-        .grid {
+        .hero-notes,
+        .grid,
+        .steps,
+        .status-board,
+        .safety {
           grid-template-columns: 1fr;
+        }
+
+        .status-item {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .status-item:last-child {
+          border-bottom: 0;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .site-header,
+        .footer-inner {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .hero-inner {
+          padding-top: 38px;
+        }
+
+        h1 {
+          font-size: 2.75rem;
+        }
+
+        h2 {
+          font-size: 1.55rem;
+        }
+
+        .lead {
+          font-size: 1.05rem;
+        }
+
+        .button {
+          width: 100%;
         }
       }
     </style>
   </head>
   <body>
-    <main>
-      <p class="eyebrow">Assistencia veterinaria com IA</p>
-      <h1>Quick Vet 2</h1>
-      <p class="lead">
-        Plataforma SaaS de apoio ao primeiro atendimento veterinario via WhatsApp,
-        criada para medicos veterinarios, estudantes supervisionados e equipes autorizadas
-        de clinicas, hospitais veterinarios e pet shops.
-      </p>
+    <header class="site-header" aria-label="Navegacao principal">
+      <a class="brand" href="/">Quick Vet 2</a>
+      <nav class="nav" aria-label="Secoes da landing">
+        <a href="#planos">Planos piloto</a>
+        <a href="#seguranca-clinica">Limites clinicos</a>
+        <a href="/terms.html">Termos</a>
+      </nav>
+    </header>
 
-      <section class="grid" aria-label="Principios do produto">
-        <div class="item">
-          <strong>Apoio ao atendimento</strong>
-          <span>Triagem, organizacao de sintomas, orientacao operacional e suporte ao raciocinio clinico.</span>
-        </div>
-        <div class="item">
-          <strong>Uso profissional</strong>
-          <span>Acesso previsto para veterinarios e equipes designadas por organizacoes cadastradas.</span>
-        </div>
-        <div class="item">
-          <strong>Limites clinicos claros</strong>
-          <span>Nao substitui consulta presencial, nao emite diagnostico definitivo e nao prescreve autonomamente.</span>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <p class="eyebrow">Beta fechado para operacoes veterinarias</p>
+          <h1 id="hero-title">Quick Vet 2</h1>
+          <p class="lead">
+            Assistencia veterinaria com IA para apoiar o primeiro atendimento por
+            WhatsApp oficial, com app web para organizacao de equipes, historico,
+            uploads, auditoria e administracao.
+          </p>
+          <div class="actions" aria-label="Acoes principais">
+            <a class="button primary" href="#beta">Solicitar vaga no beta fechado</a>
+            <a class="button secondary" href="#planos">Ver planos piloto</a>
+          </div>
+          <ul class="hero-notes" aria-label="Status comercial">
+            <li>
+              <strong>Venda beta fechada</strong>
+              Ativacao por convite para validar clinicas, papeis e volume de uso.
+            </li>
+            <li>
+              <strong>WhatsApp oficial</strong>
+              Caminho comercial priorizado pela WhatsApp Business Platform API.
+            </li>
+            <li>
+              <strong>Mercado Pago</strong>
+              Assinatura automatica recorrente ainda esta em implantacao.
+            </li>
+          </ul>
+
+          <div class="status-board" aria-label="Fluxo visual do produto">
+            <div class="status-item">
+              <span class="status-label">Entrada</span>
+              <h3>WhatsApp da operacao</h3>
+              <p>Equipes autorizadas enviam casos pelo canal oficial contratado para o piloto.</p>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Coordenacao</span>
+              <h3>AI Coordinator</h3>
+              <p>Organiza contexto, perfil do usuario, urgencia, evidencias e limites de resposta.</p>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Seguranca</span>
+              <h3>Compliance clinico</h3>
+              <p>Impede certeza diagnostica, prescricao autonoma e orienta encaminhamento presencial.</p>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Operacao</span>
+              <h3>App web</h3>
+              <p>Historico, uploads, auditoria, organizacoes, trial, billing e administracao.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <footer>
-        <nav>
-          <a href="/terms.html">Termos de uso</a>
-          <a href="/privacy.html">Politica de privacidade</a>
+      <section class="section alt" aria-labelledby="publico-title">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2 id="publico-title">Feito para atendimento veterinario real, com supervisao humana</h2>
+            <p>
+              Quick Vet 2 nao e um bot autonomo para tutor final. O foco do beta e
+              apoiar medicos veterinarios, estudantes supervisionados e equipes
+              autorizadas de clinicas, hospitais veterinarios e pet shops.
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <h3>Triagem e primeiro atendimento</h3>
+              <p>Ajuda a organizar sintomas, historico, sinais de alerta e proximas perguntas antes da conduta profissional.</p>
+            </article>
+            <article class="card">
+              <h3>Rotina de equipe</h3>
+              <p>Separa o que pode ser educacional, operacional, hipotese clinica e evidencia, conforme o perfil de acesso.</p>
+            </article>
+            <article class="card">
+              <h3>Base para escala comercial</h3>
+              <p>Prepara WhatsApp oficial, organizacoes, billing, auditoria e governanca para pilotos controlados.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="planos" aria-labelledby="planos-title">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2 id="planos-title">Planos piloto do beta fechado</h2>
+            <p>
+              As condicoes comerciais sao confirmadas manualmente durante o beta.
+              A assinatura automatica recorrente pelo Mercado Pago ainda esta em
+              implantacao, entao nenhum plano depende de checkout automatico para
+              iniciar uma conversa comercial.
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <span class="tag">Sob convite</span>
+              <h3>Piloto Essencial</h3>
+              <p>Para veterinario, consultorio ou equipe pequena validando o fluxo de primeiro atendimento.</p>
+              <ul>
+                <li>1 organizacao em ativacao assistida.</li>
+                <li>WhatsApp oficial com escopo controlado.</li>
+                <li>Limites clinicos e termos revisados no onboarding.</li>
+              </ul>
+            </article>
+            <article class="card featured">
+              <span class="tag">Mais indicado</span>
+              <h3>Piloto Clinica</h3>
+              <p>Para clinicas e pet shops com equipe de atendimento, estudantes supervisionados e veterinarios.</p>
+              <ul>
+                <li>Perfis por papel: veterinario, estudante e atendente.</li>
+                <li>Historico, uploads e trilha de auditoria planejados.</li>
+                <li>Relatorio de aderencia antes da escala comercial.</li>
+              </ul>
+            </article>
+            <article class="card">
+              <span class="tag">Operacao maior</span>
+              <h3>Piloto Hospital</h3>
+              <p>Para hospitais, grupos ou operacoes com maior volume, compliance e necessidade de governanca.</p>
+              <ul>
+                <li>Mapeamento de fluxos, papeis e risco clinico.</li>
+                <li>Priorizacao de integracoes e regras por unidade.</li>
+                <li>Plano de transicao para assinatura recorrente.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="seguranca-clinica" aria-labelledby="seguranca-title">
+        <div class="section-inner safety">
+          <div class="section-heading">
+            <h2 id="seguranca-title">Limites clinicos que tambem fazem parte da venda</h2>
+            <p>
+              O beta sera conduzido com guardrails clinicos desde a entrada. O
+              sistema apoia raciocinio, triagem e consulta de evidencias, mas nao substitui
+              consulta presencial, nao emite diagnostico definitivo e nao prescreve
+              de forma autonoma.
+            </p>
+            <p>
+              Condutas avancadas, medicamentos e interpretacoes sensiveis exigem
+              validacao profissional. Para estudantes e atendentes, as respostas
+              ficam limitadas a educacao, triagem e encaminhamento.
+            </p>
+          </div>
+          <ul class="safety-list" aria-label="Casos de encaminhamento imediato">
+            <li>Dificuldade respiratoria, convulsoes, perda de consciencia, choque ou animal prostrado com sinais graves.</li>
+            <li>Sangramento intenso, trauma, intoxicacao, temperatura extrema ou dor intensa.</li>
+            <li>Suspeita de torcao gastrica, obstrucao urinaria ou parto complicado.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="beta" aria-labelledby="beta-title">
+        <div class="section-inner">
+          <div class="beta-box">
+            <h2 id="beta-title">Solicitar vaga no beta fechado</h2>
+            <p>
+              O proximo passo e uma conversa comercial para validar perfil da
+              organizacao, volume esperado, papeis clinicos, canal WhatsApp e
+              criterios de seguranca antes da ativacao.
+            </p>
+            <div class="steps" aria-label="Etapas de entrada no beta">
+              <div class="step">
+                <strong>1. Qualificar a operacao</strong>
+                <span>Confirmar tipo de unidade, equipe, volume e quem podera usar o assistente.</span>
+              </div>
+              <div class="step">
+                <strong>2. Definir o piloto</strong>
+                <span>Escolher escopo, limites, canal WhatsApp oficial e criterios de sucesso.</span>
+              </div>
+              <div class="step">
+                <strong>3. Ativar manualmente</strong>
+                <span>Comecar com acompanhamento, enquanto Mercado Pago recorrente segue em implantacao.</span>
+              </div>
+            </div>
+            <div class="actions">
+              <a class="button primary" href="/terms.html">Ver condicoes do beta</a>
+              <a class="button secondary" href="/clinical-disclaimer.html">Ler aviso clinico</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>Quick Vet 2 - beta fechado para assistencia veterinaria com IA.</span>
+        <nav class="footer-links" aria-label="Documentos publicos">
+          <a href="/terms.html">Termos</a>
+          <a href="/privacy.html">Privacidade</a>
           <a href="/clinical-disclaimer.html">Aviso clinico</a>
         </nav>
-      </footer>
-    </main>
+      </div>
+    </footer>
   </body>
 </html>

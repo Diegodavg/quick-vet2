@@ -19,6 +19,7 @@ export type BillingInterval = "monthly" | "annual";
 
 export type BillingSubscriptionStatus =
   | "trialing"
+  | "pending_subscription"
   | "active"
   | "past_due"
   | "blocked"
@@ -80,6 +81,7 @@ export type BillingClinicalAccessReason =
   | "trial_not_started"
   | "trial_expired_by_days"
   | "trial_expired_by_messages"
+  | "subscription_pending"
   | "subscription_past_due"
   | "subscription_blocked"
   | "subscription_canceled"
@@ -87,6 +89,7 @@ export type BillingClinicalAccessReason =
 
 export type BillingStateTransitionOutcome =
   | "activated"
+  | "pending_subscription"
   | "past_due"
   | "blocked"
   | "canceled"

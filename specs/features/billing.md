@@ -2,7 +2,13 @@
 
 ## Objetivo
 
-Gerenciar planos, assinatura recorrente, status financeiro e bloqueio/liberacao.
+Gerenciar planos, assinatura recorrente futura, status financeiro e
+bloqueio/liberacao de acesso comercial sem credenciais, checkout real,
+webhooks reais ou cobranca nesta fatia.
+
+Esta spec prepara a fatia vendavel provider-free: o produto consegue explicar
+trial, assinatura, bloqueio e regularizacao futura de Mercado Pago, mas ainda
+nao cobra e nao promete checkout ativo.
 
 ## Regras
 
@@ -10,11 +16,132 @@ Gerenciar planos, assinatura recorrente, status financeiro e bloqueio/liberacao.
 - Webhooks idempotentes.
 - Backend decide acesso.
 - Usuario bloqueado pode acessar billing.
+- Status financeiro e autoridade clinica sao separados.
+- Pagamento ativo libera apenas o gate comercial; perfil, validacao
+  profissional, Coordenador AI e Compliance/Safety continuam obrigatorios.
+- Trial vencido, checkout pendente, assinatura vencida, bloqueada, cancelada
+  ou em reconciliacao nao podem iniciar nova interacao clinica.
+- Billing e historico autorizado permanecem acessiveis quando o gate clinico
+  esta bloqueado.
+- Nenhum dado de cartao, Pix, boleto, pagador, token, webhook secret, payload
+  bruto de Mercado Pago ou texto clinico bruto pode aparecer em logs.
 
 ## Estados
 
-- `trialing`.
-- `active`.
-- `past_due`.
-- `blocked`.
-- `canceled`.
+| State | Meaning | Clinical access | Billing/history access |
+| --- | --- | --- | --- |
+| `trialing` | Organizacao esta dentro do trial valido | Permitido conforme perfil e safety | Permitido |
+| `trial_expired` | Trial venceu por dias ou mensagens sem assinatura ativa | Bloqueado | Permitido para regularizacao e historico read-only autorizado |
+| `pending_subscription` | Checkout/assinatura Mercado Pago foi iniciado ou esta aguardando confirmacao futura | Bloqueado ate evento aprovado | Permitido; deve mostrar status pendente sem prometer cobranca real nesta fase |
+| `active` | Assinatura recorrente futura confirmada como ativa | Permitido conforme perfil e safety | Permitido |
+| `past_due` | Renovacao falhou, pagamento esta atrasado ou provider indica pendencia | Bloqueado por padrao ate ADR de grace period | Permitido |
+| `blocked` | Bloqueio operacional por billing, trial, antifraude ou compliance | Bloqueado | Permitido conforme papel |
+| `canceled` | Assinatura encerrada | Bloqueado | Permitido para recuperacao quando elegivel |
+| `provider_reconciliation_required` | Eventos conflitantes, fora de ordem ou incompletos | Falha fechada | Permitido para suporte/admin |
+
+## Transicoes iniciais
+
+| From | Trigger | To | Notes |
+| --- | --- | --- | --- |
+| `trialing` | Primeiro limite do trial atingido | `trial_expired` | Bloqueia clinica e preserva historico |
+| `trial_expired` | Usuario autorizado inicia regularizacao futura | `pending_subscription` | Sem checkout real nesta fatia; apenas contrato provider-free |
+| `past_due` ou `blocked` | Usuario autorizado inicia regularizacao futura | `pending_subscription` | Nao reabre clinica ate aprovacao |
+| `pending_subscription` | Evento aprovado futuro e idempotente | `active` | Converte trial quando aplicavel |
+| `pending_subscription` | Evento recusado futuro | `past_due` ou `blocked` | Mantem bloqueio clinico |
+| `active` | Falha de pagamento futura | `past_due` | Falha fechada ate ADR de grace period |
+| `active` ou `past_due` | Cancelamento confirmado futuro | `canceled` | Mantem billing/recovery quando permitido |
+| Qualquer estado | Evento duplicado | Mesmo estado | Registra `billing_event_duplicate_ignored` |
+| Qualquer estado | Evento stale/conflitante | Mesmo estado ou `provider_reconciliation_required` | Nao libera clinica automaticamente |
+
+## Checkout pendente Mercado Pago
+
+`pending_subscription` representa checkout ou preapproval pendente no contrato
+comercial, mas nao uma integracao real. Nesta fatia:
+
+- nao ha checkout real, preference, link de pagamento, QR code, Pix, boleto,
+  assinatura, cobranca ou chamada externa;
+- nao ha credenciais, access token, webhook secret ou sandbox Mercado Pago;
+- status pendente nao libera acesso clinico;
+- owner/admin pode ver billing, motivo do bloqueio e proximo passo comercial;
+- evento aprovado futuro deve ser idempotente antes de mudar para `active`;
+- evento recusado futuro deve manter bloqueio e registrar motivo seguro;
+- evento ausente, sem assinatura valida futura ou fora de ordem deve falhar
+  fechado e pedir reconciliacao.
+
+## Gate de acesso
+
+Toda entrada clinica deve consultar decisao server-side antes de IA, RAG,
+FarmacoVet, upload clinico, WhatsApp clinico ou custo de provider.
+
+Decisoes minimas:
+
+- `allow_clinical_access`: assinatura `active` ou trial valido, com perfil e
+  safety permitidos;
+- `deny_trial_expired`: trial expirado;
+- `deny_billing_pending`: `pending_subscription` sem confirmacao aprovada;
+- `deny_billing_blocked`: `past_due`, `blocked`, `canceled` ou reconciliacao
+  pendente;
+- `allow_billing_only`: billing/recovery permitido para papel autorizado;
+- `allow_history_read_only`: historico autorizado sem nova analise clinica;
+- `allow_emergency_static_notice`: sinais graves recebem aviso estatico de
+  atendimento presencial imediato, sem IA, RAG, cobranca ou consumo de trial.
+
+## Eventos internos
+
+- `billing_checkout_pending`;
+- `billing_payment_approved`;
+- `billing_payment_rejected`;
+- `billing_subscription_activated`;
+- `billing_subscription_past_due`;
+- `billing_subscription_blocked`;
+- `billing_subscription_canceled`;
+- `billing_event_duplicate_ignored`;
+- `billing_event_stale_ignored`;
+- `billing_event_conflict_detected`;
+- `provider_reconciliation_required`;
+- `billing_access_restored`;
+- `clinical_access_blocked_by_billing`.
+
+## Auditoria e logs
+
+Permitido:
+
+- ids internos;
+- provider refs com hash ou mascara;
+- idempotency hash;
+- status anterior e novo;
+- reason code;
+- correlation id;
+- timestamps;
+- trial counters;
+- reconciliation status;
+- decisao do gate.
+
+Proibido:
+
+- access token;
+- webhook secret;
+- card token;
+- numero de cartao;
+- CVV;
+- QR code;
+- Pix copia-e-cola;
+- boleto completo;
+- payload bruto de Mercado Pago;
+- CPF/CNPJ, email, telefone ou dados completos do pagador sem mascara;
+- texto clinico bruto;
+- documentos, imagens, audios, PDFs ou payload WhatsApp bruto.
+
+## Criterio de pronto desta fatia
+
+- Estados e transicoes acima documentados.
+- Trial e billing permanecem provider-free.
+- `pending_subscription` documentado como pendente e bloqueante para clinica.
+- Billing/recovery continua acessivel em estados bloqueados.
+- Historico autorizado permanece read-only quando aplicavel.
+- Eventos futuros de Mercado Pago exigem idempotencia e reconciliacao.
+- Logs e auditoria usam apenas metadata segura.
+- Testes unitarios puros cobrem trial, bloqueios, assinatura ativa,
+  duplicidade e checkout pendente quando codigo de contrato existir.
+- Nenhuma UI, rota, provider, credencial, banco, fila, storage ou cobranca real
+  e adicionada por esta fatia.

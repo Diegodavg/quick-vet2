@@ -52,9 +52,9 @@ export function AppShell({ active, title, eyebrow, children }: AppShellProps) {
         </nav>
 
         <div className="absolute bottom-6 left-5 right-5 rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <p className="text-sm font-semibold text-amber-950">Modo scaffold</p>
+          <p className="text-sm font-semibold text-amber-950">Modo piloto</p>
           <p className="mt-1 text-sm leading-6 text-amber-900">
-            Telas estaticas, sem auth, API, IA, WhatsApp ou pagamento real.
+            WhatsApp oficial ativo para piloto. Billing, auth e trial ainda estao em implantacao.
           </p>
         </div>
       </aside>

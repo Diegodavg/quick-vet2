@@ -34,6 +34,7 @@ export const DEFAULT_BILLING_TRIAL_LIMITS: BillingTrialLimits = {
 };
 
 export const BILLING_BLOCKING_SUBSCRIPTION_STATUSES: readonly BillingSubscriptionStatus[] = [
+  "pending_subscription",
   "past_due",
   "blocked",
   "canceled",
@@ -318,6 +319,17 @@ export function decideBillingClinicalAccess(input: {
     });
   }
 
+  if (subscription.status === "pending_subscription") {
+    return buildClinicalAccessDecision({
+      allowed: false,
+      reason: "subscription_pending",
+      subscriptionStatus: subscription.status,
+      trialStatus: trialEvaluation.status,
+      requiredActions: ["Wait for an approved Mercado Pago payment event before starting clinical interactions."],
+      limitations: ["Pending checkout keeps billing and history reachable but does not unlock clinical interactions."],
+    });
+  }
+
   if (subscription.status === "trialing") {
     if (trialEvaluation.active) {
       return buildClinicalAccessDecision({
@@ -504,6 +516,18 @@ export function reduceSubscriptionByProviderEvent(
       blockedAt: undefined,
       canceledAt: undefined,
       lastPaymentApprovedAt: eventAt,
+      auditSafeMetadata,
+    };
+  }
+
+  if (event.action === "payment_pending") {
+    return {
+      ...subscription,
+      providerSubscriptionId,
+      amountCents,
+      currency,
+      planCode,
+      status: subscription.status === "active" ? "active" : "pending_subscription",
       auditSafeMetadata,
     };
   }
@@ -777,6 +801,10 @@ function getTransitionOutcome(
 
   if (next.status === "active") {
     return "activated";
+  }
+
+  if (next.status === "pending_subscription") {
+    return "pending_subscription";
   }
 
   if (next.status === "past_due") {

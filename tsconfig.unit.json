@@ -20,6 +20,7 @@
     "src/modules/core/types.ts",
     "src/modules/core/trial-policy.ts",
     "src/modules/billing/**/*.ts",
+    "src/modules/commercial/**/*.ts",
     "src/modules/clinical-access/**/*.ts",
     "src/modules/first-attendance/**/*.ts",
     "src/modules/audit/**/*.ts",

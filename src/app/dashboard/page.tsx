@@ -6,9 +6,9 @@ import { StatusCard } from "../components/StatusCard";
 const readiness = [
   {
     title: "Auth",
-    detail: "Rotas e telas ja reservam login, cadastro e sessao; provider sera escolhido por ADR antes da conexao real.",
+    detail: "Rotas e telas reservam login, cadastro e sessao; provider real ainda nao foi ligado.",
     status: "active" as const,
-    meta: "Sem login real nesta thread.",
+    meta: "Proxima camada para venda automatica.",
   },
   {
     title: "Organizacao",
@@ -24,9 +24,15 @@ const readiness = [
   },
   {
     title: "Trial",
-    detail: "A interface mostra o limite de 7 dias ou 30 mensagens, o que vencer primeiro.",
-    status: "pending" as const,
-    meta: "Contadores reais dependem de banco e eventos.",
+    detail: "A politica de 7 dias ou 30 mensagens ja existe em contrato; falta persistencia real por organizacao.",
+    status: "active" as const,
+    meta: "Essencial antes de venda aberta.",
+  },
+  {
+    title: "Mercado Pago",
+    detail: "Contratos de billing existem; checkout recorrente e webhooks reais ainda precisam de credenciais e sandbox.",
+    status: "blocked" as const,
+    meta: "Depende de credencial e decisao de preco.",
   },
 ];
 
@@ -35,28 +41,28 @@ export default function DashboardPage() {
     <AppShell active="dashboard" eyebrow="Visao geral" title="Dashboard da organizacao">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatusCard
-          detail="Fim automatico por 7 dias ou 30 mensagens; contagem estatica por enquanto."
+          detail="Regra definida: 7 dias ou 30 mensagens, o que vencer primeiro."
           title="Trial"
-          tone="good"
-          value="Ativo"
-        />
-        <StatusCard
-          detail="Perfil pendente ate confirmar CRMV, RA ou vinculo institucional."
-          title="Validacao"
-          tone="info"
-          value="Pendente"
-        />
-        <StatusCard
-          detail="Clinica modelo usada apenas para preparar o layout multi-tenant."
-          title="Organizacao"
           tone="warn"
-          value="Scaffold"
+          value="Contrato"
         />
         <StatusCard
-          detail="Sem exposicao de conteudo clinico bruto."
-          title="Auditoria"
-          tone="neutral"
-          value="Basica"
+          detail="Webhook, credenciais e envio real estao publicados para piloto controlado."
+          title="WhatsApp"
+          tone="good"
+          value="Piloto"
+        />
+        <StatusCard
+          detail="Pode vender beta fechado com acompanhamento manual; venda automatica ainda nao."
+          title="Venda"
+          tone="info"
+          value="Beta"
+        />
+        <StatusCard
+          detail="Checkout recorrente, webhook de pagamento e bloqueio automatico ainda faltam."
+          title="Billing"
+          tone="warn"
+          value="Pendente"
         />
       </div>
 
@@ -64,11 +70,11 @@ export default function DashboardPage() {
         <section className="surface rounded-lg p-5">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-river">Fase 1.1</p>
-              <h2 className="mt-1 text-xl font-semibold text-slate-950">Prontidao do core</h2>
+              <p className="text-sm font-medium text-river">Venda do beta</p>
+              <h2 className="mt-1 text-xl font-semibold text-slate-950">Prontidao comercial</h2>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-              Placeholder
+              Beta fechado
             </span>
           </div>
           <div className="mt-5">

@@ -18,6 +18,7 @@ import {
   createProviderSubscriptionId,
   decideBillingClinicalAccess,
   evaluateBillingTrial,
+  isSubscriptionBlockingClinicalAccess,
 } from "../../src/modules/billing/billing-policy.js";
 import { buildMercadoPagoProviderEvent } from "../../src/modules/billing/mercado-pago-contracts.js";
 import type {
@@ -166,6 +167,52 @@ describe("trial and billing policies", () => {
     assert.equal(billingDecision.reason, "subscription_active");
     assert.equal(billingDecision.subscriptionStatus, "active");
     assert.equal(billingDecision.blockClinicalInteractions, false);
+  });
+
+  test("keeps Mercado Pago checkout pending as billing-only until approval arrives", () => {
+    const subscription = buildSubscription({
+      status: "past_due",
+      pastDueAt: STARTED_AT,
+    });
+    const trial = createBillingTrialSnapshot({
+      organizationId: ORGANIZATION_ID,
+      startedAt: STARTED_AT,
+      countedMessages: 30,
+    });
+    const event = buildMercadoPagoProviderEvent({
+      providerEventId: "evt synthetic mercado pago pending 001",
+      eventType: "payment",
+      receivedAt: EVENT_AT,
+      occurredAt: EVENT_AT,
+      organizationId: ORGANIZATION_ID,
+      providerSubscriptionId: "sub synthetic mercado pago pending 001",
+      paymentStatus: "pending",
+      planCode: PLAN_CODE,
+      amountCents: 0,
+      currency: "BRL",
+      signaturePresent: true,
+      deliveryAttempt: 1,
+    });
+
+    const application = applyBillingProviderEvent({
+      subscription,
+      trial,
+      event,
+      processedIdempotencyKeys: [],
+      now: EVENT_AT,
+    });
+
+    assert.equal(event.action, "payment_pending");
+    assert.equal(application.accepted, true);
+    assert.equal(application.outcome, "pending_subscription");
+    assert.equal(application.nextSubscription.status, "pending_subscription");
+    assert.equal(application.accessDecision.allowed, false);
+    assert.equal(application.accessDecision.reason, "subscription_pending");
+    assert.equal(application.accessDecision.allowBillingAccess, true);
+    assert.equal(application.accessDecision.canViewHistory, true);
+    assert.equal(application.accessDecision.blockClinicalInteractions, true);
+    assert.equal(isSubscriptionBlockingClinicalAccess("pending_subscription"), true);
+    assertBillingMetadataOmitsRawProviderReferences(application.auditSafeMetadata, event);
   });
 
   test("ignores duplicate billing idempotency keys without mutating subscription or trial state", () => {
