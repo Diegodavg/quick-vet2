@@ -486,6 +486,44 @@ Then deve bloquear PII, dados de tutor, conversa clinica, exame, imagem, audio,
 PDF, laudo, dados financeiros, segredos, payloads de provider, prompts e
 respostas de caso real.
 
+## Aprovacao manual de expansao do beta
+
+Given `COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1`,
+When a revisao manual do piloto estiver pronta,
+Then o pacote pode ficar `ready_for_manual_expansion_approval`.
+
+Given `COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1`,
+When a revisao manual do piloto ainda estiver bloqueada,
+Then o pacote deve ficar `blocked_until_pilot_review_ready`.
+
+Given aprovacao manual de expansao,
+When o pacote estiver pronto,
+Then `automaticExpansionAllowed` deve ser `false`
+And `productionClinicalTrafficAllowed` deve ser `false`
+And `realProviderActivationAllowed` deve ser `false`
+And `publicSubscriptionSaleAllowed` deve ser `false`.
+
+Given aprovacao manual de expansao,
+When os passos forem listados,
+Then devem incluir revisao confirmada, aprovacao comercial, billing, provider,
+governanca de dados, clinico e juridico, suporte e decisao de escopo.
+
+Given aprovacao manual de expansao,
+When houver expansao automatica, venda publica self-service, cobranca
+recorrente sem aprovacao, provider real, dados reais sem governanca,
+diagnostico definitivo, prescricao autonoma ou tutor direto,
+Then o resultado deve ser bloqueado ou corrigido.
+
+Given a tela de aprovacao,
+When ela listar evidencias exigidas,
+Then deve aceitar somente resultado sintetico, status sem dados brutos,
+incidentes sem PII, billing sem dado financeiro, termos e lista de aprovadores.
+
+Given a tela de aprovacao,
+When ela listar dados proibidos,
+Then deve bloquear PII, dados clinicos reais, dados financeiros, segredos,
+payloads de provider, transcricoes, prompts e respostas de caso real.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

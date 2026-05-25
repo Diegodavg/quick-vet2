@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   buildCommercialBetaAssistedActivationPacket,
   buildCommercialBetaClosePacket,
+  buildCommercialBetaExpansionApprovalPacket,
   buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialBetaPilotReviewPacket,
@@ -92,6 +93,16 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.betaPilotReview.automaticConversionAllowed, false);
     assert.equal(snapshot.betaPilotReview.publicSubscriptionStillBlocked, true);
     assert.equal(snapshot.betaPilotReview.safeSummary.reviewStepCount, 6);
+    assert.equal(
+      snapshot.betaExpansionApproval.marker,
+      "COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1",
+    );
+    assert.equal(snapshot.betaExpansionApproval.canRequestExpansionApproval, false);
+    assert.equal(snapshot.betaExpansionApproval.automaticExpansionAllowed, false);
+    assert.equal(snapshot.betaExpansionApproval.productionClinicalTrafficAllowed, false);
+    assert.equal(snapshot.betaExpansionApproval.realProviderActivationAllowed, false);
+    assert.equal(snapshot.betaExpansionApproval.publicSubscriptionSaleAllowed, false);
+    assert.equal(snapshot.betaExpansionApproval.safeSummary.approvalStepCount, 8);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -518,6 +529,49 @@ describe("commercial readiness runtime", () => {
     assert.ok(review.nextActions.some((action) => action.includes("Concluir primeiro uso")));
     assert.ok(review.nextActions.some((action) => action.includes("Nao converter")));
     assert.equal(JSON.stringify(review).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free beta expansion approval packet after pilot review is ready", () => {
+    const review = buildCommercialBetaPilotReviewPacket({
+      assistedActivation: { canStartControlledFirstUse: true },
+    });
+    const approval = buildCommercialBetaExpansionApprovalPacket({ pilotReview: review });
+
+    assert.equal(approval.marker, "COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1");
+    assert.equal(approval.status, "ready_for_manual_expansion_approval");
+    assert.equal(approval.canRequestExpansionApproval, true);
+    assert.equal(approval.sourcePilotReviewReady, true);
+    assert.equal(approval.automaticExpansionAllowed, false);
+    assert.equal(approval.productionClinicalTrafficAllowed, false);
+    assert.equal(approval.realProviderActivationAllowed, false);
+    assert.equal(approval.publicSubscriptionSaleAllowed, false);
+    assert.equal(approval.safeSummary.approvalStepCount, 8);
+    assert.equal(approval.safeSummary.blockedOutcomeCount, 7);
+    assert.ok(approval.approvalSteps.some((step) => step.id === "clinical_legal_approval"));
+    assert.ok(approval.allowedApprovalOutcomes.includes("pedir aprovacao do usuario para provider sandbox"));
+    assert.ok(approval.blockedApprovalOutcomes.includes("liberar tutor final para falar direto com a IA"));
+    assert.ok(approval.stopConditions.some((condition) => condition.includes("Meta WhatsApp")));
+    assert.ok(approval.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(approval.safeSummary).includes("tutor"), false);
+    assert.equal(JSON.stringify(approval).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(approval).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("blocks beta expansion approval packet until pilot review is ready", () => {
+    const approval = buildCommercialBetaExpansionApprovalPacket({
+      pilotReview: { canReviewPilot: false },
+    });
+
+    assert.equal(approval.status, "blocked_until_pilot_review_ready");
+    assert.equal(approval.canRequestExpansionApproval, false);
+    assert.equal(approval.sourcePilotReviewReady, false);
+    assert.equal(approval.automaticExpansionAllowed, false);
+    assert.equal(approval.productionClinicalTrafficAllowed, false);
+    assert.equal(approval.realProviderActivationAllowed, false);
+    assert.equal(approval.publicSubscriptionSaleAllowed, false);
+    assert.ok(approval.nextActions.some((action) => action.includes("Concluir revisao")));
+    assert.ok(approval.nextActions.some((action) => action.includes("Nao ampliar")));
+    assert.equal(JSON.stringify(approval).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 
   test("blocks beta offer packet until closed beta go/no-go is ready", () => {

@@ -2,6 +2,31 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 70 - Commercial Beta Expansion Approval Packet
+
+Objetivo: criar gate de aprovacao manual para qualquer expansao apos revisao do
+piloto, sem liberar lote novo, provider, cobranca, dados reais, producao
+clinica ou venda publica.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Expansion Architect | Main thread | Definir contrato entre revisao do piloto e expansao. | `src/modules/commercial/types.ts`, `src/modules/commercial/commercial-readiness.ts` |
+| Expansion UI Builder | Main thread | Exibir aprovacao de expansao em `/sales`. | `src/app/components/BetaExpansionApprovalPanel.tsx`, `src/app/sales/page.tsx` |
+| Billing/Provider Reviewer | Main thread | Bloquear Mercado Pago, WhatsApp amplo, OpenAI, storage, banco, fila e RAG sem aprovacao. | `docs/operations/beta-expansion-approval-thread.md` |
+| Clinical/Security Reviewer | Main thread | Bloquear tutor direto, dado real, prescricao, diagnostico definitivo e risco LGPD. | `specs/acceptance/beta-launch-acceptance.md` |
+| Static Tester | Main thread | Amarrar marcadores em UI e sales runtime checks. | `scripts/check-ui-contracts.mjs`, `tests/static/sales-mvp-runtime-expected.json`, `tests/unit/commercial-readiness.test.ts` |
+| Coordinator | Main thread | Validar, verificar navegador e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Criar `COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1`.
+- Exibir `BETA_EXPANSION_APPROVAL_UI_V1`.
+- Liberar pedido de aprovacao somente quando a revisao do piloto estiver pronta.
+- Manter `automaticExpansionAllowed = false`.
+- Manter `productionClinicalTrafficAllowed = false`.
+- Manter `realProviderActivationAllowed = false`.
+- Manter `publicSubscriptionSaleAllowed = false`.
+
 ## Rodada 69 - Commercial Beta Pilot Review Packet
 
 Objetivo: revisar manualmente o resultado do primeiro uso controlado antes de

@@ -7,6 +7,10 @@ export type {
   CommercialBetaCloseStatus,
   CommercialBetaCloseStep,
   CommercialBetaCloseStepId,
+  CommercialBetaExpansionApprovalPacket,
+  CommercialBetaExpansionApprovalStatus,
+  CommercialBetaExpansionApprovalStep,
+  CommercialBetaExpansionApprovalStepId,
   CommercialBetaInvitePacket,
   CommercialBetaInviteStatus,
   CommercialBetaInviteStep,
@@ -49,6 +53,7 @@ export type {
 export {
   buildCommercialBetaAssistedActivationPacket,
   buildCommercialBetaClosePacket,
+  buildCommercialBetaExpansionApprovalPacket,
   buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialBetaPilotReviewPacket,

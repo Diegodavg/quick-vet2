@@ -7,6 +7,7 @@ import {
 import { AppShell } from "../components/AppShell";
 import { BetaAssistedActivationPanel } from "../components/BetaAssistedActivationPanel";
 import { BetaClosePanel } from "../components/BetaClosePanel";
+import { BetaExpansionApprovalPanel } from "../components/BetaExpansionApprovalPanel";
 import { BetaInvitePanel } from "../components/BetaInvitePanel";
 import { BetaOfferPanel } from "../components/BetaOfferPanel";
 import { BetaPilotReviewPanel } from "../components/BetaPilotReviewPanel";
@@ -18,7 +19,7 @@ import { ScientificEvidenceSalesPanel } from "../components/ScientificEvidenceSa
 import { StatusCard } from "../components/StatusCard";
 
 const salesContractMarker =
-  "SALES_READINESS_UI_V1 LAUNCH_GO_NO_GO_REPORT_V1 canSellClosedBeta beta fechado manual venda publica automatica bloqueada tutor nao recebe acesso direto Mercado Pago not_connected sem checkout real BetaInvitePanel BetaAssistedActivationPanel BetaPilotReviewPanel";
+  "SALES_READINESS_UI_V1 LAUNCH_GO_NO_GO_REPORT_V1 canSellClosedBeta beta fechado manual venda publica automatica bloqueada tutor nao recebe acesso direto Mercado Pago not_connected sem checkout real BetaInvitePanel BetaAssistedActivationPanel BetaPilotReviewPanel BetaExpansionApprovalPanel";
 
 const salesMotionLabels: Record<CommercialSalesMotion, string> = {
   closed_beta_manual: "Beta manual",
@@ -114,6 +115,8 @@ export default function SalesReadinessPage() {
       <BetaAssistedActivationPanel packet={snapshot.betaAssistedActivation} />
 
       <BetaPilotReviewPanel packet={snapshot.betaPilotReview} />
+
+      <BetaExpansionApprovalPanel packet={snapshot.betaExpansionApproval} />
 
       <PilotActivationChecklist activation={snapshot.pilotActivation} />
 

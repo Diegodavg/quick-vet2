@@ -69,6 +69,10 @@ export type CommercialBetaPilotReviewStatus =
   | "ready_for_manual_pilot_review"
   | "blocked_until_controlled_first_use_ready";
 
+export type CommercialBetaExpansionApprovalStatus =
+  | "ready_for_manual_expansion_approval"
+  | "blocked_until_pilot_review_ready";
+
 export type CommercialBetaOfferTermId =
   | "target_user"
   | "trial_limit"
@@ -108,6 +112,16 @@ export type CommercialBetaPilotReviewStepId =
   | "support_review"
   | "billing_review"
   | "conversion_decision";
+
+export type CommercialBetaExpansionApprovalStepId =
+  | "review_confirmed"
+  | "commercial_approval"
+  | "billing_approval"
+  | "provider_approval"
+  | "data_governance_approval"
+  | "clinical_legal_approval"
+  | "support_capacity_approval"
+  | "scope_decision";
 
 export type CommercialPilotQualificationQuestionId =
   | "organization_profile"
@@ -432,6 +446,41 @@ export interface CommercialBetaPilotReviewPacket {
   };
 }
 
+export interface CommercialBetaExpansionApprovalStep {
+  readonly id: CommercialBetaExpansionApprovalStepId;
+  readonly label: string;
+  readonly owner: string;
+  readonly requiredBeforeExpansionApproval: true;
+  readonly summary: string;
+}
+
+export interface CommercialBetaExpansionApprovalPacket {
+  readonly marker: "COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1";
+  readonly status: CommercialBetaExpansionApprovalStatus;
+  readonly canRequestExpansionApproval: boolean;
+  readonly sourcePilotReviewReady: boolean;
+  readonly automaticExpansionAllowed: false;
+  readonly productionClinicalTrafficAllowed: false;
+  readonly realProviderActivationAllowed: false;
+  readonly publicSubscriptionSaleAllowed: false;
+  readonly approvalSteps: readonly CommercialBetaExpansionApprovalStep[];
+  readonly allowedApprovalOutcomes: readonly string[];
+  readonly blockedApprovalOutcomes: readonly string[];
+  readonly requiredEvidence: readonly string[];
+  readonly stopConditions: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canRequestExpansionApproval: boolean;
+    readonly approvalStepCount: number;
+    readonly allowedOutcomeCount: number;
+    readonly blockedOutcomeCount: number;
+    readonly requiredEvidenceCount: number;
+    readonly stopConditionCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -464,6 +513,7 @@ export interface CommercialReadinessSnapshot {
   readonly betaInvite: CommercialBetaInvitePacket;
   readonly betaAssistedActivation: CommercialBetaAssistedActivationPacket;
   readonly betaPilotReview: CommercialBetaPilotReviewPacket;
+  readonly betaExpansionApproval: CommercialBetaExpansionApprovalPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

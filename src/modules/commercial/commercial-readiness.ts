@@ -14,6 +14,8 @@ import type {
   CommercialBetaAssistedActivationStep,
   CommercialBetaClosePacket,
   CommercialBetaCloseStep,
+  CommercialBetaExpansionApprovalPacket,
+  CommercialBetaExpansionApprovalStep,
   CommercialBetaInvitePacket,
   CommercialBetaInviteStep,
   CommercialBetaOfferPacket,
@@ -721,6 +723,104 @@ const BETA_PILOT_REVIEW_FORBIDDEN_DATA = [
   "prompt resposta de IA transcricao ou citacao clinica de caso real",
 ] as const;
 
+const BETA_EXPANSION_APPROVAL_STEP_DEFINITIONS = [
+  {
+    id: "review_confirmed",
+    label: "Revisao confirmada",
+    owner: "Comercial",
+    summary: "Resultado da revisao do piloto foi sintetizado sem caso clinico real.",
+  },
+  {
+    id: "commercial_approval",
+    label: "Aprovacao comercial",
+    owner: "Direcao",
+    summary: "Preco, oferta, escopo e limite de clientes dependem de aprovacao do usuario.",
+  },
+  {
+    id: "billing_approval",
+    label: "Aprovacao de billing",
+    owner: "Billing",
+    summary: "Qualquer cobranca real exige Mercado Pago e fluxo financeiro aprovados.",
+  },
+  {
+    id: "provider_approval",
+    label: "Aprovacao de provider",
+    owner: "Platform",
+    summary: "Meta, OpenAI, storage, banco, filas e RAG continuam bloqueados ate aprovacao.",
+  },
+  {
+    id: "data_governance_approval",
+    label: "Governanca de dados",
+    owner: "Security",
+    summary: "Tenant isolation, logs, retencao, exclusao e auditoria precisam estar prontos.",
+  },
+  {
+    id: "clinical_legal_approval",
+    label: "Clinico e juridico",
+    owner: "Clinical Safety",
+    summary: "Wording, limites, termos, LGPD e casos de seguranca exigem revisao formal.",
+  },
+  {
+    id: "support_capacity_approval",
+    label: "Capacidade de suporte",
+    owner: "Suporte",
+    summary: "Expansao so ocorre com dono, incident response, rollback e janela de suporte.",
+  },
+  {
+    id: "scope_decision",
+    label: "Decisao de escopo",
+    owner: "Direcao",
+    summary: "Proximo passo deve ser continuar, pausar, encerrar ou pedir aprovacao externa.",
+  },
+] as const satisfies readonly Omit<
+  CommercialBetaExpansionApprovalStep,
+  "requiredBeforeExpansionApproval"
+>[];
+
+const BETA_EXPANSION_APPROVAL_ALLOWED_OUTCOMES = [
+  "continuar beta assistido sem ampliar escopo",
+  "pausar beta para corrigir seguranca produto ou operacao",
+  "encerrar piloto sem converter cliente",
+  "pedir aprovacao do usuario para proximo lote manual",
+  "pedir aprovacao do usuario para provider sandbox",
+] as const;
+
+const BETA_EXPANSION_APPROVAL_BLOCKED_OUTCOMES = [
+  "expandir automaticamente para novos clientes",
+  "liberar venda publica self-service",
+  "ativar cobranca recorrente sem aprovacao",
+  "ativar WhatsApp amplo ou provider real sem aprovacao",
+  "usar dados reais sem governanca aprovada",
+  "prometer diagnostico definitivo ou prescricao autonoma",
+  "liberar tutor final para falar direto com a IA",
+] as const;
+
+const BETA_EXPANSION_APPROVAL_REQUIRED_EVIDENCE = [
+  "resultado sintetico da revisao do piloto",
+  "status de seguranca clinica sem dados brutos",
+  "status de incidentes e suporte sem PII",
+  "status de billing manual sem dado financeiro",
+  "status de termos privacidade e aviso clinico",
+  "lista de aprovadores e pendencias externas",
+] as const;
+
+const BETA_EXPANSION_APPROVAL_STOP_CONDITIONS = [
+  "pedido de custo provider credencial ou producao sem aprovacao do usuario",
+  "pedido de trafego clinico real antes de revisao clinica e juridica",
+  "Meta WhatsApp Mercado Pago OpenAI storage banco fila ou RAG bloqueado",
+  "risco LGPD ou auditoria sem mitigacao",
+  "cliente quer tutor direto diagnostico definitivo ou prescricao autonoma",
+  "segredo dado pessoal clinico ou financeiro apareceu na revisao",
+] as const;
+
+const BETA_EXPANSION_APPROVAL_FORBIDDEN_DATA = [
+  "nome telefone email CPF CRMV RA documento pessoal ou dado de tutor",
+  "conversa clinica exame imagem audio PDF laudo animal paciente ou arquivo real",
+  "dados de pagamento comprovante Pix boleto cartao checkout ou pagador",
+  "token segredo provider payload webhook callback ou chave de API",
+  "transcricao prompt resposta de IA citacao clinica ou documento real",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -795,6 +895,9 @@ export function buildCommercialReadinessSnapshot(
   const betaPilotReview = buildCommercialBetaPilotReviewPacket({
     assistedActivation: betaAssistedActivation,
   });
+  const betaExpansionApproval = buildCommercialBetaExpansionApprovalPacket({
+    pilotReview: betaPilotReview,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -815,6 +918,7 @@ export function buildCommercialReadinessSnapshot(
     betaInvite,
     betaAssistedActivation,
     betaPilotReview,
+    betaExpansionApproval,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -1007,6 +1111,45 @@ export function buildCommercialBetaPilotReviewPacket(input: {
       blockedConversionClaimCount: BETA_PILOT_REVIEW_BLOCKED_CONVERSION_CLAIMS.length,
       requiredApprovalCount: BETA_PILOT_REVIEW_REQUIRED_APPROVALS.length,
       forbiddenDataCount: BETA_PILOT_REVIEW_FORBIDDEN_DATA.length,
+    },
+  };
+}
+
+export function buildCommercialBetaExpansionApprovalPacket(input: {
+  readonly pilotReview: Pick<CommercialBetaPilotReviewPacket, "canReviewPilot">;
+}): CommercialBetaExpansionApprovalPacket {
+  const canRequestExpansionApproval = input.pilotReview.canReviewPilot;
+  const approvalSteps = BETA_EXPANSION_APPROVAL_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    requiredBeforeExpansionApproval: true,
+  })) satisfies readonly CommercialBetaExpansionApprovalStep[];
+
+  return {
+    marker: "COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1",
+    status: canRequestExpansionApproval
+      ? "ready_for_manual_expansion_approval"
+      : "blocked_until_pilot_review_ready",
+    canRequestExpansionApproval,
+    sourcePilotReviewReady: input.pilotReview.canReviewPilot,
+    automaticExpansionAllowed: false,
+    productionClinicalTrafficAllowed: false,
+    realProviderActivationAllowed: false,
+    publicSubscriptionSaleAllowed: false,
+    approvalSteps,
+    allowedApprovalOutcomes: BETA_EXPANSION_APPROVAL_ALLOWED_OUTCOMES,
+    blockedApprovalOutcomes: BETA_EXPANSION_APPROVAL_BLOCKED_OUTCOMES,
+    requiredEvidence: BETA_EXPANSION_APPROVAL_REQUIRED_EVIDENCE,
+    stopConditions: BETA_EXPANSION_APPROVAL_STOP_CONDITIONS,
+    forbiddenData: BETA_EXPANSION_APPROVAL_FORBIDDEN_DATA,
+    nextActions: buildBetaExpansionApprovalNextActions(canRequestExpansionApproval),
+    safeSummary: {
+      canRequestExpansionApproval,
+      approvalStepCount: approvalSteps.length,
+      allowedOutcomeCount: BETA_EXPANSION_APPROVAL_ALLOWED_OUTCOMES.length,
+      blockedOutcomeCount: BETA_EXPANSION_APPROVAL_BLOCKED_OUTCOMES.length,
+      requiredEvidenceCount: BETA_EXPANSION_APPROVAL_REQUIRED_EVIDENCE.length,
+      stopConditionCount: BETA_EXPANSION_APPROVAL_STOP_CONDITIONS.length,
+      forbiddenDataCount: BETA_EXPANSION_APPROVAL_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -1552,6 +1695,24 @@ function buildBetaPilotReviewNextActions(canReviewPilot: boolean): readonly stri
     "Registrar somente resultados sinteticos e metadados minimizados, sem conversa ou arquivo clinico real.",
     "Decidir manualmente entre continuar, pausar, encerrar ou pedir aprovacao para proxima expansao.",
     "Pedir aprovacao do usuario antes de preco final, cobranca, provider, dados reais ou venda publica.",
+  ];
+}
+
+function buildBetaExpansionApprovalNextActions(
+  canRequestExpansionApproval: boolean,
+): readonly string[] {
+  if (!canRequestExpansionApproval) {
+    return [
+      "Concluir revisao manual do piloto antes de pedir aprovacao de expansao.",
+      "Nao ampliar, cobrar, ligar provider ou usar dados reais enquanto a aprovacao estiver bloqueada.",
+    ];
+  }
+
+  return [
+    "Preparar pacote de decisao com apenas resultados sinteticos e metadados minimizados.",
+    "Pedir aprovacao do usuario antes de preco, Mercado Pago, Meta, OpenAI, storage, banco, fila ou RAG.",
+    "Pedir revisao juridica, LGPD e clinica antes de trafego clinico real ou venda publica.",
+    "Escolher manualmente entre continuar, pausar, encerrar ou abrir proximo lote assistido.",
   ];
 }
 

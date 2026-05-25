@@ -308,6 +308,32 @@ Essa revisao registra apenas resultados sinteticos e metadados minimizados. Ela
 nao captura dado clinico real, nao cria cliente real, nao cobra, nao liga
 provider e nao libera producao.
 
+Rodada complementar seguinte criou
+`COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1`. A tela `/sales` passa a
+mostrar o gate de aprovacao manual antes de qualquer expansao:
+
+- revisao confirmada;
+- aprovacao comercial;
+- aprovacao de billing;
+- aprovacao de provider;
+- governanca de dados;
+- clinico e juridico;
+- capacidade de suporte;
+- decisao de escopo.
+
+O pacote fica `ready_for_manual_expansion_approval` somente quando a revisao
+do piloto esta pronta. Caso contrario fica `blocked_until_pilot_review_ready`.
+Mesmo pronto, `automaticExpansionAllowed = false`,
+`productionClinicalTrafficAllowed = false`,
+`realProviderActivationAllowed = false` e
+`publicSubscriptionSaleAllowed = false`.
+
+Essa aprovacao permite apenas continuar beta assistido, pausar, encerrar, pedir
+aprovacao para proximo lote manual ou pedir aprovacao para provider sandbox.
+Ela bloqueia expansao automatica, venda publica self-service, cobranca
+recorrente sem aprovacao, provider real, dados reais, trafego clinico de
+producao, diagnostico definitivo, prescricao autonoma e uso direto pelo tutor.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

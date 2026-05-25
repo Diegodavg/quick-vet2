@@ -24,6 +24,7 @@ const requiredFiles = [
   "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/components/BetaAssistedActivationPanel.tsx",
   "src/app/components/BetaClosePanel.tsx",
+  "src/app/components/BetaExpansionApprovalPanel.tsx",
   "src/app/components/BetaInvitePanel.tsx",
   "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/BetaPilotReviewPanel.tsx",
@@ -102,6 +103,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
   "BetaAssistedActivationPanel",
+  "BetaExpansionApprovalPanel",
   "BetaClosePanel",
   "BetaInvitePanel",
   "BetaOfferPanel",
@@ -168,6 +170,15 @@ requireMarkers("src/app/components/BetaPilotReviewPanel.tsx", [
   "Revisao do piloto",
   "Decisao manual",
   "Sem conversao automatica",
+  "Sem dados reais",
+]);
+
+requireMarkers("src/app/components/BetaExpansionApprovalPanel.tsx", [
+  "BETA_EXPANSION_APPROVAL_UI_V1",
+  "COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1",
+  "Aprovacao de expansao",
+  "Decisao manual",
+  "Sem expansao automatica",
   "Sem dados reais",
 ]);
 

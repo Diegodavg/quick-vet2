@@ -1804,3 +1804,29 @@ Justificativa: depois do primeiro uso controlado, o produto precisa medir
 valor e seguranca sem transformar entusiasmo comercial em cobranca, producao ou
 risco clinico. A revisao cria a ponte correta entre piloto assistido e proxima
 decisao manual.
+
+## ADR-0078 - Commercial beta expansion approval provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_BETA_EXPANSION_APPROVAL_PACKET_V1` para controlar qualquer
+expansao apos a revisao do piloto. O pacote fica
+`ready_for_manual_expansion_approval` somente quando
+`COMMERCIAL_BETA_PILOT_REVIEW_PACKET_V1` estiver pronto; caso contrario fica
+`blocked_until_pilot_review_ready`.
+
+Mesmo pronto, o pacote deve manter `automaticExpansionAllowed = false`,
+`productionClinicalTrafficAllowed = false`, `realProviderActivationAllowed =
+false` e `publicSubscriptionSaleAllowed = false`. A aprovacao pode resultar em
+continuar beta assistido, pausar, encerrar, pedir aprovacao para proximo lote
+manual ou pedir aprovacao para provider sandbox.
+
+O pacote bloqueia expansao automatica, venda publica self-service, cobranca
+recorrente sem aprovacao, Meta/WhatsApp amplo, Mercado Pago, OpenAI, storage,
+banco, fila, RAG, dados reais sem governanca, diagnostico definitivo,
+prescricao autonoma e uso direto pelo tutor.
+
+Justificativa: expansao e o ponto em que um beta fechado pode gerar custo,
+risco clinico, risco LGPD e promessa comercial irreversivel. O contrato separa
+evidencia de piloto de autorizacao operacional, financeira e clinica.
