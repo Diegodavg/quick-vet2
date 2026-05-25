@@ -2,8 +2,8 @@
 
 WHATSAPP_OFFICIAL_GO_LIVE_RUNBOOK_V1
 
-Date: 2026-05-21
-Status: no-cost operational handoff; production activation remains blocked until credentials, public HTTPS URL, Meta setup, and explicit cost approval.
+Date: 2026-05-24
+Status: controlled pilot send gate approved by user; production/customer launch remains blocked until credential rotation, persistence, billing, clinical/legal approval and full AI/RAG gates.
 
 ## Purpose
 
@@ -82,6 +82,11 @@ Production criteria:
 8. Configure webhook subscriptions for messages and statuses.
 9. Validate webhook verification.
 10. Keep `WHATSAPP_SEND_ENABLED=false` until the first cost-approved send test.
+
+Update 2026-05-24: the user explicitly approved the real send gate for a
+controlled pilot. `WHATSAPP_SEND_ENABLED=true` is allowed only for pilot traffic
+to validate inbound WhatsApp -> safe auto-reply behavior. This does not approve
+customer-facing clinical use.
 
 For the current Netlify site, use:
 

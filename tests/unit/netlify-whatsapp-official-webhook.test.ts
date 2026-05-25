@@ -5,11 +5,15 @@ import { afterEach, describe, test } from "node:test";
 import whatsappOfficialWebhook from "../../netlify/functions/whatsapp-official-webhook.js";
 
 const ORIGINAL_ENV = { ...process.env };
+const ORIGINAL_FETCH = globalThis.fetch;
 const VERIFY_TOKEN = "synthetic-verify-token";
 const APP_SECRET = "synthetic-app-secret";
+const ACCESS_TOKEN = "synthetic-access-token";
+const PHONE_NUMBER_ID = "synthetic-phone-number-id";
 
 afterEach(() => {
   process.env = { ...ORIGINAL_ENV };
+  globalThis.fetch = ORIGINAL_FETCH;
 });
 
 describe("Netlify WhatsApp official webhook", () => {
@@ -95,7 +99,96 @@ describe("Netlify WhatsApp official webhook", () => {
     assert.equal(body.accepted, true);
     assert.equal(readNestedRecord(body, "event").kind, "message");
     assert.equal(readNestedRecord(body, "event").hasText, true);
+    assert.equal(readNestedRecord(body, "autoReply").attempted, false);
     assert.equal(JSON.stringify(body).includes("dificuldade respiratoria"), false);
+  });
+
+  test("sends controlled pilot auto-reply when real send gate is enabled", async () => {
+    process.env.WHATSAPP_ACCESS_TOKEN = ACCESS_TOKEN;
+    process.env.WHATSAPP_APP_SECRET = APP_SECRET;
+    process.env.WHATSAPP_PHONE_NUMBER_ID = PHONE_NUMBER_ID;
+    process.env.WHATSAPP_SEND_ENABLED = "true";
+
+    let capturedRequest:
+      | {
+          readonly url: string;
+          readonly authorization?: string;
+          readonly body: string;
+        }
+      | undefined;
+
+    globalThis.fetch = async (input, init) => {
+      capturedRequest = {
+        url: String(input),
+        authorization: readHeader(init?.headers, "Authorization"),
+        body: String(init?.body ?? ""),
+      };
+
+      return Response.json(
+        {
+          messages: [
+            {
+              id: "wamid.synthetic-reply",
+            },
+          ],
+        },
+        { status: 200 },
+      );
+    };
+
+    const payload = JSON.stringify({
+      object: "whatsapp_business_account",
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                messages: [
+                  {
+                    from: "5511999999999",
+                    id: "wamid.synthetic",
+                    type: "text",
+                    text: {
+                      body: "Meu cachorro esta com dificuldade respiratoria",
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    const signature = `sha256=${createHmac("sha256", APP_SECRET)
+      .update(payload, "utf8")
+      .digest("hex")}`;
+    const response = await whatsappOfficialWebhook(
+      new Request("https://quick-vet-2.netlify.app/api/whatsapp/official/webhook", {
+        method: "POST",
+        headers: {
+          "x-hub-signature-256": signature,
+        },
+        body: payload,
+      }),
+    );
+    const body = await readJsonRecord(response);
+    const autoReply = readNestedRecord(body, "autoReply");
+
+    assert.equal(response.status, 200);
+    assert.equal(autoReply.attempted, true);
+    assert.equal(autoReply.sent, true);
+    assert.equal(autoReply.providerMessageIdPresent, true);
+    assert.ok(capturedRequest);
+    assert.equal(
+      capturedRequest.url,
+      `https://graph.facebook.com/v23.0/${PHONE_NUMBER_ID}/messages`,
+    );
+    assert.equal(capturedRequest.authorization, `Bearer ${ACCESS_TOKEN}`);
+    assert.equal(JSON.parse(capturedRequest.body).to, "5511999999999");
+    assert.equal(JSON.parse(capturedRequest.body).text.body.includes("ALERTA DE URGENCIA"), true);
+    assert.equal(JSON.stringify(body).includes("dificuldade respiratoria"), false);
+    assert.equal(JSON.stringify(body).includes("5511999999999"), false);
+    assert.equal(JSON.stringify(body).includes(ACCESS_TOKEN), false);
   });
 });
 
@@ -120,4 +213,25 @@ function readNestedRecord(
   assert.equal(Array.isArray(nested), false);
 
   return nested as Record<string, unknown>;
+}
+
+function readHeader(
+  headers: unknown,
+  key: string,
+): string | undefined {
+  if (headers instanceof Headers) {
+    return headers.get(key) ?? undefined;
+  }
+
+  if (Array.isArray(headers)) {
+    return headers.find(([name]) => name.toLowerCase() === key.toLowerCase())?.[1];
+  }
+
+  if (typeof headers !== "object" || headers === null) {
+    return undefined;
+  }
+
+  const record = headers as Readonly<Record<string, string>>;
+
+  return record[key] ?? record[key.toLowerCase()];
 }

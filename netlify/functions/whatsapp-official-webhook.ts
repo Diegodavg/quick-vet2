@@ -1,6 +1,7 @@
 import {
   normalizeOfficialWhatsAppChallenge,
   resolveOfficialWhatsAppRuntimeConfig,
+  sendOfficialWhatsAppTextMessage,
   verifyOfficialWhatsAppSignature,
 } from "../../src/modules/whatsapp/index.js";
 
@@ -110,18 +111,76 @@ async function handleWebhookPost(request: Request): Promise<Response> {
     );
   }
 
+  const autoReply = await maybeSendPilotAutoReply({
+    payload: parsed.value,
+    runtimeConfig,
+  });
+
   return jsonResponse(
     {
       accepted: true,
       provider: "official_cloud_api",
       event: summarizeOfficialWebhookPayload(parsed.value),
+      autoReply,
       warnings: [
         "Payload aceito sem armazenar texto clinico bruto nesta etapa.",
-        "Resposta automatica, IA, trial e assinatura ainda nao sao executados por este callback.",
+        "Resposta automatica de piloto usa triagem segura sem RAG, banco, trial real ou multiagente completo.",
       ],
     },
     200,
   );
+}
+
+async function maybeSendPilotAutoReply(input: {
+  readonly payload: unknown;
+  readonly runtimeConfig: ReturnType<typeof resolveOfficialWhatsAppRuntimeConfig>;
+}) {
+  if (!input.runtimeConfig.sendEnabled) {
+    return {
+      attempted: false,
+      reason: "send_disabled_cost_gate",
+    };
+  }
+
+  if (!input.runtimeConfig.safeStatus.outboundReady) {
+    return {
+      attempted: false,
+      reason: "official_whatsapp_outbound_not_configured",
+    };
+  }
+
+  const candidate = readReplyCandidate(input.payload);
+
+  if (!candidate) {
+    return {
+      attempted: false,
+      reason: "non_replyable_event",
+    };
+  }
+
+  const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
+    to: candidate.to,
+    body: buildPilotReply(candidate),
+  });
+
+  if (!result.ok) {
+    return {
+      attempted: true,
+      sent: false,
+      provider: "official_cloud_api",
+      status: result.status,
+      error: result.error,
+      retryable: result.retryable,
+    };
+  }
+
+  return {
+    attempted: true,
+    sent: true,
+    provider: "official_cloud_api",
+    status: result.status,
+    providerMessageIdPresent: Boolean(result.providerMessageId),
+  };
 }
 
 function readWhatsAppEnv(): Readonly<Record<string, string | undefined>> {
@@ -213,6 +272,98 @@ function summarizeOfficialWebhookPayload(payload: unknown) {
   return {
     kind: "unsupported",
   };
+}
+
+function readReplyCandidate(payload: unknown):
+  | {
+      readonly to: string;
+      readonly type: string;
+      readonly text?: string;
+    }
+  | undefined {
+  const value = readFirstWebhookValue(payload);
+  const message = Array.isArray(value?.messages) ? value.messages[0] : undefined;
+
+  if (!isRecord(message) || typeof message.from !== "string") {
+    return undefined;
+  }
+
+  const type = typeof message.type === "string" ? message.type : "unknown";
+  const text = isRecord(message.text) && typeof message.text.body === "string"
+    ? message.text.body
+    : undefined;
+
+  return {
+    to: message.from,
+    type,
+    text,
+  };
+}
+
+function buildPilotReply(candidate: {
+  readonly type: string;
+  readonly text?: string;
+}): string {
+  if (candidate.type !== "text" || !candidate.text?.trim()) {
+    return [
+      "Quick Vet piloto: recebi seu envio.",
+      "Nesta versao inicial, descreva em texto especie, idade, peso aproximado, sinais observados, inicio e evolucao.",
+      "Se houver falta de ar, convulsao, trauma, sangramento intenso, intoxicacao, perda de consciencia, dor intensa ou prostracao grave, encaminhe imediatamente para atendimento veterinario presencial.",
+      "Limite: apoio interno de triagem; nao fecha diagnostico e nao prescreve de forma autonoma.",
+    ].join("\n");
+  }
+
+  if (hasEmergencySignal(candidate.text)) {
+    return [
+      "ALERTA DE URGENCIA - Quick Vet piloto",
+      "Ha sinal critico na mensagem. Encaminhe o animal imediatamente para atendimento veterinario presencial.",
+      "Nao atrase o atendimento para conversar com a IA.",
+      "Coletar rapidamente: especie, idade, peso, inicio, exposicao a toxicos/trauma, respiracao, consciencia, cor de mucosas e temperatura.",
+      "Limite: apoio interno de triagem; nao fecha diagnostico e nao prescreve de forma autonoma.",
+    ].join("\n");
+  }
+
+  return [
+    "Quick Vet piloto - apoio ao primeiro atendimento",
+    "Risco inicial: sem sinal critico evidente apenas pelo texto recebido.",
+    "Colete para o veterinario: especie, idade, peso, sexo, inicio dos sinais, evolucao, apetite, agua, vomitos/diarreia, dor, respiracao, medicacoes, comorbidades e vacinas.",
+    "Se aparecer falta de ar, convulsao, trauma, sangramento intenso, intoxicacao, perda de consciencia, dor intensa, obstrucao urinaria, parto complicado ou prostracao grave, encaminhe imediatamente para atendimento presencial.",
+    "Limite: apoio interno de triagem; nao substitui consulta, nao fecha diagnostico e nao prescreve de forma autonoma. Fonte: regra segura de piloto, sem RAG externo nesta chamada.",
+  ].join("\n");
+}
+
+function hasEmergencySignal(value: string): boolean {
+  const normalized = normalizeText(value);
+  const terms = [
+    "falta de ar",
+    "dificuldade respiratoria",
+    "lingua roxa",
+    "convuls",
+    "sangramento intenso",
+    "atropel",
+    "trauma",
+    "veneno",
+    "intoxic",
+    "inconsciente",
+    "desmai",
+    "dor intensa",
+    "torcao gastrica",
+    "nao consegue urinar",
+    "obstrucao urinaria",
+    "parto complicado",
+    "choque",
+    "muito prostrado",
+    "prostracao grave",
+  ];
+
+  return terms.some((term) => normalized.includes(term));
+}
+
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 function readFirstWebhookValue(payload: unknown): Record<string, unknown> | undefined {
