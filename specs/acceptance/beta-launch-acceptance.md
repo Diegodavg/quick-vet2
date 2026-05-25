@@ -253,6 +253,33 @@ Then deve bloquear segredos, dados de pagamento, conversa clinica bruta,
 documentos, exames, audios, imagens, laudos reais, CRMV/RA/telefone em tela
 publica e payloads de provider.
 
+## Roteiro de demo segura
+
+Given `COMMERCIAL_PILOT_DEMO_SCRIPT_V1`,
+When beta fechado e go/no-go manual estiverem prontos,
+Then o roteiro pode ficar `ready_for_safe_demo`.
+
+Given `COMMERCIAL_PILOT_DEMO_SCRIPT_V1`,
+When beta fechado ou go/no-go manual estiver pendente,
+Then o roteiro deve ficar `blocked_until_closed_beta_ready`.
+
+Given a demo comercial,
+When ela for apresentada,
+Then deve usar apenas cenarios sinteticos de triagem, emergencia, diagnostico,
+medicamento, evidencia cientifica e assinatura.
+
+Given a demo comercial,
+When houver fala de valor,
+Then ela deve reforcar apoio a veterinario/equipe designada, tutor sem acesso
+direto inicial, atendimento presencial imediato em caso grave e ausencia de
+diagnostico definitivo ou prescricao autonoma.
+
+Given a demo comercial,
+When houver promessa proibida de diagnostico definitivo, prescricao autonoma,
+substituicao da consulta, WhatsApp em producao sem verificacao, Mercado Pago
+recorrente ativo, RAG live sem indexacao aprovada ou uso direto pelo tutor,
+Then a demonstracao deve ser corrigida ou pausada.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

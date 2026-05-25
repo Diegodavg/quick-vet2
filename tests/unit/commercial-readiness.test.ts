@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialPilotDemoScript,
   buildCommercialPilotHandoffPacket,
   buildCommercialPilotActivationSnapshot,
   buildCommercialReadinessSnapshot,
@@ -48,6 +49,9 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.pilotHandoff.marker, "COMMERCIAL_PILOT_HANDOFF_PACKET_V1");
     assert.equal(snapshot.pilotHandoff.canStartAssistedPilot, false);
     assert.equal(snapshot.pilotHandoff.safeSummary.blockedItemCount, 6);
+    assert.equal(snapshot.pilotDemoScript.marker, "COMMERCIAL_PILOT_DEMO_SCRIPT_V1");
+    assert.equal(snapshot.pilotDemoScript.canRunSafeDemo, true);
+    assert.equal(snapshot.pilotDemoScript.safeSummary.scenarioCount, 6);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -133,6 +137,7 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.canSellClosedBeta, true);
     assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, false);
     assert.equal(snapshot.launchGoNoGoReport.decision, "no_go_public_sale");
+    assert.equal(snapshot.pilotDemoScript.status, "blocked_until_closed_beta_ready");
     assert.ok(snapshot.launchGoNoGoReport.operatingLimits.some((limit) => limit.includes("owner")));
     assert.equal(JSON.stringify(snapshot.launchGoNoGoReport).includes("WHATSAPP_ACCESS_TOKEN"), false);
   });
@@ -210,5 +215,36 @@ describe("commercial readiness runtime", () => {
     assert.ok(handoff.nextActions.some((action) => action.includes("Finalizar checklist")));
     assert.ok(handoff.nextActions.some((action) => action.includes("Perfis validados")));
     assert.equal(JSON.stringify(handoff).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free safe demo script for closed beta sales", () => {
+    const script = buildCommercialPilotDemoScript({
+      canSellClosedBeta: true,
+      launchClosedBetaAllowed: true,
+    });
+
+    assert.equal(script.marker, "COMMERCIAL_PILOT_DEMO_SCRIPT_V1");
+    assert.equal(script.status, "ready_for_safe_demo");
+    assert.equal(script.canRunSafeDemo, true);
+    assert.equal(script.safeSummary.scenarioCount, 6);
+    assert.equal(script.safeSummary.blockedScenarioCount, 0);
+    assert.ok(script.scenarios.some((scenario) => scenario.id === "emergency_referral"));
+    assert.ok(script.forbiddenClaims.includes("prometer prescricao autonoma"));
+    assert.ok(script.talkTrack.some((line) => line.includes("cenarios sinteticos")));
+    assert.equal(JSON.stringify(script.safeSummary).includes("Triagem de recepcao"), false);
+    assert.equal(JSON.stringify(script).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("blocks safe demo script until closed beta go/no-go is ready", () => {
+    const script = buildCommercialPilotDemoScript({
+      canSellClosedBeta: true,
+      launchClosedBetaAllowed: false,
+    });
+
+    assert.equal(script.status, "blocked_until_closed_beta_ready");
+    assert.equal(script.canRunSafeDemo, false);
+    assert.equal(script.safeSummary.blockedScenarioCount, 6);
+    assert.ok(script.nextActions.some((action) => action.includes("Revalidar go/no-go")));
+    assert.equal(JSON.stringify(script).includes("OPENAI_API_KEY"), false);
   });
 });

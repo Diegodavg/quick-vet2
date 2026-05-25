@@ -1614,3 +1614,22 @@ Justificativa: o primeiro piloto precisa de um pacote operacional concreto,
 mas ainda nao deve criar cliente real, cobrar, enviar WhatsApp real, chamar IA
 real ou armazenar dados sensiveis. O pacote reduz risco de execucao manual
 desalinhada e deixa claro o que pode ser preparado sem custo e sem provider.
+
+## ADR-0070 - Commercial safe demo script provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir `COMMERCIAL_PILOT_DEMO_SCRIPT_V1`
+como roteiro seguro de demonstracao. O roteiro fica
+`ready_for_safe_demo` somente quando a venda beta fechada e o go/no-go manual
+estiverem prontos; caso contrario fica `blocked_until_closed_beta_ready`.
+
+O roteiro contem cenarios sinteticos para triagem de recepcao, emergencia,
+limite de diagnostico, limite medicamentoso, evidencia cientifica e bloqueio
+por assinatura. Ele tambem expoe fala comercial permitida e promessas
+proibidas. O resumo seguro expoe apenas contagens e flags.
+
+Justificativa: a operacao precisa demonstrar valor para vender, mas uma demo
+clinica pode induzir promessa indevida. O contrato permite mostrar o produto
+sem dados reais, sem provider, sem IA real, sem RAG live, sem WhatsApp real e
+sem cobranca, mantendo limites clinicos, LGPD e comerciais explicitos.

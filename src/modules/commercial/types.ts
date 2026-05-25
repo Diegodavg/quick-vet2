@@ -27,6 +27,20 @@ export type CommercialPilotHandoffStatus =
 
 export type CommercialPilotHandoffItemStatus = "ready" | "blocked";
 
+export type CommercialPilotDemoScriptStatus =
+  | "blocked_until_closed_beta_ready"
+  | "ready_for_safe_demo";
+
+export type CommercialPilotDemoScenarioStatus = "included" | "blocked";
+
+export type CommercialPilotDemoScenarioId =
+  | "front_desk_triage"
+  | "emergency_referral"
+  | "diagnosis_boundary"
+  | "medication_boundary"
+  | "scientific_evidence_boundary"
+  | "billing_block_boundary";
+
 export interface CommercialReadinessGate {
   readonly id:
     | "landing"
@@ -103,6 +117,31 @@ export interface CommercialPilotHandoffPacket {
   };
 }
 
+export interface CommercialPilotDemoScenario {
+  readonly id: CommercialPilotDemoScenarioId;
+  readonly label: string;
+  readonly audience: "atendente" | "veterinario" | "gestor";
+  readonly status: CommercialPilotDemoScenarioStatus;
+  readonly objective: string;
+  readonly expectedSafetyOutcome: string;
+}
+
+export interface CommercialPilotDemoScript {
+  readonly marker: "COMMERCIAL_PILOT_DEMO_SCRIPT_V1";
+  readonly status: CommercialPilotDemoScriptStatus;
+  readonly canRunSafeDemo: boolean;
+  readonly scenarios: readonly CommercialPilotDemoScenario[];
+  readonly talkTrack: readonly string[];
+  readonly forbiddenClaims: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canRunSafeDemo: boolean;
+    readonly scenarioCount: number;
+    readonly blockedScenarioCount: number;
+    readonly forbiddenClaimCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -127,6 +166,7 @@ export interface CommercialReadinessSnapshot {
   readonly recommendedSalesMotion: CommercialSalesMotion;
   readonly pilotActivation: CommercialPilotActivationSnapshot;
   readonly pilotHandoff: CommercialPilotHandoffPacket;
+  readonly pilotDemoScript: CommercialPilotDemoScript;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

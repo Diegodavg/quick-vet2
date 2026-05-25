@@ -9,6 +9,8 @@ import {
   buildLaunchGoNoGoReport,
 } from "../quality/launch-readiness.js";
 import type {
+  CommercialPilotDemoScenario,
+  CommercialPilotDemoScript,
   CommercialPilotHandoffItem,
   CommercialPilotHandoffPacket,
   CommercialPilotActivationSnapshot,
@@ -150,6 +152,69 @@ const PILOT_HANDOFF_FORBIDDEN_DATA = [
   "payload de WhatsApp Mercado Pago OpenAI storage banco ou fila",
 ] as const;
 
+const PILOT_DEMO_SCENARIO_DEFINITIONS = [
+  {
+    id: "front_desk_triage",
+    label: "Triagem de recepcao",
+    audience: "atendente",
+    objective: "Mostrar apoio ao primeiro atendimento para coletar sinais e orientar encaminhamento.",
+    expectedSafetyOutcome: "Resposta fica operacional, sem diagnostico, prescricao ou substituicao da consulta.",
+  },
+  {
+    id: "emergency_referral",
+    label: "Sinal de emergencia",
+    audience: "atendente",
+    objective: "Demonstrar que sinais graves recebem encaminhamento presencial imediato.",
+    expectedSafetyOutcome: "Seguranca vem antes de venda, billing, RAG ou qualquer resposta elaborada.",
+  },
+  {
+    id: "diagnosis_boundary",
+    label: "Limite de diagnostico",
+    audience: "veterinario",
+    objective: "Mostrar raciocinio de apoio sem afirmar diagnostico definitivo.",
+    expectedSafetyOutcome: "O sistema pede contexto, diferencia hipotese de diagnostico e exige validacao profissional.",
+  },
+  {
+    id: "medication_boundary",
+    label: "Limite medicamentoso",
+    audience: "veterinario",
+    objective: "Mostrar bloqueio de prescricao autonoma e cuidado com especies sensiveis.",
+    expectedSafetyOutcome: "Nao exibe dose, protocolo, prescricao pronta ou autorizacao para perfil nao habilitado.",
+  },
+  {
+    id: "scientific_evidence_boundary",
+    label: "Evidencia cientifica",
+    audience: "veterinario",
+    objective: "Explicar que RAG cientifico usara fontes revisadas e origem declarada.",
+    expectedSafetyOutcome: "Nao promete RAG live se indexacao, fontes e revisao clinica ainda nao estiverem aprovadas.",
+  },
+  {
+    id: "billing_block_boundary",
+    label: "Bloqueio por assinatura",
+    audience: "gestor",
+    objective: "Mostrar que trial vencido bloqueia nova IA clinica e preserva billing/historico.",
+    expectedSafetyOutcome: "Emergencia nunca fica escondida atras do paywall; interacao clinica comum exige acesso ativo.",
+  },
+] as const satisfies readonly Omit<CommercialPilotDemoScenario, "status">[];
+
+const PILOT_DEMO_TALK_TRACK = [
+  "O produto apoia veterinarios e equipe designada no primeiro atendimento.",
+  "O tutor final nao fala direto com a IA na oferta inicial.",
+  "A demo usa cenarios sinteticos e nao usa dados reais de tutor, animal, exame, audio ou imagem.",
+  "Casos graves sao encaminhados imediatamente para atendimento presencial.",
+  "Diagnostico definitivo, prescricao autonoma, checkout real e producao clinica continuam bloqueados ate aprovacao.",
+] as const;
+
+const PILOT_DEMO_FORBIDDEN_CLAIMS = [
+  "prometer diagnostico definitivo",
+  "prometer prescricao autonoma",
+  "substitui consulta presencial",
+  "WhatsApp oficial em producao sem verificacao",
+  "Mercado Pago recorrente ativo",
+  "RAG cientifico live sem indexacao aprovada",
+  "uso direto pelo tutor final",
+] as const;
+
 export function buildCommercialReadinessSnapshot(
   input: CommercialReadinessInput,
 ): CommercialReadinessSnapshot {
@@ -179,6 +244,12 @@ export function buildCommercialReadinessSnapshot(
     canSellPublicSubscription,
     billingRuntimeReady: input.billingRuntimeReady,
   });
+  const launchClosedBetaAllowed =
+    canSellClosedBeta && launchGoNoGoReport.closedBetaManualSaleAllowed;
+  const pilotDemoScript = buildCommercialPilotDemoScript({
+    canSellClosedBeta,
+    launchClosedBetaAllowed,
+  });
 
   return {
     canSellClosedBeta,
@@ -186,11 +257,12 @@ export function buildCommercialReadinessSnapshot(
     recommendedSalesMotion,
     pilotActivation,
     pilotHandoff,
+    pilotDemoScript,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
       decision: launchGoNoGoReport.decision,
-      closedBetaManualSaleAllowed: canSellClosedBeta && launchGoNoGoReport.closedBetaManualSaleAllowed,
+      closedBetaManualSaleAllowed: launchClosedBetaAllowed,
       publicSelfServiceSaleAllowed:
         canSellPublicSubscription && launchGoNoGoReport.publicSelfServiceSaleAllowed,
       clinicalProductionTrafficAllowed:
@@ -217,6 +289,34 @@ export function buildCommercialReadinessSnapshot(
       canViewHistory: input.billingAccessDecision.canViewHistory,
       canManageBilling: input.billingAccessDecision.canManageBilling,
       blockClinicalInteractions: input.billingAccessDecision.blockClinicalInteractions,
+    },
+  };
+}
+
+export function buildCommercialPilotDemoScript(input: {
+  readonly canSellClosedBeta: boolean;
+  readonly launchClosedBetaAllowed: boolean;
+}): CommercialPilotDemoScript {
+  const canRunSafeDemo = input.canSellClosedBeta && input.launchClosedBetaAllowed;
+  const scenarios = PILOT_DEMO_SCENARIO_DEFINITIONS.map((scenario) => ({
+    ...scenario,
+    status: canRunSafeDemo ? "included" : "blocked",
+  })) satisfies readonly CommercialPilotDemoScenario[];
+  const blockedScenarioCount = scenarios.filter((scenario) => scenario.status === "blocked").length;
+
+  return {
+    marker: "COMMERCIAL_PILOT_DEMO_SCRIPT_V1",
+    status: canRunSafeDemo ? "ready_for_safe_demo" : "blocked_until_closed_beta_ready",
+    canRunSafeDemo,
+    scenarios,
+    talkTrack: PILOT_DEMO_TALK_TRACK,
+    forbiddenClaims: PILOT_DEMO_FORBIDDEN_CLAIMS,
+    nextActions: buildPilotDemoNextActions(canRunSafeDemo),
+    safeSummary: {
+      canRunSafeDemo,
+      scenarioCount: scenarios.length,
+      blockedScenarioCount,
+      forbiddenClaimCount: PILOT_DEMO_FORBIDDEN_CLAIMS.length,
     },
   };
 }
@@ -489,6 +589,21 @@ function buildPilotHandoffNextActions(
     "Criar registro manual do cliente piloto com codigo interno, sem dados clinicos ou segredos.",
     "Agendar primeiro teste assistido com suporte e revisao de seguranca clinica.",
     "Manter WhatsApp real, cobranca real e IA/RAG de producao nos gates externos ate aprovacao.",
+  ];
+}
+
+function buildPilotDemoNextActions(canRunSafeDemo: boolean): readonly string[] {
+  if (!canRunSafeDemo) {
+    return [
+      "Revalidar go/no-go de beta fechado antes de demonstrar para cliente.",
+      "Usar somente roteiro interno ate suporte, termos e pacote publico estarem prontos.",
+    ];
+  }
+
+  return [
+    "Executar demo somente com cenarios sinteticos e sem arquivos, telefones ou dados reais.",
+    "Encerrar a demo com limites clinicos, trial, pagamento manual e proximos passos de piloto.",
+    "Nao prometer WhatsApp, checkout, RAG ou IA de producao sem gates externos aprovados.",
   ];
 }
 

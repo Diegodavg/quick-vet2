@@ -50,7 +50,8 @@
         "Mercado Pago not_connected",
         "sem checkout real",
         "PilotActivationChecklist",
-        "PilotHandoffPacket"
+        "PilotHandoffPacket",
+        "PilotDemoScriptPanel"
       ]
     },
     {
@@ -76,6 +77,18 @@
         "Aceite manual",
         "Registro sem dados reais",
         "Sem dados clinicos"
+      ]
+    },
+    {
+      "path": "src/app/components/PilotDemoScriptPanel.tsx",
+      "markers": [
+        "PILOT_DEMO_SCRIPT_UI_V1",
+        "COMMERCIAL_PILOT_DEMO_SCRIPT_V1",
+        "Triagem de recepcao",
+        "Sinal de emergencia",
+        "Limite de diagnostico",
+        "Limite medicamentoso",
+        "Sem dados reais"
       ]
     },
     {

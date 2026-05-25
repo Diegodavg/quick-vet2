@@ -6,6 +6,7 @@ import {
 } from "../../modules/commercial";
 import { AppShell } from "../components/AppShell";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
+import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
 import { PilotHandoffPacket } from "../components/PilotHandoffPacket";
 import { StatusCard } from "../components/StatusCard";
 
@@ -98,6 +99,8 @@ export default function SalesReadinessPage() {
       <PilotActivationChecklist activation={snapshot.pilotActivation} />
 
       <PilotHandoffPacket handoff={snapshot.pilotHandoff} />
+
+      <PilotDemoScriptPanel script={snapshot.pilotDemoScript} />
 
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

@@ -171,6 +171,22 @@ O pacote lista registros permitidos e dados proibidos. Ele fica bloqueado ate a
 ativacao manual estar completa e nao cria cliente real, provider, custo,
 cobranca, WhatsApp real ou IA/RAG de producao.
 
+Rodada complementar seguinte criou o roteiro
+`COMMERCIAL_PILOT_DEMO_SCRIPT_V1`. A tela `/sales` passa a mostrar uma demo
+segura para uso comercial com:
+
+- triagem de recepcao;
+- sinal de emergencia;
+- limite de diagnostico;
+- limite medicamentoso;
+- evidencia cientifica;
+- bloqueio por assinatura.
+
+O roteiro usa somente cenarios sinteticos e lista promessas proibidas:
+diagnostico definitivo, prescricao autonoma, substituicao da consulta,
+WhatsApp em producao sem verificacao, Mercado Pago recorrente ativo, RAG live
+sem indexacao aprovada e uso direto pelo tutor final.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

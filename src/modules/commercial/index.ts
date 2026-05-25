@@ -1,4 +1,9 @@
 export type {
+  CommercialPilotDemoScenario,
+  CommercialPilotDemoScenarioId,
+  CommercialPilotDemoScenarioStatus,
+  CommercialPilotDemoScript,
+  CommercialPilotDemoScriptStatus,
   CommercialPilotHandoffItem,
   CommercialPilotHandoffItemStatus,
   CommercialPilotHandoffPacket,
@@ -15,6 +20,7 @@ export type {
 } from "./types.js";
 
 export {
+  buildCommercialPilotDemoScript,
   buildCommercialPilotHandoffPacket,
   buildCommercialPilotActivationSnapshot,
   buildCommercialReadinessSnapshot,
