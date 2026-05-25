@@ -1897,3 +1897,24 @@ Justificativa: repetir configuracao de callback, token ou webhook enquanto o
 numero nem aparece como WhatsApp gera retrabalho e risco operacional. O gate
 torna o diagnostico mais curto, protege segredos e impede promessa comercial de
 canal oficial antes da ativacao real.
+
+## ADR-0082 - Exposed credential rotation gate
+
+Status: Aceita para piloto controlado.
+
+Decisao: qualquer credencial que apareca fora de secret manager deve entrar em
+`EXPOSED_SECRET_ROTATION_REQUIRED`. Isso inclui chat, print, suporte, gravacao,
+documento compartilhado, arquivo local fora de `.env` ignorado ou log. O gate
+de producao fica `ROTATE_BEFORE_PRODUCTION` ate a credencial ser revogada ou
+regenerada, salva em ambiente seguro e validada por smoke test sem imprimir
+valor sensivel.
+
+O repositorio deve preservar apenas categorias, owners e estados como
+`NO_SECRET_VALUES_IN_REPO` ou `ROTATED_SAFE_TO_TEST`. Valores reais, headers,
+payloads, prints com segredo, telefone bruto, texto clinico, dados de pagamento
+ou documentos reais nao podem ser registrados.
+
+Justificativa: durante ativacao comercial rapida, e comum credenciais passarem
+por telas e conversas de setup. O produto pode continuar como beta manual e demo
+segura, mas trafego real, WhatsApp amplo, checkout, storage clinico e RAG live
+exigem rotacao antes de producao.

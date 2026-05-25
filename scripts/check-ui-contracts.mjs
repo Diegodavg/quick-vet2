@@ -34,6 +34,7 @@ const requiredFiles = [
   "src/app/components/PilotDemoScriptPanel.tsx",
   "src/app/components/ScientificEvidenceSalesPanel.tsx",
   "src/app/components/WhatsAppNumberActivationPanel.tsx",
+  "src/app/components/CredentialRotationPanel.tsx",
   "src/app/components/BetaRequestSection.tsx",
   "src/app/components/ManualBetaBillingPanel.tsx",
   "src/app/globals.css",
@@ -309,7 +310,16 @@ requireMarkers("src/app/security/page.tsx", [
   "Auth real",
   "WhatsApp oficial",
   "Mercado Pago",
+  "CredentialRotationPanel",
   "Aprovacao externa",
+]);
+
+requireMarkers("src/app/components/CredentialRotationPanel.tsx", [
+  "CREDENTIAL_ROTATION_UI_V1",
+  "EXPOSED_SECRET_ROTATION_REQUIRED",
+  "ROTATE_BEFORE_PRODUCTION",
+  "NO_SECRET_VALUES_IN_REPO",
+  "ROTATED_SAFE_TO_TEST",
 ]);
 
 requireMarkers("src/app/globals.css", [

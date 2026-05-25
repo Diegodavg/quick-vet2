@@ -44,6 +44,19 @@
       ]
     },
     {
+      "path": "docs/operations/credential-rotation-runbook.md",
+      "markers": [
+        "CREDENTIAL_ROTATION_RUNBOOK_V1",
+        "EXPOSED_SECRET_ROTATION_REQUIRED",
+        "ROTATE_BEFORE_PRODUCTION",
+        "NO_SECRET_VALUES_IN_REPO",
+        "ROTATED_SAFE_TO_TEST",
+        "Meta app secret",
+        "OpenAI API key",
+        "Mercado Pago access token"
+      ]
+    },
+    {
       "path": "docs/operations/customer-pilot-onboarding-runbook.md",
       "markers": [
         "CUSTOMER_PILOT_ONBOARDING_RUNBOOK_V1",
@@ -65,7 +78,9 @@
         "ASK_BEFORE_PRODUCTION",
         "diagnostico definitivo",
         "prescricao autonoma",
-        "segredo exposto"
+        "segredo exposto",
+        "EXPOSED_SECRET_ROTATION_REQUIRED",
+        "ROTATE_BEFORE_PRODUCTION"
       ]
     },
     {
@@ -94,6 +109,7 @@
     "juridica",
     "clinica",
     "rotacao",
+    "secret manager",
     "env vars",
     "rollback",
     "monitoramento",

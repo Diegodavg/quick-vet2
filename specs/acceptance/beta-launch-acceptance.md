@@ -70,6 +70,14 @@ Given dados de tutor, animal, exame, imagem, audio ou historico,
 When o sistema processar ou armazenar esses dados,
 Then consentimento, finalidade e retencao devem estar documentados.
 
+Given uma credencial apareceu em chat, print, suporte, documento compartilhado
+ou arquivo fora de secret manager,
+When houver tentativa de piloto real ou venda publica,
+Then o estado deve ser `EXPOSED_SECRET_ROTATION_REQUIRED`
+E o sistema deve exigir `ROTATE_BEFORE_PRODUCTION`
+E o repo deve manter `NO_SECRET_VALUES_IN_REPO`
+E somente categoria, provider, owner e status de rotacao podem ser registrados.
+
 ### WhatsApp
 
 Given o canal oficial,

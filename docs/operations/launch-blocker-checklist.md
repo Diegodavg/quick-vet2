@@ -76,6 +76,7 @@ Responsabilidade:
 Bloqueios:
 
 - segredos expostos ainda ativos em producao;
+- qualquer estado `EXPOSED_SECRET_ROTATION_REQUIRED` sem rotacao concluida;
 - ausencia de plano de incidente;
 - logs com dados clinicos sensiveis;
 - falta de revisao juridica/clinica antes de venda publica.
@@ -190,6 +191,21 @@ Obrigatorio:
 - aviso de responsabilidade clinica publicado;
 - aprovacao juridica antes de dizer "pronto para producao";
 - aprovacao clinica antes de vender como ferramenta clinica validada.
+
+### C2 - Segredos e rotacao
+
+Status: BLOCKER_PUBLIC_SALE enquanto houver `ROTATE_BEFORE_PRODUCTION`.
+
+Obrigatorio:
+
+- seguir `CREDENTIAL_ROTATION_RUNBOOK_V1`;
+- manter `NO_SECRET_VALUES_IN_REPO`;
+- tratar segredo visto em chat, print, suporte ou documento compartilhado como
+  `EXPOSED_SECRET_ROTATION_REQUIRED`;
+- rotacionar Meta app secret, access token, OpenAI key, Mercado Pago secret,
+  Supabase service role, database URL com senha e auth secret antes de trafego
+  real;
+- registrar apenas categoria, provider, estado e owner, sem valor bruto.
 
 ### D - Consentimento e LGPD
 
