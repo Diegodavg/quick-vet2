@@ -1702,3 +1702,26 @@ Justificativa: o usuario precisa de uma oferta comercial clara para vender,
 mas preco e cobranca sao decisoes financeiras. O pacote torna a conversa
 vendavel sem autorizar custo, provider, checkout ou compromisso comercial
 irreversivel.
+
+## ADR-0074 - Commercial beta close packet provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir `COMMERCIAL_BETA_CLOSE_PACKET_V1`
+para decidir se um piloto beta pode ser fechado manualmente. O pacote depende
+de qualificacao e oferta prontas. Quando ambas estao prontas, o status pode ser
+`ready_for_manual_close`; caso contrario deve permanecer
+`blocked_until_offer_and_qualification_ready`.
+
+O fechamento lista passos, condicoes de parada, registros manuais permitidos e
+dados proibidos. Ele nao cria cliente real, nao cobra, nao cria checkout, nao
+liga provider, nao aceita dados clinicos reais e nao libera uso clinico. Stop
+conditions bloqueiam preco/cobranca sem aprovacao, checkout imediato, tutor
+direto, diagnostico definitivo, prescricao autonoma, dados reais sem
+aprovacoes, provider/conta externa bloqueados e risco juridico, clinico, LGPD
+ou financeiro.
+
+Justificativa: depois de qualificar e apresentar a oferta, o comercial precisa
+de uma decisao operacional objetiva para fechar ou pausar. O contrato permite
+avancar na venda manual sem transformar fechamento em pagamento, provisionamento
+ou producao clinica.

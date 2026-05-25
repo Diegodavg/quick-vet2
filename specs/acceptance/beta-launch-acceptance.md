@@ -357,6 +357,32 @@ Then deve bloquear preco final decidido sem aprovacao, link real de pagamento,
 Pix, boleto, cartao, pagador, segredos, payloads de provider, PII e dados
 clinicos reais.
 
+## Fechamento comercial beta
+
+Given `COMMERCIAL_BETA_CLOSE_PACKET_V1`,
+When qualificacao e oferta estiverem prontas,
+Then o pacote pode ficar `ready_for_manual_close`.
+
+Given `COMMERCIAL_BETA_CLOSE_PACKET_V1`,
+When qualificacao ou oferta estiver pendente,
+Then o pacote deve ficar `blocked_until_offer_and_qualification_ready`.
+
+Given fechamento manual,
+When os passos forem listados,
+Then devem incluir qualificacao confirmada, oferta apresentada, escopo aceito,
+aceite manual, caminho de pagamento e ativacao agendada.
+
+Given fechamento manual,
+When houver preco ou cobranca sem aprovacao, checkout imediato, tutor direto,
+diagnostico definitivo, prescricao autonoma, dados reais sem aprovacoes,
+provider bloqueado ou risco juridico, clinico, LGPD ou financeiro,
+Then o fechamento deve ser pausado.
+
+Given a tela de fechamento,
+When ela listar dados proibidos,
+Then deve bloquear preco final, dados de pagamento, PII, dados clinicos reais,
+segredos, payloads de provider e confirmacao de producao clinica real.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

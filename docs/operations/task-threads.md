@@ -1817,3 +1817,27 @@ Escopo desta rodada:
 - Nenhum formulario real, CRM, banco, pagamento, provider, custo, credencial,
   dado pessoal, dado clinico, dado financeiro ou decisao comercial irreversivel
   e ativado.
+
+## Rodada 65 - Commercial Beta Close Packet
+
+Objetivo: criar pacote de fechamento comercial provider-free para transformar
+qualificacao e oferta em uma decisao manual de fechar piloto beta.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Close Builder | Main thread | Criar `COMMERCIAL_BETA_CLOSE_PACKET_V1`. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir fechamento beta em `/sales`. | `src/app/components/BetaClosePanel.tsx`, `src/app/sales/page.tsx` |
+| Billing Reviewer | Main thread | Bloquear pagamento real, checkout e preco final sem aprovacao. | `src/modules/commercial/**`, `tests/unit/commercial-readiness.test.ts` |
+| Security/Clinical Reviewer | Main thread | Bloquear PII, dados clinicos, tutor direto, diagnostico e prescricao. | `docs/operations/beta-close-packet-thread.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Docs/Coordinator | Main thread | Registrar trilha, ADR e checks estaticos. | `docs/**`, `tests/static/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- Fechamento manual depende de qualificacao e oferta prontas.
+- Passos cobrem qualificacao, oferta, escopo, aceite, pagamento manual e
+  ativacao agendada.
+- Stop conditions bloqueiam preco/cobranca sem aprovacao, checkout imediato,
+  tutor direto, diagnostico definitivo, prescricao autonoma, dados reais sem
+  aprovacoes e provider/conta externa bloqueados.
+- Nenhum pagamento, checkout, cliente real, uso clinico, provider, custo,
+  credencial, dado pessoal, dado clinico ou decisao irreversivel e ativado.

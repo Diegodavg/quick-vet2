@@ -53,6 +53,10 @@ export type CommercialBetaOfferStatus =
   | "ready_for_manual_offer"
   | "blocked_until_closed_beta_ready";
 
+export type CommercialBetaCloseStatus =
+  | "ready_for_manual_close"
+  | "blocked_until_offer_and_qualification_ready";
+
 export type CommercialBetaOfferTermId =
   | "target_user"
   | "trial_limit"
@@ -60,6 +64,14 @@ export type CommercialBetaOfferTermId =
   | "clinical_boundary"
   | "support_review"
   | "activation_path";
+
+export type CommercialBetaCloseStepId =
+  | "qualification_confirmed"
+  | "offer_presented"
+  | "scope_accepted"
+  | "manual_terms_confirmed"
+  | "payment_path_confirmed"
+  | "activation_slot_scheduled";
 
 export type CommercialPilotQualificationQuestionId =
   | "organization_profile"
@@ -259,6 +271,33 @@ export interface CommercialBetaOfferPacket {
   };
 }
 
+export interface CommercialBetaCloseStep {
+  readonly id: CommercialBetaCloseStepId;
+  readonly label: string;
+  readonly owner: string;
+  readonly requiredBeforeClose: true;
+  readonly summary: string;
+}
+
+export interface CommercialBetaClosePacket {
+  readonly marker: "COMMERCIAL_BETA_CLOSE_PACKET_V1";
+  readonly status: CommercialBetaCloseStatus;
+  readonly canCloseManualBeta: boolean;
+  readonly sourceQualificationReady: boolean;
+  readonly sourceOfferReady: boolean;
+  readonly closeSteps: readonly CommercialBetaCloseStep[];
+  readonly stopConditions: readonly string[];
+  readonly allowedManualRecords: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canCloseManualBeta: boolean;
+    readonly stepCount: number;
+    readonly stopConditionCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -287,6 +326,7 @@ export interface CommercialReadinessSnapshot {
   readonly scientificEvidenceSales: CommercialScientificEvidenceSalesPacket;
   readonly pilotQualification: CommercialPilotQualificationPacket;
   readonly betaOffer: CommercialBetaOfferPacket;
+  readonly betaClose: CommercialBetaClosePacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

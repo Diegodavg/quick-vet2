@@ -1,4 +1,8 @@
 export type {
+  CommercialBetaClosePacket,
+  CommercialBetaCloseStatus,
+  CommercialBetaCloseStep,
+  CommercialBetaCloseStepId,
   CommercialBetaOfferPacket,
   CommercialBetaOfferStatus,
   CommercialBetaOfferTerm,
@@ -31,6 +35,7 @@ export type {
 } from "./types.js";
 
 export {
+  buildCommercialBetaClosePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,

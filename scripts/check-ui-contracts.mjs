@@ -22,6 +22,7 @@ const requiredFiles = [
   "src/app/components/DataTable.tsx",
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
+  "src/app/components/BetaClosePanel.tsx",
   "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
@@ -97,6 +98,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "Mercado Pago not_connected",
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
+  "BetaClosePanel",
   "BetaOfferPanel",
   "PilotActivationChecklist",
   "PilotQualificationPanel",
@@ -134,6 +136,15 @@ requireMarkers("src/app/components/BetaOfferPanel.tsx", [
   "7 dias",
   "30 mensagens",
   "Sem checkout real",
+]);
+
+requireMarkers("src/app/components/BetaClosePanel.tsx", [
+  "BETA_CLOSE_UI_V1",
+  "COMMERCIAL_BETA_CLOSE_PACKET_V1",
+  "Fechamento beta",
+  "Fechar beta manual",
+  "Stop conditions",
+  "Sem pagamento real",
 ]);
 
 requireMarkers("src/app/components/PilotActivationChecklist.tsx", [

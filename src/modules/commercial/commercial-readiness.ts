@@ -10,6 +10,8 @@ import {
 } from "../quality/launch-readiness.js";
 import { listRagClinicalSourceFamilyPolicies } from "../agents/rag-clinical/source-registry.js";
 import type {
+  CommercialBetaClosePacket,
+  CommercialBetaCloseStep,
   CommercialBetaOfferPacket,
   CommercialBetaOfferTerm,
   CommercialPilotQualificationPacket,
@@ -390,6 +392,73 @@ const BETA_OFFER_FORBIDDEN_DATA = [
   "conversa clinica arquivo exame imagem audio PDF laudo tutor animal ou paciente real",
 ] as const;
 
+const BETA_CLOSE_STEP_DEFINITIONS = [
+  {
+    id: "qualification_confirmed",
+    label: "Qualificacao confirmada",
+    owner: "Comercial",
+    summary: "Cliente se encaixa no perfil do beta fechado e nenhum criterio de pausa apareceu.",
+  },
+  {
+    id: "offer_presented",
+    label: "Oferta apresentada",
+    owner: "Comercial",
+    summary: "Beta fechado assistido, trial e preco sob aprovacao foram explicados.",
+  },
+  {
+    id: "scope_accepted",
+    label: "Escopo aceito",
+    owner: "Clinical Safety",
+    summary: "Cliente aceitou equipe designada, tutor sem acesso direto e limites clinicos.",
+  },
+  {
+    id: "manual_terms_confirmed",
+    label: "Aceite manual confirmado",
+    owner: "Privacy",
+    summary: "Termos, privacidade e aviso clinico precisam estar aceitos antes de uso real.",
+  },
+  {
+    id: "payment_path_confirmed",
+    label: "Caminho de pagamento confirmado",
+    owner: "Billing",
+    summary: "Pagamento real permanece fora do app e depende de aprovacao antes de custo.",
+  },
+  {
+    id: "activation_slot_scheduled",
+    label: "Ativacao agendada",
+    owner: "Suporte",
+    summary: "Primeiro teste assistido e revisao do piloto ficam marcados antes do uso.",
+  },
+] as const satisfies readonly Omit<CommercialBetaCloseStep, "requiredBeforeClose">[];
+
+const BETA_CLOSE_STOP_CONDITIONS = [
+  "preco ou cobranca real nao aprovados pelo usuario",
+  "cliente quer checkout ou Mercado Pago ativo agora",
+  "cliente quer uso direto pelo tutor final",
+  "cliente exige diagnostico definitivo ou prescricao autonoma",
+  "cliente quer usar dados reais antes de termos privacidade auditoria e tenant isolation",
+  "Meta WhatsApp provider billing IA RAG ou conta externa estao bloqueados",
+  "aparece risco juridico clinico LGPD ou financeiro sem aprovacao",
+] as const;
+
+const BETA_CLOSE_ALLOWED_MANUAL_RECORDS = [
+  "status de qualificacao",
+  "status da oferta",
+  "status de aceite",
+  "status de pagamento manual sem valor financeiro final",
+  "categoria do canal escolhido",
+  "data planejada do teste assistido",
+  "data planejada de revisao",
+] as const;
+
+const BETA_CLOSE_FORBIDDEN_DATA = [
+  "preco final dados de pagamento checkout Pix boleto cartao ou pagador",
+  "nome telefone email CPF CRMV RA documento pessoal ou dado de tutor",
+  "conversa clinica exame imagem audio PDF laudo animal paciente ou arquivo real",
+  "token segredo provider payload webhook callback ou chave de API",
+  "confirmacao de producao clinica real antes de aprovacao juridica e clinica",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -447,6 +516,10 @@ export function buildCommercialReadinessSnapshot(
     canSellClosedBeta,
     launchClosedBetaAllowed,
   });
+  const betaClose = buildCommercialBetaClosePacket({
+    qualification: pilotQualification,
+    offer: betaOffer,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -463,6 +536,7 @@ export function buildCommercialReadinessSnapshot(
     scientificEvidenceSales,
     pilotQualification,
     betaOffer,
+    betaClose,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -494,6 +568,38 @@ export function buildCommercialReadinessSnapshot(
       canViewHistory: input.billingAccessDecision.canViewHistory,
       canManageBilling: input.billingAccessDecision.canManageBilling,
       blockClinicalInteractions: input.billingAccessDecision.blockClinicalInteractions,
+    },
+  };
+}
+
+export function buildCommercialBetaClosePacket(input: {
+  readonly qualification: Pick<CommercialPilotQualificationPacket, "canQualifyPilot">;
+  readonly offer: Pick<CommercialBetaOfferPacket, "canPresentOffer">;
+}): CommercialBetaClosePacket {
+  const canCloseManualBeta = input.qualification.canQualifyPilot && input.offer.canPresentOffer;
+  const closeSteps = BETA_CLOSE_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    requiredBeforeClose: true,
+  })) satisfies readonly CommercialBetaCloseStep[];
+
+  return {
+    marker: "COMMERCIAL_BETA_CLOSE_PACKET_V1",
+    status: canCloseManualBeta
+      ? "ready_for_manual_close"
+      : "blocked_until_offer_and_qualification_ready",
+    canCloseManualBeta,
+    sourceQualificationReady: input.qualification.canQualifyPilot,
+    sourceOfferReady: input.offer.canPresentOffer,
+    closeSteps,
+    stopConditions: BETA_CLOSE_STOP_CONDITIONS,
+    allowedManualRecords: BETA_CLOSE_ALLOWED_MANUAL_RECORDS,
+    forbiddenData: BETA_CLOSE_FORBIDDEN_DATA,
+    nextActions: buildBetaCloseNextActions(canCloseManualBeta),
+    safeSummary: {
+      canCloseManualBeta,
+      stepCount: closeSteps.length,
+      stopConditionCount: BETA_CLOSE_STOP_CONDITIONS.length,
+      forbiddenDataCount: BETA_CLOSE_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -946,6 +1052,21 @@ function buildBetaOfferNextActions(canPresentOffer: boolean): readonly string[] 
     "Apresentar beta fechado assistido com trial de 7 dias ou 30 mensagens.",
     "Confirmar que preco final e cobranca real exigem aprovacao do usuario antes de qualquer custo.",
     "Registrar somente status operacionais minimizados e manter dados reais fora da tela publica.",
+  ];
+}
+
+function buildBetaCloseNextActions(canCloseManualBeta: boolean): readonly string[] {
+  if (!canCloseManualBeta) {
+    return [
+      "Revalidar qualificacao e oferta antes de fechar beta manual.",
+      "Nao aceitar pagamento, dados reais ou uso clinico enquanto o fechamento estiver bloqueado.",
+    ];
+  }
+
+  return [
+    "Fechar somente beta manual com preco aprovado fora do app e sem checkout real.",
+    "Registrar apenas status operacionais minimizados e agendar primeiro teste assistido.",
+    "Parar se aparecer tutor direto, prescricao, diagnostico definitivo, dados reais ou provider bloqueado.",
   ];
 }
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialBetaClosePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
@@ -64,6 +65,9 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.betaOffer.marker, "COMMERCIAL_BETA_OFFER_PACKET_V1");
     assert.equal(snapshot.betaOffer.canPresentOffer, true);
     assert.equal(snapshot.betaOffer.pricingPolicy, "price_requires_user_approval");
+    assert.equal(snapshot.betaClose.marker, "COMMERCIAL_BETA_CLOSE_PACKET_V1");
+    assert.equal(snapshot.betaClose.canCloseManualBeta, true);
+    assert.equal(snapshot.betaClose.safeSummary.stepCount, 6);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -288,6 +292,41 @@ describe("commercial readiness runtime", () => {
     assert.equal(JSON.stringify(offer.safeSummary).includes("Mercado Pago"), false);
     assert.equal(JSON.stringify(offer).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
     assert.equal(JSON.stringify(offer).includes("OPENAI_API_KEY"), false);
+  });
+
+  test("builds a provider-free beta close packet from qualification and offer readiness", () => {
+    const close = buildCommercialBetaClosePacket({
+      qualification: { canQualifyPilot: true },
+      offer: { canPresentOffer: true },
+    });
+
+    assert.equal(close.marker, "COMMERCIAL_BETA_CLOSE_PACKET_V1");
+    assert.equal(close.status, "ready_for_manual_close");
+    assert.equal(close.canCloseManualBeta, true);
+    assert.equal(close.sourceQualificationReady, true);
+    assert.equal(close.sourceOfferReady, true);
+    assert.equal(close.safeSummary.stepCount, 6);
+    assert.equal(close.safeSummary.stopConditionCount, 7);
+    assert.ok(close.closeSteps.some((step) => step.id === "payment_path_confirmed"));
+    assert.ok(close.stopConditions.includes("cliente quer checkout ou Mercado Pago ativo agora"));
+    assert.ok(close.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(close.safeSummary).includes("Mercado Pago"), false);
+    assert.equal(JSON.stringify(close).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(close).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("blocks beta close packet until qualification and offer are both ready", () => {
+    const close = buildCommercialBetaClosePacket({
+      qualification: { canQualifyPilot: true },
+      offer: { canPresentOffer: false },
+    });
+
+    assert.equal(close.status, "blocked_until_offer_and_qualification_ready");
+    assert.equal(close.canCloseManualBeta, false);
+    assert.equal(close.sourceQualificationReady, true);
+    assert.equal(close.sourceOfferReady, false);
+    assert.ok(close.nextActions.some((action) => action.includes("Revalidar qualificacao")));
+    assert.equal(JSON.stringify(close).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 
   test("blocks beta offer packet until closed beta go/no-go is ready", () => {

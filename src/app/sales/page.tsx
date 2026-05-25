@@ -5,6 +5,7 @@ import {
   type CommercialSalesMotion,
 } from "../../modules/commercial";
 import { AppShell } from "../components/AppShell";
+import { BetaClosePanel } from "../components/BetaClosePanel";
 import { BetaOfferPanel } from "../components/BetaOfferPanel";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
@@ -102,6 +103,8 @@ export default function SalesReadinessPage() {
       <PilotQualificationPanel qualification={snapshot.pilotQualification} />
 
       <BetaOfferPanel offer={snapshot.betaOffer} />
+
+      <BetaClosePanel close={snapshot.betaClose} />
 
       <PilotActivationChecklist activation={snapshot.pilotActivation} />
 

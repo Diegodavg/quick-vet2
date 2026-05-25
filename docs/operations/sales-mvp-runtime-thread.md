@@ -230,6 +230,22 @@ Rodada complementar seguinte criou `COMMERCIAL_BETA_OFFER_PACKET_V1`. A tela
 O pacote permite vender a conversa comercial sem decidir preco, criar checkout,
 ligar Mercado Pago, capturar dado financeiro ou prometer producao clinica.
 
+Rodada complementar seguinte criou `COMMERCIAL_BETA_CLOSE_PACKET_V1`. A tela
+`/sales` passa a mostrar o fechamento manual do beta:
+
+- qualificacao confirmada;
+- oferta apresentada;
+- escopo aceito;
+- aceite manual confirmado;
+- caminho de pagamento confirmado;
+- ativacao agendada.
+
+O fechamento depende de qualificacao e oferta prontas. Ele nao cobra, nao cria
+cliente real, nao liga provider, nao aceita dados reais e nao libera uso
+clinico automaticamente. Qualquer preco, cobranca, checkout, tutor direto,
+diagnostico definitivo, prescricao autonoma, provider bloqueado ou risco
+juridico/clinico/LGPD interrompe o fechamento.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

@@ -49,12 +49,24 @@
         "tutor nao recebe acesso direto",
         "Mercado Pago not_connected",
         "sem checkout real",
+        "BetaClosePanel",
         "BetaOfferPanel",
         "PilotActivationChecklist",
         "PilotQualificationPanel",
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
         "ScientificEvidenceSalesPanel"
+      ]
+    },
+    {
+      "path": "src/app/components/BetaClosePanel.tsx",
+      "markers": [
+        "BETA_CLOSE_UI_V1",
+        "COMMERCIAL_BETA_CLOSE_PACKET_V1",
+        "Fechamento beta",
+        "Fechar beta manual",
+        "Stop conditions",
+        "Sem pagamento real"
       ]
     },
     {
