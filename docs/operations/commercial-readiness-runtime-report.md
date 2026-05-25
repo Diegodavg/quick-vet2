@@ -25,6 +25,9 @@ Publicar uma fatia comercial testavel sem ativar checkout real nem novas cobranc
 - Roteiro comercial: `BETA_SALES_DEMO_SCRIPT_V1` orienta a demonstracao curta
   sem prometer tutor direto, diagnostico definitivo, prescricao autonoma,
   RAG live ou Mercado Pago recorrente.
+- Primeiro cliente: `COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1` consolida
+  comercial, billing, WhatsApp, suporte, seguranca e seguranca clinica antes
+  de liberar qualquer piloto assistido.
 - Operacao diaria: `COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1` decide se o piloto
   pode rodar no dia ou fica apenas em demo sintetica.
 

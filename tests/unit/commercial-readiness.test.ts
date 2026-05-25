@@ -8,6 +8,7 @@ import {
   buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialBetaPilotReviewPacket,
+  buildCommercialFirstClientGoNoGoPacket,
   buildCommercialPilotDailyOpsPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
@@ -107,6 +108,16 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.pilotDailyOps.marker, "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1");
     assert.equal(snapshot.pilotDailyOps.canRunPilotToday, false);
     assert.equal(snapshot.pilotDailyOps.status, "blocked_until_daily_checks_ready");
+    const firstClient = buildCommercialFirstClientGoNoGoPacket(snapshot);
+    assert.equal(firstClient.marker, "COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1");
+    assert.equal(firstClient.canStartFirstClientPilot, false);
+    assert.equal(firstClient.status, "blocked_until_manual_gates_ready");
+    assert.equal(firstClient.publicSaleAllowed, false);
+    assert.equal(firstClient.providerCostAllowed, false);
+    assert.equal(firstClient.productionClinicalTrafficAllowed, false);
+    assert.ok(firstClient.assignedAgents.includes("clinical-safety-reviewer"));
+    assert.ok(firstClient.blockedActions.includes("uso direto pelo tutor final"));
+    assert.equal(JSON.stringify(firstClient).includes("WHATSAPP_ACCESS_TOKEN"), false);
     assert.ok(
       snapshot.pilotDailyOps.blockedToday.some((reason) => reason.includes("Primeiro uso")),
     );
@@ -280,6 +291,80 @@ describe("commercial readiness runtime", () => {
     assert.ok(packet.forbiddenData.some((item) => item.includes("telefone bruto")));
     assert.equal(JSON.stringify(packet.safeSummary).includes("telefone bruto"), false);
     assert.equal(JSON.stringify(packet).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("allows first client go/no-go only after manual activation daily ops and safety gates pass", () => {
+    const snapshot = buildCommercialReadinessSnapshot({
+      whatsappPilotReady: true,
+      whatsappSendEnabled: true,
+      landingPublished: true,
+      supportOwnerAssigned: true,
+      manualTermsReady: true,
+      netlifyPublicReleaseCheckPassed: true,
+      credentialRotationComplete: true,
+      numberActiveConfirmed: true,
+      authRuntimeReady: true,
+      organizationRuntimeReady: true,
+      trialRuntimeReady: true,
+      billingRuntimeReady: true,
+      persistenceRuntimeReady: true,
+      auditRuntimeReady: true,
+      legalClinicalApproved: true,
+      pilotActivationSteps: {
+        client_qualified: true,
+        responsible_identified: true,
+        profiles_validated: true,
+        terms_accepted: true,
+        beta_plan_approved: true,
+        channel_defined: true,
+        first_assisted_test_passed: true,
+        review_scheduled: true,
+      },
+      billingAccessDecision: ALLOWED_ACCESS,
+    });
+    const packet = buildCommercialFirstClientGoNoGoPacket(snapshot);
+
+    assert.equal(packet.status, "ready_for_manual_first_client");
+    assert.equal(packet.canStartFirstClientPilot, true);
+    assert.equal(packet.firstClientMode, "manual_assisted_beta");
+    assert.equal(packet.safeSummary.checkCount, 8);
+    assert.equal(packet.safeSummary.blockedCheckCount, 0);
+    assert.equal(packet.publicSaleAllowed, false);
+    assert.equal(packet.providerCostAllowed, false);
+    assert.equal(packet.productionClinicalTrafficAllowed, false);
+    assert.ok(packet.allowedActions.some((action) => action.includes("primeiro uso assistido")));
+    assert.ok(packet.blockedActions.includes("checkout Mercado Pago ou cobranca recorrente automatica"));
+    assert.ok(packet.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(packet.safeSummary).includes("Lead qualificado"), false);
+    assert.equal(JSON.stringify(packet).includes("OPENAI_API_KEY"), false);
+  });
+
+  test("pauses first client go/no-go when an incident gate is open", () => {
+    const snapshot = buildCommercialReadinessSnapshot({
+      whatsappPilotReady: true,
+      whatsappSendEnabled: true,
+      landingPublished: true,
+      supportOwnerAssigned: true,
+      manualTermsReady: true,
+      netlifyPublicReleaseCheckPassed: true,
+      credentialRotationComplete: true,
+      numberActiveConfirmed: true,
+      openIncidentRequiresReview: true,
+      authRuntimeReady: false,
+      organizationRuntimeReady: false,
+      trialRuntimeReady: false,
+      billingRuntimeReady: false,
+      persistenceRuntimeReady: false,
+      auditRuntimeReady: false,
+      legalClinicalApproved: false,
+      billingAccessDecision: BLOCKED_ACCESS,
+    });
+    const packet = buildCommercialFirstClientGoNoGoPacket(snapshot);
+
+    assert.equal(packet.status, "paused_until_external_or_incident_review");
+    assert.equal(packet.canStartFirstClientPilot, false);
+    assert.ok(packet.nextActions.some((action) => action.includes("Nao iniciar")));
+    assert.equal(JSON.stringify(packet).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 
   test("pauses daily pilot ops when an incident needs review", () => {

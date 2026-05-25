@@ -30,6 +30,7 @@ const requiredFiles = [
   "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/BetaPilotReviewPanel.tsx",
   "src/app/components/BetaSalesDemoScriptPanel.tsx",
+  "src/app/components/FirstClientGoNoGoPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/PilotDailyOpsPanel.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
@@ -126,6 +127,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "BetaOfferPanel",
   "BetaPilotReviewPanel",
   "BetaSalesDemoScriptPanel",
+  "FirstClientGoNoGoPanel",
   "PilotActivationChecklist",
   "PilotDailyOpsPanel",
   "PilotQualificationPanel",
@@ -219,6 +221,20 @@ requireMarkers("src/app/components/BetaSalesDemoScriptPanel.tsx", [
   "sem prescricao autonoma",
   "RAG cientifico planejado",
   "Mercado Pago recorrente bloqueado",
+]);
+
+requireMarkers("src/app/components/FirstClientGoNoGoPanel.tsx", [
+  "FIRST_CLIENT_GO_NO_GO_UI_V1",
+  "COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1",
+  "ready_for_manual_first_client",
+  "blocked_until_manual_gates_ready",
+  "paused_until_external_or_incident_review",
+  "ASK_BEFORE_COST",
+  "ASK_BEFORE_PRODUCTION",
+  "PAUSE_PILOT_FIRST",
+  "tutor direto bloqueado",
+  "sem checkout",
+  "sem dados reais",
 ]);
 
 requireMarkers("src/app/components/BetaExpansionApprovalPanel.tsx", [

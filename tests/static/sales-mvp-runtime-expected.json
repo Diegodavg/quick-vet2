@@ -29,6 +29,22 @@
       ]
     },
     {
+      "path": "docs/operations/first-client-go-no-go-runbook.md",
+      "markers": [
+        "COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1",
+        "ready_for_manual_first_client",
+        "blocked_until_manual_gates_ready",
+        "paused_until_external_or_incident_review",
+        "commercial-agent",
+        "billing-specialist",
+        "whatsapp-specialist",
+        "clinical-safety-reviewer",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "PAUSE_PILOT_FIRST"
+      ]
+    },
+    {
       "path": "docs/operations/sales-mvp-runtime-thread.md",
       "markers": [
         "SALES_MVP_RUNTIME_THREAD_V1",
@@ -109,6 +125,7 @@
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
         "BetaSalesDemoScriptPanel",
+        "FirstClientGoNoGoPanel",
         "ScientificEvidenceSalesPanel"
       ]
     },
@@ -178,6 +195,22 @@
         "sem prescricao autonoma",
         "RAG cientifico planejado",
         "Mercado Pago recorrente bloqueado"
+      ]
+    },
+    {
+      "path": "src/app/components/FirstClientGoNoGoPanel.tsx",
+      "markers": [
+        "FIRST_CLIENT_GO_NO_GO_UI_V1",
+        "COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1",
+        "ready_for_manual_first_client",
+        "blocked_until_manual_gates_ready",
+        "paused_until_external_or_incident_review",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "PAUSE_PILOT_FIRST",
+        "tutor direto bloqueado",
+        "sem checkout",
+        "sem dados reais"
       ]
     },
     {

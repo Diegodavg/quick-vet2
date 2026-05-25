@@ -1,5 +1,6 @@
 import {
   buildDefaultCommercialReadinessSnapshot,
+  buildCommercialFirstClientGoNoGoPacket,
   type CommercialReadinessGate,
   type CommercialReadinessGateStatus,
   type CommercialSalesMotion,
@@ -13,6 +14,7 @@ import { BetaOfferPanel } from "../components/BetaOfferPanel";
 import { BetaPilotReviewPanel } from "../components/BetaPilotReviewPanel";
 import { BetaSalesDemoScriptPanel } from "../components/BetaSalesDemoScriptPanel";
 import { ClosedBetaReleasePacketPanel } from "../components/ClosedBetaReleasePacketPanel";
+import { FirstClientGoNoGoPanel } from "../components/FirstClientGoNoGoPanel";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { PilotDailyOpsPanel } from "../components/PilotDailyOpsPanel";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
@@ -66,6 +68,7 @@ const betaRules = [
 
 export default function SalesReadinessPage() {
   const snapshot = buildDefaultCommercialReadinessSnapshot();
+  const firstClientGoNoGo = buildCommercialFirstClientGoNoGoPacket(snapshot);
   const blockedReasons = snapshot.blockedPublicSaleReasons.length
     ? snapshot.blockedPublicSaleReasons
     : ["Nenhum bloqueio publico no contrato local."];
@@ -110,6 +113,8 @@ export default function SalesReadinessPage() {
       <ClosedBetaReleasePacketPanel />
 
       <BetaSalesDemoScriptPanel />
+
+      <FirstClientGoNoGoPanel packet={firstClientGoNoGo} />
 
       <PilotQualificationPanel qualification={snapshot.pilotQualification} />
 

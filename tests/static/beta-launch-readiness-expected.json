@@ -57,6 +57,23 @@
       ]
     },
     {
+      "path": "docs/operations/first-client-go-no-go-runbook.md",
+      "markers": [
+        "COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1",
+        "ready_for_manual_first_client",
+        "blocked_until_manual_gates_ready",
+        "paused_until_external_or_incident_review",
+        "commercial-agent",
+        "billing-specialist",
+        "whatsapp-specialist",
+        "support-lead",
+        "clinical-safety-reviewer",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "PAUSE_PILOT_FIRST"
+      ]
+    },
+    {
       "path": "docs/operations/whatsapp-official-number-activation-runbook.md",
       "markers": [
         "WHATSAPP_OFFICIAL_NUMBER_ACTIVATION_RUNBOOK_V1",

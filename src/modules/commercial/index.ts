@@ -51,6 +51,13 @@ export type {
   CommercialReadinessSnapshot,
   CommercialSalesMotion,
 } from "./types.js";
+export type {
+  CommercialFirstClientGoNoGoCheck,
+  CommercialFirstClientGoNoGoCheckId,
+  CommercialFirstClientGoNoGoCheckStatus,
+  CommercialFirstClientGoNoGoPacket,
+  CommercialFirstClientGoNoGoStatus,
+} from "./first-client-go-no-go.js";
 
 export {
   buildCommercialBetaAssistedActivationPacket,
@@ -68,3 +75,4 @@ export {
   buildCommercialReadinessSnapshot,
   buildDefaultCommercialReadinessSnapshot,
 } from "./commercial-readiness.js";
+export { buildCommercialFirstClientGoNoGoPacket } from "./first-client-go-no-go.js";
