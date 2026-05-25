@@ -315,6 +315,27 @@
       ]
     },
     {
+      "id": "STATIC-NETLIFY-PUBLIC-RELEASE",
+      "script": "scripts/check-netlify-public-release.mjs",
+      "expected": "tests/static/netlify-public-release-expected.json",
+      "purpose": "Validate the local Netlify publish directory before external deployment, including sales, billing, admin, legal pages, static assets and secret-marker hygiene.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "netlify-public",
+        "static-release",
+        "sales-route",
+        "legal-pages",
+        "asset-integrity",
+        "secret-hygiene"
+      ],
+      "mustNot": [
+        "deploy externally",
+        "touch Netlify account settings or environment variables",
+        "store plaintext secrets or real credentials",
+        "claim public subscription readiness"
+      ]
+    },
+    {
       "id": "STATIC-SALES-MVP-RUNTIME",
       "script": "scripts/check-sales-mvp-runtime.mjs",
       "expected": "tests/static/sales-mvp-runtime-expected.json",

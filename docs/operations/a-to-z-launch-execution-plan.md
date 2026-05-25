@@ -25,6 +25,8 @@ What is already live:
 - public beta landing: `https://quick-vet-2.netlify.app/`;
 - static Netlify app routes for dashboard, billing, sales, onboarding, admin,
   WhatsApp and simulator;
+- local Netlify publish-directory release check for routes, legal pages,
+  assets and secret-marker hygiene;
 - public WhatsApp official webhook/status functions;
 - commercial readiness endpoint;
 - provider-free safety, billing, trial, RAG-source and audit contracts;
@@ -114,6 +116,7 @@ Required before this state:
 9. Validate full suite: typecheck, unit tests, lint, build and static checks.
 10. Commit each green launch-readiness milestone.
 11. Ask user only at cost/credential/approval gates.
+12. Run Netlify external deploy only after explicit release decision.
 
 ## Hard stop gates
 

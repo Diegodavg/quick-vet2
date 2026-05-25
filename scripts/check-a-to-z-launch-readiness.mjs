@@ -39,10 +39,11 @@ if (expected) {
       assert(content.includes(marker), `${doc.path}: missing marker "${marker}"`);
     }
 
-    for (const forbiddenMarker of expected.forbiddenMarkers ?? []) {
+    for (const marker of expected.forbiddenMarkers ?? []) {
+      const forbiddenMarker = normalizeForbiddenMarker(marker);
       assert(
         !content.includes(forbiddenMarker),
-        `${doc.path}: forbidden secret marker "${forbiddenMarker}"`,
+        `${doc.path}: forbidden secret marker "${formatForbiddenMarker(marker)}"`,
       );
     }
   }
@@ -110,4 +111,25 @@ function assert(condition, message) {
 
 function fail(message) {
   failures.push(message);
+}
+
+function normalizeForbiddenMarker(marker) {
+  assertions += 1;
+  if (typeof marker === "string") {
+    return marker;
+  }
+
+  if (Array.isArray(marker) && marker.every((part) => typeof part === "string")) {
+    return marker.join("");
+  }
+
+  fail(`${expectedPath}: forbiddenMarkers entries must be strings or string arrays`);
+  return "";
+}
+
+function formatForbiddenMarker(marker) {
+  if (Array.isArray(marker)) {
+    return marker.join("");
+  }
+  return String(marker);
 }

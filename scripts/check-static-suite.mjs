@@ -25,6 +25,7 @@ const checks = [
   ["provider-integration-handoff", "scripts/check-provider-integration-handoff.mjs"],
   ["first-attendance-positioning", "scripts/check-first-attendance-positioning.mjs"],
   ["a-to-z-launch-readiness", "scripts/check-a-to-z-launch-readiness.mjs"],
+  ["netlify-public-release", "scripts/check-netlify-public-release.mjs"],
   ["scientific-rag-sources", "scripts/check-scientific-rag-sources.mjs"],
   ["sales-mvp-runtime", "scripts/check-sales-mvp-runtime.mjs"],
   ["beta-launch-readiness", "scripts/check-beta-launch-readiness.mjs"],

@@ -302,6 +302,7 @@ aprovacao juridica/clinica ou trafego real.
 | L3 | Launch Worker/Harvey | Checklist de launch, beta go-to-market, onboarding de piloto e aceite. | `docs/operations/launch-blocker-checklist.md`, `docs/operations/beta-go-to-market-runbook.md`, `docs/operations/customer-pilot-onboarding-runbook.md`, `specs/acceptance/beta-launch-acceptance.md`, `tests/static/beta-launch-readiness-expected.json`, `scripts/check-beta-launch-readiness.mjs` |
 | L4 | Coordinator/Main | Plano mestre, integracao, validacao, deploy, commits e automacao de continuidade. | `docs/operations/a-to-z-launch-execution-plan.md`, `docs/operations/task-threads.md`, checks, relatorios e commits |
 | L5 | Billing UI Worker/Noether | Tela de billing manual para beta pago sem provider, checkout ou captura de pagamento. | `src/app/components/ManualBetaBillingPanel.tsx`, `src/app/billing/page.tsx`, `docs/operations/manual-beta-billing-ui-thread.md`, `scripts/check-ui-contracts.mjs` |
+| L6 | Release Checker/Turing | Check local do pacote `netlify-public` antes de deploy externo. | `scripts/check-netlify-public-release.mjs`, `tests/static/netlify-public-release-expected.json`, `docs/operations/netlify-public-release-check-thread.md` |
 
 ### Regras desta rodada
 

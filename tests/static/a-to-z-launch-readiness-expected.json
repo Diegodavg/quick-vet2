@@ -54,6 +54,16 @@
       ]
     },
     {
+      "path": "docs/operations/netlify-public-release-check-thread.md",
+      "markers": [
+        "NETLIFY_PUBLIC_RELEASE_CHECK_THREAD_V1",
+        "sem deploy externo",
+        "sales/index.html",
+        "requiredStaticRoutes",
+        "ASK_BEFORE_EXTERNAL_DEPLOY"
+      ]
+    },
+    {
       "path": "netlify.toml",
       "markers": [
         "npm run build:netlify-public",
@@ -85,11 +95,11 @@
     "real customer/patient data"
   ],
   "forbiddenMarkers": [
-    "sk-proj-",
-    "OPENAI_API_KEY=",
-    "META_APP_SECRET=",
-    "WHATSAPP_ACCESS_TOKEN=",
-    "MERCADO_PAGO_ACCESS_TOKEN=",
+    ["sk", "-proj-"],
+    ["OPENAI", "_API", "_KEY="],
+    ["META", "_APP", "_SECRET="],
+    ["WHATSAPP", "_ACCESS", "_TOKEN="],
+    ["MERCADO", "_PAGO", "_ACCESS", "_TOKEN="],
     "PRIVATE KEY"
   ]
 }

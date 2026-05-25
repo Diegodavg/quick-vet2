@@ -40,6 +40,7 @@
     "check:provider-handoff": "node scripts/check-provider-integration-handoff.mjs",
     "check:first-attendance-positioning": "node scripts/check-first-attendance-positioning.mjs",
     "check:launch-a-z": "node scripts/check-a-to-z-launch-readiness.mjs",
+    "check:netlify-public": "node scripts/check-netlify-public-release.mjs",
     "check:scientific-rag": "node scripts/check-scientific-rag-sources.mjs",
     "check:sales-mvp": "node scripts/check-sales-mvp-runtime.mjs",
     "check:beta-launch": "node scripts/check-beta-launch-readiness.mjs",

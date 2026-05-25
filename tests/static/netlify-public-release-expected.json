@@ -1,0 +1,140 @@
+{
+  "version": "2026-05-25",
+  "purpose": "Static local release gate for the Netlify publish directory before any external deploy.",
+  "publishDirectory": "netlify-public",
+  "requiredFiles": [
+    {
+      "path": "netlify-public/index.html",
+      "markers": [
+        "Quick Vet 2 - beta fechado",
+        "Solicitar vaga no beta fechado",
+        "Painel beta",
+        "/sales/",
+        "Termos",
+        "Privacidade",
+        "Aviso clinico"
+      ]
+    },
+    {
+      "path": "netlify-public/terms.html",
+      "markers": [
+        "Termos de uso",
+        "beta fechado",
+        "diagnostico definitivo e nao realiza prescricao autonoma",
+        "nao realiza prescricao autonoma",
+        "antes de qualquer cobranca"
+      ]
+    },
+    {
+      "path": "netlify-public/privacy.html",
+      "markers": [
+        "Politica de privacidade",
+        "dados de usuarios",
+        "documentos",
+        "Retencao"
+      ]
+    }
+  ],
+  "requiredDocuments": [
+    {
+      "path": "netlify-public/clinical-disclaimer.html",
+      "markers": [
+        "Aviso clinico",
+        "Nao substitui consulta presencial",
+        "diagnostico definitivo",
+        "nao prescreve medicamentos"
+      ]
+    },
+    {
+      "path": "docs/operations/netlify-public-release-check-thread.md",
+      "markers": [
+        "NETLIFY_PUBLIC_RELEASE_CHECK_THREAD_V1",
+        "sem deploy externo",
+        "sales/index.html",
+        "requiredStaticRoutes",
+        "ASK_BEFORE_EXTERNAL_DEPLOY"
+      ]
+    }
+  ],
+  "requiredStaticRoutes": [
+    {
+      "path": "netlify-public/dashboard/index.html",
+      "markers": [
+        "Dashboard",
+        "Beta fechado"
+      ]
+    },
+    {
+      "path": "netlify-public/billing/index.html",
+      "markers": [
+        "Billing e trial",
+        "MANUAL_BETA_BILLING_UI_V1",
+        "sem checkout real"
+      ]
+    },
+    {
+      "path": "netlify-public/sales/index.html",
+      "markers": [
+        "Venda e beta fechado",
+        "SALES_READINESS_UI_V1",
+        "canSellClosedBeta",
+        "sem checkout real"
+      ]
+    },
+    {
+      "path": "netlify-public/onboarding/index.html",
+      "markers": [
+        "CRMV",
+        "Consentimento"
+      ]
+    },
+    {
+      "path": "netlify-public/admin/index.html",
+      "markers": [
+        "Admin e auditoria",
+        "SCIENTIFIC_RAG_SOURCES_UI_V1",
+        "PubMed/MEDLINE",
+        "WSAVA Guidelines"
+      ]
+    },
+    {
+      "path": "netlify-public/whatsapp/index.html",
+      "markers": [
+        "WhatsApp",
+        "trial",
+        "provider"
+      ]
+    },
+    {
+      "path": "netlify-public/whatsapp/simulator/index.html",
+      "markers": [
+        "simulador",
+        "OpenAI",
+        "trial"
+      ]
+    }
+  ],
+  "requiredAssetDirectories": [
+    "netlify-public/_next/static/chunks",
+    "netlify-public/_next/static/css"
+  ],
+  "forbiddenFilenames": [
+    ".env",
+    ".env.local",
+    "id_rsa",
+    "private.key",
+    "service-account.json"
+  ],
+  "forbiddenMarkers": [
+    ["sk", "-proj-"],
+    ["OPENAI", "_API", "_KEY="],
+    ["META", "_APP", "_SECRET="],
+    ["WHATSAPP", "_ACCESS", "_TOKEN="],
+    ["MERCADO", "_PAGO", "_ACCESS", "_TOKEN="],
+    "PRIVATE KEY",
+    "diagnostico definitivo liberado",
+    "prescricao autonoma liberada",
+    "assinatura recorrente ativa em producao",
+    "checkout ativo em producao"
+  ]
+}
