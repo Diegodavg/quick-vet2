@@ -300,6 +300,36 @@ evidencia fraca como consenso, documento do usuario como literatura cientifica
 ou resposta clinica final sem Coordenador AI/Compliance,
 Then o claim deve ser bloqueado ou corrigido.
 
+## Qualificacao comercial do piloto
+
+Given `COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1`,
+When beta fechado e go/no-go manual estiverem prontos,
+Then o pacote pode ficar `ready_for_manual_qualification`.
+
+Given `COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1`,
+When beta fechado ou go/no-go manual estiver pendente,
+Then o pacote deve ficar `blocked_until_closed_beta_ready`.
+
+Given qualificacao manual,
+When o comercial avaliar cliente ideal,
+Then deve aceitar somente veterinario/RT, clinica, hospital, pet shop com
+atendente vinculado ou estudante com uso supervisionado.
+
+Given qualificacao manual,
+When houver tutor final direto, diagnostico definitivo, prescricao autonoma,
+dados reais sem aceite, self-service prematuro ou contorno de Meta, Mercado
+Pago, LGPD ou revisao clinica,
+Then o lead deve ser recusado ou pausado.
+
+Given a tela de qualificacao,
+When ela listar registros permitidos,
+Then deve mostrar apenas metadados manuais minimizados.
+
+Given a tela de qualificacao,
+When ela listar dados proibidos,
+Then deve bloquear nome, telefone, email, CRMV, RA, CPF, dados clinicos reais,
+dados financeiros, segredos, payloads de provider e conversas reais.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

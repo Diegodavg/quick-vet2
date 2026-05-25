@@ -45,6 +45,20 @@ export type CommercialScientificEvidenceSalesStatus =
   | "ready_to_explain_provider_free_basis"
   | "blocked_until_source_registry_ready";
 
+export type CommercialPilotQualificationStatus =
+  | "ready_for_manual_qualification"
+  | "blocked_until_closed_beta_ready";
+
+export type CommercialPilotQualificationQuestionId =
+  | "organization_profile"
+  | "clinical_responsible"
+  | "authorized_team"
+  | "use_case_scope"
+  | "whatsapp_channel"
+  | "trial_and_payment"
+  | "clinical_limits"
+  | "pilot_review";
+
 export interface CommercialReadinessGate {
   readonly id:
     | "landing"
@@ -173,6 +187,33 @@ export interface CommercialScientificEvidenceSalesPacket {
   };
 }
 
+export interface CommercialPilotQualificationQuestion {
+  readonly id: CommercialPilotQualificationQuestionId;
+  readonly label: string;
+  readonly owner: string;
+  readonly requiredBeforeInvite: true;
+  readonly riskIfMissing: string;
+}
+
+export interface CommercialPilotQualificationPacket {
+  readonly marker: "COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1";
+  readonly status: CommercialPilotQualificationStatus;
+  readonly canQualifyPilot: boolean;
+  readonly targetProfiles: readonly string[];
+  readonly qualificationQuestions: readonly CommercialPilotQualificationQuestion[];
+  readonly disqualifiers: readonly string[];
+  readonly allowedManualRecords: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canQualifyPilot: boolean;
+    readonly targetProfileCount: number;
+    readonly questionCount: number;
+    readonly disqualifierCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -199,6 +240,7 @@ export interface CommercialReadinessSnapshot {
   readonly pilotHandoff: CommercialPilotHandoffPacket;
   readonly pilotDemoScript: CommercialPilotDemoScript;
   readonly scientificEvidenceSales: CommercialScientificEvidenceSalesPacket;
+  readonly pilotQualification: CommercialPilotQualificationPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

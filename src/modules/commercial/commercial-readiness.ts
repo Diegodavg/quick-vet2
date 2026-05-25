@@ -10,6 +10,8 @@ import {
 } from "../quality/launch-readiness.js";
 import { listRagClinicalSourceFamilyPolicies } from "../agents/rag-clinical/source-registry.js";
 import type {
+  CommercialPilotQualificationPacket,
+  CommercialPilotQualificationQuestion,
   CommercialPilotDemoScenario,
   CommercialPilotDemoScript,
   CommercialScientificEvidenceSalesPacket,
@@ -218,6 +220,95 @@ const PILOT_DEMO_FORBIDDEN_CLAIMS = [
   "uso direto pelo tutor final",
 ] as const;
 
+const PILOT_QUALIFICATION_TARGET_PROFILES = [
+  "medico veterinario com CRMV valido ou responsavel tecnico identificado",
+  "clinica ou hospital veterinario com equipe designada para primeiro atendimento",
+  "pet shop com atendente vinculado a organizacao e encaminhamento veterinario definido",
+  "estudante de medicina veterinaria com uso educacional supervisionado e limites ativos",
+] as const;
+
+const PILOT_QUALIFICATION_QUESTION_DEFINITIONS = [
+  {
+    id: "organization_profile",
+    label: "Perfil da organizacao",
+    owner: "Comercial",
+    riskIfMissing: "Nao separar clinica, hospital, pet shop, profissional individual ou estudante.",
+  },
+  {
+    id: "clinical_responsible",
+    label: "Responsavel clinico",
+    owner: "Onboarding",
+    riskIfMissing: "Nao ha referencia profissional para validar limites clinicos e escalonamento.",
+  },
+  {
+    id: "authorized_team",
+    label: "Equipe autorizada",
+    owner: "Operacao",
+    riskIfMissing: "Tutor final ou pessoa fora do plano pode tentar usar a IA diretamente.",
+  },
+  {
+    id: "use_case_scope",
+    label: "Uso pretendido",
+    owner: "Comercial",
+    riskIfMissing: "Cliente pode esperar diagnostico definitivo, prescricao ou atendimento ao tutor.",
+  },
+  {
+    id: "whatsapp_channel",
+    label: "Canal de teste",
+    owner: "WhatsApp",
+    riskIfMissing: "Canal real, simulador e criterio de pausa ficam ambigues.",
+  },
+  {
+    id: "trial_and_payment",
+    label: "Trial e pagamento",
+    owner: "Billing",
+    riskIfMissing: "Cliente pode confundir beta manual com checkout ou assinatura publica.",
+  },
+  {
+    id: "clinical_limits",
+    label: "Limites clinicos aceitos",
+    owner: "Clinical Safety",
+    riskIfMissing: "Risco de promessa de prescricao, diagnostico definitivo ou substituicao da consulta.",
+  },
+  {
+    id: "pilot_review",
+    label: "Revisao do piloto",
+    owner: "Suporte",
+    riskIfMissing: "Nao ha data para avaliar valor, incidentes, seguranca e conversao.",
+  },
+] as const satisfies readonly Omit<
+  CommercialPilotQualificationQuestion,
+  "requiredBeforeInvite"
+>[];
+
+const PILOT_QUALIFICATION_DISQUALIFIERS = [
+  "quer liberar tutor final para falar direto com a IA",
+  "exige diagnostico definitivo ou prescricao autonoma",
+  "nao aceita encaminhamento presencial imediato em sinais graves",
+  "quer producao publica self-service antes de auth, banco, billing e auditoria",
+  "quer usar dados clinicos reais sem termos, privacidade e aviso clinico aceitos",
+  "solicita contornar Meta, Mercado Pago, LGPD ou revisao clinica",
+] as const;
+
+const PILOT_QUALIFICATION_ALLOWED_MANUAL_RECORDS = [
+  "categoria da organizacao",
+  "papel do responsavel",
+  "quantidade de usuarios autorizados",
+  "escopo de uso escolhido",
+  "canal escolhido como categoria",
+  "status de aceite de termos privacidade e aviso clinico",
+  "estado comercial do trial ou pagamento manual",
+  "data planejada de revisao",
+] as const;
+
+const PILOT_QUALIFICATION_FORBIDDEN_DATA = [
+  "nome telefone email CRMV RA CPF ou documento pessoal em tela publica",
+  "dados de tutor animal paciente exame audio imagem PDF ou laudo real",
+  "comprovante Pix boleto cartao pagador ou dado financeiro bruto",
+  "token segredo callback provider payload webhook ou chave de API",
+  "texto clinico bruto ou conversa de WhatsApp real",
+] as const;
+
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
   "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
@@ -267,6 +358,10 @@ export function buildCommercialReadinessSnapshot(
   });
   const launchClosedBetaAllowed =
     canSellClosedBeta && launchGoNoGoReport.closedBetaManualSaleAllowed;
+  const pilotQualification = buildCommercialPilotQualificationPacket({
+    canSellClosedBeta,
+    launchClosedBetaAllowed,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -281,6 +376,7 @@ export function buildCommercialReadinessSnapshot(
     pilotHandoff,
     pilotDemoScript,
     scientificEvidenceSales,
+    pilotQualification,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -312,6 +408,38 @@ export function buildCommercialReadinessSnapshot(
       canViewHistory: input.billingAccessDecision.canViewHistory,
       canManageBilling: input.billingAccessDecision.canManageBilling,
       blockClinicalInteractions: input.billingAccessDecision.blockClinicalInteractions,
+    },
+  };
+}
+
+export function buildCommercialPilotQualificationPacket(input: {
+  readonly canSellClosedBeta: boolean;
+  readonly launchClosedBetaAllowed: boolean;
+}): CommercialPilotQualificationPacket {
+  const canQualifyPilot = input.canSellClosedBeta && input.launchClosedBetaAllowed;
+  const qualificationQuestions = PILOT_QUALIFICATION_QUESTION_DEFINITIONS.map((question) => ({
+    ...question,
+    requiredBeforeInvite: true,
+  })) satisfies readonly CommercialPilotQualificationQuestion[];
+
+  return {
+    marker: "COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1",
+    status: canQualifyPilot
+      ? "ready_for_manual_qualification"
+      : "blocked_until_closed_beta_ready",
+    canQualifyPilot,
+    targetProfiles: PILOT_QUALIFICATION_TARGET_PROFILES,
+    qualificationQuestions,
+    disqualifiers: PILOT_QUALIFICATION_DISQUALIFIERS,
+    allowedManualRecords: PILOT_QUALIFICATION_ALLOWED_MANUAL_RECORDS,
+    forbiddenData: PILOT_QUALIFICATION_FORBIDDEN_DATA,
+    nextActions: buildPilotQualificationNextActions(canQualifyPilot),
+    safeSummary: {
+      canQualifyPilot,
+      targetProfileCount: PILOT_QUALIFICATION_TARGET_PROFILES.length,
+      questionCount: qualificationQuestions.length,
+      disqualifierCount: PILOT_QUALIFICATION_DISQUALIFIERS.length,
+      forbiddenDataCount: PILOT_QUALIFICATION_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -665,6 +793,21 @@ function buildPilotDemoNextActions(canRunSafeDemo: boolean): readonly string[] {
     "Executar demo somente com cenarios sinteticos e sem arquivos, telefones ou dados reais.",
     "Encerrar a demo com limites clinicos, trial, pagamento manual e proximos passos de piloto.",
     "Nao prometer WhatsApp, checkout, RAG ou IA de producao sem gates externos aprovados.",
+  ];
+}
+
+function buildPilotQualificationNextActions(canQualifyPilot: boolean): readonly string[] {
+  if (!canQualifyPilot) {
+    return [
+      "Revalidar go/no-go de beta fechado antes de qualificar cliente piloto.",
+      "Usar somente conversa comercial interna ate suporte, termos e pacote publico estarem prontos.",
+    ];
+  }
+
+  return [
+    "Qualificar somente clinicas, hospitais, pet shops, veterinarios, atendentes vinculados ou estudantes com uso supervisionado.",
+    "Registrar apenas metadados manuais minimizados fora da tela publica.",
+    "Pausar lead se houver tutor direto, prescricao autonoma, diagnostico definitivo, dados reais sem aceite ou contorno de provider.",
   ];
 }
 

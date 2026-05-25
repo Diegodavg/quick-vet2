@@ -1,4 +1,8 @@
 export type {
+  CommercialPilotQualificationPacket,
+  CommercialPilotQualificationQuestion,
+  CommercialPilotQualificationQuestionId,
+  CommercialPilotQualificationStatus,
   CommercialScientificEvidenceSalesPacket,
   CommercialScientificEvidenceSalesSource,
   CommercialScientificEvidenceSalesStatus,
@@ -23,6 +27,7 @@ export type {
 } from "./types.js";
 
 export {
+  buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
   buildCommercialPilotHandoffPacket,

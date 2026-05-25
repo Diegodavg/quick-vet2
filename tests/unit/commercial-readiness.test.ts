@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
   buildCommercialPilotHandoffPacket,
@@ -56,6 +57,9 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.scientificEvidenceSales.marker, "COMMERCIAL_SCIENTIFIC_EVIDENCE_SALES_V1");
     assert.equal(snapshot.scientificEvidenceSales.productionRagLive, false);
     assert.equal(snapshot.scientificEvidenceSales.safeSummary.sourceFamilyCount, 7);
+    assert.equal(snapshot.pilotQualification.marker, "COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1");
+    assert.equal(snapshot.pilotQualification.canQualifyPilot, true);
+    assert.equal(snapshot.pilotQualification.safeSummary.questionCount, 8);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -237,6 +241,38 @@ describe("commercial readiness runtime", () => {
     assert.ok(script.talkTrack.some((line) => line.includes("cenarios sinteticos")));
     assert.equal(JSON.stringify(script.safeSummary).includes("Triagem de recepcao"), false);
     assert.equal(JSON.stringify(script).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free pilot qualification packet for closed beta sales", () => {
+    const packet = buildCommercialPilotQualificationPacket({
+      canSellClosedBeta: true,
+      launchClosedBetaAllowed: true,
+    });
+
+    assert.equal(packet.marker, "COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1");
+    assert.equal(packet.status, "ready_for_manual_qualification");
+    assert.equal(packet.canQualifyPilot, true);
+    assert.equal(packet.safeSummary.targetProfileCount, 4);
+    assert.equal(packet.safeSummary.questionCount, 8);
+    assert.equal(packet.safeSummary.disqualifierCount, 6);
+    assert.ok(packet.targetProfiles.some((profile) => profile.includes("CRMV")));
+    assert.ok(packet.disqualifiers.includes("quer liberar tutor final para falar direto com a IA"));
+    assert.ok(packet.forbiddenData.some((item) => item.includes("token segredo")));
+    assert.equal(JSON.stringify(packet.safeSummary).includes("CRMV"), false);
+    assert.equal(JSON.stringify(packet).includes("OPENAI_API_KEY"), false);
+    assert.equal(JSON.stringify(packet).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("blocks pilot qualification packet until closed beta is allowed", () => {
+    const packet = buildCommercialPilotQualificationPacket({
+      canSellClosedBeta: true,
+      launchClosedBetaAllowed: false,
+    });
+
+    assert.equal(packet.status, "blocked_until_closed_beta_ready");
+    assert.equal(packet.canQualifyPilot, false);
+    assert.ok(packet.nextActions.some((action) => action.includes("Revalidar go/no-go")));
+    assert.equal(JSON.stringify(packet).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 
   test("blocks safe demo script until closed beta go/no-go is ready", () => {

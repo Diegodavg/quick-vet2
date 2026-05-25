@@ -1765,3 +1765,29 @@ Escopo desta rodada:
   resposta clinica final sem Coordenador AI/Compliance.
 - Nenhum PubMed, PMC, NLM, publisher, OpenAI, embedding, vector DB, banco,
   storage, provider, dado real ou resposta clinica final e ativado.
+
+## Rodada 63 - Commercial Pilot Qualification Packet
+
+Objetivo: criar pacote comercial provider-free para qualificar clientes do beta
+fechado antes de convite, pagamento manual ou primeiro uso assistido.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Qualification Builder | Main thread | Criar `COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1`. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir qualificacao em `/sales` sem formulario real. | `src/app/components/PilotQualificationPanel.tsx`, `src/app/sales/page.tsx` |
+| Runtime Tester | Main thread | Cobrir pacote pronto, bloqueado, contagens e safe summary. | `tests/unit/commercial-readiness.test.ts` |
+| Security/Clinical Reviewer | Main thread | Bloquear PII, dados reais, tutor direto, prescricao e diagnostico definitivo. | `docs/operations/pilot-qualification-packet-thread.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Docs/Coordinator | Main thread | Registrar trilha, ADR e checks estaticos. | `docs/**`, `tests/static/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- Cliente ideal inclui veterinario/RT, clinica, hospital, pet shop com
+  atendente vinculado e estudante supervisionado.
+- Perguntas cobrem organizacao, responsavel clinico, equipe autorizada, uso,
+  canal, trial/pagamento, limites clinicos e revisao.
+- Disqualifiers bloqueiam tutor final direto, diagnostico definitivo,
+  prescricao autonoma, dados reais sem aceite, self-service prematuro e
+  contorno de Meta/Mercado Pago/LGPD/revisao clinica.
+- Nenhum formulario real, banco, CRM, lead real, dado pessoal, dado clinico,
+  dado financeiro, provider, custo, checkout, WhatsApp real ou IA/RAG real e
+  ativado.

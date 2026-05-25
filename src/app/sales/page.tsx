@@ -8,6 +8,7 @@ import { AppShell } from "../components/AppShell";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
 import { PilotHandoffPacket } from "../components/PilotHandoffPacket";
+import { PilotQualificationPanel } from "../components/PilotQualificationPanel";
 import { ScientificEvidenceSalesPanel } from "../components/ScientificEvidenceSalesPanel";
 import { StatusCard } from "../components/StatusCard";
 
@@ -96,6 +97,8 @@ export default function SalesReadinessPage() {
           value={snapshot.billingAccessDecision.allowBillingAccess ? "Acessivel" : "Revisar"}
         />
       </div>
+
+      <PilotQualificationPanel qualification={snapshot.pilotQualification} />
 
       <PilotActivationChecklist activation={snapshot.pilotActivation} />
 

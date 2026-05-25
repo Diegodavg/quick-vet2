@@ -50,9 +50,21 @@
         "Mercado Pago not_connected",
         "sem checkout real",
         "PilotActivationChecklist",
+        "PilotQualificationPanel",
         "PilotHandoffPacket",
         "PilotDemoScriptPanel",
         "ScientificEvidenceSalesPanel"
+      ]
+    },
+    {
+      "path": "src/app/components/PilotQualificationPanel.tsx",
+      "markers": [
+        "PILOT_QUALIFICATION_UI_V1",
+        "COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1",
+        "Qualificacao manual",
+        "Cliente ideal",
+        "Tutor final direto bloqueado",
+        "Sem dados reais"
       ]
     },
     {

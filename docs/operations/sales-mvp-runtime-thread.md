@@ -203,6 +203,20 @@ proibidos. Isso permite vender a arquitetura baseada em evidencia sem afirmar
 que RAG, indexacao, embeddings, citacoes reais ou producao clinica ja estao
 ativos.
 
+Rodada complementar seguinte criou `COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1`.
+A tela `/sales` passa a orientar qualificacao manual do cliente piloto com:
+
+- cliente ideal;
+- perguntas obrigatorias;
+- criterios de recusa ou pausa;
+- registros manuais permitidos;
+- dados proibidos.
+
+O pacote nao cria formulario real, lead real, banco, CRM, provider ou captura
+de dados. Ele bloqueia tutor final direto, diagnostico definitivo, prescricao
+autonoma, dados reais sem aceite, self-service prematuro e contorno de Meta,
+Mercado Pago, LGPD ou revisao clinica.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

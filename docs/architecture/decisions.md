@@ -1655,3 +1655,26 @@ tambem e um dos maiores riscos de promessa indevida. A superficie permite
 explicar a arquitetura e o criterio de qualidade sem simular RAG real, sem
 chamar fontes externas e sem transformar evidencia planejada em garantia
 clinica.
+
+## ADR-0072 - Commercial pilot qualification packet provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_PILOT_QUALIFICATION_PACKET_V1` para orientar a qualificacao manual
+de clientes do beta fechado antes de convite, pagamento manual ou primeiro uso
+assistido. O pacote fica `ready_for_manual_qualification` somente quando beta
+fechado e go/no-go manual estao prontos; caso contrario fica
+`blocked_until_closed_beta_ready`.
+
+O contrato lista cliente ideal, perguntas obrigatorias, criterios de recusa,
+registros manuais permitidos e dados proibidos. A UI deve deixar claro que nao
+ha formulario real, lead capture, banco, CRM, provider, custo, checkout,
+WhatsApp real ou IA/RAG real. O pacote bloqueia tutor final direto, diagnostico
+definitivo, prescricao autonoma, dados reais sem aceite, self-service
+prematuro e contorno de Meta, Mercado Pago, LGPD ou revisao clinica.
+
+Justificativa: vender rapido exige uma conversa comercial operacional, mas a
+qualificacao tambem e um ponto de risco para dados pessoais, promessas clinicas
+e expectativas erradas. O pacote da ao comercial um criterio auditavel sem
+armazenar dados sensiveis ou simular runtime de venda.
