@@ -40,6 +40,9 @@ export default function HomePage() {
             <a className="hover:text-slate-950" href="#planos">
               Planos
             </a>
+            <a className="hover:text-slate-950" href="#beta">
+              Beta
+            </a>
           </nav>
           <Link
             className="focus-ring inline-flex h-10 items-center justify-center rounded-lg bg-moss px-4 text-sm font-semibold text-white"

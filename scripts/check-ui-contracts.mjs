@@ -23,6 +23,7 @@ const requiredFiles = [
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
+  "src/app/components/BetaRequestSection.tsx",
   "src/app/globals.css",
 ];
 
@@ -37,7 +38,23 @@ requireMarkers("src/app/page.tsx", [
   "Iniciar teste gratuito",
   "Seguranca",
   "Planos",
+  "Beta",
   "Casos graves",
+]);
+
+requireMarkers("src/app/components/Phase2LandingSections.tsx", [
+  "BetaRequestSection",
+]);
+
+requireMarkers("src/app/components/BetaRequestSection.tsx", [
+  "BETA_REQUEST_UI_V1",
+  "Solicitar beta fechado",
+  "MUST_BE_MANUAL",
+  "sem formulario real",
+  "sem checkout publico",
+  "pagamento manual aprovado",
+  "equipe designada",
+  "tutor final nao conversa direto",
 ]);
 
 requireMarkers("src/app/components/AppShell.tsx", [

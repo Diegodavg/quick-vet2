@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BetaRequestSection } from "./BetaRequestSection";
 import { TrialStatusPanel } from "./TrialStatusPanel";
 
 const whatsappInputs = [
@@ -228,6 +229,8 @@ export function Phase2LandingSections() {
           </div>
         </div>
       </section>
+
+      <BetaRequestSection />
 
       <section className="bg-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[0.9fr_1.1fr]">

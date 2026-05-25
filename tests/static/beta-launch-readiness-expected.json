@@ -55,6 +55,19 @@
         "prescricao autonoma",
         "segredo exposto"
       ]
+    },
+    {
+      "path": "src/app/components/BetaRequestSection.tsx",
+      "markers": [
+        "BETA_REQUEST_UI_V1",
+        "Solicitar beta fechado",
+        "MUST_BE_MANUAL",
+        "sem formulario real",
+        "sem checkout publico",
+        "pagamento manual aprovado",
+        "equipe designada",
+        "tutor final nao conversa direto"
+      ]
     }
   ],
   "requiredLaunchTopics": [

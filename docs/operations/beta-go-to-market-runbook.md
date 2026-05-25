@@ -39,6 +39,18 @@ Permitido:
 - uso de simulador ou WhatsApp oficial quando verificado;
 - comunicacao honesta de que billing recorrente ainda esta em implantacao.
 
+## CTA publico de beta
+
+A landing pode exibir uma secao `BETA_REQUEST_UI_V1` com "Solicitar beta
+fechado" quando a comunicacao mantiver estes limites:
+
+- status `MUST_BE_MANUAL`;
+- sem formulario real;
+- sem checkout publico;
+- pagamento manual aprovado antes de cobrar;
+- uso por veterinario ou equipe designada;
+- tutor final nao conversa direto com a IA no modelo inicial.
+
 Nao permitido:
 
 - checkout publico automatico;

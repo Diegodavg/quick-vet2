@@ -27,6 +27,14 @@ When ele le a oferta,
 Then a oferta deve deixar claro que o produto e apoio ao primeiro atendimento
 para veterinarios e equipe designada.
 
+Given a landing publica,
+When ela exibe `BETA_REQUEST_UI_V1`,
+Then deve apresentar "Solicitar beta fechado" como `MUST_BE_MANUAL`
+E deve deixar claro que nao ha formulario real, checkout publico ou cobranca
+automatica
+E pagamento manual so pode acontecer apos aprovacao comercial
+E tutor final nao conversa direto com a IA no modelo inicial.
+
 Given a oferta,
 When ela descreve a IA,
 Then ela nao deve prometer diagnostico definitivo, prescricao autonoma ou

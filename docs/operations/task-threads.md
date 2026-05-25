@@ -2,6 +2,29 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 66 - Public Closed Beta CTA
+
+Objetivo: adicionar na landing uma secao publica de solicitacao de beta fechado,
+sem formulario real, sem checkout publico e sem captura de dado sensivel,
+mantendo a venda como processo manual assistido.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Landing CTA Builder | Main thread | Criar secao `BETA_REQUEST_UI_V1` e linkar na landing. | `src/app/components/BetaRequestSection.tsx`, `src/app/components/Phase2LandingSections.tsx`, `src/app/page.tsx` |
+| Commercial Reviewer | Main thread | Garantir copy de beta fechado, equipe designada e tutor fora do acesso direto. | `docs/operations/beta-go-to-market-runbook.md`, `specs/acceptance/beta-launch-acceptance.md` |
+| Static Tester | Main thread | Amarrar marcadores em checks UI e beta launch. | `scripts/check-ui-contracts.mjs`, `tests/static/beta-launch-readiness-expected.json` |
+| Coordinator | Main thread | Validar, verificar navegador e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Exibir "Solicitar beta fechado".
+- Marcar `MUST_BE_MANUAL`.
+- Declarar sem formulario real, sem checkout publico e pagamento manual
+  aprovado antes de cobrar.
+- Reforcar uso por equipe designada e tutor final fora do acesso direto.
+- Nao criar formulario, lead capture, banco, provider, checkout, WhatsApp real,
+  IA, RAG, dado real ou segredo.
+
 ## Rodada 65 - Pilot Activation UI Checklist
 
 Objetivo: transformar o runbook manual de onboarding de cliente piloto em um
