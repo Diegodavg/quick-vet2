@@ -230,6 +230,29 @@ do escopo ou uso direto pelo tutor,
 When aparecerem durante piloto,
 Then o cliente piloto deve ser pausado para revisao.
 
+## Pacote operacional do primeiro piloto
+
+Given `COMMERCIAL_PILOT_HANDOFF_PACKET_V1`,
+When `COMMERCIAL_PILOT_ACTIVATION_V1` ainda estiver pendente,
+Then o pacote deve ficar `blocked_until_activation_ready`
+E nao deve permitir primeiro uso assistido.
+
+Given `COMMERCIAL_PILOT_HANDOFF_PACKET_V1`,
+When a ativacao manual estiver completa,
+Then o pacote pode ficar `ready_for_manual_handoff`
+E deve listar suporte, aceite manual, registro comercial, controle de canal,
+parada clinica e revisao de valor.
+
+Given o pacote de handoff,
+When ele listar registros permitidos,
+Then deve aceitar somente metadados operacionais minimizados.
+
+Given o pacote de handoff,
+When ele listar dados proibidos,
+Then deve bloquear segredos, dados de pagamento, conversa clinica bruta,
+documentos, exames, audios, imagens, laudos reais, CRMV/RA/telefone em tela
+publica e payloads de provider.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

@@ -1593,3 +1593,24 @@ Justificativa: vender beta fechado manual nao e o mesmo que ativar um cliente
 para uso acompanhado. O contrato cria um passo intermediario auditavel e
 provider-free para reduzir risco comercial, LGPD e clinico antes de qualquer
 cliente real.
+
+## ADR-0069 - Commercial pilot handoff packet provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir `COMMERCIAL_PILOT_HANDOFF_PACKET_V1`
+como pacote operacional para o primeiro uso assistido. Esse pacote depende de
+`COMMERCIAL_PILOT_ACTIVATION_V1`: fica `blocked_until_activation_ready` quando
+a checklist de ativacao esta incompleta e pode virar `ready_for_manual_handoff`
+somente quando a ativacao manual estiver completa.
+
+O pacote inclui handoff suporte, aceite manual, registro comercial, controle de
+canal, parada clinica e revisao de valor. Ele tambem declara registros manuais
+permitidos e dados proibidos. O resumo seguro expoe somente flags e contagens,
+sem labels sensiveis, conversa clinica, dados de pagador, CRMV/RA/telefone,
+payload de provider ou segredo.
+
+Justificativa: o primeiro piloto precisa de um pacote operacional concreto,
+mas ainda nao deve criar cliente real, cobrar, enviar WhatsApp real, chamar IA
+real ou armazenar dados sensiveis. O pacote reduz risco de execucao manual
+desalinhada e deixa claro o que pode ser preparado sem custo e sem provider.

@@ -156,6 +156,21 @@ Rodada complementar seguinte criou o contrato
 Esse contrato nao ativa cliente real, nao chama provider, nao cobra, nao
 envia WhatsApp real e nao autoriza producao clinica.
 
+Rodada complementar seguinte criou o pacote
+`COMMERCIAL_PILOT_HANDOFF_PACKET_V1`. A tela `/sales` passa a mostrar o
+handoff minimo antes do primeiro uso assistido:
+
+- suporte;
+- aceite manual;
+- billing/comercial;
+- controle de canal;
+- parada clinica;
+- revisao de valor.
+
+O pacote lista registros permitidos e dados proibidos. Ele fica bloqueado ate a
+ativacao manual estar completa e nao cria cliente real, provider, custo,
+cobranca, WhatsApp real ou IA/RAG de producao.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

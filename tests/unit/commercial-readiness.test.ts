@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialPilotHandoffPacket,
   buildCommercialPilotActivationSnapshot,
   buildCommercialReadinessSnapshot,
   buildDefaultCommercialReadinessSnapshot,
@@ -44,6 +45,9 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.pilotActivation.canActivateFirstPilot, false);
     assert.equal(snapshot.pilotActivation.completedStepCount, 0);
     assert.equal(snapshot.pilotActivation.pendingStepCount, 8);
+    assert.equal(snapshot.pilotHandoff.marker, "COMMERCIAL_PILOT_HANDOFF_PACKET_V1");
+    assert.equal(snapshot.pilotHandoff.canStartAssistedPilot, false);
+    assert.equal(snapshot.pilotHandoff.safeSummary.blockedItemCount, 6);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -80,6 +84,7 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.canSellPublicSubscription, true);
     assert.equal(snapshot.recommendedSalesMotion, "public_subscription_ready");
     assert.equal(snapshot.pilotActivation.canActivateFirstPilot, false);
+    assert.equal(snapshot.pilotHandoff.canStartAssistedPilot, false);
     assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, true);
     assert.deepEqual(snapshot.blockedPublicSaleReasons, []);
     assert.equal(snapshot.billingAccessDecision.allowed, true);
@@ -165,5 +170,45 @@ describe("commercial readiness runtime", () => {
     assert.ok(activation.nextActions.some((action) => action.includes("Perfis validados")));
     assert.ok(activation.nextActions.some((action) => action.includes("Plano beta aprovado")));
     assert.equal(JSON.stringify(activation).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("builds a provider-free pilot handoff packet only from completed activation state", () => {
+    const activation = buildCommercialPilotActivationSnapshot({
+      client_qualified: true,
+      responsible_identified: true,
+      profiles_validated: true,
+      terms_accepted: true,
+      beta_plan_approved: true,
+      channel_defined: true,
+      first_assisted_test_passed: true,
+      review_scheduled: true,
+    });
+    const handoff = buildCommercialPilotHandoffPacket(activation);
+
+    assert.equal(handoff.marker, "COMMERCIAL_PILOT_HANDOFF_PACKET_V1");
+    assert.equal(handoff.status, "ready_for_manual_handoff");
+    assert.equal(handoff.canStartAssistedPilot, true);
+    assert.equal(handoff.safeSummary.itemCount, 6);
+    assert.equal(handoff.safeSummary.blockedItemCount, 0);
+    assert.ok(handoff.requiredManualRecords.includes("codigo interno do cliente piloto"));
+    assert.ok(handoff.forbiddenData.includes("conversa clinica bruta"));
+    assert.equal(JSON.stringify(handoff.safeSummary).includes("Handoff suporte"), false);
+    assert.equal(JSON.stringify(handoff).includes("OPENAI_API_KEY"), false);
+  });
+
+  test("blocks pilot handoff packet while activation checklist is incomplete", () => {
+    const activation = buildCommercialPilotActivationSnapshot({
+      client_qualified: true,
+      responsible_identified: true,
+      terms_accepted: true,
+    });
+    const handoff = buildCommercialPilotHandoffPacket(activation);
+
+    assert.equal(handoff.status, "blocked_until_activation_ready");
+    assert.equal(handoff.canStartAssistedPilot, false);
+    assert.equal(handoff.safeSummary.blockedItemCount, 6);
+    assert.ok(handoff.nextActions.some((action) => action.includes("Finalizar checklist")));
+    assert.ok(handoff.nextActions.some((action) => action.includes("Perfis validados")));
+    assert.equal(JSON.stringify(handoff).includes("MERCADO_PAGO_ACCESS_TOKEN"), false);
   });
 });

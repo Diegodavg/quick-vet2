@@ -1691,3 +1691,28 @@ Escopo desta rodada:
   modelo inicial.
 - Nenhum provider, credencial, custo, checkout, WhatsApp real, IA real, RAG
   real, dado de cliente, dado clinico real ou aprovacao externa e ativado.
+
+## Rodada 60 - Commercial Pilot Handoff Packet
+
+Objetivo: criar pacote operacional provider-free para o primeiro uso assistido
+do cliente piloto, consumindo o contrato de ativacao e mantendo dados reais,
+providers e cobranca fora do app.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Pilot Handoff Builder | Main thread | Criar `COMMERCIAL_PILOT_HANDOFF_PACKET_V1`. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir pacote de handoff em `/sales`. | `src/app/components/PilotHandoffPacket.tsx`, `src/app/sales/page.tsx` |
+| Runtime Tester | Main thread | Cobrir pacote bloqueado, pronto e safe summary. | `tests/unit/commercial-readiness.test.ts` |
+| Docs/Coordinator | Main thread | Registrar trilha, ADR, aceite e checks estaticos. | `docs/**`, `specs/**`, `tests/static/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- Handoff fica `blocked_until_activation_ready` ate a ativacao piloto estar
+  completa.
+- Handoff fica `ready_for_manual_handoff` somente para primeiro uso assistido,
+  nao para producao publica.
+- Registros permitidos sao minimizados e operacionais.
+- Dados proibidos incluem segredos, pagamento, conversa clinica, arquivos,
+  CRMV/RA/telefone em tela publica e payloads de provider.
+- Nenhum provider, credencial, custo, checkout, WhatsApp real, IA real, RAG
+  real, dado clinico real, dado de pagador ou aprovacao externa e ativado.

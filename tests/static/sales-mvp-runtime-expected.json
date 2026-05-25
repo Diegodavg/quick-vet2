@@ -49,7 +49,8 @@
         "tutor nao recebe acesso direto",
         "Mercado Pago not_connected",
         "sem checkout real",
-        "PilotActivationChecklist"
+        "PilotActivationChecklist",
+        "PilotHandoffPacket"
       ]
     },
     {
@@ -64,6 +65,17 @@
         "Primeiro teste assistido",
         "Pausar cliente piloto",
         "PENDING_MANUAL_ACTIVATION"
+      ]
+    },
+    {
+      "path": "src/app/components/PilotHandoffPacket.tsx",
+      "markers": [
+        "PILOT_HANDOFF_PACKET_UI_V1",
+        "COMMERCIAL_PILOT_HANDOFF_PACKET_V1",
+        "Handoff suporte",
+        "Aceite manual",
+        "Registro sem dados reais",
+        "Sem dados clinicos"
       ]
     },
     {

@@ -6,6 +6,7 @@ import {
 } from "../../modules/commercial";
 import { AppShell } from "../components/AppShell";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
+import { PilotHandoffPacket } from "../components/PilotHandoffPacket";
 import { StatusCard } from "../components/StatusCard";
 
 const salesContractMarker =
@@ -95,6 +96,8 @@ export default function SalesReadinessPage() {
       </div>
 
       <PilotActivationChecklist activation={snapshot.pilotActivation} />
+
+      <PilotHandoffPacket handoff={snapshot.pilotHandoff} />
 
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

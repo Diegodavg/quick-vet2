@@ -9,6 +9,8 @@ import {
   buildLaunchGoNoGoReport,
 } from "../quality/launch-readiness.js";
 import type {
+  CommercialPilotHandoffItem,
+  CommercialPilotHandoffPacket,
   CommercialPilotActivationSnapshot,
   CommercialPilotActivationStep,
   CommercialPilotActivationStepId,
@@ -86,11 +88,74 @@ const PILOT_PAUSE_SIGNALS = [
   "uso direto pelo tutor",
 ] as const;
 
+const PILOT_HANDOFF_ITEM_DEFINITIONS = [
+  {
+    id: "support_brief",
+    label: "Handoff suporte",
+    owner: "Suporte",
+    summary: "Resumo operacional com escopo, limites e canal, sem caso clinico real.",
+  },
+  {
+    id: "consent_packet",
+    label: "Aceite manual",
+    owner: "Privacy",
+    summary: "Confirmacao de termos, privacidade e aviso clinico antes do primeiro uso.",
+  },
+  {
+    id: "billing_note",
+    label: "Registro comercial",
+    owner: "Billing",
+    summary: "Plano beta e cobranca manual registrados sem dado de cartao, Pix ou pagador.",
+  },
+  {
+    id: "channel_control",
+    label: "Controle de canal",
+    owner: "WhatsApp",
+    summary: "WhatsApp oficial ou simulador definido com regra clara de pausa.",
+  },
+  {
+    id: "safety_stop",
+    label: "Parada clinica",
+    owner: "Clinical Safety",
+    summary: "Sinais de emergencia, prescricao indevida e uso por tutor pausam o piloto.",
+  },
+  {
+    id: "review_slot",
+    label: "Revisao de valor",
+    owner: "Comercial",
+    summary: "Data de revisao marcada para valor, incidentes, uso e conversao.",
+  },
+] as const satisfies readonly Omit<
+  CommercialPilotHandoffItem,
+  "status" | "requiredBeforeFirstUse"
+>[];
+
+const PILOT_HANDOFF_REQUIRED_MANUAL_RECORDS = [
+  "codigo interno do cliente piloto",
+  "organizacao e responsavel em sistema aprovado",
+  "perfil dos usuarios autorizados",
+  "aceite de termos privacidade e aviso clinico",
+  "plano beta manual aprovado",
+  "canal escolhido e criterio de pausa",
+  "data do primeiro teste assistido",
+  "data de revisao comercial e clinica",
+] as const;
+
+const PILOT_HANDOFF_FORBIDDEN_DATA = [
+  "segredos ou tokens",
+  "dados de cartao Pix boleto ou pagador",
+  "conversa clinica bruta",
+  "documento exame audio imagem ou laudo real",
+  "CRMV RA telefone tutor animal ou paciente em tela publica",
+  "payload de WhatsApp Mercado Pago OpenAI storage banco ou fila",
+] as const;
+
 export function buildCommercialReadinessSnapshot(
   input: CommercialReadinessInput,
 ): CommercialReadinessSnapshot {
   const gates = buildGates(input);
   const pilotActivation = buildCommercialPilotActivationSnapshot(input.pilotActivationSteps);
+  const pilotHandoff = buildCommercialPilotHandoffPacket(pilotActivation);
   const blockedPublicSaleReasons = gates
     .filter((gate) => gate.requiredBeforePublicSale && gate.status !== "ready")
     .map((gate) => `${gate.label}: ${gate.summary}`);
@@ -120,6 +185,7 @@ export function buildCommercialReadinessSnapshot(
     canSellPublicSubscription,
     recommendedSalesMotion,
     pilotActivation,
+    pilotHandoff,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -182,6 +248,37 @@ export function buildCommercialPilotActivationSnapshot(
       completedStepCount,
       requiredStepCount,
       pendingStepCount,
+    },
+  };
+}
+
+export function buildCommercialPilotHandoffPacket(
+  activation: CommercialPilotActivationSnapshot,
+): CommercialPilotHandoffPacket {
+  const canStartAssistedPilot = activation.canActivateFirstPilot;
+  const items = PILOT_HANDOFF_ITEM_DEFINITIONS.map((item) => ({
+    ...item,
+    status: canStartAssistedPilot ? "ready" : "blocked",
+    requiredBeforeFirstUse: true,
+  })) satisfies readonly CommercialPilotHandoffItem[];
+  const blockedItemCount = items.filter((item) => item.status === "blocked").length;
+
+  return {
+    marker: "COMMERCIAL_PILOT_HANDOFF_PACKET_V1",
+    status: canStartAssistedPilot
+      ? "ready_for_manual_handoff"
+      : "blocked_until_activation_ready",
+    canStartAssistedPilot,
+    sourceActivationReady: activation.canActivateFirstPilot,
+    items,
+    requiredManualRecords: PILOT_HANDOFF_REQUIRED_MANUAL_RECORDS,
+    forbiddenData: PILOT_HANDOFF_FORBIDDEN_DATA,
+    nextActions: buildPilotHandoffNextActions(activation),
+    safeSummary: {
+      canStartAssistedPilot,
+      sourceActivationReady: activation.canActivateFirstPilot,
+      itemCount: items.length,
+      blockedItemCount,
     },
   };
 }
@@ -376,6 +473,23 @@ function buildPilotActivationNextActions(
   }
 
   return pending.slice(0, 3).map((step) => `Concluir: ${step.label}.`);
+}
+
+function buildPilotHandoffNextActions(
+  activation: CommercialPilotActivationSnapshot,
+): readonly string[] {
+  if (!activation.canActivateFirstPilot) {
+    return [
+      "Finalizar checklist de ativacao antes de montar handoff do cliente piloto.",
+      ...activation.nextActions.slice(0, 2),
+    ];
+  }
+
+  return [
+    "Criar registro manual do cliente piloto com codigo interno, sem dados clinicos ou segredos.",
+    "Agendar primeiro teste assistido com suporte e revisao de seguranca clinica.",
+    "Manter WhatsApp real, cobranca real e IA/RAG de producao nos gates externos ate aprovacao.",
+  ];
 }
 
 function hasGate(

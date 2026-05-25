@@ -21,6 +21,12 @@ export type CommercialPilotActivationStepId =
 
 export type CommercialPilotActivationStepStatus = "complete" | "pending";
 
+export type CommercialPilotHandoffStatus =
+  | "blocked_until_activation_ready"
+  | "ready_for_manual_handoff";
+
+export type CommercialPilotHandoffItemStatus = "ready" | "blocked";
+
 export interface CommercialReadinessGate {
   readonly id:
     | "landing"
@@ -65,6 +71,38 @@ export interface CommercialPilotActivationSnapshot {
   };
 }
 
+export interface CommercialPilotHandoffItem {
+  readonly id:
+    | "support_brief"
+    | "consent_packet"
+    | "billing_note"
+    | "channel_control"
+    | "safety_stop"
+    | "review_slot";
+  readonly label: string;
+  readonly owner: string;
+  readonly status: CommercialPilotHandoffItemStatus;
+  readonly summary: string;
+  readonly requiredBeforeFirstUse: true;
+}
+
+export interface CommercialPilotHandoffPacket {
+  readonly marker: "COMMERCIAL_PILOT_HANDOFF_PACKET_V1";
+  readonly status: CommercialPilotHandoffStatus;
+  readonly canStartAssistedPilot: boolean;
+  readonly sourceActivationReady: boolean;
+  readonly items: readonly CommercialPilotHandoffItem[];
+  readonly requiredManualRecords: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canStartAssistedPilot: boolean;
+    readonly sourceActivationReady: boolean;
+    readonly itemCount: number;
+    readonly blockedItemCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -88,6 +126,7 @@ export interface CommercialReadinessSnapshot {
   readonly canSellPublicSubscription: boolean;
   readonly recommendedSalesMotion: CommercialSalesMotion;
   readonly pilotActivation: CommercialPilotActivationSnapshot;
+  readonly pilotHandoff: CommercialPilotHandoffPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

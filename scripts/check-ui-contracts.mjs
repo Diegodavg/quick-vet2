@@ -23,6 +23,7 @@ const requiredFiles = [
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
+  "src/app/components/PilotHandoffPacket.tsx",
   "src/app/components/BetaRequestSection.tsx",
   "src/app/components/ManualBetaBillingPanel.tsx",
   "src/app/globals.css",
@@ -93,6 +94,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
   "PilotActivationChecklist",
+  "PilotHandoffPacket",
 ]);
 
 requireMarkers("src/app/billing/page.tsx", [
@@ -126,6 +128,15 @@ requireMarkers("src/app/components/PilotActivationChecklist.tsx", [
   "Primeiro teste assistido",
   "Pausar cliente piloto",
   "PENDING_MANUAL_ACTIVATION",
+]);
+
+requireMarkers("src/app/components/PilotHandoffPacket.tsx", [
+  "PILOT_HANDOFF_PACKET_UI_V1",
+  "COMMERCIAL_PILOT_HANDOFF_PACKET_V1",
+  "Handoff suporte",
+  "Aceite manual",
+  "Registro sem dados reais",
+  "Sem dados clinicos",
 ]);
 
 requireMarkers("src/app/onboarding/page.tsx", [
