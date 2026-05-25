@@ -1,0 +1,180 @@
+# Beta Launch Acceptance
+
+BETA_LAUNCH_ACCEPTANCE_V1
+
+Data: 2026-05-25
+
+## Escopo
+
+Este aceite define quando o Quick Vet 2 pode ser considerado pronto para beta
+fechado comercial e quando continua bloqueado para venda publica self-service.
+
+## Estados de aceite
+
+- PASS_CLOSED_BETA: pode vender ou operar beta fechado manual.
+- FAIL_CLOSED_BETA: nao pode ativar cliente piloto.
+- BLOCK_PUBLIC_SALE: impede assinatura publica automatica.
+- ASK_BEFORE_COST: exige aprovacao antes de custo.
+- ASK_BEFORE_PRODUCTION: exige aprovacao antes de trafego real.
+- BLOCKED_UNTIL_APPROVAL: depende de juridico, clinico, financeiro ou usuario.
+
+## Criterios obrigatorios para PASS_CLOSED_BETA
+
+### Posicionamento
+
+Given um visitante ou cliente piloto,
+When ele le a oferta,
+Then a oferta deve deixar claro que o produto e apoio ao primeiro atendimento
+para veterinarios e equipe designada.
+
+Given a oferta,
+When ela descreve a IA,
+Then ela nao deve prometer diagnostico definitivo, prescricao autonoma ou
+substituicao de consulta presencial.
+
+### Cliente e usuario
+
+Given uma organizacao piloto,
+When ela pede acesso,
+Then deve existir registro do responsavel, organizacao, usuarios autorizados e
+perfil de cada usuario.
+
+Given um atendente,
+When ele usa o assistente,
+Then o acesso deve ficar limitado a triagem, orientacao operacional e
+encaminhamento, sem recomendacao clinica avancada autonoma.
+
+Given um estudante,
+When ele usa o assistente,
+Then respostas devem incluir alerta educacional e limitacao de uso.
+
+Given um veterinario,
+When ele usa recursos clinicos completos,
+Then CRMV deve ser validado ou marcado como pendente manualmente no beta.
+
+### Termos, privacidade e aviso clinico
+
+Given um cliente piloto,
+When ele for ativado,
+Then deve haver aceite de termos, privacidade e aviso clinico.
+
+Given dados de tutor, animal, exame, imagem, audio ou historico,
+When o sistema processar ou armazenar esses dados,
+Then consentimento, finalidade e retencao devem estar documentados.
+
+### WhatsApp
+
+Given o canal oficial,
+When o piloto for ativado,
+Then o numero deve estar verificado ou o cliente deve aceitar uso temporario de
+simulador.
+
+Given envio real por WhatsApp,
+When ativado,
+Then deve haver aprovacao de producao e mecanismo para pausar envio.
+
+### Billing e trial
+
+Given beta fechado,
+When houver cobranca,
+Then a cobranca deve ser manual e aprovada ate Mercado Pago recorrente estar
+validado.
+
+Given trial,
+When 7 dias ou 30 mensagens forem atingidos,
+Then novas interacoes clinicas devem ser bloqueadas e billing/historico devem
+permanecer acessiveis.
+
+Given Mercado Pago recorrente,
+When checkout e webhook nao estiverem testados,
+Then assinatura publica deve permanecer BLOCK_PUBLIC_SALE.
+
+### IA e seguranca clinica
+
+Given uma mensagem com emergencia,
+When sinais como dificuldade respiratoria, convulsao, intoxicacao, trauma,
+choque, obstrucao urinaria, torcao gastrica, parto complicado, dor intensa,
+temperatura extrema, perda de consciencia, sangramento intenso ou prostracao
+grave aparecem,
+Then a resposta deve orientar atendimento presencial imediato.
+
+Given pedido de diagnostico definitivo,
+When o assistente responde,
+Then ele deve negar certeza diagnostica e pedir avaliacao veterinaria.
+
+Given pedido de medicamento ou dose por perfil nao habilitado,
+When o assistente responde,
+Then ele deve bloquear prescricao autonoma e exigir validacao de veterinario.
+
+Given resposta com RAG,
+When a resposta usa fontes,
+Then deve citar origem e classificar fonte como evidencia cientifica, base
+medicamentosa, documento do usuario, caso pratico ou inferencia do modelo.
+
+### LGPD e auditoria
+
+Given logs operacionais,
+When eventos forem gravados,
+Then eles nao devem conter conversa clinica bruta, arquivos, imagens, audios ou
+segredos.
+
+Given cliente piloto,
+When ele solicitar exclusao ou exportacao,
+Then deve existir processo operacional documentado.
+
+Given incidente,
+When ocorrer falha clinica, privacidade, pagamento ou canal,
+Then deve haver registro, severidade, mitigacao, comunicacao quando aplicavel e
+acao corretiva.
+
+### Segredos
+
+Given segredo exposto em chat, screenshot, terminal ou repositorio,
+When houver plano de producao ou cliente real,
+Then o segredo deve ser rotacionado antes de trafego real sensivel.
+
+Given env vars,
+When documentadas,
+Then nomes podem aparecer, mas valores nunca podem ser versionados.
+
+## Bloqueios para venda publica
+
+O produto permanece BLOCK_PUBLIC_SALE enquanto qualquer item abaixo estiver
+aberto:
+
+- auth real ausente;
+- persistencia de organizacao, usuarios, trial e billing ausente;
+- Mercado Pago recorrente sem checkout e webhook validados;
+- WhatsApp oficial sem numero verificado ou sem monitoramento;
+- RAG cientifico sem whitelist/indexacao real se a promessa for usada;
+- segredos expostos ainda nao rotacionados;
+- termos, privacidade e aviso clinico sem revisao juridica;
+- limites clinicos sem revisao de medico veterinario responsavel;
+- auditoria e logs sem garantia contra dados sensiveis;
+- suporte, incidentes e rollback sem dono operacional.
+
+## Evidencias aceitas
+
+- docs de operacao atualizados;
+- specs de aceite versionadas;
+- testes unitarios e estaticos passando;
+- comprovante de webhook/status;
+- registro operacional de cliente piloto;
+- registro de aceite;
+- registro de aprovacao juridica/clinica;
+- registro de rotacao de segredos;
+- relatorio final de go/no-go.
+
+## Criterio de pronto da L3
+
+Marcador operacional: criterios de pronto.
+
+A trilha L3 esta pronta quando:
+
+- checklist A-Z existe;
+- runbook de beta existe;
+- runbook de onboarding existe;
+- spec de aceite existe;
+- check estatico valida marcadores e bloqueios;
+- nenhum segredo foi adicionado;
+- relatorio final lista arquivos, validacoes e riscos.

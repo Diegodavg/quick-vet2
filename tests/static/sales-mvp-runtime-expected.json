@@ -1,0 +1,91 @@
+{
+  "version": "2026-05-25",
+  "purpose": "Provider-free sales MVP runtime contract for closed beta sales without paid providers.",
+  "requiredDocuments": [
+    {
+      "path": "docs/operations/sales-mvp-runtime-thread.md",
+      "markers": [
+        "SALES_MVP_RUNTIME_THREAD_V1",
+        "L2 - Runtime vendavel sem provider pago",
+        "beta fechado manual",
+        "Mercado Pago real permanece desconectado",
+        "billing-only",
+        "historico read-only",
+        "Aviso estatico de emergencia"
+      ]
+    },
+    {
+      "path": "specs/features/sales-mvp-runtime.md",
+      "markers": [
+        "SALES_MVP_RUNTIME_SPEC_V1",
+        "beta fechado manual",
+        "Venda publica automatica",
+        "pending_subscription",
+        "active_manual",
+        "mercado_pago_status = not_connected",
+        "checkout_url = null",
+        "provider_subscription_id = null"
+      ]
+    },
+    {
+      "path": "specs/acceptance/sales-mvp-runtime-acceptance.md",
+      "markers": [
+        "SALES_MVP_RUNTIME_ACCEPTANCE_V1",
+        "Cenario 1 - Beta fechado manual",
+        "Cenario 3 - Trial vencido por dias",
+        "Cenario 4 - Trial vencido por mensagens",
+        "Cenario 5 - Pending subscription",
+        "Cenario 6 - Billing-only em bloqueio",
+        "Cenario 8 - Mercado Pago fake/provider-free"
+      ]
+    }
+  ],
+  "commercialStates": [
+    "lead",
+    "beta_invited",
+    "profile_pending",
+    "trial_active",
+    "trial_expired",
+    "pending_subscription",
+    "active_manual",
+    "past_due",
+    "blocked",
+    "canceled"
+  ],
+  "accessOutcomes": [
+    "allow_clinica_trial_active",
+    "allow_clinica_active_manual",
+    "deny_clinica_trial_expired",
+    "deny_clinica_pending_subscription",
+    "allow_billing_only_bloqueio",
+    "allow_historico_read_only_autorizado",
+    "allow_aviso_estatico_emergencia_sem_ia"
+  ],
+  "trialRules": {
+    "daysLimit": 7,
+    "messageLimit": 30,
+    "assistantResponsesCount": false,
+    "firstLimitWins": true
+  },
+  "providerFreeAssertions": [
+    "no_real_mercado_pago",
+    "no_real_checkout",
+    "no_real_database",
+    "no_real_auth",
+    "no_real_whatsapp_new_number",
+    "no_paid_provider_call"
+  ],
+  "forbiddenMarkers": [
+    "MERCADO_PAGO_ACCESS_TOKEN=",
+    "WHATSAPP_ACCESS_TOKEN=",
+    "OPENAI_API_KEY=",
+    "DATABASE_URL=postgres",
+    "sk-proj-",
+    "APP_SECRET=",
+    "client_secret=",
+    "checkout ativo em producao",
+    "assinatura recorrente ativa em producao",
+    "diagnostico definitivo liberado",
+    "prescricao autonoma liberada"
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "version": "2026-05-25",
+  "scope": "Initial no-dependency scientific RAG source whitelist for Quick Vet 2.",
+  "noDependency": true,
+  "ingestionStatus": "planned_only",
+  "externalProviderCallsAllowed": false,
+  "requiredSourceFamilies": [
+    "pubmed_medline",
+    "pubmed_central",
+    "nlm_veterinary_science_search",
+    "wsava_guidelines",
+    "aaha_guidelines",
+    "veterinary_guidelines_consensus",
+    "peer_reviewed_veterinary_journals"
+  ],
+  "evidenceStrengthLabels": [
+    "strong",
+    "moderate",
+    "weak",
+    "insufficient",
+    "context_only"
+  ],
+  "sourceFamilies": [
+    {
+      "id": "pubmed_medline",
+      "name": "PubMed/MEDLINE",
+      "tier": "primary",
+      "allowed": true,
+      "officialUrl": "https://www.nlm.nih.gov/medline/medline_home.html",
+      "citationRequired": true,
+      "evidenceRole": "scientific_evidence",
+      "minimumCitationFields": [
+        "source_family",
+        "title",
+        "journal",
+        "year",
+        "pmid_or_doi",
+        "retrieved_at",
+        "evidence_strength"
+      ],
+      "notes": "Preferred indexed biomedical and veterinary literature discovery path."
+    },
+    {
+      "id": "pubmed_central",
+      "name": "PubMed Central",
+      "tier": "primary_full_text",
+      "allowed": true,
+      "officialUrl": "https://pmc.ncbi.nlm.nih.gov/about/userguide/",
+      "citationRequired": true,
+      "evidenceRole": "scientific_evidence",
+      "minimumCitationFields": [
+        "source_family",
+        "title",
+        "journal",
+        "year",
+        "pmid_pmcid_or_doi",
+        "license_status",
+        "retrieved_at",
+        "evidence_strength"
+      ],
+      "notes": "Full text requires license and article-level quality checks before ingestion."
+    },
+    {
+      "id": "nlm_veterinary_science_search",
+      "name": "NLM Veterinary Science Search",
+      "tier": "discovery",
+      "allowed": true,
+      "officialUrl": "https://www.nlm.nih.gov/services/queries/veterinarymed.html",
+      "citationRequired": false,
+      "evidenceRole": "discovery_only",
+      "minimumCitationFields": [
+        "source_family",
+        "downstream_source_id",
+        "retrieved_at"
+      ],
+      "notes": "Discovery aid only; downstream articles carry the clinical citation."
+    },
+    {
+      "id": "wsava_guidelines",
+      "name": "WSAVA Global Guidelines",
+      "tier": "guideline",
+      "allowed": true,
+      "officialUrl": "https://wsava.org/Global-Guidelines/",
+      "citationRequired": true,
+      "evidenceRole": "veterinary_guideline",
+      "minimumCitationFields": [
+        "source_family",
+        "guideline_title",
+        "organization",
+        "year_or_version",
+        "url",
+        "retrieved_at",
+        "evidence_strength"
+      ],
+      "notes": "High priority for directly covered companion animal guideline topics."
+    },
+    {
+      "id": "aaha_guidelines",
+      "name": "AAHA Guidelines",
+      "tier": "guideline",
+      "allowed": true,
+      "officialUrl": "https://www.aaha.org/for-veterinary-professionals/aaha-guidelines/",
+      "citationRequired": true,
+      "evidenceRole": "veterinary_guideline",
+      "minimumCitationFields": [
+        "source_family",
+        "guideline_title",
+        "organization",
+        "year_or_version",
+        "url",
+        "retrieved_at",
+        "evidence_strength"
+      ],
+      "notes": "High priority for small-animal clinical and operational guideline topics."
+    },
+    {
+      "id": "veterinary_guidelines_consensus",
+      "name": "Veterinary Guidelines And Consensus",
+      "tier": "guideline_or_consensus",
+      "allowed": true,
+      "officialUrl": "manual_review_required",
+      "citationRequired": true,
+      "evidenceRole": "veterinary_guideline",
+      "minimumCitationFields": [
+        "source_family",
+        "document_title",
+        "issuing_organization",
+        "year_or_version",
+        "url",
+        "retrieved_at",
+        "evidence_strength"
+      ],
+      "notes": "Recognized veterinary bodies only after manual authority and scope review."
+    },
+    {
+      "id": "peer_reviewed_veterinary_journals",
+      "name": "Peer-Reviewed Veterinary Journals",
+      "tier": "journal_family",
+      "allowed": true,
+      "officialUrl": "nlm_catalog_or_publisher_verified",
+      "citationRequired": true,
+      "evidenceRole": "scientific_evidence",
+      "minimumCitationFields": [
+        "source_family",
+        "title",
+        "authors",
+        "journal",
+        "year",
+        "pmid_pmcid_or_doi",
+        "article_type",
+        "retrieved_at",
+        "evidence_strength"
+      ],
+      "initialJournalCandidates": [
+        {
+          "title": "Journal of Veterinary Internal Medicine",
+          "nlmId": "8708660",
+          "indexStatus": "MEDLINE"
+        },
+        {
+          "title": "Frontiers in Veterinary Science",
+          "nlmId": "101666658",
+          "indexStatus": "PubMed/PMC, not currently MEDLINE"
+        }
+      ],
+      "notes": "Journal inclusion is not enough; each article requires quality review."
+    }
+  ],
+  "prohibitedSources": [
+    "unsourced_blog",
+    "seo_content",
+    "social_media_post",
+    "forum_or_anonymous_advice",
+    "vendor_marketing_without_independent_references",
+    "ai_generated_summary_without_primary_source",
+    "copyright_unclear_full_text",
+    "user_upload_promoted_as_science",
+    "whatsapp_history_promoted_as_science",
+    "field_case_promoted_as_consensus",
+    "predatory_or_unverified_journal",
+    "human_only_evidence_without_species_limitation",
+    "unsafe_autonomous_prescription_source",
+    "paid_or_licensed_source_without_approval"
+  ],
+  "vectorMetadataRequired": [
+    "source_family",
+    "source_id",
+    "citation_id",
+    "species",
+    "clinical_topic",
+    "evidence_strength",
+    "article_type",
+    "publication_year",
+    "review_status",
+    "license_status",
+    "tenant_visibility",
+    "content_hash",
+    "retrieved_at"
+  ],
+  "runtimeBlocks": [
+    "no_source_absent_from_registry",
+    "no_unapproved_embedding",
+    "no_user_upload_as_science",
+    "no_cross_tenant_retrieval",
+    "no_autonomous_prescription",
+    "no_raw_content_logs",
+    "compliance_pass_required"
+  ]
+}

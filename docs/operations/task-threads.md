@@ -2,6 +2,29 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 55 - Launch A-Z para venda
+
+Objetivo: enquanto a verificacao do numero na Meta esta bloqueada por limite de
+tentativas, preparar tudo que nao depende do usuario, custo, credenciais,
+aprovacao juridica/clinica ou trafego real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| L0 | Explorer/Gauss | Auditoria A-Z do que falta para produto vendavel. | Somente leitura |
+| L1 | RAG Worker/Mencius | Whitelist cientifica, plano de ingestao e criterios do RAG. | `docs/architecture/scientific-rag-source-whitelist.md`, `docs/operations/scientific-rag-ingestion-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md`, `tests/static/scientific-rag-source-whitelist-expected.json`, `scripts/check-scientific-rag-sources.mjs` |
+| L2 | Runtime Worker/Raman | Runtime vendavel provider-free para beta manual, trial e billing-only. | `docs/operations/sales-mvp-runtime-thread.md`, `specs/features/sales-mvp-runtime.md`, `specs/acceptance/sales-mvp-runtime-acceptance.md`, `tests/static/sales-mvp-runtime-expected.json`, `scripts/check-sales-mvp-runtime.mjs` |
+| L3 | Launch Worker/Harvey | Checklist de launch, beta go-to-market, onboarding de piloto e aceite. | `docs/operations/launch-blocker-checklist.md`, `docs/operations/beta-go-to-market-runbook.md`, `docs/operations/customer-pilot-onboarding-runbook.md`, `specs/acceptance/beta-launch-acceptance.md`, `tests/static/beta-launch-readiness-expected.json`, `scripts/check-beta-launch-readiness.mjs` |
+| L4 | Coordinator/Main | Plano mestre, integracao, validacao, deploy, commits e automacao de continuidade. | `docs/operations/a-to-z-launch-execution-plan.md`, `docs/operations/task-threads.md`, checks, relatorios e commits |
+
+### Regras desta rodada
+
+- Executar por padrao tudo que for local, sem custo e provider-free.
+- Nao repetir tentativa de SMS da Meta ate a janela de bloqueio esfriar.
+- Nao conectar Mercado Pago, OpenAI, banco, storage, auth pago ou dominio pago
+  sem parada explicita.
+- Nao usar dados clinicos reais nem prometer aprovacao juridica/clinica.
+- Cada trilha deve terminar com validacao possivel, arquivos alterados e riscos.
+
 ## Rodada 1 - Fundacao executavel
 
 Objetivo: transformar a fundacao documental em um esqueleto tecnico e operacional, sem integrar APIs reais nem implementar funcionalidades completas.

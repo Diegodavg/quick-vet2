@@ -1,5 +1,5 @@
 [build]
-command = ""
+command = "npm run build:netlify-public"
 publish = "netlify-public"
 
 [functions]

@@ -1,0 +1,93 @@
+{
+  "version": "2026-05-25",
+  "requiredDocuments": [
+    {
+      "path": "docs/operations/a-to-z-launch-execution-plan.md",
+      "markers": [
+        "A-Z launch execution plan",
+        "Closed beta manual sale",
+        "Public subscription sale",
+        "Hard stop gates",
+        "Meta phone verification",
+        "Mercado Pago",
+        "OpenAI",
+        "scientific sources"
+      ]
+    },
+    {
+      "path": "docs/operations/task-threads.md",
+      "markers": [
+        "Rodada 55 - Launch A-Z para venda",
+        "Explorer/Gauss",
+        "RAG Worker/Mencius",
+        "Runtime Worker/Raman",
+        "Launch Worker/Harvey",
+        "Coordinator/Main"
+      ]
+    },
+    {
+      "path": "netlify-public/index.html",
+      "markers": [
+        "Quick Vet 2 - beta fechado",
+        "Solicitar vaga no beta fechado",
+        "Planos piloto",
+        "Mercado Pago",
+        "WhatsApp oficial"
+      ]
+    },
+    {
+      "path": "netlify/functions/commercial-readiness.ts",
+      "markers": [
+        "buildDefaultCommercialReadinessSnapshot",
+        "/api/commercial/readiness",
+        "Cache-Control"
+      ]
+    },
+    {
+      "path": "scripts/export-next-static-to-netlify-public.mjs",
+      "markers": [
+        "routeExports",
+        "dashboard/index.html",
+        "whatsapp/simulator/index.html",
+        "Exported"
+      ]
+    },
+    {
+      "path": "netlify.toml",
+      "markers": [
+        "npm run build:netlify-public",
+        "publish = \"netlify-public\""
+      ]
+    }
+  ],
+  "requiredPublicAppRoutes": [
+    "netlify-public/dashboard/index.html",
+    "netlify-public/billing/index.html",
+    "netlify-public/onboarding/index.html",
+    "netlify-public/admin/index.html",
+    "netlify-public/whatsapp/index.html",
+    "netlify-public/whatsapp/simulator/index.html"
+  ],
+  "requiredLaunchTracks": [
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "requiredStopGates": [
+    "new cost",
+    "new credential entry",
+    "external account verification",
+    "legal or clinical approval",
+    "real customer/patient data"
+  ],
+  "forbiddenMarkers": [
+    "sk-proj-",
+    "OPENAI_API_KEY=",
+    "META_APP_SECRET=",
+    "WHATSAPP_ACCESS_TOKEN=",
+    "MERCADO_PAGO_ACCESS_TOKEN=",
+    "PRIVATE KEY"
+  ]
+}

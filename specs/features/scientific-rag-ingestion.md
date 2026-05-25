@@ -1,0 +1,137 @@
+# Feature Spec - Scientific RAG Ingestion
+
+Status: planned, no-dependency source policy only.
+
+## Goal
+
+Create a controlled scientific ingestion path so Quick Vet 2 can later retrieve
+veterinary evidence from approved sources with citations, evidence strength and
+clinical-safety guardrails.
+
+This feature does not connect PubMed, PMC, OpenAI, embeddings, vector database,
+storage, queues, paid APIs or real document ingestion yet.
+
+## Users
+
+- Veterinarian: may receive full clinical evidence support with citations and
+  caution labels.
+- Student: may receive educational evidence support with supervision reminders
+  and limitations.
+- Attendant: may receive triage and operational support; clinical advanced
+  recommendations and medication details stay limited.
+- Admin: may view ingestion readiness, review status and audit metadata without
+  raw clinical data.
+
+## Source Families
+
+The first whitelist must include:
+
+- PubMed/MEDLINE.
+- PubMed Central.
+- NLM Veterinary Science Search.
+- WSAVA guidelines.
+- AAHA guidelines.
+- Veterinary guidelines and consensus from recognized bodies.
+- Peer-reviewed veterinary journals with article-level quality review.
+
+## Source Registry Contract
+
+Every approved source must have:
+
+- stable source id;
+- source family;
+- title;
+- organization or journal;
+- publication year or version when available;
+- URL or stable identifier;
+- PMID, PMCID or DOI when available;
+- license/access note;
+- species scope;
+- clinical topic;
+- evidence strength;
+- article or document type;
+- review status;
+- content hash after snapshotting;
+- retrieval date;
+- ingestion status.
+
+## Evidence Strength Contract
+
+Allowed labels:
+
+- `strong`;
+- `moderate`;
+- `weak`;
+- `insufficient`;
+- `context_only`.
+
+The runtime must downgrade confidence when source recency, species match,
+study design, review status or direct applicability is weak.
+
+## Citation Requirement
+
+When RAG uses scientific, guideline, medication, field-case or user-document
+content, the response package must include citation/provenance metadata.
+
+If no reliable source exists, the response must say evidence is unavailable or
+insufficient and must not invent a citation.
+
+## Prohibited Sources
+
+The ingestion process must reject:
+
+- unsourced blogs and SEO content;
+- social posts, forums and anonymous advice;
+- vendor marketing without independent references;
+- AI-generated pages without primary sources;
+- user uploads promoted as scientific evidence;
+- WhatsApp conversation history promoted as scientific evidence;
+- field cases promoted as consensus;
+- predatory or unverified journals;
+- human-only evidence used directly for animals without limitation;
+- unsafe medication or delayed-emergency guidance;
+- paid or licensed content without approval.
+
+## Ingestion Flow
+
+1. Discover candidate sources through approved source families.
+2. Normalize metadata into the source registry.
+3. Run prohibited-source and license checks.
+4. Assign evidence strength and clinical topic.
+5. Queue manual review for guidelines, consensus and uncertain journals.
+6. Snapshot approved source content with immutable hash.
+7. Chunk approved text with section, species and topic metadata.
+8. Generate embeddings only after provider and budget approval.
+9. Store vectors in pgvector/Supabase Vector for MVP.
+10. Retrieve only approved sources and pass all answers through Compliance.
+
+## Security And LGPD
+
+- Source ingestion must not use real tutor, animal, WhatsApp or patient data.
+- User uploads remain tenant-scoped context and cannot become public scientific
+  evidence.
+- Audit logs must store metadata and reason codes only.
+- No raw clinical prompt, full source body, document body, audio, image or exam
+  body may be logged.
+- Cross-tenant retrieval is always blocked.
+
+## Out Of Scope
+
+- Real PubMed/PMC API calls.
+- Full-text corpus download.
+- Paid provider usage.
+- OpenAI calls.
+- Embedding generation.
+- Vector DB writes.
+- Real medication database ingestion.
+- Production clinical approval.
+
+## Done Criteria
+
+- Whitelist document exists and separates all required source families.
+- Expected source JSON exists and is no-dependency.
+- Static check validates required families, prohibited sources, evidence labels
+  and no-provider boundaries.
+- Acceptance spec exists.
+- Operation thread report exists.
+- No secrets, real patient data, provider calls or paid services are used.

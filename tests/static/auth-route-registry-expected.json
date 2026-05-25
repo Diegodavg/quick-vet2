@@ -5,6 +5,7 @@
     "/",
     "/admin",
     "/api/ai/whatsapp-preview",
+    "/api/commercial/readiness",
     "/api/whatsapp/official/send-test",
     "/api/whatsapp/official/status",
     "/api/whatsapp/official/webhook",

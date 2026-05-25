@@ -44,7 +44,7 @@ requireMarkers("src/app/components/AppShell.tsx", [
   "WhatsApp",
   "Seguranca",
   "Admin",
-  "Modo scaffold",
+  "Modo piloto",
 ]);
 
 requireMarkers("src/app/components/AuthReadinessPanel.tsx", [
@@ -58,7 +58,7 @@ requireMarkers("src/app/dashboard/page.tsx", [
   "AuthReadinessPanel",
   "Trial",
   "Validacao",
-  "Scaffold",
+  "Beta fechado",
 ]);
 
 requireMarkers("src/app/onboarding/page.tsx", [

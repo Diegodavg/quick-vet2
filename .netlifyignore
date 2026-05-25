@@ -1,0 +1,22 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Local build/cache folders
+.git/
+.next/
+.netlify/
+node_modules/
+tmp/
+*.tsbuildinfo
+
+# Local logs and generated diagnostics
+*.log
+logs/
+
+# Local sensitive artifacts
+uploads/
+storage/
+*.pem
+*.key

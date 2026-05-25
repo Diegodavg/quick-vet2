@@ -274,6 +274,87 @@
       ]
     },
     {
+      "id": "STATIC-A-Z-LAUNCH-READINESS",
+      "script": "scripts/check-a-to-z-launch-readiness.mjs",
+      "expected": "tests/static/a-to-z-launch-readiness-expected.json",
+      "purpose": "Validate the Launch A-Z master plan, assigned tracks, beta landing markers, commercial readiness function and hard stop gates while Meta verification is blocked.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "launch-plan",
+        "task-tracks",
+        "closed-beta-sales",
+        "commercial-readiness",
+        "hard-stop-gates"
+      ],
+      "mustNot": [
+        "store plaintext secrets or real credentials",
+        "connect paid providers",
+        "claim public subscription readiness",
+        "claim legal or clinical approval"
+      ]
+    },
+    {
+      "id": "STATIC-SCIENTIFIC-RAG-SOURCES",
+      "script": "scripts/check-scientific-rag-sources.mjs",
+      "expected": "tests/static/scientific-rag-source-whitelist-expected.json",
+      "purpose": "Validate the no-dependency scientific RAG source whitelist, allowed source families, prohibited source classes, citation policy, vector metadata and production runtime gates before indexing is enabled.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "scientific-rag",
+        "source-whitelist",
+        "citation-policy",
+        "evidence-strength",
+        "vector-metadata",
+        "runtime-safety-gates"
+      ],
+      "mustNot": [
+        "call PubMed, PubMed Central, NLM, WSAVA, AAHA, publishers, OpenAI, embeddings, vector DBs, storage, database or any external provider",
+        "download real articles, index full text, generate embeddings or store vectors",
+        "promote user uploads, WhatsApp history, field cases or model inference as scientific evidence",
+        "claim that RAG retrieval is live in production"
+      ]
+    },
+    {
+      "id": "STATIC-SALES-MVP-RUNTIME",
+      "script": "scripts/check-sales-mvp-runtime.mjs",
+      "expected": "tests/static/sales-mvp-runtime-expected.json",
+      "purpose": "Validate the provider-free sales MVP runtime contract for closed beta states, trial limits, billing-only access, manual subscription states and paid-provider stop gates.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "closed-beta-sales",
+        "trial",
+        "billing-only",
+        "access-gates",
+        "manual-commercial-states",
+        "provider-free-boundary"
+      ],
+      "mustNot": [
+        "call Mercado Pago, WhatsApp, OpenAI, auth providers, database, storage or paid services",
+        "claim recurring billing is connected",
+        "claim automatic production access control without live auth and persistence"
+      ]
+    },
+    {
+      "id": "STATIC-BETA-LAUNCH-READINESS",
+      "script": "scripts/check-beta-launch-readiness.mjs",
+      "expected": "tests/static/beta-launch-readiness-expected.json",
+      "purpose": "Validate beta launch blocker, go-to-market and pilot onboarding runbooks with agent ownership, allowed statuses, safety gates and explicit production blockers.",
+      "status": "wired into scripts/check-static-suite.mjs",
+      "scope": [
+        "beta-launch",
+        "pilot-onboarding",
+        "launch-blockers",
+        "go-to-market-runbook",
+        "agent-ownership",
+        "clinical-and-legal-gates"
+      ],
+      "mustNot": [
+        "claim legal approval, clinical approval, Meta verification, production billing, production AI or public subscription readiness",
+        "store real customer data, patient data, tutor data, payment data or credentials",
+        "connect external providers"
+      ]
+    },
+    {
       "id": "STATIC-TRACEABILITY",
       "script": "scripts/check-traceability.mjs",
       "matrix": "tests/traceability/feature-traceability.json",
@@ -357,7 +438,7 @@
       "id": "STATIC-SUITE",
       "script": "scripts/check-static-suite.mjs",
       "purpose": "Run all plain Node static checks that are currently wired into the aggregate suite.",
-      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-AUTH-ROUTE-REGISTRY, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-SAFE-SURFACE-BOUNDARY, STATIC-PROVIDER-INTEGRATION-HANDOFF, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
+      "status": "includes STATIC-FOUNDATION, STATIC-CONTRACTS, STATIC-PRISMA, STATIC-UI, STATIC-AUTH-GUARD, STATIC-AUTH-ROUTE-REGISTRY, STATIC-CLINICAL-ACCESS, STATIC-DOMAIN-SCENARIOS, STATIC-PHASE-2, STATIC-PHASE-3, STATIC-PHASE-4, STATIC-PHASE-5, STATIC-PHASE-6, STATIC-PHASE-7, STATIC-PHASE-8, STATIC-POST-PHASE-1, STATIC-SAFE-SURFACE-BOUNDARY, STATIC-PROVIDER-INTEGRATION-HANDOFF, STATIC-A-Z-LAUNCH-READINESS, STATIC-SCIENTIFIC-RAG-SOURCES, STATIC-SALES-MVP-RUNTIME, STATIC-BETA-LAUNCH-READINESS, STATIC-TRACEABILITY, STATIC-TOOLING-READINESS and STATIC-FIRST-COMMIT-READINESS in non-strict mode"
     }
   ],
   "knownLimitations": [

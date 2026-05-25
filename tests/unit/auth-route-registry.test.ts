@@ -90,6 +90,7 @@ describe("auth route registry", () => {
     assert.equal(getAuthRouteRegistryEntry("/security").requiredPermission, "audit.read");
     assert.equal(getAuthRouteRegistryEntry("/admin").requiredPermission, "admin.manage");
     assert.equal(getAuthRouteRegistryEntry("/api/ai/whatsapp-preview").requiredPermission, "clinical.triage");
+    assert.equal(getAuthRouteRegistryEntry("/api/commercial/readiness").requiredPermission, "organization.read");
     assert.equal(getAuthRouteRegistryEntry("/api/whatsapp/official/webhook").surface, "provider_webhook");
   });
 
@@ -193,6 +194,7 @@ function expectedPaths(): readonly AuthRouteRegistryPath[] {
     "/security",
     "/admin",
     "/api/ai/whatsapp-preview",
+    "/api/commercial/readiness",
     "/api/whatsapp/official/send-test",
     "/api/whatsapp/official/status",
     "/api/whatsapp/official/webhook",

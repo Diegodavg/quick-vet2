@@ -11,6 +11,7 @@ export type AuthRouteRegistryPath =
   | "/security"
   | "/admin"
   | "/api/ai/whatsapp-preview"
+  | "/api/commercial/readiness"
   | "/api/whatsapp/official/send-test"
   | "/api/whatsapp/official/status"
   | "/api/whatsapp/official/webhook";
@@ -126,6 +127,14 @@ export const AUTH_ROUTE_REGISTRY = [
     surface: "demo_api",
     requiredPermission: "clinical.triage",
     description: "Local AI preview API scaffold; no real clinical data allowed.",
+  }),
+  protectedEntry({
+    id: "api-commercial-readiness",
+    path: "/api/commercial/readiness",
+    kind: "api",
+    surface: "demo_api",
+    requiredPermission: "organization.read",
+    description: "Commercial readiness API scaffold with generic launch status only.",
   }),
   protectedEntry({
     id: "api-whatsapp-send-test",

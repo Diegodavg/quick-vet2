@@ -19,6 +19,7 @@ const eslintConfig = [
       "build/**",
       "coverage/**",
       "dist/**",
+      "netlify-public/_next/**",
       "next-env.d.ts",
       "node_modules/**",
     ],

@@ -1,0 +1,78 @@
+# Acceptance - Scientific RAG Ingestion
+
+Status: planned acceptance, no real ingestion yet.
+
+## Acceptance Criteria
+
+### Source Whitelist
+
+- The whitelist includes PubMed/MEDLINE, PubMed Central, NLM Veterinary Science
+  Search, WSAVA, AAHA, veterinary guidelines/consensus and peer-reviewed
+  veterinary journals.
+- Each source family has purpose, allowed scope, citation fields and evidence
+  strength guidance.
+- NLM Veterinary Science Search is marked as discovery-only, not direct clinical
+  evidence.
+
+### Prohibited Sources
+
+- Blogs, social media, forums, vendor marketing, AI summaries, unverified
+  journals, user uploads as science and field cases as consensus are rejected.
+- Paid or licensed sources require explicit approval before ingestion.
+- Human-only evidence requires explicit species limitation before use.
+
+### Citation And Provenance
+
+- RAG-supported answers must include source family, title, organization or
+  journal, year/version, URL or stable id, PMID/PMCID/DOI when available,
+  retrieval date, evidence strength and evidence role.
+- Missing reliable evidence must produce a limitation, not an invented
+  citation.
+- User documents and field cases must be labeled separately from scientific
+  evidence.
+
+### Evidence Strength
+
+- Accepted labels are `strong`, `moderate`, `weak`, `insufficient` and
+  `context_only`.
+- Evidence must be downgraded when species, design, recency or applicability is
+  weak.
+- Contradictory evidence must be flagged for clinical review.
+
+### Safety And Compliance
+
+- No source can authorize autonomous prescription.
+- Emergency triage rules override RAG output.
+- FarmacoVet and Compliance gates are required before medication or clinical
+  safety claims.
+- Raw clinical content and raw source bodies must not be logged.
+- Cross-tenant retrieval must be blocked before citation or content output.
+
+### Embeddings And Vector DB
+
+- Embeddings are blocked until source registry, provider approval and budget
+  approval exist.
+- pgvector/Supabase Vector is the MVP target unless future scale requires
+  Qdrant or Pinecone.
+- Vector metadata must include source family, source id, citation id, species,
+  topic, evidence strength, article type, publication year, review status,
+  license status, tenant visibility, content hash and retrieval date.
+
+### Static Validation
+
+- `scripts/check-scientific-rag-sources.mjs` passes.
+- The check does not call network, provider SDKs, database, storage, queue,
+  WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
+- The check validates only repo-local documents and JSON.
+
+## Non-Acceptance
+
+This acceptance does not mean:
+
+- PubMed/PMC are connected;
+- full-text documents are indexed;
+- embeddings exist;
+- vector search is live;
+- sources are legally approved for production use;
+- clinical reviewers have approved final content;
+- WhatsApp AI responses are using live RAG.

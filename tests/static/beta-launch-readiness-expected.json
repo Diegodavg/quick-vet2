@@ -1,0 +1,107 @@
+{
+  "version": "2026-05-25",
+  "purpose": "Closed beta launch readiness gates for Quick Vet 2.",
+  "requiredDocuments": [
+    {
+      "path": "docs/operations/launch-blocker-checklist.md",
+      "markers": [
+        "LAUNCH_BLOCKER_CHECKLIST_V1",
+        "OK_FOR_CLOSED_BETA",
+        "BLOCKER_PUBLIC_SALE",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "BLOCKED_UNTIL_APPROVAL",
+        "rotacionados",
+        "LGPD",
+        "WhatsApp oficial",
+        "Mercado Pago",
+        "RAG cientifico",
+        "atendimento presencial imediato"
+      ]
+    },
+    {
+      "path": "docs/operations/beta-go-to-market-runbook.md",
+      "markers": [
+        "BETA_GTM_RUNBOOK_V1",
+        "beta fechado",
+        "equipe designada",
+        "nao substitui consulta",
+        "pagamento manual",
+        "Mercado Pago recorrente",
+        "Go/no-go"
+      ]
+    },
+    {
+      "path": "docs/operations/customer-pilot-onboarding-runbook.md",
+      "markers": [
+        "CUSTOMER_PILOT_ONBOARDING_RUNBOOK_V1",
+        "tutor nao recebe acesso direto",
+        "aceite de termos",
+        "politica de privacidade",
+        "aviso clinico",
+        "CRMV",
+        "Pausar cliente piloto"
+      ]
+    },
+    {
+      "path": "specs/acceptance/beta-launch-acceptance.md",
+      "markers": [
+        "BETA_LAUNCH_ACCEPTANCE_V1",
+        "PASS_CLOSED_BETA",
+        "BLOCK_PUBLIC_SALE",
+        "ASK_BEFORE_COST",
+        "ASK_BEFORE_PRODUCTION",
+        "diagnostico definitivo",
+        "prescricao autonoma",
+        "segredo exposto"
+      ]
+    }
+  ],
+  "requiredLaunchTopics": [
+    "termos",
+    "privacidade",
+    "aviso clinico",
+    "LGPD",
+    "suporte",
+    "incidente",
+    "onboarding",
+    "limites clinicos",
+    "juridica",
+    "clinica",
+    "rotacao",
+    "env vars",
+    "rollback",
+    "monitoramento",
+    "criterios de pronto"
+  ],
+  "requiredAgents": [
+    "security-reviewer",
+    "clinical-safety-reviewer",
+    "docs-writer",
+    "commercial-agent",
+    "billing-specialist",
+    "whatsapp-specialist",
+    "support-lead",
+    "operator"
+  ],
+  "requiredStatuses": [
+    "OK_FOR_CLOSED_BETA",
+    "MUST_BE_MANUAL",
+    "ASK_BEFORE_COST",
+    "ASK_BEFORE_PRODUCTION",
+    "BLOCKED_UNTIL_APPROVAL",
+    "BLOCKER_PUBLIC_SALE"
+  ],
+  "forbiddenMarkers": [
+    "sk-proj-",
+    "MERCADO_PAGO_ACCESS_TOKEN=",
+    "WHATSAPP_ACCESS_TOKEN=",
+    "OPENAI_API_KEY=",
+    "DATABASE_URL=postgres",
+    "aws_secret_access_key",
+    "supabase_service_role",
+    "5155e8",
+    "EAAG",
+    "EAAO"
+  ]
+}
