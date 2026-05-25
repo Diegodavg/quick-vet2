@@ -136,6 +136,12 @@ Status: planned acceptance, no real ingestion yet.
 - Static admin UI fixture is typed by the admin readiness projection contract.
 - Static admin UI fixture may show readiness badges, cards, stage rows, counts,
   guardrail flags and source-family ids.
+- Static admin UI fixture must show `SCIENTIFIC_RAG_SOURCES_UI_V1` with
+  PubMed/MEDLINE, PubMed Central, NLM Veterinary Science Search, WSAVA
+  Guidelines, AAHA Guidelines, Veterinary Guidelines And Consensus and
+  Peer-Reviewed Veterinary Journals.
+- Static admin UI fixture must state or imply source registry provider-free
+  status and must not imply real ingestion.
 - Static admin UI fixture must not fetch data, call providers, read database,
   read storage, show question text, metadata lookup values, matched query
   terms, excerpts, findings, citation labels, source references, block

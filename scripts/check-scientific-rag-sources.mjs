@@ -11,6 +11,7 @@ const files = {
   acceptance: "specs/acceptance/scientific-rag-ingestion-acceptance.md",
   expected: "tests/static/scientific-rag-source-whitelist-expected.json",
   script: "scripts/check-scientific-rag-sources.mjs",
+  ui: "src/app/components/RagAdminReadinessPanel.tsx",
 };
 
 const requiredFamilies = [
@@ -206,6 +207,7 @@ function validateDocs() {
   const thread = readRequired(files.thread);
   const feature = readRequired(files.feature);
   const acceptance = readRequired(files.acceptance);
+  const ui = readRequired(files.ui);
 
   requireMarkers(files.whitelist, whitelist, [
     "Status: planned ingestion, no real index yet.",
@@ -273,6 +275,20 @@ function validateDocs() {
     "Embeddings And Vector DB",
     "Static Validation",
     "Non-Acceptance",
+  ]);
+
+  requireMarkers(files.ui, ui, [
+    "SCIENTIFIC_RAG_SOURCES_UI_V1",
+    "PubMed/MEDLINE",
+    "PubMed Central",
+    "NLM Veterinary Science Search",
+    "WSAVA Guidelines",
+    "AAHA Guidelines",
+    "Veterinary Guidelines And Consensus",
+    "Peer-Reviewed Veterinary Journals",
+    "citation required",
+    "source registry provider-free",
+    "nao indica ingestao real",
   ]);
 }
 

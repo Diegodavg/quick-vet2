@@ -97,6 +97,54 @@ const ragReadinessFixture = {
   realDataRequired: false,
 } satisfies RagClinicalPipelineAdminReadinessProjection;
 
+const scientificSourceMarker =
+  "SCIENTIFIC_RAG_SOURCES_UI_V1 PubMed/MEDLINE PubMed Central NLM Veterinary Science Search WSAVA Guidelines AAHA Guidelines Veterinary Guidelines And Consensus Peer-Reviewed Veterinary Journals citation required source registry provider-free nao indica ingestao real";
+
+const scientificSourceFamilies = [
+  {
+    familyId: "pubmed_medline",
+    label: "PubMed/MEDLINE",
+    role: "Artigos e revisoes indexados",
+    status: "Permitida com citacao",
+  },
+  {
+    familyId: "pubmed_central",
+    label: "PubMed Central",
+    role: "Texto completo quando licenca permitir",
+    status: "Permitida com revisao",
+  },
+  {
+    familyId: "nlm_veterinary_science_search",
+    label: "NLM Veterinary Science Search",
+    role: "Descoberta de fontes veterinarias",
+    status: "Discovery only",
+  },
+  {
+    familyId: "wsava_guidelines",
+    label: "WSAVA Guidelines",
+    role: "Guidelines globais veterinarias",
+    status: "Alta prioridade",
+  },
+  {
+    familyId: "aaha_guidelines",
+    label: "AAHA Guidelines",
+    role: "Guidelines para pequenos animais",
+    status: "Alta prioridade",
+  },
+  {
+    familyId: "veterinary_guidelines_consensus",
+    label: "Veterinary Guidelines And Consensus",
+    role: "Consensos e entidades oficiais",
+    status: "Revisao manual",
+  },
+  {
+    familyId: "peer_reviewed_veterinary_journals",
+    label: "Peer-Reviewed Veterinary Journals",
+    role: "Revistas veterinarias revisadas por pares",
+    status: "Qualidade por artigo",
+  },
+];
+
 const cardLabels = {
   evidence_readiness: "Evidencia",
   pipeline_status: "Pipeline",
@@ -150,6 +198,7 @@ export function RagAdminReadinessPanel() {
 
   return (
     <section className="surface rounded-lg p-5">
+      <span className="sr-only">{scientificSourceMarker}</span>
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -242,6 +291,36 @@ export function RagAdminReadinessPanel() {
               {projection.sourceFamilyCounts[0]?.sourceFamilyId ?? "none"}
             </p>
           </div>
+        </div>
+      </div>
+
+      <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-slate-950">Fontes cientificas permitidas</p>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">
+              Lista estatica do source registry planejado. Ela mostra familias aceitas e nao
+              indica ingestao real, download de artigo, embedding ou aprovacao clinica final.
+            </p>
+          </div>
+          <Badge severity="info">source registry provider-free</Badge>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {scientificSourceFamilies.map((source) => (
+            <article
+              className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+              key={source.familyId}
+            >
+              <p className="text-xs font-semibold text-slate-500 mono-tabular">
+                {source.familyId}
+              </p>
+              <p className="mt-2 font-semibold text-slate-950">{source.label}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-600">{source.role}</p>
+              <p className="mt-3 text-xs font-semibold uppercase text-cyan-800">
+                {source.status}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>

@@ -21,6 +21,9 @@ creating embeddings or writing to a vector database.
 - Defined ingestion milestones for source registry, curation, chunking,
   embeddings and pgvector/Supabase Vector.
 - Added acceptance criteria and a no-dependency static check.
+- Added a static admin source-family UI marker `SCIENTIFIC_RAG_SOURCES_UI_V1`
+  so the product can show which scientific sources are planned without
+  implying real ingestion.
 
 ## Agent Assignment
 
@@ -88,6 +91,8 @@ storage, queues, OpenAI, PubMed, PMC, Mercado Pago or WhatsApp.
 - `specs/acceptance/scientific-rag-ingestion-acceptance.md`
 - `tests/static/scientific-rag-source-whitelist-expected.json`
 - `scripts/check-scientific-rag-sources.mjs`
+- `src/app/components/RagAdminReadinessPanel.tsx`
+- `docs/operations/scientific-rag-admin-sources-ui-thread.md`
 
 ## Next Steps
 
@@ -97,3 +102,4 @@ storage, queues, OpenAI, PubMed, PMC, Mercado Pago or WhatsApp.
 4. Add manual guideline curation queue for WSAVA/AAHA.
 5. Implement embeddings only after budget approval and provider choice.
 6. Add retrieval evaluation cases before WhatsApp production responses use RAG.
+7. Keep admin UI clear that sources are provider-free until ingestion exists.

@@ -184,6 +184,13 @@ guardrail flags and source-family ids. It must be typed by
 `RagClinicalPipelineAdminReadinessProjection` and must keep all display data
 synthetic.
 
+The panel also exposes `SCIENTIFIC_RAG_SOURCES_UI_V1`, a static list of the
+source families planned for the scientific RAG layer: PubMed/MEDLINE, PubMed
+Central, NLM Veterinary Science Search, WSAVA Guidelines, AAHA Guidelines,
+Veterinary Guidelines And Consensus and Peer-Reviewed Veterinary Journals.
+This list is source registry provider-free and must not imply real ingestion,
+embedding, vector search, full-text availability or clinical approval.
+
 The panel must not fetch data, call provider code, read a database, read
 storage, show question text, metadata lookup values, matched query terms,
 excerpts, findings, citation labels, source references, block messages,
