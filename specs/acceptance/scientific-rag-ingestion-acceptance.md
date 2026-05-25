@@ -63,6 +63,23 @@ Status: planned acceptance, no real ingestion yet.
 - Ranking results record no real PubMed, PMC, NLM, OpenAI, embedding, vector DB,
   database, storage, WhatsApp, Mercado Pago or network call.
 
+### Evidence Extraction
+
+- Evidence extraction accepts only retrieval ranking results.
+- Evidence extraction blocks ranking results that are not ready, not
+  provider-free, called embeddings, vector DB, database or network, or returned
+  raw content.
+- Evidence extraction blocks LLM calls, raw content use, final clinical answer
+  generation and autonomous prescription.
+- Evidence items are created only from citable retrieval results.
+- Evidence items use metadata-only findings, require citation and require
+  veterinarian validation.
+- Discovery-only candidates may be recorded as skipped context but must not
+  become evidence items, citations, clinical claims or final answers.
+- Evidence extraction results record no real PubMed, PMC, NLM, OpenAI,
+  embedding, vector DB, database, storage, WhatsApp, Mercado Pago, LLM or
+  network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -113,6 +130,7 @@ Status: planned acceptance, no real ingestion yet.
 - `tests/unit/rag-clinical-source-registry.test.ts` passes.
 - `tests/unit/rag-clinical-metadata-adapter.test.ts` passes.
 - `tests/unit/rag-clinical-retrieval-ranker.test.ts` passes.
+- `tests/unit/rag-clinical-evidence-extractor.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

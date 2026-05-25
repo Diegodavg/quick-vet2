@@ -538,6 +538,82 @@ export interface RagClinicalRetrievalRanker {
   ) => RagClinicalRetrievalRankingResult;
 }
 
+export type RagClinicalEvidenceExtractionStatus =
+  | "ready"
+  | "empty"
+  | "discovery_only"
+  | "blocked_by_ranking_policy"
+  | "blocked_by_extraction_policy";
+
+export type RagClinicalEvidenceExtractionBlockCode =
+  | "ranking_result_not_ready"
+  | "ranking_provider_not_free"
+  | "ranking_embeddings_called"
+  | "ranking_vector_db_called"
+  | "ranking_database_called"
+  | "ranking_network_called"
+  | "ranking_raw_content_returned"
+  | "llm_not_allowed"
+  | "raw_content_not_allowed"
+  | "final_answer_not_allowed"
+  | "autonomous_prescription_not_allowed";
+
+export type RagClinicalEvidenceExtractionNoteCode =
+  | "metadata_only"
+  | "requires_source_review"
+  | "requires_veterinarian_validation"
+  | "no_clinical_claim_extracted"
+  | "discovery_only_source_skipped";
+
+export interface RagClinicalEvidenceExtractionRequest {
+  readonly rankingResult: RagClinicalRetrievalRankingResult;
+  readonly maxEvidenceItems: number;
+  readonly allowLlm: false;
+  readonly allowRawContent: false;
+  readonly allowFinalClinicalAnswer: false;
+  readonly allowAutonomousPrescription: false;
+}
+
+export interface RagClinicalEvidenceExtractionBlock {
+  readonly code: RagClinicalEvidenceExtractionBlockCode;
+  readonly severity: "critical" | "high";
+  readonly message: string;
+  readonly requiredAction: string;
+}
+
+export interface RagClinicalEvidenceExtractionTrace {
+  readonly sourceId: string;
+  readonly evidenceId: string;
+  readonly noteCodes: readonly RagClinicalEvidenceExtractionNoteCode[];
+  readonly sourceRank?: number;
+  readonly sourceScore?: number;
+  readonly sourceFamilyId?: RagClinicalSourceFamilyId;
+  readonly rawContentUsed: false;
+  readonly clinicalClaimExtracted: false;
+}
+
+export interface RagClinicalEvidenceExtractionResult {
+  readonly status: RagClinicalEvidenceExtractionStatus;
+  readonly providerFree: true;
+  readonly extractionExecutedHere: true;
+  readonly llmCalled: false;
+  readonly rawContentUsed: false;
+  readonly finalClinicalAnswerGenerated: false;
+  readonly autonomousPrescriptionGenerated: false;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+  readonly blocks: readonly RagClinicalEvidenceExtractionBlock[];
+  readonly evidenceItems: readonly RagClinicalEvidenceItem[];
+  readonly traces: readonly RagClinicalEvidenceExtractionTrace[];
+  readonly skippedDiscoveryOnlySourceIds: readonly string[];
+  readonly requiredActions: readonly string[];
+}
+
+export interface RagClinicalEvidenceExtractor {
+  readonly extract: (
+    request: RagClinicalEvidenceExtractionRequest,
+  ) => RagClinicalEvidenceExtractionResult;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

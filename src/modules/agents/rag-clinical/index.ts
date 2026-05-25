@@ -7,6 +7,14 @@ export type {
   RagClinicalDocumentPermission,
   RagClinicalEvidenceBucket,
   RagClinicalEvidenceBundle,
+  RagClinicalEvidenceExtractionBlock,
+  RagClinicalEvidenceExtractionBlockCode,
+  RagClinicalEvidenceExtractionNoteCode,
+  RagClinicalEvidenceExtractionRequest,
+  RagClinicalEvidenceExtractionResult,
+  RagClinicalEvidenceExtractionStatus,
+  RagClinicalEvidenceExtractionTrace,
+  RagClinicalEvidenceExtractor,
   RagClinicalEvidenceItem,
   RagClinicalExternalProviderCalls,
   RagClinicalGuardrails,
@@ -84,6 +92,11 @@ export {
   createProviderFreeRagClinicalRetrievalRanker,
   rankProviderFreeRagClinicalMetadata,
 } from "./retrieval-ranker.js";
+
+export {
+  createProviderFreeRagClinicalEvidenceExtractor,
+  extractProviderFreeRagClinicalEvidence,
+} from "./evidence-extractor.js";
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,

@@ -2,6 +2,34 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 59 - RAG Evidence Extraction Provider-Free
+
+Objetivo: criar o contrato provider-free que transforma resultados cientificos
+ranqueados em `evidenceItems` estruturados para o RAG clinical agent, ainda sem
+LLM, artigo real, full text, embeddings, vector DB, banco, storage, rede,
+resposta clinica final ou prescricao.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Evidence Architect | Main thread | Definir contrato de extracao, status, blocos, traces e limites clinicos. | `src/modules/agents/rag-clinical/types.ts` |
+| Evidence Builder | Main thread | Criar extrator provider-free metadata-only sobre resultados ranqueados. | `src/modules/agents/rag-clinical/evidence-extractor.ts`, `src/modules/agents/rag-clinical/index.ts` |
+| Evidence Tester | Main thread | Cobrir fluxo metadata -> ranking -> evidence -> RAG package e bloqueios de LLM/raw/final/prescricao. | `tests/unit/rag-clinical-evidence-extractor.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional e aceite da extracao de evidencias. | `docs/operations/scientific-rag-evidence-extraction-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter parada antes de custo, credenciais e producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Gerar `evidenceItems` apenas a partir de `retrievalResults` citaveis.
+- Usar somente metadados normalizados, nunca corpo de artigo, guideline,
+  documento, imagem, audio, exame ou prompt clinico.
+- Marcar findings como metadata-only e sem claim clinico extraido.
+- Bloquear LLM, raw content, resposta clinica final e prescricao autonoma.
+- Bloquear ranking que tenha chamado embeddings, vector DB, banco, rede ou
+  retornado raw content.
+- Manter discovery-only fora de evidence/citacao.
+- Permitir que o RAG clinical agent empacote retrieval + evidence para
+  Coordenador e Compliance, sem resposta final.
+
 ## Rodada 58 - RAG Retrieval Ranking Provider-Free
 
 Objetivo: criar o contrato provider-free que transforma metadados cientificos

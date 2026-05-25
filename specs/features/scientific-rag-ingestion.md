@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy, metadata adapter and retrieval ranking only.
+Status: planned, no-dependency source policy, metadata adapter, retrieval ranking and evidence extraction only.
 
 ## Goal
 
@@ -101,6 +101,22 @@ called network or paid APIs, returned full text, logged raw provider payloads or
 contain registry-denied candidates. It must also block embeddings, vector DB,
 database, raw content and network attempts in the ranking layer.
 
+## Evidence Extraction Contract
+
+The provider-free evidence extraction milestone now has executable contracts in
+`src/modules/agents/rag-clinical/evidence-extractor.ts`. It defines how ranked
+and citable metadata becomes structured `RagClinicalEvidenceItem` records for
+the RAG clinical agent.
+
+The extractor may use only normalized source metadata and ranking signals. It
+must not read article bodies, guideline bodies, user documents, images, audio,
+exams, provider payloads or raw clinical prompts. Findings must be labeled as
+metadata-only and must not claim that article text was clinically interpreted.
+
+The extractor must block LLM calls, raw content use, final clinical answer
+generation and autonomous prescription. Discovery-only sources may be tracked
+for search refinement, but must not become evidence items or citations.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -185,6 +201,8 @@ The ingestion process must reject:
 - Unit tests cover metadata adapter profile, lookup and provider-free block
   behavior.
 - Unit tests cover retrieval ranking, discovery-only handling and provider-free
+  block behavior.
+- Unit tests cover evidence extraction, RAG clinical packaging and provider-free
   block behavior.
 - Acceptance spec exists.
 - Operation thread report exists.

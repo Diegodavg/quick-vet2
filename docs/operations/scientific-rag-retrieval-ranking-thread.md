@@ -94,7 +94,9 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free evidence extraction contract. It
-should define how ranked retrieval metadata becomes structured evidence items
-for the RAG clinical agent, still without article bodies, embeddings, database,
-vector DB, LLM calls or final clinical answer text.
+The next no-cost milestone was completed by
+`docs/operations/scientific-rag-evidence-extraction-thread.md`.
+
+After that, the next safe milestone is a provider-free RAG pipeline assembly
+contract that still avoids network, LLM, article bodies, embeddings, database,
+vector DB, provider calls and final clinical answer text.
