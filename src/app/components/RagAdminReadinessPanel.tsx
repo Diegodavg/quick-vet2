@@ -1,0 +1,274 @@
+import type { ReactNode } from "react";
+import type { RagClinicalPipelineAdminReadinessProjection } from "../../modules/agents/rag-clinical";
+
+const ragReadinessFixture = {
+  agent: "rag_clinical_pipeline_admin_readiness",
+  version: "phase_5_rag_clinical_contracts",
+  surface: "admin",
+  displayStatus: "display_ready",
+  displayAllowed: true,
+  readinessLevel: "ready",
+  blockCodes: [],
+  pipelineStatus: "ready_for_coordinator",
+  handoffStatus: "safe_to_handoff",
+  safeForDurableSurface: true,
+  organizationScoped: true,
+  stageRows: [
+    {
+      stage: "metadata",
+      status: "ready",
+      outputCount: 1,
+      blockCount: 0,
+      severity: "ok",
+    },
+    {
+      stage: "retrieval_ranking",
+      status: "ready",
+      outputCount: 1,
+      blockCount: 0,
+      severity: "ok",
+    },
+    {
+      stage: "evidence_extraction",
+      status: "ready",
+      outputCount: 1,
+      blockCount: 0,
+      severity: "ok",
+    },
+    {
+      stage: "rag_clinical_package",
+      status: "ready_for_coordinator",
+      outputCount: 1,
+      blockCount: 0,
+      severity: "ok",
+    },
+  ],
+  cards: [
+    {
+      cardId: "pipeline_status",
+      severity: "ok",
+      statusCode: "pipeline_ready_for_coordinator",
+      primaryCount: 0,
+      secondaryCount: 1,
+    },
+    {
+      cardId: "evidence_readiness",
+      severity: "ok",
+      statusCode: "evidence_metadata_ready",
+      primaryCount: 1,
+      secondaryCount: 1,
+    },
+    {
+      cardId: "source_coverage",
+      severity: "ok",
+      statusCode: "source_families_present",
+      primaryCount: 1,
+      secondaryCount: 1,
+    },
+    {
+      cardId: "safety_gates",
+      severity: "ok",
+      statusCode: "safety_gate_provider_free",
+      primaryCount: 0,
+      secondaryCount: 0,
+    },
+  ],
+  sourceFamilyCounts: [{ sourceFamilyId: "pubmed_medline", count: 1 }],
+  citationCount: 1,
+  evidenceItemCount: 1,
+  retrievalResultCount: 1,
+  discoveryOnlyCandidateCount: 0,
+  skippedDiscoveryOnlySourceCount: 0,
+  requiredActionCount: 1,
+  requestIdHash: "hash_rag_admin_demo",
+  queryTextIncluded: false,
+  metadataLookupValueIncluded: false,
+  matchedQueryTermsIncluded: false,
+  sanitizedExcerptIncluded: false,
+  sanitizedFindingIncluded: false,
+  citationLabelIncluded: false,
+  sourceReferenceIncluded: false,
+  blockMessageIncluded: false,
+  requiredActionTextIncluded: false,
+  rawContentIncluded: false,
+  providerPayloadIncluded: false,
+  databaseQueryPerformed: false,
+  externalApiCalled: false,
+  realDataRequired: false,
+} satisfies RagClinicalPipelineAdminReadinessProjection;
+
+const cardLabels = {
+  evidence_readiness: "Evidencia",
+  pipeline_status: "Pipeline",
+  safety_gates: "Safety",
+  source_coverage: "Fontes",
+} as const satisfies Record<
+  RagClinicalPipelineAdminReadinessProjection["cards"][number]["cardId"],
+  string
+>;
+
+const severityStyles = {
+  blocked: {
+    badge: "bg-rose-50 text-rose-900 ring-rose-200",
+    dot: "bg-rose-500",
+    text: "text-rose-900",
+  },
+  info: {
+    badge: "bg-cyan-50 text-cyan-800 ring-cyan-200",
+    dot: "bg-cyan-500",
+    text: "text-cyan-800",
+  },
+  ok: {
+    badge: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+    dot: "bg-emerald-500",
+    text: "text-emerald-800",
+  },
+  warning: {
+    badge: "bg-amber-50 text-amber-900 ring-amber-200",
+    dot: "bg-amber-500",
+    text: "text-amber-900",
+  },
+} as const;
+
+const stageLabels = {
+  evidence_extraction: "Evidencias",
+  metadata: "Metadados",
+  rag_clinical_package: "Pacote RAG",
+  retrieval_ranking: "Ranking",
+} as const;
+
+export function RagAdminReadinessPanel() {
+  const projection = ragReadinessFixture;
+  const safetyFlags = [
+    ["Pergunta na tela", projection.queryTextIncluded],
+    ["Lookup na tela", projection.metadataLookupValueIncluded],
+    ["Achado na tela", projection.sanitizedFindingIncluded],
+    ["Referencia bruta", projection.sourceReferenceIncluded],
+    ["Payload provider", projection.providerPayloadIncluded],
+    ["API externa", projection.externalApiCalled],
+  ] as const;
+
+  return (
+    <section className="surface rounded-lg p-5">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge severity="ok">RAG readiness</Badge>
+            <Badge severity="info">Fixture sintetica</Badge>
+            <Badge severity="info">Provider-free</Badge>
+          </div>
+          <h2 className="mt-3 text-xl font-semibold text-slate-950">
+            RAG cientifico para admin
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+            Visao estatica baseada no contrato seguro do pipeline. A tela mostra
+            somente status, contagens, severidades e familia de fonte; nao mostra
+            pergunta, artigo, achado, citacao textual ou payload de provedor.
+          </p>
+        </div>
+        <div className="grid min-w-full grid-cols-2 gap-2 text-sm sm:min-w-[20rem]">
+          <Metric label="Status" value={projection.readinessLevel} />
+          <Metric label="Pipeline" value={projection.pipelineStatus} />
+          <Metric label="Evidencias" value={String(projection.evidenceItemCount)} />
+          <Metric label="Citacoes" value={String(projection.citationCount)} />
+        </div>
+      </div>
+
+      <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {projection.cards.map((card) => (
+          <article
+            className="rounded-lg border border-slate-200 bg-white p-4"
+            key={card.cardId}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-semibold text-slate-950">{cardLabels[card.cardId]}</p>
+              <Badge severity={card.severity}>{card.severity}</Badge>
+            </div>
+            <p className="mt-3 text-sm font-medium text-slate-500">{card.statusCode}</p>
+            <div className="mt-4 flex items-end justify-between gap-3">
+              <span className="text-2xl font-semibold text-slate-950 mono-tabular">
+                {card.primaryCount}
+              </span>
+              <span className="text-sm font-semibold text-slate-500 mono-tabular">
+                aux {card.secondaryCount}
+              </span>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-5 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-lg border border-slate-200 bg-white">
+          <div className="border-b border-slate-200 px-4 py-3">
+            <p className="text-sm font-semibold text-slate-950">Etapas do pipeline</p>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {projection.stageRows.map((row) => (
+              <div
+                className="grid gap-3 px-4 py-3 text-sm sm:grid-cols-[1fr_1fr_auto_auto]"
+                key={row.stage}
+              >
+                <span className="font-semibold text-slate-950">{stageLabels[row.stage]}</span>
+                <span className="text-slate-600">{row.status}</span>
+                <span className="font-semibold text-slate-500 mono-tabular">
+                  out {row.outputCount}
+                </span>
+                <span className={`font-semibold ${severityStyles[row.severity].text}`}>
+                  {row.severity}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <p className="text-sm font-semibold text-slate-950">Guardrails de exibicao</p>
+          <div className="mt-3 grid gap-2">
+            {safetyFlags.map(([label, active]) => (
+              <div className="flex items-center justify-between gap-3" key={label}>
+                <span className="text-sm text-slate-600">{label}</span>
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    active ? severityStyles.blocked.dot : severityStyles.ok.dot
+                  }`}
+                  title={active ? "bloqueado" : "ok"}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+            <p className="text-xs font-medium text-slate-500">Fonte cientifica</p>
+            <p className="mt-1 font-semibold text-slate-950">
+              {projection.sourceFamilyCounts[0]?.sourceFamilyId ?? "none"}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Badge({
+  children,
+  severity,
+}: {
+  children: ReactNode;
+  severity: keyof typeof severityStyles;
+}) {
+  return (
+    <span
+      className={`inline-flex w-fit items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${severityStyles[severity].badge}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-1 break-words font-semibold text-slate-950">{value}</p>
+    </div>
+  );
+}

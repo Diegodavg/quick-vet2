@@ -114,7 +114,10 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free static UI fixture for the RAG
-admin readiness shape. It should render only synthetic readiness data and keep
-all real providers, secrets, patient data, clinical content, database, storage,
-LLM, vector DB, WhatsApp and payments out of scope.
+Completed by `docs/operations/scientific-rag-admin-readiness-ui-thread.md`.
+
+The next no-cost milestone is a provider-free static fixture for a degraded RAG
+readiness state. It should show how blocked metadata, discovery-only and
+missing-source states appear in UI without raw clinical content, provider
+payloads, article bodies, secrets, storage writes, network calls or final
+clinical answer text.

@@ -130,6 +130,20 @@ Status: planned acceptance, no real ingestion yet.
 - Pipeline admin readiness records no real PubMed, PMC, NLM, OpenAI, embedding,
   vector DB, database, storage, WhatsApp, Mercado Pago, LLM or network call.
 
+### Static Admin UI Fixture
+
+- Static admin UI fixture renders RAG readiness with synthetic data only.
+- Static admin UI fixture is typed by the admin readiness projection contract.
+- Static admin UI fixture may show readiness badges, cards, stage rows, counts,
+  guardrail flags and source-family ids.
+- Static admin UI fixture must not fetch data, call providers, read database,
+  read storage, show question text, metadata lookup values, matched query
+  terms, excerpts, findings, citation labels, source references, block
+  messages, required action text, raw content, provider payloads, article
+  bodies, secrets or real clinical data.
+- Static admin UI fixture must stay explicit that it is synthetic and
+  provider-free.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -184,6 +198,7 @@ Status: planned acceptance, no real ingestion yet.
 - `tests/unit/rag-clinical-pipeline.test.ts` passes.
 - `tests/unit/rag-clinical-pipeline-handoff.test.ts` passes.
 - `tests/unit/rag-clinical-pipeline-admin-readiness.test.ts` passes.
+- `scripts/check-ui-contracts.mjs` passes for the RAG admin readiness fixture.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

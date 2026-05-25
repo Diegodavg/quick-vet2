@@ -2,6 +2,31 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 63 - RAG Admin Readiness Static UI Fixture
+
+Objetivo: criar uma fixture visual estatica no Admin para a readiness do RAG,
+consumindo somente shape sintetico tipado pela projecao segura e sem endpoint,
+banco, storage, rede, provider, LLM, vector DB, WhatsApp, Mercado Pago, dado
+clinico real ou segredo.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| UI Explorer | Main thread | Mapear admin page, componentes existentes e checks UI. | leitura em `src/app/**`, `scripts/check-ui-contracts.mjs` |
+| UI Builder | Main thread | Criar painel estatico RAG admin readiness com fixture sintetica e flags de seguranca. | `src/app/components/RagAdminReadinessPanel.tsx`, `src/app/admin/page.tsx` |
+| UI Tester | Main thread | Reforcar checks UI e validar sem provider/runtime. | `scripts/check-ui-contracts.mjs` |
+| Docs/Specs | Main thread | Registrar trilha operacional, feature spec e aceite da fixture UI. | `docs/operations/scientific-rag-admin-readiness-ui-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, verificar visualmente, fazer commit e manter parada antes de custo, credenciais e producao. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Renderizar status, cards, etapas, contagens, guardrails e familia de fonte.
+- Usar apenas fixture sintetica local tipada por
+  `RagClinicalPipelineAdminReadinessProjection`.
+- Exibir explicitamente que nao ha pergunta, lookup, achado, referencia bruta,
+  payload de provider, API externa ou dado real.
+- Nao criar API route, server action, repository, banco, storage, rede, LLM,
+  vector DB, WhatsApp, Mercado Pago, dado real ou segredo.
+
 ## Rodada 62 - RAG Admin Readiness Surface Contract
 
 Objetivo: criar um contrato provider-free para a futura tela/admin readiness do

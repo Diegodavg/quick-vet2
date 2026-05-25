@@ -20,6 +20,7 @@ const requiredFiles = [
   "src/app/components/ProgressList.tsx",
   "src/app/components/DataTable.tsx",
   "src/app/components/AuthReadinessPanel.tsx",
+  "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/globals.css",
 ];
 
@@ -70,9 +71,20 @@ requireMarkers("src/app/onboarding/page.tsx", [
 
 requireMarkers("src/app/admin/page.tsx", [
   "AuthReadinessPanel",
+  "RagAdminReadinessPanel",
   "Membros",
   "Sem auth real",
   "Auditoria",
+]);
+
+requireMarkers("src/app/components/RagAdminReadinessPanel.tsx", [
+  "RAG readiness",
+  "Fixture sintetica",
+  "Provider-free",
+  "queryTextIncluded: false",
+  "providerPayloadIncluded: false",
+  "externalApiCalled: false",
+  "realDataRequired: false",
 ]);
 
 requireMarkers("src/app/security/page.tsx", [

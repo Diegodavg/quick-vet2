@@ -241,7 +241,7 @@ function validateDocs() {
   ]);
 
   requireMarkers(files.feature, feature, [
-    "Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run, safe handoff projection and admin readiness projection only.",
+    "Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run, safe handoff projection, admin readiness projection and static admin UI fixture only.",
     "Source Families",
     "Source Registry Contract",
     "Metadata Adapter Contract",
@@ -250,6 +250,7 @@ function validateDocs() {
     "Pipeline Dry Run Contract",
     "Pipeline Safe Handoff Projection Contract",
     "Pipeline Admin Readiness Projection Contract",
+    "Static Admin UI Fixture Contract",
     "Evidence Strength Contract",
     "Citation Requirement",
     "Prohibited Sources",
@@ -264,6 +265,7 @@ function validateDocs() {
     "Pipeline Dry Run",
     "Pipeline Safe Handoff Projection",
     "Pipeline Admin Readiness Projection",
+    "Static Admin UI Fixture",
     "Prohibited Sources",
     "Citation And Provenance",
     "Evidence Strength",

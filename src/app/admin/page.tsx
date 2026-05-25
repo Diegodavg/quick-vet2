@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "../components/AppShell";
 import { AuthReadinessPanel } from "../components/AuthReadinessPanel";
 import { DataTable } from "../components/DataTable";
+import { RagAdminReadinessPanel } from "../components/RagAdminReadinessPanel";
 import { StatusCard } from "../components/StatusCard";
 
 const organizationSnapshot = [
@@ -323,6 +324,10 @@ export default function AdminPage() {
 
       <div className="mt-6">
         <AuthReadinessPanel />
+      </div>
+
+      <div className="mt-6">
+        <RagAdminReadinessPanel />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">

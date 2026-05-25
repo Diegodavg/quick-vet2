@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run, safe handoff projection and admin readiness projection only.
+Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run, safe handoff projection, admin readiness projection and static admin UI fixture only.
 
 ## Goal
 
@@ -172,6 +172,24 @@ excerpts, findings, citation labels, source references, block messages,
 required action text, raw content, provider payloads, article bodies or
 secrets.
 
+## Static Admin UI Fixture Contract
+
+The provider-free static UI milestone now has a fixture panel in
+`src/app/components/RagAdminReadinessPanel.tsx` rendered by `src/app/admin/page.tsx`.
+It makes the RAG readiness shape visible for demo and sales review without
+connecting an endpoint or provider.
+
+The panel may show synthetic readiness badges, stage rows, cards, counts,
+guardrail flags and source-family ids. It must be typed by
+`RagClinicalPipelineAdminReadinessProjection` and must keep all display data
+synthetic.
+
+The panel must not fetch data, call provider code, read a database, read
+storage, show question text, metadata lookup values, matched query terms,
+excerpts, findings, citation labels, source references, block messages,
+required action text, raw content, provider payloads, article bodies, secrets
+or real clinical data.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -264,6 +282,7 @@ The ingestion process must reject:
   behavior.
 - Unit tests cover pipeline admin readiness projection and unsafe display block
   behavior.
+- Static UI checks cover the RAG admin readiness fixture and safety markers.
 - Acceptance spec exists.
 - Operation thread report exists.
 - No secrets, real patient data, provider calls or paid services are used.
