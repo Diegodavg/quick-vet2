@@ -23,6 +23,7 @@ const requiredFiles = [
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/ClosedBetaReleasePacketPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
+  "src/app/components/RagSourceApprovalPanel.tsx",
   "src/app/components/BetaAssistedActivationPanel.tsx",
   "src/app/components/BetaClosePanel.tsx",
   "src/app/components/BetaExpansionApprovalPanel.tsx",
@@ -346,6 +347,7 @@ requireMarkers("src/app/admin/page.tsx", [
   "Membros",
   "Sem auth real",
   "Auditoria",
+  "RagSourceApprovalPanel",
 ]);
 
 requireMarkers("src/app/components/RagAdminReadinessPanel.tsx", [
@@ -371,6 +373,21 @@ requireMarkers("src/app/components/RagAdminReadinessPanel.tsx", [
   "providerPayloadIncluded: false",
   "externalApiCalled: false",
   "realDataRequired: false",
+]);
+
+requireMarkers("src/app/components/RagSourceApprovalPanel.tsx", [
+  "SCIENTIFIC_RAG_SOURCE_APPROVAL_UI_V1",
+  "SCIENTIFIC_RAG_SOURCE_APPROVAL_PACKET_V1",
+  "ready_for_metadata_only",
+  "ready_for_citation_only",
+  "blocked_until_source_review",
+  "blocked_until_license_or_budget_approval",
+  "provider-free",
+  "Sem texto completo",
+  "Sem embedding",
+  "Sem RAG live",
+  "ASK_BEFORE_COST",
+  "ASK_BEFORE_PRODUCTION",
 ]);
 
 requireMarkers("src/app/security/page.tsx", [

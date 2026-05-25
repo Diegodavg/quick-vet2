@@ -12,6 +12,8 @@ const files = {
   expected: "tests/static/scientific-rag-source-whitelist-expected.json",
   script: "scripts/check-scientific-rag-sources.mjs",
   ui: "src/app/components/RagAdminReadinessPanel.tsx",
+  sourceApprovalUi: "src/app/components/RagSourceApprovalPanel.tsx",
+  sourceApprovalRunbook: "docs/operations/rag-source-approval-packet-runbook.md",
 };
 
 const requiredFamilies = [
@@ -208,6 +210,8 @@ function validateDocs() {
   const feature = readRequired(files.feature);
   const acceptance = readRequired(files.acceptance);
   const ui = readRequired(files.ui);
+  const sourceApprovalUi = readRequired(files.sourceApprovalUi);
+  const sourceApprovalRunbook = readRequired(files.sourceApprovalRunbook);
 
   requireMarkers(files.whitelist, whitelist, [
     "Status: planned ingestion, no real index yet.",
@@ -295,6 +299,33 @@ function validateDocs() {
     "citation required",
     "source registry provider-free",
     "nao indica ingestao real",
+  ]);
+
+  requireMarkers(files.sourceApprovalUi, sourceApprovalUi, [
+    "SCIENTIFIC_RAG_SOURCE_APPROVAL_UI_V1",
+    "SCIENTIFIC_RAG_SOURCE_APPROVAL_PACKET_V1",
+    "ready_for_metadata_only",
+    "ready_for_citation_only",
+    "blocked_until_source_review",
+    "blocked_until_license_or_budget_approval",
+    "provider-free",
+    "Sem texto completo",
+    "Sem embedding",
+    "Sem RAG live",
+    "ASK_BEFORE_COST",
+    "ASK_BEFORE_PRODUCTION",
+  ]);
+
+  requireMarkers(files.sourceApprovalRunbook, sourceApprovalRunbook, [
+    "SCIENTIFIC_RAG_SOURCE_APPROVAL_PACKET_V1",
+    "ready_for_metadata_only",
+    "ready_for_citation_only",
+    "blocked_until_source_review",
+    "blocked_until_license_or_budget_approval",
+    "ASK_BEFORE_COST",
+    "ASK_BEFORE_PRODUCTION",
+    "Coordenador AI",
+    "Compliance",
   ]);
 }
 

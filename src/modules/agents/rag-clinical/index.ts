@@ -104,6 +104,13 @@ export type {
   RagClinicalSourceTenantVisibility,
   RagClinicalUse,
 } from "./types.js";
+export type {
+  RagClinicalSourceApprovalCheck,
+  RagClinicalSourceApprovalCheckId,
+  RagClinicalSourceApprovalCheckStatus,
+  RagClinicalSourceApprovalPacket,
+  RagClinicalSourceApprovalStatus,
+} from "./source-approval.js";
 
 export {
   evidenceBucketRequiresCitation,
@@ -147,6 +154,10 @@ export {
   getRagClinicalSourceFamilyPolicy,
   listRagClinicalSourceFamilyPolicies,
 } from "./source-registry.js";
+export {
+  buildDefaultRagClinicalSourceApprovalPacket,
+  buildRagClinicalSourceApprovalPacket,
+} from "./source-approval.js";
 
 export {
   RAG_CLINICAL_AGENT_VERSION,
