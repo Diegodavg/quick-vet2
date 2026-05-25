@@ -359,6 +359,92 @@ export interface RagClinicalSourceRegistryDecision {
   readonly rawFullTextIncluded: false;
 }
 
+export type RagClinicalMetadataAdapterProvider =
+  | "pubmed_metadata"
+  | "pubmed_central_metadata"
+  | "nlm_veterinary_discovery";
+
+export type RagClinicalMetadataLookupKind =
+  | "pmid"
+  | "pmcid"
+  | "doi"
+  | "query";
+
+export type RagClinicalMetadataAdapterStatus =
+  | "ready"
+  | "blocked_by_request_policy"
+  | "blocked_by_registry_policy"
+  | "empty";
+
+export type RagClinicalMetadataAdapterBlockCode =
+  | "provider_profile_mismatch"
+  | "lookup_kind_not_supported"
+  | "network_not_allowed"
+  | "paid_api_not_allowed"
+  | "full_text_not_allowed"
+  | "raw_result_logging_not_allowed"
+  | "lookup_value_missing"
+  | "source_family_not_supported_by_provider"
+  | "registry_policy_blocked_candidate";
+
+export interface RagClinicalMetadataAdapterProfile {
+  readonly provider: RagClinicalMetadataAdapterProvider;
+  readonly supportedSourceFamilies: readonly RagClinicalSourceFamilyId[];
+  readonly supportedLookupKinds: readonly RagClinicalMetadataLookupKind[];
+  readonly providerFree: true;
+  readonly networkAllowed: false;
+  readonly paidApiAllowed: false;
+  readonly fullTextAllowed: false;
+  readonly rawResultLoggingAllowed: false;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+}
+
+export interface RagClinicalMetadataAdapterRequest {
+  readonly provider: RagClinicalMetadataAdapterProvider;
+  readonly lookupKind: RagClinicalMetadataLookupKind;
+  readonly lookupValue?: string;
+  readonly requestedSourceFamilyIds: readonly RagClinicalSourceFamilyId[];
+  readonly maxResults: number;
+  readonly allowNetwork: false;
+  readonly allowPaidApi: false;
+  readonly allowFullText: false;
+  readonly rawResultLoggingAllowed: false;
+}
+
+export interface RagClinicalMetadataAdapterCandidate {
+  readonly provider: RagClinicalMetadataAdapterProvider;
+  readonly lookupValues: readonly string[];
+  readonly registryEntry: RagClinicalSourceRegistryEntry;
+}
+
+export interface RagClinicalMetadataAdapterBlock {
+  readonly code: RagClinicalMetadataAdapterBlockCode;
+  readonly severity: "critical" | "high";
+  readonly message: string;
+  readonly requiredAction: string;
+}
+
+export interface RagClinicalMetadataAdapterResult {
+  readonly status: RagClinicalMetadataAdapterStatus;
+  readonly provider: RagClinicalMetadataAdapterProvider;
+  readonly providerFree: true;
+  readonly lookupExecutedHere: false;
+  readonly networkCalled: false;
+  readonly paidApiCalled: false;
+  readonly fullTextReturned: false;
+  readonly rawResultLogged: false;
+  readonly externalProviderCalls: RagClinicalExternalProviderCalls;
+  readonly blocks: readonly RagClinicalMetadataAdapterBlock[];
+  readonly registryEntries: readonly RagClinicalSourceRegistryEntry[];
+  readonly registryDecisions: readonly RagClinicalSourceRegistryDecision[];
+  readonly requiredActions: readonly string[];
+}
+
+export interface RagClinicalMetadataAdapter {
+  readonly profile: RagClinicalMetadataAdapterProfile;
+  readonly lookup: (request: RagClinicalMetadataAdapterRequest) => RagClinicalMetadataAdapterResult;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

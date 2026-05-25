@@ -97,8 +97,9 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free PubMed/PMC metadata adapter
-interface and fake adapter contract. It should define request/response shape,
-rate-limit expectations, citation normalization and failure modes, but still
-avoid real network calls until credentials, cost and provider policy are
-approved.
+The next no-cost milestone was completed by
+`docs/operations/scientific-rag-metadata-adapter-thread.md`.
+
+After that, the next safe milestone is a provider-free scientific retrieval
+ranking contract that still avoids real network calls, embeddings, database,
+vector DB, article bodies and clinical final answers.

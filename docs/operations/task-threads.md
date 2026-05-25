@@ -2,6 +2,32 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 57 - RAG Metadata Adapter Provider-Free
+
+Objetivo: criar o contrato de adaptador de metadados PubMed/PMC/NLM em modo
+provider-free, usando apenas fixtures sinteticas e o source registry aprovado,
+sem rede, API paga, full text, embeddings, banco, storage ou artigo real.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Metadata Architect | Main thread | Definir perfis PubMed, PMC e NLM discovery e limites de request/response. | `src/modules/agents/rag-clinical/types.ts` |
+| Adapter Builder | Main thread | Criar fake adapter provider-free que filtra fixtures e revalida o source registry. | `src/modules/agents/rag-clinical/metadata-adapter.ts`, `src/modules/agents/rag-clinical/index.ts` |
+| Adapter Tester | Main thread | Cobrir perfis, happy path, bloqueios de provider, full text, raw logging, registry e mismatch. | `tests/unit/rag-clinical-metadata-adapter.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional e aceite do adaptador de metadados. | `docs/operations/scientific-rag-metadata-adapter-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter parada antes de custo, credenciais e producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Declarar perfis `pubmed_metadata`, `pubmed_central_metadata` e
+  `nlm_veterinary_discovery`.
+- Aceitar somente `pmid`, `pmcid`, `doi` ou `query` conforme o perfil.
+- Exigir rede, API paga, full text e raw logging desativados.
+- Filtrar apenas fixtures sinteticas aprovadas pelo source registry.
+- Bloquear provider/profile mismatch, lookup kind incompativel, source family
+  incompativel, candidato bloqueado pelo registry e tentativas de provider real.
+- Nenhum PubMed, PMC, NLM, OpenAI, embedding, vector DB, banco, storage, rede,
+  WhatsApp, Mercado Pago, artigo real, dado clinico real ou segredo e usado.
+
 ## Rodada 56 - RAG Scientific Source Registry
 
 Objetivo: transformar a whitelist cientifica em um contrato provider-free de

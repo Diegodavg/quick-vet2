@@ -28,6 +28,23 @@ Status: planned acceptance, no real ingestion yet.
 - Registry evaluation records no real PubMed, PMC, OpenAI, embedding, vector DB,
   database, storage, WhatsApp, Mercado Pago or network call.
 
+### Metadata Adapter
+
+- Metadata profiles exist for PubMed/MEDLINE, PubMed Central and NLM veterinary
+  discovery.
+- PubMed metadata supports `pmid`, `doi` and sanitized `query`.
+- PubMed Central metadata supports `pmcid`, `doi` and sanitized `query`.
+- NLM veterinary discovery supports sanitized `query` only and remains
+  discovery context, not citation authority.
+- The adapter blocks provider/profile mismatch, unsupported lookup kind,
+  missing lookup value and unsupported source family before candidate matching.
+- The adapter blocks network, paid API, full-text access and raw provider
+  result logging.
+- The adapter reuses the source registry evaluator and blocks registry-denied
+  candidates before retrieval, citation, embedding or storage.
+- Adapter results record no real PubMed, PMC, NLM, OpenAI, embedding, vector DB,
+  database, storage, WhatsApp, Mercado Pago or network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -76,6 +93,7 @@ Status: planned acceptance, no real ingestion yet.
 
 - `scripts/check-scientific-rag-sources.mjs` passes.
 - `tests/unit/rag-clinical-source-registry.test.ts` passes.
+- `tests/unit/rag-clinical-metadata-adapter.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy only.
+Status: planned, no-dependency source policy and metadata adapter only.
 
 ## Goal
 
@@ -64,6 +64,26 @@ provider calls.
 The registry must keep NLM Veterinary Science Search as discovery-only. User
 documents, WhatsApp history and field cases can never be promoted to scientific
 evidence.
+
+## Metadata Adapter Contract
+
+The provider-free metadata adapter milestone now has executable contracts in
+`src/modules/agents/rag-clinical/metadata-adapter.ts`. It defines the shape for
+future scientific metadata lookup without performing live lookup.
+
+The first supported profiles are:
+
+- `pubmed_metadata` for PubMed/MEDLINE and peer-reviewed veterinary journal
+  metadata with `pmid`, `doi` or sanitized `query`.
+- `pubmed_central_metadata` for PubMed Central metadata with `pmcid`, `doi` or
+  sanitized `query`.
+- `nlm_veterinary_discovery` for NLM veterinary discovery metadata with
+  sanitized `query` only.
+
+The adapter must remain provider-free until explicit handoff approval. It must
+block network, paid API, full-text access, raw provider logging, wrong provider
+profile, unsupported lookup kind, unsupported source family and any candidate
+blocked by the source registry.
 
 ## Evidence Strength Contract
 
@@ -146,6 +166,8 @@ The ingestion process must reject:
 - Static check validates required families, prohibited sources, evidence labels
   and no-provider boundaries.
 - Unit tests cover source registry allow/block behavior.
+- Unit tests cover metadata adapter profile, lookup and provider-free block
+  behavior.
 - Acceptance spec exists.
 - Operation thread report exists.
 - No secrets, real patient data, provider calls or paid services are used.

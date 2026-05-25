@@ -10,6 +10,16 @@ export type {
   RagClinicalEvidenceItem,
   RagClinicalExternalProviderCalls,
   RagClinicalGuardrails,
+  RagClinicalMetadataAdapter,
+  RagClinicalMetadataAdapterBlock,
+  RagClinicalMetadataAdapterBlockCode,
+  RagClinicalMetadataAdapterCandidate,
+  RagClinicalMetadataAdapterProfile,
+  RagClinicalMetadataAdapterProvider,
+  RagClinicalMetadataAdapterRequest,
+  RagClinicalMetadataAdapterResult,
+  RagClinicalMetadataAdapterStatus,
+  RagClinicalMetadataLookupKind,
   RagClinicalPackageStatus,
   RagClinicalProfileMode,
   RagClinicalQuery,
@@ -54,6 +64,12 @@ export {
   evaluateRagClinicalSourcePolicy,
   resolveRagClinicalEvidenceBucket,
 } from "./source-policy.js";
+
+export {
+  createProviderFreeRagClinicalMetadataAdapter,
+  getRagClinicalMetadataAdapterProfile,
+  listRagClinicalMetadataAdapterProfiles,
+} from "./metadata-adapter.js";
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,
