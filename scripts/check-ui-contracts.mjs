@@ -155,9 +155,14 @@ requireMarkers("src/app/whatsapp/simulator/WhatsAppSimulatorClient.tsx", [
 
 requireMarkers("src/app/components/WhatsAppNumberActivationPanel.tsx", [
   "WHATSAPP_NUMBER_ACTIVATION_UI_V1",
+  "WHATSAPP_OFFICIAL_NUMBER_ACTIVATION_PACKET_V1",
   "VERIFIED_NOT_ACTIVE",
   "ACTIVE_ON_WHATSAPP_REQUIRED",
+  "active_on_whatsapp_ready_for_webhook_test",
+  "blocked_until_number_added_to_waba",
+  "blocked_until_manager_status_ready",
   "DO_NOT_DEBUG_WEBHOOK_FIRST",
+  "provider-free",
   "wa.me",
   "WhatsApp Manager",
   "Phone numbers",
@@ -344,6 +349,7 @@ requireMarkers("src/app/components/PilotConsentPacketPanel.tsx", [
 requireMarkers("src/app/admin/page.tsx", [
   "AuthReadinessPanel",
   "RagAdminReadinessPanel",
+  "WhatsAppNumberActivationPanel",
   "Membros",
   "Sem auth real",
   "Auditoria",

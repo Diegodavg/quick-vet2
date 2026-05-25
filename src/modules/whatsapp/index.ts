@@ -83,6 +83,22 @@ export {
 } from "./webhook-security.js";
 
 export type {
+  OfficialWhatsAppManagerStatus,
+  OfficialWhatsAppNumberActivationCheck,
+  OfficialWhatsAppNumberActivationCheckId,
+  OfficialWhatsAppNumberActivationCheckStatus,
+  OfficialWhatsAppNumberActivationInput,
+  OfficialWhatsAppNumberActivationPacket,
+  OfficialWhatsAppNumberActivationState,
+} from "./official-number-activation.js";
+
+export {
+  WHATSAPP_OFFICIAL_NUMBER_ACTIVATION_PACKET_VERSION,
+  buildDefaultOfficialWhatsAppNumberActivationPacket,
+  buildOfficialWhatsAppNumberActivationPacket,
+} from "./official-number-activation.js";
+
+export type {
   OfficialWhatsAppPreparedTextRequest,
   OfficialWhatsAppPilotContactAccessDecision,
   OfficialWhatsAppPilotContactDecisionReason,

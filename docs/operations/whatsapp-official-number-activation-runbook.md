@@ -6,6 +6,8 @@ Data: 2026-05-25
 
 Status: operacional, sem chamada externa e sem segredo.
 
+Contrato executavel: `WHATSAPP_OFFICIAL_NUMBER_ACTIVATION_PACKET_V1`.
+
 ## Objetivo
 
 Evitar retrabalho quando o numero oficial foi verificado por codigo na Meta,
@@ -47,6 +49,20 @@ Status esperado para piloto real:
 8. Confirmar se o nome comercial nao esta bloqueando a ativacao.
 9. Confirmar assinatura do evento `messages` somente depois do numero ativo.
 10. Nao alterar codigo da IA enquanto esse gate estiver vermelho.
+
+## Estados do pacote
+
+| Estado | Significado | Proxima acao |
+| --- | --- | --- |
+| `blocked_until_number_added_to_waba` | Phone Number ID, WABA ou listagem do numero ainda nao esta segura. | Corrigir configuracao na Meta e ambiente secreto. |
+| `verified_not_active` | Codigo foi validado, mas o numero ainda nao abre conversa no WhatsApp. | Resolver ativacao em WhatsApp Manager > Phone numbers. |
+| `blocked_until_manager_status_ready` | Numero aparece, mas status operacional ainda nao esta pronto. | Aguardar/corrigir status ate connected, active ou ready. |
+| `blocked_until_manual_check` | Faltou prova manual de conversa por outro WhatsApp. | Repetir checklist sem logar telefone bruto. |
+| `active_on_whatsapp_ready_for_webhook_test` | Numero esta conversavel e pronto para teste controlado de webhook. | Testar webhook publico e manter envio real em allow-list. |
+
+O pacote e provider-free: nao chama Meta, nao envia mensagem, nao le token,
+nao loga telefone bruto e nao habilita auto-resposta real. Ele apenas transforma
+o checklist manual em status seguro para UI, teste e suporte.
 
 ## O que nao fazer
 
