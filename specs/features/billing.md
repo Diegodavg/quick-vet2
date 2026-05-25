@@ -68,6 +68,24 @@ comercial, mas nao uma integracao real. Nesta fatia:
 - evento ausente, sem assinatura valida futura ou fora de ordem deve falhar
   fechado e pedir reconciliacao.
 
+## Cobranca manual de beta
+
+`MANUAL_BETA_BILLING_UI_V1` representa a orientacao visual para piloto pago
+manual enquanto Mercado Pago real continua desconectado:
+
+- `mercado_pago_status = not_connected`;
+- `checkout_url = null`;
+- `provider_subscription_id = null`;
+- `payment_collection = manual_or_pending`;
+- custo exige aprovacao explicita antes da cobranca (`ASK_BEFORE_COST`);
+- nao ha checkout real, link de pagamento, QR Code, Pix copia-e-cola, boleto,
+  captura de cartao ou dados completos do pagador;
+- pagamento manual aprovado pode liberar apenas o gate comercial;
+- `pending_subscription` e comprovante pendente permanecem `billing-only`;
+- acesso clinico continua bloqueado ate existir trial valido ou acesso
+  comercial ativo e ate perfil, termos, privacidade, aviso clinico e
+  Compliance/Safety permitirem.
+
 ## Gate de acesso
 
 Toda entrada clinica deve consultar decisao server-side antes de IA, RAG,

@@ -5,3 +5,15 @@
 - Pagamento recusado mantem ou aplica bloqueio conforme estado.
 - Tela de billing fica acessivel para usuario bloqueado.
 - Dados sensiveis de pagamento nao aparecem em logs.
+
+## Cobranca manual de beta
+
+- Tela de billing exibe `MANUAL_BETA_BILLING_UI_V1`.
+- A tela informa que Mercado Pago esta `not_connected`.
+- A tela mantem `checkout_url = null` e `provider_subscription_id = null`.
+- A tela informa `ASK_BEFORE_COST` antes de qualquer custo.
+- A tela proibe checkout real, link de pagamento, QR Code, Pix copia-e-cola e
+  dados de cartao.
+- Pagamento manual pendente permanece `billing-only`.
+- Pagamento manual aprovado nao libera clinica sem acesso ativo, perfil,
+  termos, privacidade, aviso clinico e Compliance/Safety.

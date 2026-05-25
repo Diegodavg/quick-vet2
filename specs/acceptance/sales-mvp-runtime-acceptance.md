@@ -97,6 +97,20 @@ E deve listar Aviso clinico aceito
 E deve listar Primeiro teste assistido
 E deve mostrar quando Pausar cliente piloto.
 
+### Cenario 8.3 - Billing manual de beta
+
+Dado uma organizacao candidata a piloto pago manual
+Quando owner/admin acessa `/billing`
+Entao a tela deve exibir `MANUAL_BETA_BILLING_UI_V1`
+E deve mostrar Mercado Pago `not_connected`
+E deve manter `checkout_url = null`
+E deve manter `provider_subscription_id = null`
+E deve exigir `ASK_BEFORE_COST`
+E deve proibir checkout real, link de pagamento, QR Code, Pix copia-e-cola e
+dados de cartao
+E deve manter pagamento pendente em billing-only
+E nao deve liberar clinica sem acesso ativo, perfil e Compliance/Safety.
+
 ### Cenario 9 - Usuario sem organizacao
 
 Dado um usuario sem vinculo a organizacao autorizada

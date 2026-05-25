@@ -130,6 +130,23 @@ A tela consome o snapshot provider-free e mostra:
 Essa UI nao chama API, provider, banco, storage, fila, IA, RAG, WhatsApp real,
 checkout ou dado real.
 
+## UI de billing manual de beta
+
+Rodada complementar criou `/billing` com o componente
+`MANUAL_BETA_BILLING_UI_V1`.
+
+A tela orienta venda piloto paga manual sem provider real e reforca:
+
+- `ASK_BEFORE_COST`;
+- Mercado Pago `not_connected`;
+- `checkout_url = null`;
+- `provider_subscription_id = null`;
+- sem checkout real, link de pagamento, QR Code, Pix copia-e-cola, boleto no
+  app ou dados de cartao;
+- comprovante pendente permanece `pending_subscription` e `billing-only`;
+- pagamento manual aprovado nao libera clinica sem acesso ativo, perfil,
+  termos, privacidade, aviso clinico e Compliance/Safety.
+
 ## Riscos remanescentes
 
 - Esta trilha e contrato/check; nao implementa banco, auth, provider ou UI nova.

@@ -1,4 +1,5 @@
 import { AppShell } from "../components/AppShell";
+import { ManualBetaBillingPanel } from "../components/ManualBetaBillingPanel";
 import { StatusCard } from "../components/StatusCard";
 
 const billingSnapshot = {
@@ -169,6 +170,8 @@ export default function BillingPage() {
           </div>
         </div>
       </section>
+
+      <ManualBetaBillingPanel />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_0.9fr]">
         <section className="surface rounded-lg p-5">

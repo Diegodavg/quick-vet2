@@ -127,6 +127,20 @@ Nesta fatia, Mercado Pago fica como estado fake/provider-free:
 - `active_manual` pode liberar beta fechado quando suporte comercial marcar a
   organizacao como ativa fora do app.
 
+### Cobranca manual de beta
+
+O app pode orientar venda beta paga manual com `MANUAL_BETA_BILLING_UI_V1`,
+desde que nao crie provider real:
+
+- custo sempre exige aprovacao explicita do usuario antes da cobranca;
+- pagamento manual fica fora do app e fora de provider automatizado;
+- comprovante pendente ou nao reconciliado mantem `pending_subscription` e
+  `billing-only`;
+- sem checkout real, link de pagamento, QR Code, Pix copia-e-cola, boleto no
+  app, captura de cartao ou dados completos do pagador;
+- pagamento manual aprovado so ativa o gate comercial e nao substitui perfil,
+  termos, privacidade, aviso clinico, Compliance/Safety ou regras clinicas.
+
 Qualquer provider real futuro deve adicionar idempotencia, assinatura de
 webhook, reconciliacao, logs seguros, persistencia e testes antes de trafego
 real.

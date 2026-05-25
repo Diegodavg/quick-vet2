@@ -63,6 +63,23 @@
         "Primeiro teste assistido",
         "Pausar cliente piloto"
       ]
+    },
+    {
+      "path": "src/app/components/ManualBetaBillingPanel.tsx",
+      "markers": [
+        "MANUAL_BETA_BILLING_UI_V1",
+        "pagamento manual aprovado",
+        "sem checkout real",
+        "sem link de pagamento",
+        "sem QR Code",
+        "sem Pix copia-e-cola",
+        "sem dados de cartao",
+        "Mercado Pago not_connected",
+        "ASK_BEFORE_COST",
+        "MUST_BE_MANUAL",
+        "billing-only",
+        "nao libera clinica sem acesso ativo"
+      ]
     }
   ],
   "commercialStates": [

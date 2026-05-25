@@ -24,6 +24,7 @@ const requiredFiles = [
   "src/app/components/RagAdminReadinessPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
   "src/app/components/BetaRequestSection.tsx",
+  "src/app/components/ManualBetaBillingPanel.tsx",
   "src/app/globals.css",
 ];
 
@@ -92,6 +93,27 @@ requireMarkers("src/app/sales/page.tsx", [
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
   "PilotActivationChecklist",
+]);
+
+requireMarkers("src/app/billing/page.tsx", [
+  "ManualBetaBillingPanel",
+  "Fase 6 provider-free",
+  "Billing e trial",
+]);
+
+requireMarkers("src/app/components/ManualBetaBillingPanel.tsx", [
+  "MANUAL_BETA_BILLING_UI_V1",
+  "pagamento manual aprovado",
+  "sem checkout real",
+  "sem link de pagamento",
+  "sem QR Code",
+  "sem Pix copia-e-cola",
+  "sem dados de cartao",
+  "Mercado Pago not_connected",
+  "ASK_BEFORE_COST",
+  "MUST_BE_MANUAL",
+  "billing-only",
+  "nao libera clinica sem acesso ativo",
 ]);
 
 requireMarkers("src/app/components/PilotActivationChecklist.tsx", [

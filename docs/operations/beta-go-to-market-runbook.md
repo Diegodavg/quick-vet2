@@ -108,6 +108,21 @@ Obrigatorio:
 - nao ativar Mercado Pago recorrente sem checkout e webhook testados;
 - registrar plano, periodo, responsavel e data de revisao.
 
+## Cobranca manual de beta
+
+A tela `/billing` pode exibir `MANUAL_BETA_BILLING_UI_V1` para orientar piloto
+pago manual enquanto Mercado Pago real permanece `not_connected`.
+
+Regras:
+
+- perguntar antes de qualquer custo (`ASK_BEFORE_COST`);
+- manter `checkout_url = null` e `provider_subscription_id = null`;
+- nao criar checkout real, link de pagamento, QR Code, Pix copia-e-cola,
+  boleto, captura de cartao ou dados completos do pagador;
+- tratar comprovante pendente como `pending_subscription` e `billing-only`;
+- liberar acesso clinico somente depois de acesso comercial ativo e das
+  validacoes de perfil, termos, privacidade, aviso clinico e Compliance/Safety.
+
 ### Passo 4 - Criar organizacao e usuarios
 
 Responsavel: onboarding-agent.

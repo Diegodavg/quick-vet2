@@ -186,6 +186,19 @@ Se converter:
 - atualizar status de acesso;
 - manter acompanhamento ate estabilidade.
 
+### Conversao com pagamento manual
+
+Enquanto Mercado Pago recorrente estiver desconectado, conversao paga deve usar
+o contrato `MANUAL_BETA_BILLING_UI_V1`:
+
+- custo aprovado explicitamente antes da cobranca;
+- sem checkout real, link de pagamento, QR Code, Pix copia-e-cola, boleto no
+  app ou dados de cartao;
+- comprovante pendente nao libera clinica;
+- status `active_manual` so pode ser usado apos reconciliacao operacional;
+- acesso clinico continua condicionado a perfil, termos, privacidade, aviso
+  clinico e Compliance/Safety.
+
 ## Checklist de onboarding por cliente
 
 Este checklist tambem aparece na tela `/sales` como `PILOT_ACTIVATION_UI_V1`
