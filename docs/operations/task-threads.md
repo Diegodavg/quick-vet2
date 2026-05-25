@@ -1597,3 +1597,26 @@ Escopo desta rodada:
 - Nenhum provider, credencial, custo, dominio, deploy real, trafego real,
   pagamento real, WhatsApp real, IA real, dado clinico real ou aprovacao
   clinica/juridica e ativado.
+
+## Rodada 56 - Billing Stale Event Contract
+
+Objetivo: impedir que webhooks financeiros fora de ordem mudem acesso clinico
+indevidamente antes da integracao real com Mercado Pago.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Billing Builder | Main thread | Implementar regra provider-free para evento stale comprovado por `occurredAt`. | `src/modules/billing/billing-policy.ts`, `src/modules/billing/types.ts` |
+| Billing Tester | Main thread | Cobrir evento recusado antigo apos aprovacao nova e evento sem `occurredAt`. | `tests/unit/trial-billing-policy.test.ts` |
+| Specs Writer | Main thread | Atualizar feature e aceite de billing. | `specs/features/billing.md`, `specs/acceptance/billing-acceptance.md` |
+| Docs/Coordinator | Main thread | Registrar trilha, riscos e comandos executados. | `docs/operations/stale-billing-event-contract-thread.md`, `docs/operations/commercial-billing-task-thread.md` |
+
+Escopo desta rodada:
+
+- Evento Mercado Pago so e stale quando `occurredAt` existe e e anterior a
+  ultima transicao conhecida da assinatura.
+- Evento stale e ignorado sem alterar assinatura, trial, historico ou acesso
+  comercial.
+- Evento sem `occurredAt` nao e tratado como stale apenas por horario de
+  entrega.
+- Nenhum provider, credencial, custo, checkout, webhook real, banco, fila, rede,
+  dado real, dado de pagador ou trafego real e ativado.

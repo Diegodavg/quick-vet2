@@ -51,7 +51,8 @@ nao cobra e nao promete checkout ativo.
 | `active` | Falha de pagamento futura | `past_due` | Falha fechada ate ADR de grace period |
 | `active` ou `past_due` | Cancelamento confirmado futuro | `canceled` | Mantem billing/recovery quando permitido |
 | Qualquer estado | Evento duplicado | Mesmo estado | Registra `billing_event_duplicate_ignored` |
-| Qualquer estado | Evento stale/conflitante | Mesmo estado ou `provider_reconciliation_required` | Nao libera clinica automaticamente |
+| Qualquer estado | Evento stale comprovado por `occurredAt` anterior a ultima transicao conhecida | Mesmo estado | Registra `billing_event_stale_ignored` e nao altera trial |
+| Qualquer estado | Evento conflitante sem prova temporal suficiente | Mesmo estado ou `provider_reconciliation_required` | Falha fechada e nao libera clinica automaticamente |
 
 ## Checkout pendente Mercado Pago
 
@@ -67,6 +68,30 @@ comercial, mas nao uma integracao real. Nesta fatia:
 - evento recusado futuro deve manter bloqueio e registrar motivo seguro;
 - evento ausente, sem assinatura valida futura ou fora de ordem deve falhar
   fechado e pedir reconciliacao.
+
+## Eventos fora de ordem
+
+Evento Mercado Pago comprovadamente antigo nao pode rebaixar ou reativar
+assinatura. A regra provider-free considera stale apenas quando:
+
+- `occurredAt` esta presente no evento;
+- `occurredAt` e anterior a ultima transicao conhecida da assinatura
+  (`lastPaymentApprovedAt`, `pastDueAt`, `blockedAt` ou `canceledAt`);
+- a decisao pode ser tomada sem consultar provider, banco, fila ou rede.
+
+Quando isso ocorre:
+
+- `accepted = false`;
+- `outcome = stale_ignored`;
+- idempotency fica `ignored`;
+- assinatura e trial permanecem exatamente iguais;
+- acesso clinico e recalculado com o estado atual;
+- auditoria registra apenas metadados seguros, sem payload bruto, pagador,
+  token, checkout ou identificadores de provider em claro.
+
+Evento sem `occurredAt` nao deve ser classificado como stale apenas por hora de
+entrega. Nesse caso, a integracao real futura deve usar reconciliacao segura,
+assinatura de webhook, idempotencia persistida e regras de conflito.
 
 ## Cobranca manual de beta
 

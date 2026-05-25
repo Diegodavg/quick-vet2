@@ -2,6 +2,11 @@
 
 - Webhook de pagamento aprovado ativa assinatura.
 - Webhook duplicado nao altera estado incorretamente.
+- Webhook stale comprovado por `occurredAt` anterior a ultima transicao conhecida
+  deve ser ignorado sem alterar assinatura, trial ou liberar/bloquear clinica
+  indevidamente.
+- Evento sem `occurredAt` nao deve ser tratado como stale apenas por horario de
+  entrega.
 - Pagamento recusado mantem ou aplica bloqueio conforme estado.
 - Tela de billing fica acessivel para usuario bloqueado.
 - Dados sensiveis de pagamento nao aparecem em logs.

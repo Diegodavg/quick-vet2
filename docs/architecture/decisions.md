@@ -1504,3 +1504,24 @@ sem vazar o material sensivel que originou o incidente. O contrato transforma
 essa passagem em metadados seguros, codigos, contagens e hashes tenant-scoped,
 mantendo o pacote nao exportavel e sem efeitos colaterais ate existir uma
 ferramenta aprovada de suporte, DPO ou incident response.
+
+## ADR-0065 - Billing stale provider event contract
+
+Status: Aceita para contrato provider-free.
+
+Decisao: `applyBillingProviderEvent` deve ignorar evento financeiro stale
+quando o evento possui `occurredAt` anterior a ultima transicao conhecida da
+assinatura (`lastPaymentApprovedAt`, `pastDueAt`, `blockedAt` ou
+`canceledAt`). O resultado usa `outcome = stale_ignored`, idempotency
+`ignored`, assinatura e trial inalterados, e recalcula acesso clinico a partir
+do estado atual.
+
+Evento sem `occurredAt` nao e considerado stale apenas por horario de entrega.
+Na integracao real futura, esse caso deve passar por idempotencia persistida,
+assinatura/replay de webhook e reconciliacao segura antes de qualquer mutacao.
+
+Justificativa: webhooks de pagamento podem chegar duplicados ou fora de ordem.
+Um evento antigo recusado nao pode bloquear assinatura ja aprovada, e um evento
+antigo aprovado nao pode reativar assinatura cancelada ou bloqueada depois. A
+regra provider-free reduz risco comercial e clinico sem chamar Mercado Pago,
+sem banco, sem fila, sem rede e sem armazenar payload bruto.

@@ -120,3 +120,27 @@ Runtime used:
    this pending-checkout state becomes the canonical commercial state.
 4. Only after approval, create provider integration specs for Mercado Pago
    sandbox with secrets outside the repository.
+
+## Follow-up - Stale Mercado Pago Event Contract
+
+Date: 2026-05-25
+Agent: Billing/Trial Builder + Reviewer + Tester
+
+Delivered after the original billing thread:
+
+- provider-free stale event gate in `applyBillingProviderEvent`;
+- `isBillingProviderEventStale` pure helper;
+- `stale_ignored` transition outcome;
+- unit coverage for an old rejected payment arriving after a newer approved
+  transition;
+- unit coverage that missing `occurredAt` is not classified as stale by
+  delivery time alone.
+
+Rule:
+
+- stale is only true when the provider event has `occurredAt` and it is older
+  than the latest known subscription transition timestamp;
+- stale events are `accepted = false`, idempotency `ignored`, and leave
+  subscription/trial references untouched;
+- current clinical access is recalculated from the current state;
+- audit metadata stays safe and does not include raw provider identifiers.

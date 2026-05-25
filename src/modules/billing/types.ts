@@ -95,7 +95,8 @@ export type BillingStateTransitionOutcome =
   | "canceled"
   | "updated"
   | "no_change"
-  | "duplicate_ignored";
+  | "duplicate_ignored"
+  | "stale_ignored";
 
 export type BillingAuditSafeMetadataValue = string | number | boolean | null;
 export type BillingAuditSafeMetadata = Readonly<Record<string, BillingAuditSafeMetadataValue>>;

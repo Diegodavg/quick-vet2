@@ -18,6 +18,7 @@ import {
   createProviderSubscriptionId,
   decideBillingClinicalAccess,
   evaluateBillingTrial,
+  isBillingProviderEventStale,
   isSubscriptionBlockingClinicalAccess,
 } from "../../src/modules/billing/billing-policy.js";
 import { buildMercadoPagoProviderEvent } from "../../src/modules/billing/mercado-pago-contracts.js";
@@ -267,6 +268,79 @@ describe("trial and billing policies", () => {
     assert.deepEqual(application.nextTrial, application.previousTrial);
     assert.equal(application.nextSubscription.status, "past_due");
     assert.equal(application.nextTrial.status, "active");
+  });
+
+  test("ignores stale Mercado Pago events that occurred before the latest subscription transition", () => {
+    const subscription = buildSubscription({
+      status: "active",
+      lastPaymentApprovedAt: EVENT_AT,
+    });
+    const trial = {
+      ...createBillingTrialSnapshot({
+        organizationId: ORGANIZATION_ID,
+        startedAt: STARTED_AT,
+        countedMessages: 30,
+        status: "converted",
+      }),
+      convertedAt: EVENT_AT,
+    };
+    const staleRejectedEvent = buildMercadoPagoProviderEvent({
+      providerEventId: "evt synthetic mercado pago stale rejected 001",
+      eventType: "payment",
+      receivedAt: "2026-05-04T10:00:00.000Z" as ISODateTimeString,
+      occurredAt: BEFORE_DAY_LIMIT,
+      organizationId: ORGANIZATION_ID,
+      providerSubscriptionId: "sub synthetic mercado pago stale 001",
+      paymentStatus: "rejected",
+      planCode: PLAN_CODE,
+      amountCents: 0,
+      currency: "BRL",
+      signaturePresent: true,
+      deliveryAttempt: 1,
+    });
+
+    assert.equal(
+      isBillingProviderEventStale({ subscription, event: staleRejectedEvent }),
+      true,
+    );
+
+    const application = applyBillingProviderEvent({
+      subscription,
+      trial,
+      event: staleRejectedEvent,
+      processedIdempotencyKeys: [],
+      now: "2026-05-04T10:00:00.000Z" as ISODateTimeString,
+    });
+
+    assert.equal(staleRejectedEvent.action, "payment_rejected");
+    assert.equal(application.accepted, false);
+    assert.equal(application.outcome, "stale_ignored");
+    assert.equal(application.idempotency.status, "ignored");
+    assert.equal(application.accessDecision.allowed, true);
+    assert.equal(application.accessDecision.reason, "subscription_active");
+    assert.strictEqual(application.nextSubscription, subscription);
+    assert.strictEqual(application.nextTrial, trial);
+    assert.equal(application.nextSubscription.status, "active");
+    assert.equal(application.nextTrial.status, "converted");
+    assertBillingMetadataOmitsRawProviderReferences(application.auditSafeMetadata, staleRejectedEvent);
+    assert.equal(application.auditSafeMetadata.outcome, "stale_event_ignored");
+  });
+
+  test("does not mark events without occurredAt as stale based only on delivery time", () => {
+    const subscription = buildSubscription({
+      status: "active",
+      lastPaymentApprovedAt: EVENT_AT,
+    });
+    const eventWithoutOccurrence = buildProviderEvent({
+      action: "subscription_updated",
+      receivedAt: "2026-05-01T11:00:00.000Z" as ISODateTimeString,
+      occurredAt: undefined,
+    });
+
+    assert.equal(
+      isBillingProviderEventStale({ subscription, event: eventWithoutOccurrence }),
+      false,
+    );
   });
 
   test("uses tenant-scoped hashes for billing audit metadata while preserving internal idempotency", () => {

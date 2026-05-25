@@ -419,6 +419,43 @@ export function applyBillingProviderEvent(input: {
     };
   }
 
+  if (isBillingProviderEventStale({ subscription: input.subscription, event: input.event })) {
+    const accessDecision = decideBillingClinicalAccess({
+      subscription: input.subscription,
+      trial: input.trial,
+      now: input.now,
+    });
+
+    return {
+      accepted: false,
+      outcome: "stale_ignored",
+      idempotency: {
+        ...idempotency,
+        status: "ignored",
+        reason: "Provider event occurred before the latest known subscription transition and must not mutate billing state.",
+        auditSafeMetadata: mergeBillingAuditSafeMetadata(idempotency.auditSafeMetadata, {
+          idempotency_status: "ignored",
+          outcome: "stale_event_ignored",
+        }),
+      },
+      event: input.event,
+      previousSubscription: input.subscription,
+      nextSubscription: input.subscription,
+      previousTrial: input.trial,
+      nextTrial: input.trial,
+      accessDecision,
+      auditSafeMetadata: mergeBillingAuditSafeMetadata(
+        idempotency.auditSafeMetadata,
+        input.event.auditSafeMetadata,
+        {
+          outcome: "stale_event_ignored",
+          previous_status: input.subscription.status,
+          access_allowed: accessDecision.allowed,
+        },
+      ),
+    };
+  }
+
   const nextSubscription = reduceSubscriptionByProviderEvent(input.subscription, input.event);
   const nextTrial = reduceTrialByProviderEvent(input.trial, input.event);
   const accessDecision = decideBillingClinicalAccess({
@@ -454,6 +491,22 @@ export function applyBillingProviderEvent(input: {
       },
     ),
   };
+}
+
+export function isBillingProviderEventStale(input: {
+  readonly subscription: BillingSubscriptionSnapshot;
+  readonly event: BillingProviderEvent;
+}): boolean {
+  const eventTimestamp = input.event.occurredAt
+    ? parseIsoTimestamp(input.event.occurredAt)
+    : undefined;
+  const latestSubscriptionTimestamp = getLatestKnownSubscriptionTransitionTimestamp(input.subscription);
+
+  return (
+    eventTimestamp !== undefined &&
+    latestSubscriptionTimestamp !== undefined &&
+    eventTimestamp < latestSubscriptionTimestamp
+  );
 }
 
 export function decideBillingEventIdempotency(input: {
@@ -827,6 +880,25 @@ function keepTerminalStatus(
   }
 
   return fallback;
+}
+
+function getLatestKnownSubscriptionTransitionTimestamp(
+  subscription: BillingSubscriptionSnapshot,
+): number | undefined {
+  const timestamps = [
+    subscription.lastPaymentApprovedAt,
+    subscription.pastDueAt,
+    subscription.blockedAt,
+    subscription.canceledAt,
+  ]
+    .map((value) => (value ? parseIsoTimestamp(value) : undefined))
+    .filter((value): value is number => value !== undefined);
+
+  if (timestamps.length === 0) {
+    return undefined;
+  }
+
+  return Math.max(...timestamps);
 }
 
 function addDaysIso(
