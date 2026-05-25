@@ -42,6 +42,7 @@ const requiredFiles = [
   "src/app/components/PilotSupportIncidentPanel.tsx",
   "src/app/components/BetaRequestSection.tsx",
   "src/app/components/ManualBetaBillingPanel.tsx",
+  "src/app/components/PilotConsentPacketPanel.tsx",
   "src/app/globals.css",
 ];
 
@@ -320,6 +321,23 @@ requireMarkers("src/app/onboarding/page.tsx", [
   "RA",
   "Atendente",
   "Consentimento",
+  "PILOT_CONSENT_PACKET_V1",
+  "PILOT_CONSENT_PACKET_UI_V1",
+]);
+
+requireMarkers("src/app/components/PilotConsentPacketPanel.tsx", [
+  "PILOT_CONSENT_PACKET_UI_V1",
+  "PILOT_CONSENT_PACKET_V1",
+  "ready_for_manual_acceptance",
+  "blocked_until_required_acceptance",
+  "blocked_until_document_versions",
+  "LGPD",
+  "termos",
+  "privacidade",
+  "aviso clinico",
+  "consentimento",
+  "beta fechado",
+  "sem dados reais",
 ]);
 
 requireMarkers("src/app/admin/page.tsx", [

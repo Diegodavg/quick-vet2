@@ -137,6 +137,23 @@
       ]
     },
     {
+      "path": "docs/operations/pilot-consent-packet-runbook.md",
+      "markers": [
+        "PILOT_CONSENT_PACKET_V1",
+        "ready_for_manual_acceptance",
+        "blocked_until_required_acceptance",
+        "blocked_until_document_versions",
+        "privacy-reviewer",
+        "security-reviewer",
+        "clinical-safety-reviewer",
+        "LGPD",
+        "termos",
+        "privacidade",
+        "aviso clinico",
+        "PAUSE_PILOT_FIRST"
+      ]
+    },
+    {
       "path": "specs/acceptance/beta-launch-acceptance.md",
       "markers": [
         "BETA_LAUNCH_ACCEPTANCE_V1",

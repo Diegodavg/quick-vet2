@@ -28,6 +28,8 @@ Publicar uma fatia comercial testavel sem ativar checkout real nem novas cobranc
 - Primeiro cliente: `COMMERCIAL_FIRST_CLIENT_GO_NO_GO_PACKET_V1` consolida
   comercial, billing, WhatsApp, suporte, seguranca e seguranca clinica antes
   de liberar qualquer piloto assistido.
+- Aceite do piloto: `PILOT_CONSENT_PACKET_V1` controla termos, privacidade,
+  LGPD, aviso clinico e consentimento antes do primeiro uso assistido.
 - Operacao diaria: `COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1` decide se o piloto
   pode rodar no dia ou fica apenas em demo sintetica.
 
