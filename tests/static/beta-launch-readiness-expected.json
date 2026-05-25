@@ -70,6 +70,17 @@
       ]
     },
     {
+      "path": "docs/operations/pilot-daily-ops-runbook.md",
+      "markers": [
+        "PILOT_DAILY_OPS_RUNBOOK_V1",
+        "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1",
+        "ready_for_daily_pilot",
+        "blocked_until_daily_checks_ready",
+        "paused_until_incident_review",
+        "PAUSE_PILOT_FIRST"
+      ]
+    },
+    {
       "path": "docs/operations/customer-pilot-onboarding-runbook.md",
       "markers": [
         "CUSTOMER_PILOT_ONBOARDING_RUNBOOK_V1",
@@ -98,7 +109,9 @@
         "ROTATE_BEFORE_PRODUCTION",
         "PAUSE_PILOT_FIRST",
         "INCIDENT_REVIEW_REQUIRED",
-        "RESUME_ONLY_AFTER_REVIEW"
+        "RESUME_ONLY_AFTER_REVIEW",
+        "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1",
+        "ready_for_daily_pilot"
       ]
     },
     {
@@ -123,6 +136,7 @@
     "suporte",
     "incidente",
     "PAUSE_PILOT_FIRST",
+    "ready_for_daily_pilot",
     "onboarding",
     "limites clinicos",
     "juridica",

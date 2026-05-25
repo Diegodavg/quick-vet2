@@ -12,6 +12,7 @@ import { BetaInvitePanel } from "../components/BetaInvitePanel";
 import { BetaOfferPanel } from "../components/BetaOfferPanel";
 import { BetaPilotReviewPanel } from "../components/BetaPilotReviewPanel";
 import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
+import { PilotDailyOpsPanel } from "../components/PilotDailyOpsPanel";
 import { PilotDemoScriptPanel } from "../components/PilotDemoScriptPanel";
 import { PilotHandoffPacket } from "../components/PilotHandoffPacket";
 import { PilotQualificationPanel } from "../components/PilotQualificationPanel";
@@ -123,6 +124,8 @@ export default function SalesReadinessPage() {
       <PilotHandoffPacket handoff={snapshot.pilotHandoff} />
 
       <PilotDemoScriptPanel script={snapshot.pilotDemoScript} />
+
+      <PilotDailyOpsPanel packet={snapshot.pilotDailyOps} />
 
       <ScientificEvidenceSalesPanel packet={snapshot.scientificEvidenceSales} />
 

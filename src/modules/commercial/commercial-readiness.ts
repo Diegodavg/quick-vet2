@@ -36,6 +36,7 @@ import type {
   CommercialReadinessGate,
   CommercialReadinessInput,
   CommercialReadinessSnapshot,
+  CommercialPilotDailyOpsPacket,
 } from "./types.js";
 
 const DEFAULT_ORGANIZATION_ID = "org_quick_vet_beta_demo" as OrganizationId;
@@ -839,6 +840,40 @@ const SCIENTIFIC_EVIDENCE_FORBIDDEN_CLAIMS = [
   "resposta clinica final sem Coordenador AI e Compliance",
 ] as const;
 
+const PILOT_DAILY_OPS_CHECKS = [
+  "support owner definido para o dia",
+  "canal WhatsApp oficial ativo ou simulador aceito",
+  "numero ativo confirmado por wa.me quando WhatsApp real for usado",
+  "segredos expostos rotacionados antes de trafego real",
+  "sem incidente aberto exigindo revisao",
+  "cliente ciente de limites clinicos e uso por equipe designada",
+] as const;
+
+const PILOT_DAILY_OPS_PAUSE_SIGNALS = [
+  "PAUSE_PILOT_FIRST",
+  "INCIDENT_REVIEW_REQUIRED",
+  "EXPOSED_SECRET_ROTATION_REQUIRED",
+  "VERIFIED_NOT_ACTIVE",
+  "trial vencido com interacao clinica liberada",
+  "tutor final tentando usar a IA diretamente",
+] as const;
+
+const PILOT_DAILY_OPS_ALLOWED_TODAY = [
+  "demo sintetica com equipe designada",
+  "primeiro uso assistido quando todos os checks estiverem prontos",
+  "registro operacional minimizado",
+  "revisao diaria de suporte",
+] as const;
+
+const PILOT_DAILY_OPS_FORBIDDEN_DATA = [
+  "telefone bruto de tutor cliente ou profissional",
+  "texto clinico bruto",
+  "arquivo audio imagem PDF exame ou laudo real",
+  "token secret header ou payload de provider",
+  "dado de pagamento ou comprovante",
+  "identificador completo de documento profissional",
+] as const;
+
 export function buildCommercialReadinessSnapshot(
   input: CommercialReadinessInput,
 ): CommercialReadinessSnapshot {
@@ -898,6 +933,14 @@ export function buildCommercialReadinessSnapshot(
   const betaExpansionApproval = buildCommercialBetaExpansionApprovalPacket({
     pilotReview: betaPilotReview,
   });
+  const pilotDailyOps = buildCommercialPilotDailyOpsPacket({
+    assistedActivation: betaAssistedActivation,
+    supportReady: input.supportOwnerAssigned ?? true,
+    channelReady: input.whatsappPilotReady && input.whatsappSendEnabled,
+    credentialRotationComplete: input.credentialRotationComplete ?? false,
+    numberActiveConfirmed: input.numberActiveConfirmed ?? input.whatsappPilotReady,
+    openIncidentRequiresReview: input.openIncidentRequiresReview ?? false,
+  });
   const pilotDemoScript = buildCommercialPilotDemoScript({
     canSellClosedBeta,
     launchClosedBetaAllowed,
@@ -919,6 +962,7 @@ export function buildCommercialReadinessSnapshot(
     betaAssistedActivation,
     betaPilotReview,
     betaExpansionApproval,
+    pilotDailyOps,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -1187,6 +1231,64 @@ export function buildCommercialBetaOfferPacket(input: {
       buyerResponsibilityCount: BETA_OFFER_BUYER_RESPONSIBILITIES.length,
       blockedClaimCount: BETA_OFFER_BLOCKED_CLAIMS.length,
       forbiddenDataCount: BETA_OFFER_FORBIDDEN_DATA.length,
+    },
+  };
+}
+
+export function buildCommercialPilotDailyOpsPacket(input: {
+  readonly assistedActivation: Pick<
+    CommercialBetaAssistedActivationPacket,
+    "canStartControlledFirstUse"
+  >;
+  readonly supportReady?: boolean;
+  readonly channelReady?: boolean;
+  readonly credentialRotationComplete?: boolean;
+  readonly numberActiveConfirmed?: boolean;
+  readonly openIncidentRequiresReview?: boolean;
+}): CommercialPilotDailyOpsPacket {
+  const supportReady = input.supportReady === true;
+  const channelReady = input.channelReady === true;
+  const credentialRotationComplete = input.credentialRotationComplete === true;
+  const numberActiveConfirmed = input.numberActiveConfirmed === true;
+  const openIncidentRequiresReview = input.openIncidentRequiresReview === true;
+  const blockedToday = [
+    !input.assistedActivation.canStartControlledFirstUse
+      ? "Primeiro uso assistido ainda nao esta pronto."
+      : undefined,
+    !supportReady ? "Falta dono de suporte para o dia." : undefined,
+    !channelReady ? "Canal WhatsApp/simulador nao esta pronto para o dia." : undefined,
+    !credentialRotationComplete ? "Credencial exposta ainda exige rotacao antes de trafego real." : undefined,
+    !numberActiveConfirmed ? "Numero oficial ainda nao esta confirmado como ativo no WhatsApp." : undefined,
+    openIncidentRequiresReview ? "Incidente aberto exige revisao antes de retomar." : undefined,
+  ].filter((item): item is string => Boolean(item));
+  const canRunPilotToday = blockedToday.length === 0;
+
+  return {
+    marker: "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1",
+    status: openIncidentRequiresReview
+      ? "paused_until_incident_review"
+      : canRunPilotToday
+        ? "ready_for_daily_pilot"
+        : "blocked_until_daily_checks_ready",
+    canRunPilotToday,
+    sourceControlledFirstUseReady: input.assistedActivation.canStartControlledFirstUse,
+    supportReady,
+    channelReady,
+    credentialRotationComplete,
+    numberActiveConfirmed,
+    openIncidentRequiresReview,
+    dailyChecks: PILOT_DAILY_OPS_CHECKS,
+    pauseSignals: PILOT_DAILY_OPS_PAUSE_SIGNALS,
+    allowedToday: PILOT_DAILY_OPS_ALLOWED_TODAY,
+    blockedToday,
+    forbiddenData: PILOT_DAILY_OPS_FORBIDDEN_DATA,
+    nextActions: buildPilotDailyOpsNextActions({ canRunPilotToday, blockedToday }),
+    safeSummary: {
+      canRunPilotToday,
+      dailyCheckCount: PILOT_DAILY_OPS_CHECKS.length,
+      pauseSignalCount: PILOT_DAILY_OPS_PAUSE_SIGNALS.length,
+      blockedTodayCount: blockedToday.length,
+      forbiddenDataCount: PILOT_DAILY_OPS_FORBIDDEN_DATA.length,
     },
   };
 }
@@ -1602,6 +1704,25 @@ function buildBetaOfferNextActions(canPresentOffer: boolean): readonly string[] 
     "Apresentar beta fechado assistido com trial de 7 dias ou 30 mensagens.",
     "Confirmar que preco final e cobranca real exigem aprovacao do usuario antes de qualquer custo.",
     "Registrar somente status operacionais minimizados e manter dados reais fora da tela publica.",
+  ];
+}
+
+function buildPilotDailyOpsNextActions(input: {
+  readonly canRunPilotToday: boolean;
+  readonly blockedToday: readonly string[];
+}): readonly string[] {
+  if (input.canRunPilotToday) {
+    return [
+      "Executar somente uso assistido com equipe designada e cenarios aprovados.",
+      "Revisar incidentes, suporte, billing, WhatsApp e limites clinicos ao fim do dia.",
+      "Registrar apenas metadados minimizados e pausar ao primeiro sinal de risco.",
+    ];
+  }
+
+  return [
+    "Nao iniciar piloto hoje ate resolver os bloqueios diarios.",
+    ...input.blockedToday.slice(0, 3).map((item) => `Resolver: ${item}`),
+    "Usar apenas demo sintetica enquanto o piloto diario estiver bloqueado.",
   ];
 }
 

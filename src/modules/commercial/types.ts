@@ -73,6 +73,11 @@ export type CommercialBetaExpansionApprovalStatus =
   | "ready_for_manual_expansion_approval"
   | "blocked_until_pilot_review_ready";
 
+export type CommercialPilotDailyOpsStatus =
+  | "ready_for_daily_pilot"
+  | "blocked_until_daily_checks_ready"
+  | "paused_until_incident_review";
+
 export type CommercialBetaOfferTermId =
   | "target_user"
   | "trial_limit"
@@ -481,6 +486,31 @@ export interface CommercialBetaExpansionApprovalPacket {
   };
 }
 
+export interface CommercialPilotDailyOpsPacket {
+  readonly marker: "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1";
+  readonly status: CommercialPilotDailyOpsStatus;
+  readonly canRunPilotToday: boolean;
+  readonly sourceControlledFirstUseReady: boolean;
+  readonly supportReady: boolean;
+  readonly channelReady: boolean;
+  readonly credentialRotationComplete: boolean;
+  readonly numberActiveConfirmed: boolean;
+  readonly openIncidentRequiresReview: boolean;
+  readonly dailyChecks: readonly string[];
+  readonly pauseSignals: readonly string[];
+  readonly allowedToday: readonly string[];
+  readonly blockedToday: readonly string[];
+  readonly forbiddenData: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canRunPilotToday: boolean;
+    readonly dailyCheckCount: number;
+    readonly pauseSignalCount: number;
+    readonly blockedTodayCount: number;
+    readonly forbiddenDataCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -488,6 +518,9 @@ export interface CommercialReadinessInput {
   readonly supportOwnerAssigned?: boolean;
   readonly manualTermsReady?: boolean;
   readonly netlifyPublicReleaseCheckPassed?: boolean;
+  readonly credentialRotationComplete?: boolean;
+  readonly numberActiveConfirmed?: boolean;
+  readonly openIncidentRequiresReview?: boolean;
   readonly pilotActivationSteps?: Partial<Record<CommercialPilotActivationStepId, boolean>>;
   readonly authRuntimeReady: boolean;
   readonly organizationRuntimeReady: boolean;
@@ -514,6 +547,7 @@ export interface CommercialReadinessSnapshot {
   readonly betaAssistedActivation: CommercialBetaAssistedActivationPacket;
   readonly betaPilotReview: CommercialBetaPilotReviewPacket;
   readonly betaExpansionApproval: CommercialBetaExpansionApprovalPacket;
+  readonly pilotDailyOps: CommercialPilotDailyOpsPacket;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

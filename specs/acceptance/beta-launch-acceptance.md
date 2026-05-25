@@ -106,6 +106,13 @@ E o caso deve virar `INCIDENT_REVIEW_REQUIRED`
 E novas interacoes clinicas devem ficar bloqueadas ate
 `RESUME_ONLY_AFTER_REVIEW`.
 
+Given o dia de operacao do piloto,
+When `COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1` for avaliado,
+Then o piloto so pode rodar em `ready_for_daily_pilot`
+E deve ficar `blocked_until_daily_checks_ready` se faltar suporte, canal,
+numero ativo, rotacao de credenciais ou primeiro uso assistido
+E deve ficar `paused_until_incident_review` quando houver incidente aberto.
+
 ### Billing e trial
 
 Given beta fechado,

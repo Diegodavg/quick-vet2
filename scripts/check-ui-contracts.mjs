@@ -29,6 +29,7 @@ const requiredFiles = [
   "src/app/components/BetaOfferPanel.tsx",
   "src/app/components/BetaPilotReviewPanel.tsx",
   "src/app/components/PilotActivationChecklist.tsx",
+  "src/app/components/PilotDailyOpsPanel.tsx",
   "src/app/components/PilotQualificationPanel.tsx",
   "src/app/components/PilotHandoffPacket.tsx",
   "src/app/components/PilotDemoScriptPanel.tsx",
@@ -112,6 +113,7 @@ requireMarkers("src/app/sales/page.tsx", [
   "BetaOfferPanel",
   "BetaPilotReviewPanel",
   "PilotActivationChecklist",
+  "PilotDailyOpsPanel",
   "PilotQualificationPanel",
   "PilotHandoffPacket",
   "PilotDemoScriptPanel",
@@ -223,6 +225,15 @@ requireMarkers("src/app/components/PilotActivationChecklist.tsx", [
   "Primeiro teste assistido",
   "Pausar cliente piloto",
   "PENDING_MANUAL_ACTIVATION",
+]);
+
+requireMarkers("src/app/components/PilotDailyOpsPanel.tsx", [
+  "PILOT_DAILY_OPS_UI_V1",
+  "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1",
+  "ready_for_daily_pilot",
+  "blocked_until_daily_checks_ready",
+  "paused_until_incident_review",
+  "PAUSE_PILOT_FIRST",
 ]);
 
 requireMarkers("src/app/components/PilotQualificationPanel.tsx", [

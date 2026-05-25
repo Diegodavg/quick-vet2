@@ -1938,3 +1938,24 @@ completo de documento profissional permanecem proibidos.
 Justificativa: beta rapido sem suporte definido vira risco clinico e
 operacional. Pausar primeiro reduz dano, preserva LGPD e evita que uma falha de
 canal, billing ou resposta clinica vire atendimento aberto sem revisao.
+
+## ADR-0084 - Commercial pilot daily operations packet
+
+Status: Aceita para piloto controlado.
+
+Decisao: o snapshot comercial deve incluir
+`COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1` para decidir se um cliente beta pode
+usar o Quick Vet 2 naquele dia. O pacote fica `ready_for_daily_pilot` somente
+quando primeiro uso assistido, suporte, canal, numero ativo, rotacao de
+credenciais e incidentes estiverem resolvidos. Caso contrario fica
+`blocked_until_daily_checks_ready` ou `paused_until_incident_review`.
+
+O pacote permite apenas demo sintetica, primeiro uso assistido, registro
+operacional minimizado e revisao diaria. Ele bloqueia telefones brutos, texto
+clinico bruto, arquivos reais, payloads de provider, segredos, dados de
+pagamento e identificadores profissionais completos.
+
+Justificativa: vender beta nao basta; o piloto precisa de uma rotina diaria de
+go/no-go. O pacote reduz improviso operacional e cria um criterio simples para
+"pode usar hoje" sem conectar CRM, suporte externo, observability ou dados
+reais.

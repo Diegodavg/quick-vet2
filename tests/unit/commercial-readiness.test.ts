@@ -8,6 +8,7 @@ import {
   buildCommercialBetaInvitePacket,
   buildCommercialBetaOfferPacket,
   buildCommercialBetaPilotReviewPacket,
+  buildCommercialPilotDailyOpsPacket,
   buildCommercialPilotQualificationPacket,
   buildCommercialScientificEvidenceSalesPacket,
   buildCommercialPilotDemoScript,
@@ -103,6 +104,15 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.betaExpansionApproval.realProviderActivationAllowed, false);
     assert.equal(snapshot.betaExpansionApproval.publicSubscriptionSaleAllowed, false);
     assert.equal(snapshot.betaExpansionApproval.safeSummary.approvalStepCount, 8);
+    assert.equal(snapshot.pilotDailyOps.marker, "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1");
+    assert.equal(snapshot.pilotDailyOps.canRunPilotToday, false);
+    assert.equal(snapshot.pilotDailyOps.status, "blocked_until_daily_checks_ready");
+    assert.ok(
+      snapshot.pilotDailyOps.blockedToday.some((reason) => reason.includes("Primeiro uso")),
+    );
+    assert.ok(
+      snapshot.pilotDailyOps.blockedToday.some((reason) => reason.includes("Credencial")),
+    );
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -250,6 +260,42 @@ describe("commercial readiness runtime", () => {
     assert.ok(handoff.forbiddenData.includes("conversa clinica bruta"));
     assert.equal(JSON.stringify(handoff.safeSummary).includes("Handoff suporte"), false);
     assert.equal(JSON.stringify(handoff).includes("OPENAI_API_KEY"), false);
+  });
+
+  test("builds a daily pilot ops packet only when support channel number credentials and incident gates are clear", () => {
+    const packet = buildCommercialPilotDailyOpsPacket({
+      assistedActivation: { canStartControlledFirstUse: true },
+      supportReady: true,
+      channelReady: true,
+      credentialRotationComplete: true,
+      numberActiveConfirmed: true,
+      openIncidentRequiresReview: false,
+    });
+
+    assert.equal(packet.marker, "COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1");
+    assert.equal(packet.status, "ready_for_daily_pilot");
+    assert.equal(packet.canRunPilotToday, true);
+    assert.equal(packet.safeSummary.blockedTodayCount, 0);
+    assert.ok(packet.pauseSignals.includes("PAUSE_PILOT_FIRST"));
+    assert.ok(packet.forbiddenData.some((item) => item.includes("telefone bruto")));
+    assert.equal(JSON.stringify(packet.safeSummary).includes("telefone bruto"), false);
+    assert.equal(JSON.stringify(packet).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("pauses daily pilot ops when an incident needs review", () => {
+    const packet = buildCommercialPilotDailyOpsPacket({
+      assistedActivation: { canStartControlledFirstUse: true },
+      supportReady: true,
+      channelReady: true,
+      credentialRotationComplete: true,
+      numberActiveConfirmed: true,
+      openIncidentRequiresReview: true,
+    });
+
+    assert.equal(packet.status, "paused_until_incident_review");
+    assert.equal(packet.canRunPilotToday, false);
+    assert.ok(packet.blockedToday.some((reason) => reason.includes("Incidente")));
+    assert.ok(packet.nextActions.some((action) => action.includes("Nao iniciar piloto hoje")));
   });
 
   test("blocks pilot handoff packet while activation checklist is incomplete", () => {
