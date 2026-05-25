@@ -778,6 +778,97 @@ export interface RagClinicalPipelineSafeHandoffProjection {
   readonly realDataRequired: false;
 }
 
+export type RagClinicalPipelineAdminReadinessStatus =
+  | "display_ready"
+  | "display_blocked";
+
+export type RagClinicalPipelineAdminReadinessLevel =
+  | "ready"
+  | "degraded"
+  | "blocked"
+  | "no_sources"
+  | "discovery_only";
+
+export type RagClinicalPipelineAdminReadinessBlockCode =
+  | "handoff_not_allowed"
+  | "unsafe_runtime_detected"
+  | "external_provider_call_detected"
+  | "final_clinical_answer_detected"
+  | "unsafe_surface"
+  | "raw_content_flag_present"
+  | "provider_payload_flag_present";
+
+export type RagClinicalPipelineAdminReadinessCardId =
+  | "pipeline_status"
+  | "evidence_readiness"
+  | "source_coverage"
+  | "safety_gates";
+
+export type RagClinicalPipelineAdminReadinessSeverity =
+  | "ok"
+  | "info"
+  | "warning"
+  | "blocked";
+
+export interface RagClinicalPipelineAdminReadinessInput {
+  readonly handoffProjection: RagClinicalPipelineSafeHandoffProjection;
+  readonly surface?: "admin";
+}
+
+export interface RagClinicalPipelineAdminReadinessStageRow {
+  readonly stage: RagClinicalPipelineStage;
+  readonly status: RagClinicalPipelineSafeStageStatus;
+  readonly outputCount: number;
+  readonly blockCount: number;
+  readonly severity: RagClinicalPipelineAdminReadinessSeverity;
+}
+
+export interface RagClinicalPipelineAdminReadinessCard {
+  readonly cardId: RagClinicalPipelineAdminReadinessCardId;
+  readonly severity: RagClinicalPipelineAdminReadinessSeverity;
+  readonly statusCode: string;
+  readonly primaryCount: number;
+  readonly secondaryCount: number;
+}
+
+export interface RagClinicalPipelineAdminReadinessProjection {
+  readonly agent: "rag_clinical_pipeline_admin_readiness";
+  readonly version: RagClinicalAgentVersion;
+  readonly surface: "admin";
+  readonly displayStatus: RagClinicalPipelineAdminReadinessStatus;
+  readonly displayAllowed: boolean;
+  readonly readinessLevel: RagClinicalPipelineAdminReadinessLevel;
+  readonly blockCodes: readonly RagClinicalPipelineAdminReadinessBlockCode[];
+  readonly pipelineStatus: RagClinicalPipelineStatus;
+  readonly handoffStatus: RagClinicalPipelineSafeHandoffStatus;
+  readonly safeForDurableSurface: true;
+  readonly organizationScoped: boolean;
+  readonly stageRows: readonly RagClinicalPipelineAdminReadinessStageRow[];
+  readonly cards: readonly RagClinicalPipelineAdminReadinessCard[];
+  readonly sourceFamilyCounts: readonly RagClinicalPipelineSafeSourceFamilyCount[];
+  readonly citationCount: number;
+  readonly evidenceItemCount: number;
+  readonly retrievalResultCount: number;
+  readonly discoveryOnlyCandidateCount: number;
+  readonly skippedDiscoveryOnlySourceCount: number;
+  readonly requiredActionCount: number;
+  readonly requestIdHash?: TenantScopedReferenceHash["value"];
+  readonly queryTextIncluded: false;
+  readonly metadataLookupValueIncluded: false;
+  readonly matchedQueryTermsIncluded: false;
+  readonly sanitizedExcerptIncluded: false;
+  readonly sanitizedFindingIncluded: false;
+  readonly citationLabelIncluded: false;
+  readonly sourceReferenceIncluded: false;
+  readonly blockMessageIncluded: false;
+  readonly requiredActionTextIncluded: false;
+  readonly rawContentIncluded: false;
+  readonly providerPayloadIncluded: false;
+  readonly databaseQueryPerformed: false;
+  readonly externalApiCalled: false;
+  readonly realDataRequired: false;
+}
+
 export type RagClinicalSafeMetadataKey =
   | "agent"
   | "status"

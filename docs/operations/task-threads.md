@@ -2,6 +2,33 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 62 - RAG Admin Readiness Surface Contract
+
+Objetivo: criar um contrato provider-free para a futura tela/admin readiness do
+RAG, consumindo somente a projecao segura de handoff e expondo cards, estagios,
+contagens, severidades e codigos seguros sem nenhum dado clinico, provedor ou
+acao executavel.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Admin Readiness Architect | Main thread | Definir status, nivel de readiness, cards e linhas de estagio permitidos. | `src/modules/agents/rag-clinical/types.ts` |
+| Admin Readiness Builder | Main thread | Criar projector provider-free para futura UI/admin do RAG. | `src/modules/agents/rag-clinical/pipeline-admin-readiness.ts`, `src/modules/agents/rag-clinical/index.ts` |
+| Admin Readiness Tester | Main thread | Cobrir ready, degraded, discovery-only e handoff inseguro/forjado. | `tests/unit/rag-clinical-pipeline-admin-readiness.test.ts` |
+| Docs/Specs | Main thread | Registrar trilha operacional, feature spec e aceite da readiness admin. | `docs/operations/scientific-rag-admin-readiness-thread.md`, `specs/features/scientific-rag-ingestion.md`, `specs/acceptance/scientific-rag-ingestion-acceptance.md` |
+| Coordinator | Main thread | Validar, fazer commit e manter parada antes de custo, credenciais e producao. | checks, status e commit |
+
+Escopo desta rodada:
+
+- Consumir somente `RagClinicalPipelineSafeHandoffProjection`.
+- Gerar cards de pipeline, evidencia, cobertura de fontes e safety gates.
+- Gerar linhas de estagio para metadata, ranking, extraction e RAG package.
+- Permitir display degradado quando o pipeline bloqueia por politica segura.
+- Bloquear display quando o handoff vier de superficie errada, runtime
+  inseguro, API externa, resposta clinica final, raw content ou provider
+  payload.
+- Nao criar pagina, endpoint, banco, storage, rede, LLM, vector DB, WhatsApp,
+  Mercado Pago, dado real ou segredo.
+
 ## Rodada 61 - RAG Pipeline Safe Handoff Projection
 
 Objetivo: criar uma projecao provider-free e segura do pipeline RAG para

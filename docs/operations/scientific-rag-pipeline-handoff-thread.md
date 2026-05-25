@@ -107,7 +107,10 @@ Result:
 
 ## Next Step
 
-The next no-cost milestone is a provider-free admin readiness surface contract
-for RAG pipeline summaries. It should consume only this safe projection and
-define what future dashboards may display before any provider, database,
-storage, LLM, vector DB, WhatsApp or payment integration is activated.
+Completed by `docs/operations/scientific-rag-admin-readiness-thread.md`.
+
+The next no-cost milestone is a provider-free static UI fixture for the RAG
+admin readiness shape. It should render only the readiness projection contract
+with synthetic data and no endpoint, database, storage, LLM, vector DB,
+WhatsApp, payment integration, provider payload, raw clinical content or real
+data.

@@ -30,6 +30,15 @@ export type {
   RagClinicalMetadataLookupKind,
   RagClinicalPackageStatus,
   RagClinicalPipeline,
+  RagClinicalPipelineAdminReadinessBlockCode,
+  RagClinicalPipelineAdminReadinessCard,
+  RagClinicalPipelineAdminReadinessCardId,
+  RagClinicalPipelineAdminReadinessInput,
+  RagClinicalPipelineAdminReadinessLevel,
+  RagClinicalPipelineAdminReadinessProjection,
+  RagClinicalPipelineAdminReadinessSeverity,
+  RagClinicalPipelineAdminReadinessStageRow,
+  RagClinicalPipelineAdminReadinessStatus,
   RagClinicalPipelineBlock,
   RagClinicalPipelineExtractionRequest,
   RagClinicalPipelineRankingRequest,
@@ -122,6 +131,10 @@ export {
 export {
   projectRagClinicalPipelineForSafeHandoff,
 } from "./pipeline-handoff.js";
+
+export {
+  projectRagClinicalPipelineForAdminReadiness,
+} from "./pipeline-admin-readiness.js";
 
 export {
   RAG_CLINICAL_SOURCE_REGISTRY_PROVIDER_FREE_CALLS,

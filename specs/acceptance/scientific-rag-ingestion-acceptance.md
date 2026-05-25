@@ -111,6 +111,25 @@ Status: planned acceptance, no real ingestion yet.
 - Pipeline safe handoff records no real PubMed, PMC, NLM, OpenAI, embedding,
   vector DB, database, storage, WhatsApp, Mercado Pago, LLM or network call.
 
+### Pipeline Admin Readiness Projection
+
+- Pipeline admin readiness accepts only the safe handoff projection and emits
+  display metadata for future admin/readiness UI surfaces.
+- Pipeline admin readiness exposes only display status, readiness level, cards,
+  stage rows, counts, severities, source-family ids and tenant-scoped hashes.
+- Pipeline admin readiness may show degraded readiness when the provider-free
+  pipeline is safely blocked by policy.
+- Pipeline admin readiness blocks display when the handoff is not allowed,
+  unsafe runtime is detected, an external provider/API call is detected, final
+  clinical answer generation is detected, surface is not admin, raw content
+  flags are present or provider payload flags are present.
+- Pipeline admin readiness must not expose question text, metadata lookup
+  values, matched query terms, excerpts, findings, citation labels, source
+  references, block messages, required action text, raw content, provider
+  payloads, article bodies, secrets or real clinical data.
+- Pipeline admin readiness records no real PubMed, PMC, NLM, OpenAI, embedding,
+  vector DB, database, storage, WhatsApp, Mercado Pago, LLM or network call.
+
 ### Prohibited Sources
 
 - Blogs, social media, forums, vendor marketing, AI summaries, unverified
@@ -164,6 +183,7 @@ Status: planned acceptance, no real ingestion yet.
 - `tests/unit/rag-clinical-evidence-extractor.test.ts` passes.
 - `tests/unit/rag-clinical-pipeline.test.ts` passes.
 - `tests/unit/rag-clinical-pipeline-handoff.test.ts` passes.
+- `tests/unit/rag-clinical-pipeline-admin-readiness.test.ts` passes.
 - The check does not call network, provider SDKs, database, storage, queue,
   WhatsApp, Mercado Pago, OpenAI, PubMed, PMC, embeddings or vector DB.
 - The check validates only repo-local documents and JSON.

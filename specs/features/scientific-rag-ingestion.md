@@ -1,6 +1,6 @@
 # Feature Spec - Scientific RAG Ingestion
 
-Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run and safe handoff projection only.
+Status: planned, no-dependency source policy, metadata adapter, retrieval ranking, evidence extraction, pipeline dry run, safe handoff projection and admin readiness projection only.
 
 ## Goal
 
@@ -150,6 +150,28 @@ The projection must block handoff if a forged or unsafe pipeline result reports
 non-provider-free execution, an external provider call or final clinical answer
 generation.
 
+## Pipeline Admin Readiness Projection Contract
+
+The provider-free admin readiness milestone now has executable contracts in
+`src/modules/agents/rag-clinical/pipeline-admin-readiness.ts`. It defines what
+a future admin/readiness UI may consume from the scientific RAG pipeline before
+any endpoint, database, provider or real clinical data is connected.
+
+The projection may expose display status, readiness level, cards, stage rows,
+counts, severities, source-family ids and tenant-scoped request hashes. It may
+show degraded readiness when the provider-free pipeline is safely blocked by a
+policy.
+
+The projection must block display when the handoff is not allowed, unsafe
+runtime is detected, an external API/provider call is detected, final clinical
+answer generation is detected, the surface is not admin, raw content flags are
+present or provider payload flags are present.
+
+It must not expose question text, metadata lookup values, matched query terms,
+excerpts, findings, citation labels, source references, block messages,
+required action text, raw content, provider payloads, article bodies or
+secrets.
+
 ## Evidence Strength Contract
 
 Allowed labels:
@@ -239,6 +261,8 @@ The ingestion process must reject:
   block behavior.
 - Unit tests cover pipeline dry-run assembly and provider-free block behavior.
 - Unit tests cover pipeline safe handoff projection and unsafe-runtime block
+  behavior.
+- Unit tests cover pipeline admin readiness projection and unsafe display block
   behavior.
 - Acceptance spec exists.
 - Operation thread report exists.
