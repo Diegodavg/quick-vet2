@@ -5,6 +5,7 @@ import {
   type CommercialSalesMotion,
 } from "../../modules/commercial";
 import { AppShell } from "../components/AppShell";
+import { PilotActivationChecklist } from "../components/PilotActivationChecklist";
 import { StatusCard } from "../components/StatusCard";
 
 const salesContractMarker =
@@ -86,6 +87,8 @@ export default function SalesReadinessPage() {
           value={snapshot.billingAccessDecision.allowBillingAccess ? "Acessivel" : "Revisar"}
         />
       </div>
+
+      <PilotActivationChecklist />
 
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

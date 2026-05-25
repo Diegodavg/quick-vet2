@@ -148,6 +148,25 @@ operacao comercial:
 - listar proximas acoes sem custo e gates obrigatorios antes de venda publica;
 - nao chamar API, provider, banco, storage, fila, IA, RAG ou pagamento real.
 
+## Checklist visual de ativacao piloto
+
+A tela `/sales` tambem deve incluir `PILOT_ACTIVATION_UI_V1`, um checklist
+manual para converter interesse em cliente piloto acompanhado:
+
+- Cliente qualificado;
+- responsavel identificado;
+- perfis validados ou marcados como pendentes manualmente;
+- Termos aceitos, Privacidade aceita e Aviso clinico aceito;
+- plano beta aprovado sem checkout automatico;
+- WhatsApp ou simulador definido;
+- Primeiro teste assistido;
+- data de revisao marcada.
+
+O checklist deve mostrar sinais de pausa para Pausar cliente piloto quando
+houver prescricao indevida, emergencia minimizada, dado de outra organizacao,
+arquivo sensivel publico, cobranca sem autorizacao, mensagem fora do escopo ou
+uso direto pelo tutor.
+
 ## Preservacao de historico
 
 Bloqueio comercial nunca apaga historico. O usuario autorizado pode consultar

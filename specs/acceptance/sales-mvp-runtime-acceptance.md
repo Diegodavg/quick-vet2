@@ -85,6 +85,18 @@ E deve dizer que tutor nao recebe acesso direto
 E deve mostrar Mercado Pago `not_connected`
 E deve deixar claro que nao existe checkout real.
 
+### Cenario 8.2 - Checklist de ativacao piloto
+
+Dado uma organizacao candidata ao beta fechado
+Quando owner/admin acessa `/sales`
+Entao a tela deve exibir `PILOT_ACTIVATION_UI_V1`
+E deve listar Cliente qualificado
+E deve listar Termos aceitos
+E deve listar Privacidade aceita
+E deve listar Aviso clinico aceito
+E deve listar Primeiro teste assistido
+E deve mostrar quando Pausar cliente piloto.
+
 ### Cenario 9 - Usuario sem organizacao
 
 Dado um usuario sem vinculo a organizacao autorizada

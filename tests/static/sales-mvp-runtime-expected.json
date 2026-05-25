@@ -48,7 +48,20 @@
         "venda publica automatica bloqueada",
         "tutor nao recebe acesso direto",
         "Mercado Pago not_connected",
-        "sem checkout real"
+        "sem checkout real",
+        "PilotActivationChecklist"
+      ]
+    },
+    {
+      "path": "src/app/components/PilotActivationChecklist.tsx",
+      "markers": [
+        "PILOT_ACTIVATION_UI_V1",
+        "Cliente qualificado",
+        "Termos aceitos",
+        "Privacidade aceita",
+        "Aviso clinico aceito",
+        "Primeiro teste assistido",
+        "Pausar cliente piloto"
       ]
     }
   ],

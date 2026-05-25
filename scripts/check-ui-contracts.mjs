@@ -22,6 +22,7 @@ const requiredFiles = [
   "src/app/components/DataTable.tsx",
   "src/app/components/AuthReadinessPanel.tsx",
   "src/app/components/RagAdminReadinessPanel.tsx",
+  "src/app/components/PilotActivationChecklist.tsx",
   "src/app/globals.css",
 ];
 
@@ -73,6 +74,17 @@ requireMarkers("src/app/sales/page.tsx", [
   "Mercado Pago not_connected",
   "sem checkout real",
   "buildDefaultCommercialReadinessSnapshot",
+  "PilotActivationChecklist",
+]);
+
+requireMarkers("src/app/components/PilotActivationChecklist.tsx", [
+  "PILOT_ACTIVATION_UI_V1",
+  "Cliente qualificado",
+  "Termos aceitos",
+  "Privacidade aceita",
+  "Aviso clinico aceito",
+  "Primeiro teste assistido",
+  "Pausar cliente piloto",
 ]);
 
 requireMarkers("src/app/onboarding/page.tsx", [

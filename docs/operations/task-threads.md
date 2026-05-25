@@ -2,6 +2,28 @@
 
 Este documento registra a divisao de trabalho para execucao com Codex e agentes especializados.
 
+## Rodada 65 - Pilot Activation UI Checklist
+
+Objetivo: transformar o runbook manual de onboarding de cliente piloto em um
+checklist visivel em `/sales`, para apoiar venda beta sem provider pago e sem
+dados reais.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Pilot UI Builder | Main thread | Criar checklist visual de ativacao piloto e sinais de pausa. | `src/app/components/PilotActivationChecklist.tsx`, `src/app/sales/page.tsx` |
+| Contract Tester | Main thread | Amarrar marcadores em UI e sales runtime checks. | `scripts/check-ui-contracts.mjs`, `tests/static/sales-mvp-runtime-expected.json` |
+| Docs/Specs | Main thread | Atualizar runbook, specs, aceite e trilha operacional. | `docs/operations/pilot-activation-ui-thread.md`, `docs/operations/customer-pilot-onboarding-runbook.md`, `specs/**` |
+| Coordinator | Main thread | Validar, verificar visualmente e commitar. | checks, browser, status e commit |
+
+Escopo desta rodada:
+
+- Exibir `PILOT_ACTIVATION_UI_V1`.
+- Listar qualificacao, responsavel, perfis, termos, privacidade, aviso clinico,
+  plano beta, WhatsApp/simulador, primeiro teste assistido e revisao.
+- Mostrar sinais para Pausar cliente piloto.
+- Nao criar formularios com dados reais, checkout, provider, banco, storage,
+  fila, IA, RAG, WhatsApp real, dado real ou segredo.
+
 ## Rodada 64 - Sales Readiness UI
 
 Objetivo: criar a tela `/sales` para responder, de forma testavel e honesta,

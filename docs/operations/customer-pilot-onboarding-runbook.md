@@ -188,6 +188,9 @@ Se converter:
 
 ## Checklist de onboarding por cliente
 
+Este checklist tambem aparece na tela `/sales` como `PILOT_ACTIVATION_UI_V1`
+para orientar a venda manual sem provider pago.
+
 - Cliente qualificado.
 - Responsavel identificado.
 - Perfil dos usuarios validado.
