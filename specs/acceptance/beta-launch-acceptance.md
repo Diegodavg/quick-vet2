@@ -204,6 +204,32 @@ When o relatorio expuser `safeSummary`,
 Then ele deve publicar apenas contagens e flags, nunca texto bruto de evidencia,
 dados clinicos, segredos, payloads de provider ou identificadores reais.
 
+## Contrato de ativacao do primeiro piloto
+
+Given `COMMERCIAL_PILOT_ACTIVATION_V1`,
+When qualquer etapa manual estiver pendente,
+Then `canActivateFirstPilot` deve ser falso
+E a UI deve exibir `PENDING_MANUAL_ACTIVATION`.
+
+Given `COMMERCIAL_PILOT_ACTIVATION_V1`,
+When cliente qualificado, responsavel identificado, perfis validados, termos
+aceitos, plano beta aprovado, canal definido, primeiro teste assistido e
+revisao marcada estiverem completos,
+Then `canActivateFirstPilot` pode ser verdadeiro
+E a UI pode exibir `READY_MANUAL_ACTIVATION`.
+
+Given `READY_MANUAL_ACTIVATION`,
+When houver tentativa de ativar venda publica, checkout automatico, WhatsApp
+real, IA/RAG de producao, dados reais ou cobranca real,
+Then o sistema deve manter os gates externos correspondentes bloqueados ate
+credenciais, custo, aprovacao juridica/clinica e verificacao operacional.
+
+Given sinais como prescricao indevida, emergencia minimizada, dados de outra
+organizacao, arquivo sensivel publico, cobranca sem autorizacao, mensagem fora
+do escopo ou uso direto pelo tutor,
+When aparecerem durante piloto,
+Then o cliente piloto deve ser pausado para revisao.
+
 ## Criterio de pronto da L3
 
 Marcador operacional: criterios de pronto.

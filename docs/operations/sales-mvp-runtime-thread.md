@@ -142,6 +142,20 @@ do go/no-go com:
 - aprovacoes externas pendentes;
 - limites operacionais sem evidencias brutas.
 
+Rodada complementar seguinte criou o contrato
+`COMMERCIAL_PILOT_ACTIVATION_V1`. A tela `/sales` passa a mostrar:
+
+- `PENDING_MANUAL_ACTIVATION` quando ainda ha etapa manual pendente;
+- `READY_MANUAL_ACTIVATION` somente quando as oito etapas do primeiro piloto
+  estao completas;
+- contagem de etapas completas;
+- proxima acao operacional;
+- sinais de pausa para risco clinico, LGPD, cobranca indevida ou uso direto
+  pelo tutor.
+
+Esse contrato nao ativa cliente real, nao chama provider, nao cobra, nao
+envia WhatsApp real e nao autoriza producao clinica.
+
 ## UI de billing manual de beta
 
 Rodada complementar criou `/billing` com o componente

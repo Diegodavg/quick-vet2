@@ -118,12 +118,14 @@ requireMarkers("src/app/components/ManualBetaBillingPanel.tsx", [
 
 requireMarkers("src/app/components/PilotActivationChecklist.tsx", [
   "PILOT_ACTIVATION_UI_V1",
+  "COMMERCIAL_PILOT_ACTIVATION_V1",
   "Cliente qualificado",
   "Termos aceitos",
   "Privacidade aceita",
   "Aviso clinico aceito",
   "Primeiro teste assistido",
   "Pausar cliente piloto",
+  "PENDING_MANUAL_ACTIVATION",
 ]);
 
 requireMarkers("src/app/onboarding/page.tsx", [

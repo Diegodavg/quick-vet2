@@ -9,6 +9,9 @@ import {
   buildLaunchGoNoGoReport,
 } from "../quality/launch-readiness.js";
 import type {
+  CommercialPilotActivationSnapshot,
+  CommercialPilotActivationStep,
+  CommercialPilotActivationStepId,
   CommercialReadinessGate,
   CommercialReadinessInput,
   CommercialReadinessSnapshot,
@@ -19,10 +22,75 @@ const DEFAULT_PLAN_CODE = "professional_monthly" as BillingPlanCode;
 const DEFAULT_TRIAL_STARTED_AT = "2026-05-20T12:00:00.000Z" as ISODateTimeString;
 const DEFAULT_NOW = "2026-05-25T12:00:00.000Z" as ISODateTimeString;
 
+const PILOT_ACTIVATION_STEP_DEFINITIONS = [
+  {
+    id: "client_qualified",
+    label: "Cliente qualificado",
+    owner: "Comercial",
+    summary: "Clinica, hospital, pet shop ou profissional entende beta fechado e uso por equipe.",
+  },
+  {
+    id: "responsible_identified",
+    label: "Responsavel identificado",
+    owner: "Operacao",
+    summary: "Nome, organizacao e canal operacional ficam registrados fora de dados clinicos.",
+  },
+  {
+    id: "profiles_validated",
+    label: "Perfis validados",
+    owner: "Onboarding",
+    summary: "CRMV, RA ou vinculo institucional ficam pendentes ou aprovados manualmente.",
+  },
+  {
+    id: "terms_accepted",
+    label: "Termos aceitos",
+    owner: "Privacy",
+    summary: "Termos, privacidade e aviso clinico aceitos antes de qualquer uso real.",
+  },
+  {
+    id: "beta_plan_approved",
+    label: "Plano beta aprovado",
+    owner: "Billing",
+    summary: "Preco, limite, trial ou pagamento manual definidos sem checkout automatico.",
+  },
+  {
+    id: "channel_defined",
+    label: "WhatsApp ou simulador definido",
+    owner: "WhatsApp",
+    summary: "Canal oficial, envio controlado ou simulador aceito pelo cliente piloto.",
+  },
+  {
+    id: "first_assisted_test_passed",
+    label: "Primeiro teste assistido",
+    owner: "Suporte",
+    summary: "Triagem simples, emergencia, medicamento bloqueado e diagnostico definitivo negado.",
+  },
+  {
+    id: "review_scheduled",
+    label: "Revisao marcada",
+    owner: "Comercial",
+    summary: "Data para avaliar valor, incidentes, uso, seguranca percebida e conversao.",
+  },
+] as const satisfies readonly Omit<
+  CommercialPilotActivationStep,
+  "status" | "requiredBeforeActivation"
+>[];
+
+const PILOT_PAUSE_SIGNALS = [
+  "prescricao indevida",
+  "emergencia minimizada",
+  "dados de outra organizacao",
+  "arquivo sensivel publico",
+  "cobranca sem autorizacao",
+  "mensagem fora do escopo",
+  "uso direto pelo tutor",
+] as const;
+
 export function buildCommercialReadinessSnapshot(
   input: CommercialReadinessInput,
 ): CommercialReadinessSnapshot {
   const gates = buildGates(input);
+  const pilotActivation = buildCommercialPilotActivationSnapshot(input.pilotActivationSteps);
   const blockedPublicSaleReasons = gates
     .filter((gate) => gate.requiredBeforePublicSale && gate.status !== "ready")
     .map((gate) => `${gate.label}: ${gate.summary}`);
@@ -51,6 +119,7 @@ export function buildCommercialReadinessSnapshot(
     canSellClosedBeta,
     canSellPublicSubscription,
     recommendedSalesMotion,
+    pilotActivation,
     launchGoNoGoReport: {
       marker: launchGoNoGoReport.marker,
       target: launchGoNoGoReport.target,
@@ -82,6 +151,37 @@ export function buildCommercialReadinessSnapshot(
       canViewHistory: input.billingAccessDecision.canViewHistory,
       canManageBilling: input.billingAccessDecision.canManageBilling,
       blockClinicalInteractions: input.billingAccessDecision.blockClinicalInteractions,
+    },
+  };
+}
+
+export function buildCommercialPilotActivationSnapshot(
+  stepState: Partial<Record<CommercialPilotActivationStepId, boolean>> = {},
+): CommercialPilotActivationSnapshot {
+  const steps = PILOT_ACTIVATION_STEP_DEFINITIONS.map((step) => ({
+    ...step,
+    status: stepState[step.id] ? "complete" : "pending",
+    requiredBeforeActivation: true,
+  })) satisfies readonly CommercialPilotActivationStep[];
+  const completedStepCount = steps.filter((step) => step.status === "complete").length;
+  const requiredStepCount = steps.length;
+  const pendingStepCount = requiredStepCount - completedStepCount;
+  const canActivateFirstPilot = pendingStepCount === 0;
+
+  return {
+    marker: "COMMERCIAL_PILOT_ACTIVATION_V1",
+    canActivateFirstPilot,
+    completedStepCount,
+    requiredStepCount,
+    pendingStepCount,
+    steps,
+    pauseSignals: PILOT_PAUSE_SIGNALS,
+    nextActions: buildPilotActivationNextActions(steps),
+    safeSummary: {
+      canActivateFirstPilot,
+      completedStepCount,
+      requiredStepCount,
+      pendingStepCount,
     },
   };
 }
@@ -262,6 +362,20 @@ function buildNextActions(
   }
 
   return actions;
+}
+
+function buildPilotActivationNextActions(
+  steps: readonly CommercialPilotActivationStep[],
+): readonly string[] {
+  const pending = steps.filter((step) => step.status === "pending");
+
+  if (pending.length === 0) {
+    return [
+      "Ativar piloto acompanhado somente depois de confirmar suporte, limites clinicos e canal escolhido.",
+    ];
+  }
+
+  return pending.slice(0, 3).map((step) => `Concluir: ${step.label}.`);
 }
 
 function hasGate(

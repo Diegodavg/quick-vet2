@@ -9,6 +9,18 @@ export type CommercialSalesMotion =
   | "public_subscription_blocked"
   | "public_subscription_ready";
 
+export type CommercialPilotActivationStepId =
+  | "client_qualified"
+  | "responsible_identified"
+  | "profiles_validated"
+  | "terms_accepted"
+  | "beta_plan_approved"
+  | "channel_defined"
+  | "first_assisted_test_passed"
+  | "review_scheduled";
+
+export type CommercialPilotActivationStepStatus = "complete" | "pending";
+
 export interface CommercialReadinessGate {
   readonly id:
     | "landing"
@@ -27,6 +39,32 @@ export interface CommercialReadinessGate {
   readonly requiredBeforePublicSale: boolean;
 }
 
+export interface CommercialPilotActivationStep {
+  readonly id: CommercialPilotActivationStepId;
+  readonly label: string;
+  readonly owner: string;
+  readonly status: CommercialPilotActivationStepStatus;
+  readonly summary: string;
+  readonly requiredBeforeActivation: true;
+}
+
+export interface CommercialPilotActivationSnapshot {
+  readonly marker: "COMMERCIAL_PILOT_ACTIVATION_V1";
+  readonly canActivateFirstPilot: boolean;
+  readonly completedStepCount: number;
+  readonly requiredStepCount: number;
+  readonly pendingStepCount: number;
+  readonly steps: readonly CommercialPilotActivationStep[];
+  readonly pauseSignals: readonly string[];
+  readonly nextActions: readonly string[];
+  readonly safeSummary: {
+    readonly canActivateFirstPilot: boolean;
+    readonly completedStepCount: number;
+    readonly requiredStepCount: number;
+    readonly pendingStepCount: number;
+  };
+}
+
 export interface CommercialReadinessInput {
   readonly whatsappPilotReady: boolean;
   readonly whatsappSendEnabled: boolean;
@@ -34,6 +72,7 @@ export interface CommercialReadinessInput {
   readonly supportOwnerAssigned?: boolean;
   readonly manualTermsReady?: boolean;
   readonly netlifyPublicReleaseCheckPassed?: boolean;
+  readonly pilotActivationSteps?: Partial<Record<CommercialPilotActivationStepId, boolean>>;
   readonly authRuntimeReady: boolean;
   readonly organizationRuntimeReady: boolean;
   readonly trialRuntimeReady: boolean;
@@ -48,6 +87,7 @@ export interface CommercialReadinessSnapshot {
   readonly canSellClosedBeta: boolean;
   readonly canSellPublicSubscription: boolean;
   readonly recommendedSalesMotion: CommercialSalesMotion;
+  readonly pilotActivation: CommercialPilotActivationSnapshot;
   readonly launchGoNoGoReport: Pick<
     LaunchGoNoGoReport,
     | "marker"

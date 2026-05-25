@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
+  buildCommercialPilotActivationSnapshot,
   buildCommercialReadinessSnapshot,
   buildDefaultCommercialReadinessSnapshot,
 } from "../../src/modules/commercial/index.js";
@@ -39,6 +40,10 @@ describe("commercial readiness runtime", () => {
 
     assert.equal(snapshot.canSellClosedBeta, true);
     assert.equal(snapshot.canSellPublicSubscription, false);
+    assert.equal(snapshot.pilotActivation.marker, "COMMERCIAL_PILOT_ACTIVATION_V1");
+    assert.equal(snapshot.pilotActivation.canActivateFirstPilot, false);
+    assert.equal(snapshot.pilotActivation.completedStepCount, 0);
+    assert.equal(snapshot.pilotActivation.pendingStepCount, 8);
     assert.equal(snapshot.recommendedSalesMotion, "closed_beta_manual");
     assert.equal(snapshot.launchGoNoGoReport.marker, "LAUNCH_GO_NO_GO_REPORT_V1");
     assert.equal(snapshot.launchGoNoGoReport.decision, "go_closed_beta_manual_pre_activation");
@@ -74,6 +79,7 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.canSellClosedBeta, true);
     assert.equal(snapshot.canSellPublicSubscription, true);
     assert.equal(snapshot.recommendedSalesMotion, "public_subscription_ready");
+    assert.equal(snapshot.pilotActivation.canActivateFirstPilot, false);
     assert.equal(snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed, true);
     assert.deepEqual(snapshot.blockedPublicSaleReasons, []);
     assert.equal(snapshot.billingAccessDecision.allowed, true);
@@ -124,5 +130,40 @@ describe("commercial readiness runtime", () => {
     assert.equal(snapshot.launchGoNoGoReport.decision, "no_go_public_sale");
     assert.ok(snapshot.launchGoNoGoReport.operatingLimits.some((limit) => limit.includes("owner")));
     assert.equal(JSON.stringify(snapshot.launchGoNoGoReport).includes("WHATSAPP_ACCESS_TOKEN"), false);
+  });
+
+  test("allows first pilot activation only after every manual activation step is complete", () => {
+    const activation = buildCommercialPilotActivationSnapshot({
+      client_qualified: true,
+      responsible_identified: true,
+      profiles_validated: true,
+      terms_accepted: true,
+      beta_plan_approved: true,
+      channel_defined: true,
+      first_assisted_test_passed: true,
+      review_scheduled: true,
+    });
+
+    assert.equal(activation.marker, "COMMERCIAL_PILOT_ACTIVATION_V1");
+    assert.equal(activation.canActivateFirstPilot, true);
+    assert.equal(activation.completedStepCount, 8);
+    assert.equal(activation.pendingStepCount, 0);
+    assert.ok(activation.pauseSignals.includes("uso direto pelo tutor"));
+    assert.equal(JSON.stringify(activation.safeSummary).includes("Cliente qualificado"), false);
+  });
+
+  test("keeps pilot activation pending when clinical or billing prerequisites are incomplete", () => {
+    const activation = buildCommercialPilotActivationSnapshot({
+      client_qualified: true,
+      responsible_identified: true,
+      terms_accepted: true,
+    });
+
+    assert.equal(activation.canActivateFirstPilot, false);
+    assert.equal(activation.completedStepCount, 3);
+    assert.equal(activation.pendingStepCount, 5);
+    assert.ok(activation.nextActions.some((action) => action.includes("Perfis validados")));
+    assert.ok(activation.nextActions.some((action) => action.includes("Plano beta aprovado")));
+    assert.equal(JSON.stringify(activation).includes("WHATSAPP_ACCESS_TOKEN"), false);
   });
 });

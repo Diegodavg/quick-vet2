@@ -94,7 +94,7 @@ export default function SalesReadinessPage() {
         />
       </div>
 
-      <PilotActivationChecklist />
+      <PilotActivationChecklist activation={snapshot.pilotActivation} />
 
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

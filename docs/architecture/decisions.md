@@ -1568,3 +1568,28 @@ Justificativa: o usuario precisa enxergar a "cara" operacional de venda sem
 confundir isso com producao. Ao mostrar go/no-go diretamente na tela comercial,
 o app fica mais vendavel para beta fechado e preserva os bloqueios tecnicos,
 clinicos, juridicos e financeiros ate a ativacao real.
+
+## ADR-0068 - Commercial pilot activation contract provider-free
+
+Status: Aceita para contrato provider-free.
+
+Decisao: o snapshot comercial deve incluir `COMMERCIAL_PILOT_ACTIVATION_V1`
+para decidir se o primeiro cliente piloto pode ser ativado manualmente. O
+contrato exige oito etapas completas: cliente qualificado, responsavel
+identificado, perfis validados, termos aceitos, plano beta aprovado, WhatsApp
+ou simulador definido, primeiro teste assistido e revisao marcada.
+
+O contrato expõe `PENDING_MANUAL_ACTIVATION` ou `READY_MANUAL_ACTIVATION` na
+tela `/sales`, junto com contagens, proxima acao e sinais de pausa. O resumo
+seguro pode expor apenas flags e contagens, sem evidencia bruta, dado clinico,
+payload de provider, pagamento, identificador real ou segredo.
+
+Mesmo quando `canActivateFirstPilot` for verdadeiro, isso nao libera venda
+publica self-service, checkout automatico, WhatsApp real, IA/RAG de producao,
+dados reais, cobranca real ou aprovacao juridica/clinica. Esses itens seguem
+nos gates externos correspondentes.
+
+Justificativa: vender beta fechado manual nao e o mesmo que ativar um cliente
+para uso acompanhado. O contrato cria um passo intermediario auditavel e
+provider-free para reduzir risco comercial, LGPD e clinico antes de qualquer
+cliente real.

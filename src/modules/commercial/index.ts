@@ -1,4 +1,8 @@
 export type {
+  CommercialPilotActivationSnapshot,
+  CommercialPilotActivationStep,
+  CommercialPilotActivationStepId,
+  CommercialPilotActivationStepStatus,
   CommercialReadinessGate,
   CommercialReadinessGateStatus,
   CommercialReadinessInput,
@@ -7,6 +11,7 @@ export type {
 } from "./types.js";
 
 export {
+  buildCommercialPilotActivationSnapshot,
   buildCommercialReadinessSnapshot,
   buildDefaultCommercialReadinessSnapshot,
 } from "./commercial-readiness.js";

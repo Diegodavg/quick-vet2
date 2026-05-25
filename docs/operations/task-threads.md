@@ -1667,3 +1667,27 @@ Escopo desta rodada:
   WhatsApp real, IA real e RAG real seguem bloqueados.
 - Nenhum dado real, segredo, provider, deploy externo, aprovacao juridica ou
   aprovacao clinica e ativado.
+
+## Rodada 59 - Commercial Pilot Activation Contract
+
+Objetivo: transformar a checklist de ativacao do piloto em contrato
+provider-free no snapshot comercial, separando venda beta manual de ativacao
+do primeiro cliente piloto acompanhado.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| Commercial Activation Builder | Main thread | Criar `COMMERCIAL_PILOT_ACTIVATION_V1` com etapas, status e proximas acoes. | `src/modules/commercial/**` |
+| UI Builder | Main thread | Exibir status de ativacao, contagem e sinais de pausa em `/sales`. | `src/app/components/PilotActivationChecklist.tsx`, `src/app/sales/page.tsx` |
+| Runtime Tester | Main thread | Cobrir ativacao completa, pendente e safe summary sem evidencia bruta. | `tests/unit/commercial-readiness.test.ts` |
+| Docs/Coordinator | Main thread | Registrar trilha, aceite, ADR e atualizar checks estaticos. | `docs/**`, `specs/**`, `tests/static/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- `canActivateFirstPilot` so fica verdadeiro quando todas as oito etapas
+  manuais estao completas.
+- UI mostra `PENDING_MANUAL_ACTIVATION` ou `READY_MANUAL_ACTIVATION`.
+- Safe summary expoe somente flags e contagens.
+- Sinais de pausa preservam riscos clinicos, LGPD, cobranca e uso fora do
+  modelo inicial.
+- Nenhum provider, credencial, custo, checkout, WhatsApp real, IA real, RAG
+  real, dado de cliente, dado clinico real ou aprovacao externa e ativado.
