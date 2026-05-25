@@ -39,6 +39,7 @@ const requiredFiles = [
   "src/app/components/PilotDemoScriptPanel.tsx",
   "src/app/components/ScientificEvidenceSalesPanel.tsx",
   "src/app/components/WhatsAppNumberActivationPanel.tsx",
+  "src/app/components/WhatsAppReplyDiagnosticPanel.tsx",
   "src/app/components/CredentialRotationPanel.tsx",
   "src/app/components/PilotSupportIncidentPanel.tsx",
   "src/app/components/BetaRequestSection.tsx",
@@ -182,6 +183,24 @@ requireMarkers("src/app/components/WhatsAppNumberActivationPanel.tsx", [
   "wa.me",
   "WhatsApp Manager",
   "Phone numbers",
+]);
+
+requireMarkers("src/app/whatsapp/page.tsx", [
+  "WhatsAppNumberActivationPanel",
+  "WhatsAppReplyDiagnosticPanel",
+]);
+
+requireMarkers("src/app/components/WhatsAppReplyDiagnosticPanel.tsx", [
+  "WHATSAPP_REPLY_DIAGNOSTIC_UI_V1",
+  "WHATSAPP_OFFICIAL_REPLY_DIAGNOSTIC_PACKET_V1",
+  "ready_for_live_reply_test",
+  "blocked_until_deploy_current",
+  "blocked_until_meta_messages_subscription",
+  "blocked_until_inbound_event_seen",
+  "blocked_until_pilot_allow_list",
+  "provider-free",
+  "sem telefone bruto",
+  "sem segredo",
 ]);
 
 requireMarkers("src/app/components/ManualBetaBillingPanel.tsx", [

@@ -99,6 +99,21 @@ export {
 } from "./official-number-activation.js";
 
 export type {
+  OfficialWhatsAppReplyDiagnosticCheck,
+  OfficialWhatsAppReplyDiagnosticCheckId,
+  OfficialWhatsAppReplyDiagnosticCheckStatus,
+  OfficialWhatsAppReplyDiagnosticInput,
+  OfficialWhatsAppReplyDiagnosticPacket,
+  OfficialWhatsAppReplyDiagnosticStatus,
+} from "./official-reply-diagnostic.js";
+
+export {
+  WHATSAPP_OFFICIAL_REPLY_DIAGNOSTIC_PACKET_VERSION,
+  buildDefaultOfficialWhatsAppReplyDiagnosticPacket,
+  buildOfficialWhatsAppReplyDiagnosticPacket,
+} from "./official-reply-diagnostic.js";
+
+export type {
   OfficialWhatsAppPreparedTextRequest,
   OfficialWhatsAppPilotContactAccessDecision,
   OfficialWhatsAppPilotContactDecisionReason,
