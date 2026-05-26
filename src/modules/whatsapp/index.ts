@@ -244,3 +244,17 @@ export {
   buildDefaultWhatsAppRuntimeAccessBridge,
   buildWhatsAppRuntimeAccessBridge,
 } from "./runtime-access-bridge.js";
+
+export type {
+  WhatsAppRuntimeReadinessProjection,
+  WhatsAppRuntimeReadinessProjectionBlocker,
+  WhatsAppRuntimeReadinessProjectionMetric,
+  WhatsAppRuntimeReadinessProjectionStatus,
+  WhatsAppRuntimeReadinessPublicSaleStatus,
+  WhatsAppRuntimeReadinessTone,
+} from "./runtime-readiness-projection.js";
+
+export {
+  WHATSAPP_RUNTIME_READINESS_PROJECTION_VERSION,
+  projectWhatsAppRuntimeReadiness,
+} from "./runtime-readiness-projection.js";

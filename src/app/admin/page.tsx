@@ -7,6 +7,7 @@ import { RagAdminReadinessPanel } from "../components/RagAdminReadinessPanel";
 import { RagSourceApprovalPanel } from "../components/RagSourceApprovalPanel";
 import { StatusCard } from "../components/StatusCard";
 import { WhatsAppNumberActivationPanel } from "../components/WhatsAppNumberActivationPanel";
+import { WhatsAppRuntimeReadinessPanel } from "../components/WhatsAppRuntimeReadinessPanel";
 
 const organizationSnapshot = [
   { label: "Organizacao", value: "Clinica Modelo Quick Vet" },
@@ -335,6 +336,8 @@ export default function AdminPage() {
       <RagSourceApprovalPanel />
 
       <WhatsAppNumberActivationPanel />
+
+      <WhatsAppRuntimeReadinessPanel />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <section className="surface rounded-lg p-5">

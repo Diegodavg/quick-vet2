@@ -5,6 +5,7 @@ import { ProgressList, type ProgressItem } from "../components/ProgressList";
 import { StatusCard } from "../components/StatusCard";
 import { WhatsAppNumberActivationPanel } from "../components/WhatsAppNumberActivationPanel";
 import { WhatsAppReplyDiagnosticPanel } from "../components/WhatsAppReplyDiagnosticPanel";
+import { WhatsAppRuntimeReadinessPanel } from "../components/WhatsAppRuntimeReadinessPanel";
 
 const inboundTypes = [
   {
@@ -115,6 +116,8 @@ export default function WhatsAppPage() {
       <WhatsAppNumberActivationPanel />
 
       <WhatsAppReplyDiagnosticPanel />
+
+      <WhatsAppRuntimeReadinessPanel />
 
       <section className="surface mt-6 rounded-lg p-5">
         <p className="text-sm font-medium text-river">Fluxo comercial correto</p>
