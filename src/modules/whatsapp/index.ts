@@ -138,3 +138,14 @@ export {
   sendOfficialWhatsAppTextMessage,
   verifyOfficialWhatsAppSignature,
 } from "./official-cloud-api.js";
+
+export type {
+  OfficialWhatsAppFirstAttendanceReply,
+  OfficialWhatsAppFirstAttendanceReplyInput,
+  OfficialWhatsAppFirstAttendanceReplySafeSummary,
+} from "./official-first-attendance-reply.js";
+
+export {
+  OFFICIAL_WHATSAPP_FIRST_ATTENDANCE_REPLY_VERSION,
+  buildOfficialWhatsAppFirstAttendanceReply,
+} from "./official-first-attendance-reply.js";

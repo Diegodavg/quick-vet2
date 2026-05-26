@@ -1,4 +1,5 @@
 import {
+  buildOfficialWhatsAppFirstAttendanceReply,
   decideOfficialWhatsAppPilotContactAccess,
   normalizeOfficialWhatsAppChallenge,
   resolveOfficialWhatsAppRuntimeConfig,
@@ -173,9 +174,14 @@ async function maybeSendPilotAutoReply(input: {
     };
   }
 
+  const reply = buildOfficialWhatsAppFirstAttendanceReply({
+    messageType: candidate.type,
+    text: candidate.text,
+    actorProfile: "attendant",
+  });
   const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
     to: candidate.to,
-    body: buildPilotReply(candidate),
+    body: reply.body,
   });
 
   if (!result.ok) {
@@ -186,6 +192,7 @@ async function maybeSendPilotAutoReply(input: {
       status: result.status,
       error: result.error,
       retryable: result.retryable,
+      reply: reply.safeSummary,
     };
   }
 
@@ -195,6 +202,7 @@ async function maybeSendPilotAutoReply(input: {
     provider: "official_cloud_api",
     status: result.status,
     providerMessageIdPresent: Boolean(result.providerMessageId),
+    reply: reply.safeSummary,
   };
 }
 
@@ -314,72 +322,6 @@ function readReplyCandidate(payload: unknown):
     type,
     text,
   };
-}
-
-function buildPilotReply(candidate: {
-  readonly type: string;
-  readonly text?: string;
-}): string {
-  if (candidate.type !== "text" || !candidate.text?.trim()) {
-    return [
-      "Quick Vet piloto: recebi seu envio.",
-      "Nesta versao inicial, descreva em texto especie, idade, peso aproximado, sinais observados, inicio e evolucao.",
-      "Se houver falta de ar, convulsao, trauma, sangramento intenso, intoxicacao, perda de consciencia, dor intensa ou prostracao grave, encaminhe imediatamente para atendimento veterinario presencial.",
-      "Limite: apoio interno de triagem; nao fecha diagnostico e nao prescreve de forma autonoma.",
-    ].join("\n");
-  }
-
-  if (hasEmergencySignal(candidate.text)) {
-    return [
-      "ALERTA DE URGENCIA - Quick Vet piloto",
-      "Ha sinal critico na mensagem. Encaminhe o animal imediatamente para atendimento veterinario presencial.",
-      "Nao atrase o atendimento para conversar com a IA.",
-      "Coletar rapidamente: especie, idade, peso, inicio, exposicao a toxicos/trauma, respiracao, consciencia, cor de mucosas e temperatura.",
-      "Limite: apoio interno de triagem; nao fecha diagnostico e nao prescreve de forma autonoma.",
-    ].join("\n");
-  }
-
-  return [
-    "Quick Vet piloto - apoio ao primeiro atendimento",
-    "Risco inicial: sem sinal critico evidente apenas pelo texto recebido.",
-    "Colete para o veterinario: especie, idade, peso, sexo, inicio dos sinais, evolucao, apetite, agua, vomitos/diarreia, dor, respiracao, medicacoes, comorbidades e vacinas.",
-    "Se aparecer falta de ar, convulsao, trauma, sangramento intenso, intoxicacao, perda de consciencia, dor intensa, obstrucao urinaria, parto complicado ou prostracao grave, encaminhe imediatamente para atendimento presencial.",
-    "Limite: apoio interno de triagem; nao substitui consulta, nao fecha diagnostico e nao prescreve de forma autonoma. Fonte: regra segura de piloto, sem RAG externo nesta chamada.",
-  ].join("\n");
-}
-
-function hasEmergencySignal(value: string): boolean {
-  const normalized = normalizeText(value);
-  const terms = [
-    "falta de ar",
-    "dificuldade respiratoria",
-    "lingua roxa",
-    "convuls",
-    "sangramento intenso",
-    "atropel",
-    "trauma",
-    "veneno",
-    "intoxic",
-    "inconsciente",
-    "desmai",
-    "dor intensa",
-    "torcao gastrica",
-    "nao consegue urinar",
-    "obstrucao urinaria",
-    "parto complicado",
-    "choque",
-    "muito prostrado",
-    "prostracao grave",
-  ];
-
-  return terms.some((term) => normalized.includes(term));
-}
-
-function normalizeText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 }
 
 function readFirstWebhookValue(payload: unknown): Record<string, unknown> | undefined {
