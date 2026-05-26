@@ -94,7 +94,7 @@ Allowed examples:
 - `duplicate`;
 - `provider`;
 - `providerEventId`;
-- `providerMessageId`;
+- `providerMessageIdHash`;
 - `resourceStatus`;
 - `oldRole` and `newRole`;
 - `profileType`;

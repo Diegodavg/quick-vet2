@@ -118,7 +118,8 @@ Sensitive notes:
 `TrialUsageEvent` records idempotent consumption events. It has:
 
 - `idempotencyKey` to prevent duplicated counting;
-- `providerMessageId` for WhatsApp or future channels;
+- `providerMessageIdHash` for WhatsApp or future channels, never the raw provider id;
+- `correlationId` to join usage, audit and webhook processing without storing the raw payload;
 - `kind` to classify text, audio, image, PDF, file or manual adjustment;
 - `counted` to allow non-billable events;
 - `quantity`, normally 1.
@@ -127,6 +128,7 @@ Recommendation for MVP:
 
 - Count user-originated text, audio, image, PDF and relevant assistant actions initiated by the user.
 - Do not count assistant replies by default.
+- Store usage events as non-counted unless the service explicitly marks a validated user-originated event as counted.
 - Store assistant reply events only when needed for audit or billing analysis, with `counted = false`.
 
 ## Subscriptions
@@ -215,8 +217,9 @@ The preliminary schema adds indexes for:
 Idempotency anchors:
 
 - `TrialUsageEvent.idempotencyKey`;
+- `TrialUsageEvent.providerMessageIdHash`;
 - `SubscriptionEvent.providerEventId`;
-- provider ids where available.
+- hashed or provider-safe references where available.
 
 ## Sensitive Data Classification
 

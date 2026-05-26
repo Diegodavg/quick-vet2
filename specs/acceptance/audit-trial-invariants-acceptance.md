@@ -69,7 +69,7 @@ These criteria define the expected behavior for audit tenant scope and trial usa
 
 ## Trial idempotency
 
-- Given a provider retry with the same provider message id, when processed twice, then only one counted `TrialUsageEvent` exists.
+- Given a provider retry with the same provider message id hash, when processed twice, then only one counted `TrialUsageEvent` exists.
 - Given duplicate WhatsApp inbound delivery, when the same idempotency key is reused, then `messagesConsumed` increments at most once.
 - Given a worker retry after a timeout, when the usage event already exists, then the worker reuses the existing event and does not double-count.
 - Given an uploaded file already counted for a user request, when processing retries, then the same file/action is not counted again.

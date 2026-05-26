@@ -81,7 +81,7 @@ The idempotency key must be derived server-side from stable provider or product 
 
 - organization id;
 - channel;
-- provider message id;
+- provider message id hash;
 - uploaded file id;
 - normalized action id;
 - processing attempt class.

@@ -50,6 +50,8 @@ if (!existsSync(schemaPath)) {
   requireModelContains(schema, "ClinicalProfile", "@@unique([organizationId, userId])");
   requireModelContains(schema, "TrialAccount", "organizationId    String      @unique");
   requireModelContains(schema, "TrialUsageEvent", "idempotencyKey");
+  requireModelContains(schema, "TrialUsageEvent", "providerMessageIdHash");
+  requireModelContains(schema, "TrialUsageEvent", "correlationId");
   requireModelContains(schema, "SubscriptionEvent", "providerEventId   String          @unique");
   requireModelContains(schema, "FileRecord", "@@unique([storageProvider, bucket, objectKey])");
   requireModelContains(schema, "AuditLog", "metadataRedacted");
@@ -66,7 +68,7 @@ if (!existsSync(schemaPath)) {
   }
 
   requireText(schema, "ASSISTANT_REPLY", "assistant reply usage kind is represented");
-  requireText(schema, "counted           Boolean", "trial usage counted flag exists");
+  requireRegex(schema, /counted\s+Boolean\s+@default\(false\)/, "trial usage counted flag defaults to false");
   requireText(schema, "messagesConsumed", "trial counter exists for MVP read model");
   requireText(schema, "checksumSha256", "file hash metadata exists");
   requireText(schema, "retentionUntil", "file retention metadata exists");

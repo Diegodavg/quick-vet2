@@ -80,6 +80,9 @@ Required behavior:
 - Trial expires at the first of 7 days or 30 counted user-originated interactions.
 - Trial consumption must be idempotent.
 - Assistant replies should not count by default in the MVP.
+- Counted usage must be explicit; new usage events default to non-counted until the service marks a validated user-originated event.
+- Store provider message references as hashes, not raw WhatsApp provider ids.
+- Include correlation id for joining safe audit and processing trails without storing raw provider payloads.
 
 ### Subscription and SubscriptionEvent
 
@@ -148,6 +151,8 @@ Do not count assistant replies by default during the MVP. If stored for audit an
 - A user can have one clinical profile per organization in the MVP.
 - A trial account is unique per organization.
 - Trial usage events require unique idempotency keys.
+- Trial usage events use `providerMessageIdHash`, not raw provider ids.
+- Trial usage events include `correlationId` when created from webhook or runtime processing.
 - Subscription webhook events require unique provider event ids.
 - File storage location must be globally unique across provider, bucket and object key.
 - Tenant-scoped audit events must include organization id.

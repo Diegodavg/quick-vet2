@@ -36,6 +36,9 @@ These criteria validate the persistence planning deliverable for F1.2-C. They do
 - `ClinicalProfile` includes `organizationId`.
 - `TrialAccount` is unique by `organizationId`.
 - `TrialUsageEvent` includes `organizationId`.
+- `TrialUsageEvent` includes `providerMessageIdHash`, not a raw provider message id.
+- `TrialUsageEvent` includes `correlationId` for safe audit/process joining.
+- `TrialUsageEvent.counted` defaults to false; counted trial usage must be explicit.
 - `Subscription` includes `organizationId`.
 - `FileRecord` includes `organizationId`.
 - `AuditLog` supports `organizationId` for tenant-scoped events.

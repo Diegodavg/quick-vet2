@@ -341,11 +341,12 @@ model TrialUsageEvent {
   fileId            String?
   kind              TrialUsageKind
   idempotencyKey    String         @unique
-  providerMessageId String?
-  counted           Boolean        @default(true)
-  quantity          Int            @default(1)
-  occurredAt        DateTime       @default(now())
-  metadataRedacted  Json?
+  providerMessageIdHash String?
+  correlationId         String?
+  counted               Boolean        @default(false)
+  quantity              Int            @default(1)
+  occurredAt            DateTime       @default(now())
+  metadataRedacted      Json?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   trialAccount TrialAccount @relation(fields: [trialAccountId], references: [id], onDelete: Cascade)
@@ -354,7 +355,8 @@ model TrialUsageEvent {
 
   @@index([organizationId, occurredAt])
   @@index([trialAccountId, counted])
-  @@index([providerMessageId])
+  @@index([providerMessageIdHash])
+  @@index([correlationId])
   @@map("trial_usage_events")
 }
 
