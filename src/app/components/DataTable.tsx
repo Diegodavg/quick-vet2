@@ -19,14 +19,14 @@ type DataTableProps = {
 
 export function DataTable({ columns, rows, emptyLabel = "Sem registros." }: DataTableProps) {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-soft">
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50">
+          <thead className="bg-slate-950">
             <tr>
               {columns.map((column) => (
                 <th
-                  className={`whitespace-nowrap px-4 py-3 font-semibold text-slate-600 ${
+                  className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/70 ${
                     column.align === "right" ? "text-right" : "text-left"
                   }`}
                   key={column.id}
@@ -40,7 +40,7 @@ export function DataTable({ columns, rows, emptyLabel = "Sem registros." }: Data
           <tbody className="divide-y divide-slate-100">
             {rows.length > 0 ? (
               rows.map((row) => (
-                <tr className="align-top" key={row.id}>
+                <tr className="align-top transition hover:bg-cyan-50/50" key={row.id}>
                   {columns.map((column) => (
                     <td
                       className={`px-4 py-3 text-slate-700 ${

@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Quick Vet 2",
   description:
-    "SaaS de assistencia veterinaria com IA, WhatsApp, trial, billing e governanca clinica.",
+    "SaaS de assistência veterinária com IA, WhatsApp, trial, billing e governança clínica.",
 };
 
 export default function RootLayout({

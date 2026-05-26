@@ -5,22 +5,22 @@ const betaRequestMarker =
 
 const requestSteps = [
   {
-    title: "1. Qualificar a clinica",
-    detail: "Confirmar organizacao, responsavel, equipe designada e caso de uso do primeiro atendimento.",
+    title: "1. Qualificar a clínica",
+    detail: "Confirmar organização, responsável, equipe designada e caso de uso do primeiro atendimento.",
   },
   {
     title: "2. Aceitar limites",
-    detail: "Registrar ciencia de que a IA apoia triagem e raciocinio, sem diagnostico final ou prescricao autonoma.",
+    detail: "Registrar ciência de que a IA apoia triagem e raciocínio, sem diagnóstico final ou prescrição autônoma.",
   },
   {
     title: "3. Ativar beta manual",
-    detail: "Definir trial, plano piloto ou pagamento manual aprovado antes de qualquer cobranca.",
+    detail: "Definir trial, plano piloto ou pagamento manual aprovado antes de qualquer cobrança.",
   },
 ];
 
 const betaFit = [
-  "clinica, hospital, pet shop ou profissional selecionado",
-  "veterinario ou equipe designada como usuario da IA",
+  "clínica, hospital, pet shop ou profissional selecionado",
+  "veterinário ou equipe designada como usuário da IA",
   "tutor final atendido pela equipe humana",
   "suporte acompanhado nos primeiros testes",
 ];
@@ -33,25 +33,25 @@ export function BetaRequestSection() {
         <div>
           <p className="text-sm font-semibold uppercase text-river">Beta fechado</p>
           <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-            Solicitar beta fechado, sem checkout publico.
+            Solicitar beta fechado, sem checkout público.
           </h2>
           <p className="mt-4 leading-7 text-slate-600">
             Nesta fase, o Quick Vet 2 pode ser vendido como piloto assistido para clientes
-            selecionados. A ativacao e manual, o pagamento e combinado fora do checkout
-            automatico, e a IA fica restrita ao veterinario ou equipe designada.
+            selecionados. A ativação é manual, o pagamento é combinado fora do checkout
+            automático, e a IA fica restrita ao veterinário ou equipe designada.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
               className="focus-ring inline-flex h-11 items-center justify-center rounded-lg bg-moss px-5 text-sm font-semibold text-white"
               href="/sales"
             >
-              Ver prontidao de venda
+              Ver prontidão de venda
             </Link>
             <Link
               className="focus-ring inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
               href="/onboarding"
             >
-              Comecar onboarding piloto
+              Começar onboarding piloto
             </Link>
           </div>
         </div>
@@ -60,8 +60,8 @@ export function BetaRequestSection() {
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
             <p className="text-sm font-semibold uppercase text-amber-900">MUST_BE_MANUAL</p>
             <p className="mt-2 text-sm leading-6 text-amber-950">
-              Sem formulario real, sem checkout publico, sem Mercado Pago recorrente e sem
-              captura de dados sensiveis nesta secao.
+              Sem formulário real, sem checkout público, sem Mercado Pago recorrente e sem
+              captura de dados sensíveis nesta seção.
             </p>
           </div>
 

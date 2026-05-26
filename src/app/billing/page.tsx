@@ -15,11 +15,11 @@ const billingSnapshot = {
 };
 
 const states = [
-  { label: "trialing", detail: "Trial ativo ate 7 dias ou 30 mensagens." },
+  { label: "trialing", detail: "Trial ativo até 7 dias ou 30 mensagens." },
   { label: "active", detail: "Assinatura paga libera a equipe para consultar a IA pelo WhatsApp." },
   { label: "past_due", detail: "Pagamento pendente entra em aviso antes de bloquear." },
   { label: "blocked", detail: "Trial vencido ou assinatura sem acesso ativo." },
-  { label: "canceled", detail: "Acesso pago encerrado, mantendo billing e historico." },
+  { label: "canceled", detail: "Acesso pago encerrado, mantendo billing e histórico." },
   { label: "expired", detail: "Estado local para trial encerrado sem provider." },
 ];
 
@@ -27,22 +27,22 @@ const readinessItems = [
   {
     title: "Contratos de plano",
     state: "Pronto para spec",
-    detail: "Definir codigos, limites, preco exibido e ciclo mensal antes de qualquer checkout.",
+    detail: "Definir códigos, limites, preço exibido e ciclo mensal antes de qualquer checkout.",
   },
   {
     title: "Checkout futuro",
-    state: "Nao conectado",
+    state: "Não conectado",
     detail: "Nenhuma preferencia, link de pagamento, token ou chamada ao Mercado Pago existe nesta tela.",
   },
   {
     title: "Webhook",
     state: "Pendente",
-    detail: "Assinatura, idempotencia, ordem de eventos e auditoria devem nascer no backend.",
+    detail: "Assinatura, idempotência, ordem de eventos e auditoria devem nascer no backend.",
   },
   {
     title: "Logs e LGPD",
     state: "Contrato",
-    detail: "Eventos financeiros devem guardar metadados minimos, sem cartao e sem payload bruto.",
+    detail: "Eventos financeiros devem guardar metadados mínimos, sem cartão e sem payload bruto.",
   },
 ];
 
@@ -60,7 +60,7 @@ const accessRows = [
   {
     area: "Billing",
     status: "Liberado",
-    detail: "Tela de assinatura permanece acessivel para reativacao futura.",
+    detail: "Tela de assinatura permanece acessível para reativação futura.",
   },
   {
     area: "Emergencia",
@@ -83,19 +83,19 @@ export default function BillingPage() {
           value={billingSnapshot.trialStatus}
         />
         <StatusCard
-          detail="Sem assinatura ativa; o backend sera a fonte de verdade no fluxo real."
+          detail="Sem assinatura ativa; o backend será a fonte de verdade no fluxo real."
           title="Assinatura"
           tone="warn"
           value={billingSnapshot.subscriptionStatus}
         />
         <StatusCard
-          detail="Contagem local de exemplo; respostas do assistente nao contam no MVP."
+          detail="Contagem local de exemplo; respostas do assistente não contam no MVP."
           title="Consumo"
           tone="danger"
           value={`${billingSnapshot.messagesUsed}/${billingSnapshot.messageLimit}`}
         />
         <StatusCard
-          detail="Sem checkout, token, webhook real, cobranca ou chamada externa nesta fase."
+          detail="Sem checkout, token, webhook real, cobrança ou chamada externa nesta fase."
           title="Mercado Pago"
           tone="info"
           value="Readiness"
@@ -105,13 +105,13 @@ export default function BillingPage() {
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="text-sm font-medium text-river">Organizacao</p>
+            <p className="text-sm font-medium text-river">Organização</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">
               {billingSnapshot.organizationName}
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
               Painel local para validar estados de trial, assinatura e bloqueio antes de conectar
-              Mercado Pago. Esta tela nao cobra, nao cria checkout e nao consulta provider.
+              Mercado Pago. Esta tela não cobra, não cria checkout e não consulta provider.
             </p>
           </div>
           <span className="w-fit rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-900">
@@ -127,7 +127,7 @@ export default function BillingPage() {
                 <p className="mt-1 text-2xl font-semibold text-slate-950">{billingSnapshot.planLabel}</p>
               </div>
               <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
-                Sem cobranca real
+                Sem cobrança real
               </span>
             </div>
 
@@ -150,8 +150,8 @@ export default function BillingPage() {
           <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
             <p className="font-semibold text-rose-950">Bloqueio por trial vencido</p>
             <p className="mt-2 text-sm leading-6 text-rose-900">
-              O limite de mensagens ja foi atingido. O app deve bloquear novas interacoes
-              clinicas da equipe pelo WhatsApp da IA, preservar historico e manter billing aberto para uma
+              O limite de mensagens já foi atingido. O app deve bloquear novas interações
+              clínicas da equipe pelo WhatsApp da IA, preservar histórico e manter billing aberto para uma
               assinatura.
             </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -203,8 +203,8 @@ export default function BillingPage() {
           <p className="text-sm font-medium text-river">CTA futuro</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">Assinatura planejada</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">
-            O botao abaixo representa o destino comercial futuro. Ele fica visualmente pronto,
-            mas desabilitado ate existir backend de assinatura, webhook idempotente e provider
+            O botão abaixo representa o destino comercial futuro. Ele fica visualmente pronto,
+            mas desabilitado até existir backend de assinatura, webhook idempotente e provider
             configurado. No fluxo real, a assinatura libera consultas da equipe ao WhatsApp da IA.
           </p>
 
@@ -213,7 +213,7 @@ export default function BillingPage() {
               <div>
                 <p className="font-semibold text-slate-950">Plano Profissional</p>
                 <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Valor, limites e periodo serao definidos por decisao comercial.
+                  Valor, limites e período serão definidos por decisão comercial.
                 </p>
               </div>
               <button
@@ -225,7 +225,7 @@ export default function BillingPage() {
               </button>
             </div>
             <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-950">
-              Estado demonstrativo: sem cobranca, sem redirect externo, sem credenciais e sem
+              Estado demonstrativo: sem cobrança, sem redirect externo, sem credenciais e sem
               armazenamento de dados de pagamento.
             </p>
           </div>

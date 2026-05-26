@@ -12,7 +12,7 @@ const statusLabels: Record<OfficialWhatsAppReplyDiagnosticPacket["status"], stri
   blocked_until_meta_messages_subscription: "Meta messages",
   blocked_until_outbound_config: "Outbound pendente",
   blocked_until_pilot_allow_list: "Allow-list",
-  blocked_until_whatsapp_number_active: "Numero pendente",
+  blocked_until_whatsapp_number_active: "Número pendente",
   paused_until_incident_or_external_review: "Pausado",
   ready_for_live_reply_test: "Pronto para teste",
 };
@@ -25,13 +25,13 @@ export function WhatsAppReplyDiagnosticPanel() {
       <span className="sr-only">{whatsappReplyDiagnosticMarker}</span>
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="text-sm font-medium text-river">Diagnostico de resposta</p>
+          <p className="text-sm font-medium text-river">Diagnóstico de resposta</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">
-            Mensagem recebida sem resposta nao significa falha da IA
+            Mensagem recebida sem resposta não significa falha da IA
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            Este painel separa configuracao verde de resposta real. Antes de depurar IA, o deploy
-            publico, a assinatura messages, o evento no webhook, o envio e a allow-list precisam
+            Este painel separa configuração verde de resposta real. Antes de depurar IA, o deploy
+            público, a assinatura messages, o evento no webhook, o envio e a allow-list precisam
             estar prontos.
           </p>
         </div>
@@ -41,8 +41,8 @@ export function WhatsAppReplyDiagnosticPanel() {
       </div>
 
       <div className="mt-5 grid gap-4 md:grid-cols-4">
-        <Metric label="Auto-resposta" value={packet.canExpectAutoReply ? "esperada" : "nao esperada"} />
-        <Metric label="Depurar IA" value={packet.canDebugAi ? "sim" : "ainda nao"} />
+        <Metric label="Auto-resposta" value={packet.canExpectAutoReply ? "esperada" : "não esperada"} />
+        <Metric label="Depurar IA" value={packet.canDebugAi ? "sim" : "ainda não"} />
         <Metric label="Provider" value={packet.providerFree ? "off" : "on"} />
         <Metric label="Telefone bruto" value={packet.rawPhoneLogged ? "logado" : "omitido"} />
       </div>
@@ -71,9 +71,9 @@ export function WhatsAppReplyDiagnosticPanel() {
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
-        <ListBlock title="Causas provaveis" tone="warn" items={packet.likelyCauses} />
-        <ListBlock title="Proximas acoes" tone="good" items={packet.nextActions} />
-        <ListBlock title="Nao fazer" tone="danger" items={packet.blockedActions} />
+        <ListBlock title="Causas prováveis" tone="warn" items={packet.likelyCauses} />
+        <ListBlock title="Próximas ações" tone="good" items={packet.nextActions} />
+        <ListBlock title="Não fazer" tone="danger" items={packet.blockedActions} />
       </div>
     </section>
   );

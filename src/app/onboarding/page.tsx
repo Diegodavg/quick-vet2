@@ -10,7 +10,7 @@ export default function OnboardingPage() {
   const pilotConsentPacket = buildDefaultPilotConsentPacket();
 
   return (
-    <AppShell active="onboarding" eyebrow="Cadastro e validacao" title="Onboarding comercial">
+    <AppShell active="onboarding" eyebrow="Cadastro e validação" title="Onboarding comercial">
       <span className="sr-only">{onboardingContractMarkers}</span>
       <div className="grid gap-6">
         <Phase2OnboardingFlow />

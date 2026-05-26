@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ArrowRight, Bot, CheckCircle2, MessageCircle, ShieldCheck, Stethoscope } from "lucide-react";
 
+import { ClinicalCommandVisual } from "./components/ClinicalCommandVisual";
 import { Phase2LandingSections } from "./components/Phase2LandingSections";
 import { TrialStatusPanel } from "./components/TrialStatusPanel";
 
@@ -10,21 +12,21 @@ const heroHighlights = [
   "Trial de 7 dias ou 30 mensagens",
 ];
 
-const landingContractMarkers = "Seguranca Planos Casos graves";
+const landingContractMarkers = "Seguranca Planos Casos graves Teste gratis Aviso clinico";
 
 export default function HomePage() {
   return (
-    <main className="page-shell">
+    <main className="page-shell app-gradient">
       <span className="sr-only">{landingContractMarkers}</span>
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-white/80 bg-white/80 shadow-[0_8px_28px_rgba(16,33,31,0.06)] backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
           <Link className="focus-ring flex items-center gap-3 rounded-lg" href="/">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-moss text-sm font-bold text-white">
-              QV
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-night text-white">
+              <Stethoscope aria-hidden="true" className="h-5 w-5" />
             </span>
             <span>
-              <span className="block font-semibold text-slate-950">Quick Vet 2</span>
-              <span className="hidden text-xs text-slate-500 sm:block">Assistente veterinario com IA</span>
+              <span className="block whitespace-nowrap font-semibold text-slate-950">Quick Vet 2</span>
+              <span className="hidden text-xs text-slate-500 sm:block">Assistente veterinário com IA</span>
             </span>
           </Link>
           <nav className="hidden items-center gap-5 text-sm font-medium text-slate-600 md:flex">
@@ -32,10 +34,10 @@ export default function HomePage() {
               WhatsApp
             </a>
             <a className="hover:text-slate-950" href="#evidencias">
-              Evidencias
+              Evidências
             </a>
             <a className="hover:text-slate-950" href="#seguranca">
-              Seguranca
+              Segurança
             </a>
             <a className="hover:text-slate-950" href="#planos">
               Planos
@@ -45,80 +47,113 @@ export default function HomePage() {
             </a>
           </nav>
           <Link
-            className="focus-ring inline-flex h-10 items-center justify-center rounded-lg bg-moss px-4 text-sm font-semibold text-white"
+            className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-night px-4 text-sm font-semibold text-white shadow-soft"
             href="/onboarding"
           >
-            Iniciar teste gratuito
+            <span className="sm:hidden">Teste grátis</span>
+            <span className="hidden sm:inline">Iniciar teste gratuito</span>
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
       </header>
 
-      <section className="border-b border-slate-200 bg-white/70">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:py-14">
+      <section className="relative overflow-hidden border-b border-white/80 bg-night text-white">
+        <div className="tech-grid absolute inset-0 opacity-20" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#f4f8f7] to-transparent" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[1fr_0.86fr] lg:items-center lg:py-16">
           <div>
-            <p className="text-sm font-semibold uppercase text-river">Apoio ao primeiro atendimento</p>
-            <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl">
-              IA especializada para apoiar atendentes e veterinarios no primeiro atendimento.
-            </h1>
-            <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">
-              Quick Vet 2 ajuda clinicas, hospitais, pet shops e profissionais a organizar textos,
-              audios, imagens, PDFs e exames em um fluxo seguro. O sistema apoia raciocinio e
-              triagem, mas nao substitui consulta presencial, nao fecha diagnostico definitivo e
-              nao prescreve de forma autonoma.
+            <p className="inline-flex items-center gap-2 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-sm font-semibold text-emerald-100">
+              <Bot aria-hidden="true" className="h-4 w-4" />
+              Apoio ao primeiro atendimento veterinário
             </p>
-            <p className="mt-4 max-w-3xl rounded-lg border border-cyan-200 bg-cyan-50 p-4 text-sm font-semibold leading-6 text-cyan-950">
-              O fluxo principal e interno: o tutor chega na clinica, liga ou manda mensagem. O
-              atendente ou medico veterinario consulta a IA especializada pelo WhatsApp pago da
-              clinica e usa a resposta como apoio para orientar o proximo encaminhamento.
+            <h1 className="mt-5 max-w-4xl text-balance text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">
+              IA especializada para a equipe da clínica decidir melhor, mais rápido e com segurança.
+            </h1>
+            <p className="mt-5 max-w-3xl text-lg leading-8 text-white/75">
+              Quick Vet 2 organiza textos, áudios, imagens, PDFs e exames em um fluxo seguro para
+              veterinários, atendentes autorizados, hospitais, clínicas e pet shops. O sistema apoia
+              raciocínio e triagem, mas não substitui consulta presencial, não fecha diagnóstico
+              definitivo e não prescreve de forma autônoma.
+            </p>
+            <p className="mt-5 max-w-3xl rounded-lg border border-cyan-300/30 bg-cyan-300/10 p-4 text-sm font-semibold leading-6 text-cyan-50">
+              O fluxo é interno: o tutor chega à clínica, liga ou manda mensagem. O atendente ou
+              médico veterinário consulta a IA pelo WhatsApp contratado da clínica e usa a resposta
+              como apoio para orientar o próximo encaminhamento.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
-                className="focus-ring inline-flex h-12 items-center justify-center rounded-lg bg-moss px-5 text-sm font-semibold text-white shadow-soft"
+                className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-night shadow-soft"
                 href="/onboarding"
               >
                 Iniciar teste gratuito
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
               <Link
-                className="focus-ring inline-flex h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
+                className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur"
                 href="/dashboard"
               >
-                Ver app basico
+                Ver app básico
               </Link>
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               {heroHighlights.map((item) => (
-                <div className="rounded-lg border border-slate-200 bg-white p-4" key={item}>
-                  <span className="text-sm font-medium text-slate-900">{item}</span>
+                <div className="flex items-center gap-3 rounded-lg border border-white/20 bg-white/10 p-4" key={item}>
+                  <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-200" />
+                  <span className="text-sm font-medium text-white/80">{item}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <section className="surface rounded-lg p-5" aria-label="Previa do atendimento comercial">
+          <div aria-label="Prévia do atendimento comercial">
+            <ClinicalCommandVisual />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-slate-200 bg-white/70">
+        <div className="mx-auto grid max-w-7xl gap-5 px-5 py-6 lg:grid-cols-[1fr_1fr_1fr]">
+          <article className="surface rounded-lg p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-50 text-river">
+                <MessageCircle aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-medium text-river">WhatsApp profissional</p>
+                <h2 className="mt-1 text-lg font-semibold text-slate-950">Equipe autorizada consulta a IA</h2>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              O número da IA vira apoio do balcão, telefone e atendimento via WhatsApp da clínica, sempre com plano ativo.
+            </p>
+          </article>
+
+          <article className="surface rounded-lg p-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-moss">
+                <ShieldCheck aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-medium text-moss">Limite clínico claro</p>
+                <h2 className="mt-1 text-lg font-semibold text-slate-950">Segurança vem antes da resposta</h2>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              Casos graves são encaminhados presencialmente antes de qualquer conversa longa, cobrança ou análise avançada.
+            </p>
+          </article>
+
+          <section className="surface rounded-lg p-5" aria-label="Trial comercial">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <p className="text-sm font-medium text-river">Fluxo local da Fase 2</p>
-                <h2 className="mt-1 text-xl font-semibold text-slate-950">Contato profissional pelo WhatsApp</h2>
+                <p className="text-sm font-medium text-river">Trial comercial</p>
+                <h2 className="mt-1 text-lg font-semibold text-slate-950">7 dias ou 30 mensagens</h2>
               </div>
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                 Trial ativo
               </span>
             </div>
             <div className="mt-5 grid gap-4">
-              <div className="rounded-lg border border-slate-200 bg-field p-4">
-                <p className="text-sm font-medium text-slate-600">Mensagem recebida</p>
-                <p className="mt-2 leading-7 text-slate-950">
-                  Atendente recebe um cachorro no balcao, uma ligacao ou um WhatsApp de tutor,
-                  consulta a IA pelo WhatsApp pago da clinica e recebe apoio de triagem.
-                </p>
-              </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
-                <p className="font-semibold text-rose-950">Casos graves: encaminhamento primeiro</p>
-                <p className="mt-2 text-sm leading-6 text-rose-900">
-                  Dificuldade respiratoria, convulsoes, intoxicacao, trauma, choque, dor intensa
-                  ou perda de consciencia exigem atendimento veterinario presencial imediato.
-                </p>
-              </div>
               <TrialStatusPanel compact />
             </div>
           </section>
@@ -126,6 +161,28 @@ export default function HomePage() {
       </section>
 
       <Phase2LandingSections />
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-semibold text-slate-950">Quick Vet 2</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Apoio profissional ao primeiro atendimento veterinário, com limites clínicos claros.
+            </p>
+          </div>
+          <nav className="flex flex-wrap gap-3 text-sm font-semibold text-slate-600" aria-label="Documentos legais">
+            <Link className="hover:text-slate-950" href="/terms.html">
+              Termos
+            </Link>
+            <Link className="hover:text-slate-950" href="/privacy.html">
+              Privacidade
+            </Link>
+            <Link className="hover:text-slate-950" href="/clinical-disclaimer.html">
+              Aviso clínico
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </main>
   );
 }

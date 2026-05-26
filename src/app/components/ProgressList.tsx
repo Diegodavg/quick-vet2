@@ -1,3 +1,5 @@
+import { AlertCircle, CheckCircle2, Clock3, PlayCircle } from "lucide-react";
+
 type ProgressStatus = "ready" | "active" | "pending" | "blocked";
 
 export type ProgressItem = {
@@ -13,7 +15,7 @@ type ProgressListProps = {
 
 const statusLabels: Record<ProgressStatus, string> = {
   ready: "Pronto para conectar",
-  active: "Proximo passo",
+  active: "Próximo passo",
   pending: "Planejado",
   blocked: "Bloqueado",
 };
@@ -26,22 +28,26 @@ const itemStyles: Record<ProgressStatus, string> = {
 };
 
 const markerStyles: Record<ProgressStatus, string> = {
-  ready: "bg-emerald-500",
-  active: "bg-cyan-500",
-  pending: "bg-slate-300",
-  blocked: "bg-amber-500",
+  ready: "bg-emerald-100 text-emerald-700 ring-emerald-200",
+  active: "bg-cyan-100 text-cyan-700 ring-cyan-200",
+  pending: "bg-slate-100 text-slate-500 ring-slate-200",
+  blocked: "bg-amber-100 text-amber-800 ring-amber-200",
+};
+
+const statusIcons: Record<ProgressStatus, typeof CheckCircle2> = {
+  ready: CheckCircle2,
+  active: PlayCircle,
+  pending: Clock3,
+  blocked: AlertCircle,
 };
 
 export function ProgressList({ items }: ProgressListProps) {
   return (
     <div className="grid gap-3">
       {items.map((item) => (
-        <article className={`rounded-lg border p-4 ${itemStyles[item.status]}`} key={item.title}>
+        <article className={`rounded-lg border p-4 shadow-soft ${itemStyles[item.status]}`} key={item.title}>
           <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${markerStyles[item.status]}`}
-            />
+            <ProgressIcon status={item.status} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="font-semibold text-slate-950">{item.title}</h3>
@@ -56,5 +62,18 @@ export function ProgressList({ items }: ProgressListProps) {
         </article>
       ))}
     </div>
+  );
+}
+
+function ProgressIcon({ status }: { status: ProgressStatus }) {
+  const Icon = statusIcons[status];
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${markerStyles[status]}`}
+    >
+      <Icon className="h-4 w-4" />
+    </span>
   );
 }

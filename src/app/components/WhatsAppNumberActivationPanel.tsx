@@ -11,7 +11,7 @@ const statusLabels: Record<OfficialWhatsAppNumberActivationPacket["state"], stri
   blocked_until_manual_check: "Checklist manual",
   blocked_until_manager_status_ready: "Status pendente",
   blocked_until_number_added_to_waba: "WABA pendente",
-  verified_not_active: "Verificado, nao ativo",
+  verified_not_active: "Verificado, não ativo",
 };
 
 export function WhatsAppNumberActivationPanel() {
@@ -22,13 +22,13 @@ export function WhatsAppNumberActivationPanel() {
       <span className="sr-only">{whatsappNumberActivationMarker}</span>
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="text-sm font-medium text-river">Numero oficial</p>
+          <p className="text-sm font-medium text-river">Número oficial</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">
             Ativo no WhatsApp vem antes do webhook
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            Numero verificado na Meta nao significa, sozinho, que ele ja aparece como WhatsApp no
-            celular. Para piloto real, ele precisa estar conversavel no aplicativo e ativo no
+            Número verificado na Meta não significa, sozinho, que ele já aparece como WhatsApp no
+            celular. Para piloto real, ele precisa estar conversável no aplicativo e ativo no
             WhatsApp Manager.
           </p>
         </div>
@@ -66,10 +66,10 @@ export function WhatsAppNumberActivationPanel() {
       </div>
 
       <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-        <p className="text-sm font-semibold text-amber-950">Diagnostico rapido</p>
+        <p className="text-sm font-semibold text-amber-950">Diagnóstico rápido</p>
         <p className="mt-1 text-sm leading-6 text-amber-950">
-          Se o celular nao reconhece o numero como WhatsApp, o estado e VERIFIED_NOT_ACTIVE. A
-          correcao fica na Meta/WhatsApp Manager, nao no codigo da IA.
+          Se o celular não reconhece o número como WhatsApp, o estado é VERIFIED_NOT_ACTIVE. A
+          correção fica na Meta/WhatsApp Manager, não no código da IA.
         </p>
       </div>
 

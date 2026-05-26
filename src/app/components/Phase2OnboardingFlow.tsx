@@ -20,34 +20,34 @@ const profileOptions: Record<
   }
 > = {
   veterinario: {
-    label: "Veterinario",
-    requirement: "CRMV valido",
-    documentLabel: "Numero e UF do CRMV",
+    label: "Veterinário",
+    requirement: "CRMV válido",
+    documentLabel: "Número e UF do CRMV",
     placeholder: "Exemplo: CRMV-SP 00000",
-    allowed: "Consulta interna a IA pelo WhatsApp e recursos clinicos completos apos validacao e trial/plano ativo.",
-    blocked: "Sem CRMV aprovado, o sistema mantem acesso limitado.",
+    allowed: "Consulta interna à IA pelo WhatsApp e recursos clínicos completos após validação e trial/plano ativo.",
+    blocked: "Sem CRMV aprovado, o sistema mantém acesso limitado.",
   },
   estudante: {
     label: "Estudante",
-    requirement: "RA, matricula ou comprovante institucional",
-    documentLabel: "RA ou matricula",
+    requirement: "RA, matrícula ou comprovante institucional",
+    documentLabel: "RA ou matrícula",
     placeholder: "Exemplo: RA 2026-0000",
-    allowed: "Consulta interna a IA pelo WhatsApp em modo educacional quando validacao e trial/plano estiverem ativos.",
-    blocked: "Sem comprovante, nao libera recursos clinicos avancados.",
+    allowed: "Consulta interna à IA pelo WhatsApp em modo educacional quando validação e trial/plano estiverem ativos.",
+    blocked: "Sem comprovante, não libera recursos clínicos avançados.",
   },
   atendente: {
     label: "Atendente",
-    requirement: "Vinculo com organizacao cadastrada",
-    documentLabel: "Comprovante de vinculo",
-    placeholder: "Exemplo: convite da clinica ou cargo",
+    requirement: "Vínculo com organização cadastrada",
+    documentLabel: "Comprovante de vínculo",
+    placeholder: "Exemplo: convite da clínica ou cargo",
     allowed: "Consulta interna a IA pelo WhatsApp para triagem operacional, coleta de dados e encaminhamento.",
-    blocked: "Sem vinculo aprovado, nao libera atendimento clinico.",
+    blocked: "Sem vínculo aprovado, não libera atendimento clínico.",
   },
 };
 
 const organizationOptions: Record<OrganizationKey, string> = {
-  clinica: "Clinica veterinaria",
-  hospital: "Hospital veterinario",
+  clinica: "Clínica veterinária",
+  hospital: "Hospital veterinário",
   petshop: "Pet shop",
   profissional: "Profissional individual",
 };
@@ -56,22 +56,22 @@ const consentItems: Array<{ key: ConsentKey; label: string; detail: string }> = 
   {
     key: "terms",
     label: "Termos de uso",
-    detail: "Aceito que esta fase e local e nao envia cadastro real.",
+    detail: "Aceito que esta fase é local e não envia cadastro real.",
   },
   {
     key: "privacy",
-    label: "Politica de privacidade",
-    detail: "Entendo que dados clinicos, arquivos e conversas exigem protecao LGPD.",
+    label: "Política de privacidade",
+    detail: "Entendo que dados clínicos, arquivos e conversas exigem proteção LGPD.",
   },
   {
     key: "clinicalLimits",
-    label: "Limites clinicos",
-    detail: "Entendo que o sistema nao substitui consulta, diagnostico ou prescricao.",
+    label: "Limites clínicos",
+    detail: "Entendo que o sistema não substitui consulta, diagnóstico ou prescrição.",
   },
   {
     key: "dataUse",
     label: "Uso de dados",
-    detail: "Autorizo o uso futuro apenas conforme finalidade, seguranca e consentimento.",
+    detail: "Autorizo o uso futuro apenas conforme finalidade, segurança e consentimento.",
   },
 ];
 
@@ -128,8 +128,8 @@ export function Phase2OnboardingFlow() {
               Cadastro guiado antes de liberar o apoio ao primeiro atendimento.
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
-              Este fluxo simula quem pode consultar a IA: medico veterinario, estudante ou
-              atendente/equipe designada. O tutor chega na clinica, liga ou manda mensagem; a
+              Este fluxo simula quem pode consultar a IA: médico veterinário, estudante ou
+              atendente/equipe designada. O tutor chega na clínica, liga ou manda mensagem; a
               equipe consulta a IA especializada e orienta o encaminhamento.
             </p>
           </div>
@@ -153,7 +153,7 @@ export function Phase2OnboardingFlow() {
         <section className="surface rounded-lg p-5">
           <p className="text-sm font-medium text-river">Perfil de acesso</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">Quem vai falar com a IA?</h2>
-          <div className="mt-5 grid gap-3 md:grid-cols-3" role="group" aria-label="Tipo de usuario">
+          <div className="mt-5 grid gap-3 md:grid-cols-3" role="group" aria-label="Tipo de usuário">
             {(Object.keys(profileOptions) as ProfileKey[]).map((key) => {
               const option = profileOptions[key];
               const isActive = profile === key;
@@ -178,7 +178,7 @@ export function Phase2OnboardingFlow() {
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             <fieldset className="rounded-lg border border-slate-200 bg-white p-4">
-              <legend className="px-1 text-sm font-semibold text-slate-700">Organizacao</legend>
+              <legend className="px-1 text-sm font-semibold text-slate-700">Organização</legend>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {(Object.keys(organizationOptions) as OrganizationKey[]).map((key) => (
                   <button
@@ -196,7 +196,7 @@ export function Phase2OnboardingFlow() {
                 ))}
               </div>
               <label className="mt-4 grid gap-2">
-                <span className="text-sm font-medium text-slate-700">Nome da organizacao</span>
+                <span className="text-sm font-medium text-slate-700">Nome da organização</span>
                 <input
                   className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-slate-800"
                   onChange={(event) => setOrganizationName(event.target.value)}
@@ -206,7 +206,7 @@ export function Phase2OnboardingFlow() {
             </fieldset>
 
             <fieldset className="rounded-lg border border-slate-200 bg-white p-4">
-              <legend className="px-1 text-sm font-semibold text-slate-700">Validacao</legend>
+              <legend className="px-1 text-sm font-semibold text-slate-700">Validação</legend>
               <p className="mt-3 text-sm leading-6 text-slate-600">{selectedProfile.requirement}</p>
               <label className="mt-4 grid gap-2">
                 <span className="text-sm font-medium text-slate-700">{selectedProfile.documentLabel}</span>
@@ -220,8 +220,8 @@ export function Phase2OnboardingFlow() {
               <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-field p-4">
                 <p className="text-sm font-semibold text-slate-800">Upload real desativado</p>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                  CRMV, RA, matricula ou comprovante institucional serao enviados apenas quando o
-                  modulo de arquivos existir.
+                  CRMV, RA, matrícula ou comprovante institucional serão enviados apenas quando o
+                  módulo de arquivos existir.
                 </p>
               </div>
             </fieldset>
@@ -231,11 +231,11 @@ export function Phase2OnboardingFlow() {
             <p className="text-sm font-medium text-river">Limites do perfil selecionado</p>
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                <p className="font-semibold text-emerald-950">Permitido apos validacao</p>
+                <p className="font-semibold text-emerald-950">Permitido após validação</p>
                 <p className="mt-2 text-sm leading-6 text-emerald-900">{selectedProfile.allowed}</p>
               </div>
               <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                <p className="font-semibold text-amber-950">Bloqueado ate aprovacao</p>
+                <p className="font-semibold text-amber-950">Bloqueado até aprovação</p>
                 <p className="mt-2 text-sm leading-6 text-amber-900">{selectedProfile.blocked}</p>
               </div>
             </div>
@@ -247,7 +247,7 @@ export function Phase2OnboardingFlow() {
           <section className="surface rounded-lg p-5">
             <p className="text-sm font-medium text-river">Resumo local</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">
-              {isReady ? "Pronto para iniciar trial" : "Pendente de validacao"}
+              {isReady ? "Pronto para iniciar trial" : "Pendente de validação"}
             </h2>
             <dl className="mt-4 grid gap-3 text-sm">
               <div className="rounded-lg border border-slate-200 bg-white p-3">
@@ -308,8 +308,8 @@ export function Phase2OnboardingFlow() {
             <p className="font-semibold text-slate-950">Estado da simulacao</p>
             <p className="mt-1 text-sm leading-6 text-slate-600">
               {isReady
-                ? "Dados minimos completos. Em producao, isso iniciaria a revisao e o trial."
-                : "Complete organizacao, documento e consentimentos para liberar a proxima etapa."}
+                ? "Dados mínimos completos. Em produção, isso iniciaria a revisão e o trial."
+                : "Complete organização, documento e consentimentos para liberar a próxima etapa."}
             </p>
           </div>
           <button

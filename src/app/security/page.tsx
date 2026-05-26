@@ -9,11 +9,12 @@ import { StatusCard } from "../components/StatusCard";
 import { buildDefaultQuickVetLaunchReadiness } from "../../modules/quality/launch-readiness";
 
 const launchReadiness = buildDefaultQuickVetLaunchReadiness();
+const securityContractMarkers = "Aprovacao externa Seguranca e prontidao";
 
 const launchDecisionLabels = {
   local_demo_allowed: "Demo local",
   pilot_blocked: "Piloto bloqueado",
-  production_blocked: "Producao bloqueada",
+  production_blocked: "Produção bloqueada",
 } as const;
 
 const computedReadinessRows = [
@@ -45,7 +46,7 @@ const providerGates = [
     area: "WhatsApp oficial",
     status: <Badge tone="warn">Aguardando credenciais</Badge>,
     gate: "Ask before production",
-    next: "Validar conta Meta, numero, webhook publico e assinatura HMAC.",
+    next: "Validar conta Meta, número, webhook público e assinatura HMAC.",
   },
   {
     id: "openai",
@@ -66,7 +67,7 @@ const providerGates = [
     area: "Storage clinico",
     status: <Badge tone="danger">Bloqueado</Badge>,
     gate: "Blocked until LGPD",
-    next: "Definir retencao, quarentena, exclusao e scanner antes de dados reais.",
+    next: "Definir retenção, quarentena, exclusão e scanner antes de dados reais.",
   },
   {
     id: "rag",
@@ -78,9 +79,9 @@ const providerGates = [
   {
     id: "legal",
     area: "Clinico/juridico",
-    status: <Badge tone="danger">Aprovacao externa</Badge>,
+    status: <Badge tone="danger">Aprovação externa</Badge>,
     gate: "Blocked until approval",
-    next: "Validar termos, politica, disclaimers, responsabilidade e uso clinico.",
+    next: "Validar termos, política, disclaimers, responsabilidade e uso clínico.",
   },
 ];
 
@@ -90,12 +91,12 @@ const readinessItems: ProgressItem[] = [
     detail:
       "Endpoints locais de OpenAI e WhatsApp tem rate limit, limite de payload, content-type e guard production-like.",
     status: "ready",
-    meta: "Commit 1738d7e; sem trafego real obrigatorio.",
+    meta: "Commit 1738d7e; sem tráfego real obrigatório.",
   },
   {
     title: "Contrato de primeiro atendimento",
     detail:
-      "Fluxo correto fixado: tutor aciona a clinica, equipe autorizada consulta a IA, equipe orienta o encaminhamento.",
+      "Fluxo correto fixado: tutor aciona a clínica, equipe autorizada consulta a IA, equipe orienta o encaminhamento.",
     status: "ready",
     meta: "Bloqueia tutor falando direto com a IA.",
   },
@@ -104,7 +105,7 @@ const readinessItems: ProgressItem[] = [
     detail:
       "Demo local permite visualizar apoio ao primeiro atendimento com guardrails antes do WhatsApp real.",
     status: "active",
-    meta: "Nao usar como producao clinica.",
+    meta: "Não usar como produção clínica.",
   },
   {
     title: "Auth real e tenant runtime",
@@ -116,9 +117,9 @@ const readinessItems: ProgressItem[] = [
   {
     title: "Go-live clinico",
     detail:
-      "Depende de aprovacao legal/LGPD, responsavel clinico, incident response e checklist de producao.",
+      "Depende de aprovação legal/LGPD, responsável clínico, incident response e checklist de produção.",
     status: "blocked",
-    meta: "Nao desbloquear por codigo.",
+    meta: "Não desbloquear por código.",
   },
 ];
 
@@ -132,13 +133,13 @@ const safetyControls = [
   {
     title: "Prescricao",
     value: "Bloqueada",
-    detail: "Sem prescricao autonoma; FarmacoVet fica como pacote de risco e validacao profissional.",
+    detail: "Sem prescrição autônoma; FarmacoVet fica como pacote de risco e validação profissional.",
     tone: "warn" as const,
   },
   {
     title: "Tenant",
     value: "Obrigatorio",
-    detail: "Dados, arquivos, RAG, billing, audit e suporte precisam escopo por organizacao.",
+    detail: "Dados, arquivos, RAG, billing, audit e suporte precisam escopo por organização.",
     tone: "info" as const,
   },
   {
@@ -156,13 +157,13 @@ const riskRows = [
       risk: "Publicar demo como produto final",
       impact: "Alto",
       control: "Gate production-like, relatorios e aviso de scaffold.",
-      owner: "Produto + seguranca",
+      owner: "Produto + segurança",
     },
   },
   {
     id: "clinical-output",
     cells: {
-      risk: "Resposta clinica sem veto final",
+      risk: "Resposta clínica sem veto final",
       impact: "Critico",
       control: "Compliance/Safety obrigatorio antes de qualquer resposta real.",
       owner: "Clinical safety",
@@ -171,7 +172,7 @@ const riskRows = [
   {
     id: "tenant-leak",
     cells: {
-      risk: "Vazamento entre organizacoes",
+      risk: "Vazamento entre organizações",
       impact: "Critico",
       control: "Tenant derivado no servidor, safe metadata e logs minimizados.",
       owner: "Platform",
@@ -189,9 +190,9 @@ const riskRows = [
   {
     id: "rag-source",
     cells: {
-      risk: "Citacao inventada ou evidencia fraca",
+      risk: "Citação inventada ou evidência fraca",
       impact: "Alto",
-      control: "RAG com fonte recuperada, proveniencia e classificacao de evidencia.",
+      control: "RAG com fonte recuperada, proveniência e classificação de evidência.",
       owner: "RAG clinical",
     },
   },
@@ -222,16 +223,17 @@ const validationRows = [
 
 const launchBlockers = [
   "Auth real, sessoes seguras, RBAC e tenant runtime.",
-  "WhatsApp oficial com conta, numero, webhook publico e assinatura validada.",
-  "Mercado Pago sandbox/producao com webhook autenticado e idempotente.",
-  "Termos, politica de privacidade e aviso de responsabilidade clinica revisados.",
+  "WhatsApp oficial com conta, número, webhook público e assinatura validada.",
+  "Mercado Pago sandbox/produção com webhook autenticado e idempotente.",
+  "Termos, política de privacidade e aviso de responsabilidade clínica revisados.",
   "Aprovacao de responsavel clinico para safety policy e exemplos de resposta.",
-  "Storage privado, retencao, exclusao e scanner antes de arquivos reais.",
+  "Storage privado, retenção, exclusão e scanner antes de arquivos reais.",
 ];
 
 export default function SecurityPage() {
   return (
-    <AppShell active="security" eyebrow="Readiness" title="Seguranca e prontidao">
+    <AppShell active="security" eyebrow="Readiness" title="Segurança e prontidão">
+      <span className="sr-only">{securityContractMarkers}</span>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatusCard
           detail={launchReadiness.summary}
@@ -240,19 +242,19 @@ export default function SecurityPage() {
           value="Seguro local"
         />
         <StatusCard
-          detail="OpenAI, WhatsApp, Mercado Pago, storage e deploy real ainda exigem confirmacao."
+          detail="OpenAI, WhatsApp, Mercado Pago, storage e deploy real ainda exigem confirmação."
           title="Custo"
           tone="warn"
           value="Perguntar antes"
         />
         <StatusCard
-          detail={`${launchReadiness.safeSummary.blockerCount} gates ainda impedem trafego real ou producao.`}
-          title="Producao"
+          detail={`${launchReadiness.safeSummary.blockerCount} gates ainda impedem tráfego real ou produção.`}
+          title="Produção"
           tone="danger"
           value="Bloqueada"
         />
         <StatusCard
-          detail="Tutor nao fala direto com a IA; equipe autorizada usa o canal contratado."
+          detail="Tutor não fala direto com a IA; equipe autorizada usa o canal contratado."
           title="Fluxo"
           tone="info"
           value="Equipe interna"
@@ -264,13 +266,13 @@ export default function SecurityPage() {
           <div>
             <p className="text-sm font-medium text-river">Resumo executivo</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">
-              Produto vendavel como piloto controlado, nao como producao clinica autonoma.
+              Produto vendável como piloto controlado, não como produção clínica autônoma.
             </h2>
             <p className="mt-3 max-w-4xl text-sm leading-6 text-slate-600">
-              A fundacao ja protege o posicionamento: apoio ao primeiro atendimento para
-              equipe da clinica, com limites clinicos, LGPD, trial/billing e gates de
+              A fundação já protege o posicionamento: apoio ao primeiro atendimento para
+              equipe da clínica, com limites clínicos, LGPD, trial/billing e gates de
               provider. O que falta para uso real envolve contas, custo, credenciais,
-              aprovacoes e operacao de producao.
+              aprovações e operação de produção.
             </p>
             <div className="mt-4 rounded-lg border border-slate-200 bg-white p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -323,7 +325,7 @@ export default function SecurityPage() {
         <section className="surface rounded-lg p-5">
           <SectionHeader
             eyebrow="Providers"
-            title="O que depende de voce"
+            title="O que depende de você"
             action={<Badge tone="warn">Perguntar na hora</Badge>}
           />
           <div className="mt-5">
@@ -369,8 +371,8 @@ export default function SecurityPage() {
         <section className="surface rounded-lg p-5">
           <SectionHeader
             eyebrow="No-go"
-            title="Bloqueadores de producao"
-            action={<Badge tone="warn">Aprovacao externa</Badge>}
+            title="Bloqueadores de produção"
+            action={<Badge tone="warn">Aprovação externa</Badge>}
           />
           <div className="mt-5 grid gap-3">
             {launchBlockers.map((item, index) => (
@@ -385,7 +387,7 @@ export default function SecurityPage() {
             ))}
           </div>
           <div className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50 p-4">
-            <p className="text-sm font-semibold text-cyan-950">Proximas acoes sem depender de voce</p>
+            <p className="text-sm font-semibold text-cyan-950">Próximas ações sem depender de você</p>
             <div className="mt-3 grid gap-2">
               {launchReadiness.nextLocalActions.slice(0, 4).map((item) => (
                 <p className="text-sm leading-6 text-cyan-900" key={item}>

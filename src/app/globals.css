@@ -4,15 +4,16 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f8f5;
-  --foreground: #17201a;
-  --muted: #637066;
-  --line: #dfe5dc;
+  --background: #f4f8f7;
+  --foreground: #10211f;
+  --muted: #5f6f72;
+  --line: #d8e4e4;
   --panel: #ffffff;
-  --moss: #315f47;
-  --river: #2c6b72;
-  --amber: #c27a28;
-  --rose: #9f3b4a;
+  --moss: #1f7a5f;
+  --river: #0f6d7a;
+  --amber: #b87514;
+  --rose: #b4233c;
+  --night: #0b1716;
 }
 
 * {
@@ -28,8 +29,11 @@ body {
   min-height: 100%;
   margin: 0;
   background:
-    linear-gradient(180deg, rgba(220, 239, 228, 0.72) 0, rgba(247, 248, 245, 0) 360px),
+    linear-gradient(135deg, rgba(226, 247, 248, 0.92) 0, rgba(244, 248, 247, 0.52) 38%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(rgba(16, 33, 31, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 33, 31, 0.035) 1px, transparent 1px),
     var(--background);
+  background-size: auto, 34px 34px, 34px 34px;
   color: var(--foreground);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -49,8 +53,8 @@ textarea {
 }
 
 ::selection {
-  background: #dcefe4;
-  color: #17201a;
+  background: #dff4eb;
+  color: #10211f;
 }
 
 .page-shell {
@@ -59,15 +63,33 @@ textarea {
 
 .surface {
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 16px 40px rgba(23, 32, 26, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 45px rgba(16, 33, 31, 0.1);
+  backdrop-filter: blur(14px);
 }
 
 .focus-ring:focus-visible {
-  outline: 3px solid rgba(44, 107, 114, 0.32);
+  outline: 3px solid rgba(15, 109, 122, 0.32);
   outline-offset: 3px;
 }
 
 .mono-tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.tech-grid {
+  background-image:
+    linear-gradient(rgba(15, 109, 122, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 109, 122, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.app-gradient {
+  background:
+    linear-gradient(135deg, rgba(15, 109, 122, 0.16), rgba(31, 122, 95, 0.08) 40%, rgba(184, 117, 20, 0.08)),
+    #f4f8f7;
+}
+
+.text-balance {
+  text-wrap: balance;
 }

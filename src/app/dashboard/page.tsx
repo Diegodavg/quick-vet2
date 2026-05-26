@@ -6,25 +6,25 @@ import { StatusCard } from "../components/StatusCard";
 const readiness = [
   {
     title: "Auth",
-    detail: "Rotas e telas reservam login, cadastro e sessao; provider real ainda nao foi ligado.",
+    detail: "Rotas e telas reservam login, cadastro e sessão; provider real ainda não foi ligado.",
     status: "active" as const,
-    meta: "Proxima camada para venda automatica.",
+    meta: "Próxima camada para venda automática.",
   },
   {
-    title: "Organizacao",
-    detail: "Dashboard preparado para clinica, hospital, pet shop ou profissional com membros e papeis.",
+    title: "Organização",
+    detail: "Dashboard preparado para clínica, hospital, pet shop ou profissional com membros e papéis.",
     status: "ready" as const,
     meta: "Isolamento multi-tenant sera implementado no backend.",
   },
   {
     title: "Validacao de perfil",
-    detail: "CRMV, RA e vinculo institucional aparecem como estados de produto, ainda sem envio de documentos.",
+    detail: "CRMV, RA e vínculo institucional aparecem como estados de produto, ainda sem envio de documentos.",
     status: "ready" as const,
     meta: "Fluxo real fica para onboarding + storage.",
   },
   {
     title: "Trial",
-    detail: "A politica de 7 dias ou 30 mensagens ja existe em contrato; falta persistencia real por organizacao.",
+    detail: "A política de 7 dias ou 30 mensagens já existe em contrato; falta persistência real por organização.",
     status: "active" as const,
     meta: "Essencial antes de venda aberta.",
   },
@@ -38,7 +38,7 @@ const readiness = [
 
 export default function DashboardPage() {
   return (
-    <AppShell active="dashboard" eyebrow="Visao geral" title="Dashboard da organizacao">
+    <AppShell active="dashboard" eyebrow="Visão geral" title="Dashboard da organização">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatusCard
           detail="Regra definida: 7 dias ou 30 mensagens, o que vencer primeiro."
@@ -47,19 +47,19 @@ export default function DashboardPage() {
           value="Contrato"
         />
         <StatusCard
-          detail="Webhook, credenciais e envio real estao publicados para piloto controlado."
+          detail="Webhook, credenciais e envio real estão publicados para piloto controlado."
           title="WhatsApp"
           tone="good"
           value="Piloto"
         />
         <StatusCard
-          detail="Pode vender beta fechado com acompanhamento manual; venda automatica ainda nao."
+          detail="Pode vender beta fechado com acompanhamento manual; venda automática ainda não."
           title="Venda"
           tone="info"
           value="Beta"
         />
         <StatusCard
-          detail="Checkout recorrente, webhook de pagamento e bloqueio automatico ainda faltam."
+          detail="Checkout recorrente, webhook de pagamento e bloqueio automático ainda faltam."
           title="Billing"
           tone="warn"
           value="Pendente"
@@ -71,7 +71,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-river">Venda do beta</p>
-              <h2 className="mt-1 text-xl font-semibold text-slate-950">Prontidao comercial</h2>
+              <h2 className="mt-1 text-xl font-semibold text-slate-950">Prontidão comercial</h2>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
               Beta fechado

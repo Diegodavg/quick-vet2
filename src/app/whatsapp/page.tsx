@@ -13,12 +13,12 @@ const inboundTypes = [
     detail: "Pergunta enviada pela equipe para consultar a IA especializada durante o primeiro atendimento.",
   },
   {
-    title: "Audio",
-    detail: "Evento reservado com metadados de midia; sem transcricao ou IA nesta fase.",
+    title: "Áudio",
+    detail: "Evento reservado com metadados de mídia; sem transcrição ou IA nesta fase.",
   },
   {
     title: "Imagem",
-    detail: "Entrada prevista para foto clinica ou documento visual, sem upload real ainda.",
+    detail: "Entrada prevista para foto clínica ou documento visual, sem upload real ainda.",
   },
   {
     title: "PDF",
@@ -26,19 +26,19 @@ const inboundTypes = [
   },
   {
     title: "Status",
-    detail: "Estados de entrega/leitura tratados como evento operacional, nao como conversa.",
+    detail: "Estados de entrega/leitura tratados como evento operacional, não como conversa.",
   },
 ];
 
 const ingestionChecklist: ProgressItem[] = [
   {
-    title: "Idempotencia",
+    title: "Idempotência",
     detail: "Deduplicar eventos por identificador externo antes de fila, custo ou contagem de trial.",
     status: "ready",
     meta: "Contrato de readiness, sem persistencia real.",
   },
   {
-    title: "Verificacao",
+    title: "Verificação",
     detail: "Validar origem, assinatura e formato do payload antes de aceitar mensagens de entrada.",
     status: "ready",
     meta: "Sem token, secret ou chamada externa nesta tela.",
@@ -51,19 +51,19 @@ const ingestionChecklist: ProgressItem[] = [
   },
   {
     title: "Profile",
-    detail: "Aplicar limites por perfil: veterinario, estudante e atendente antes de respostas clinicas.",
+    detail: "Aplicar limites por perfil: veterinário, estudante e atendente antes de respostas clínicas.",
     status: "pending",
     meta: "Sem auth real nesta fase.",
   },
   {
     title: "Media",
-    detail: "Registrar somente referencias seguras para audio, imagem e PDF, sem expor dado clinico bruto em log.",
+    detail: "Registrar somente referências seguras para áudio, imagem e PDF, sem expor dado clínico bruto em log.",
     status: "pending",
-    meta: "Depende de storage segregado por organizacao.",
+    meta: "Depende de storage segregado por organização.",
   },
   {
     title: "Audit",
-    detail: "Criar trilha minima para evento aceito, rejeitado, duplicado ou bloqueado por politica.",
+    detail: "Criar trilha mínima para evento aceito, rejeitado, duplicado ou bloqueado por política.",
     status: "pending",
     meta: "Auditoria preparada em contrato, sem banco real.",
   },
@@ -71,10 +71,10 @@ const ingestionChecklist: ProgressItem[] = [
 
 export default function WhatsAppPage() {
   return (
-    <AppShell active="whatsapp" eyebrow="Fase 3" title="WhatsApp ingestion status">
+    <AppShell active="whatsapp" eyebrow="Fase 3" title="Status de ingestão WhatsApp">
       <div className="grid gap-4 md:grid-cols-3">
         <StatusCard
-          detail="Caminho alvo para producao comercial, ainda sem API real ou credenciais."
+          detail="Caminho alvo para produção comercial, ainda sem API real ou credenciais."
           title="Provider alvo"
           tone="good"
           value="API oficial"
@@ -86,7 +86,7 @@ export default function WhatsAppPage() {
           value="Lab"
         />
         <StatusCard
-          detail="Nao libera consulta real da equipe enquanto plano/trial, credenciais e gates nao estiverem prontos."
+          detail="Não libera consulta real da equipe enquanto plano/trial, credenciais e gates não estiverem prontos."
           title="Estado atual"
           tone="info"
           value="provider-free"
@@ -96,11 +96,11 @@ export default function WhatsAppPage() {
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm font-medium text-river">Primeira cara testavel</p>
+              <p className="text-sm font-medium text-river">Primeira tela testável</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">Simulador WhatsApp + IA</h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-              Previa local do apoio ao primeiro atendimento: o atendente ou veterinario consulta a IA pelo
-              WhatsApp pago da clinica durante atendimento no balcao, telefone ou WhatsApp do
+              Prévia local do apoio ao primeiro atendimento: o atendente ou veterinário consulta a IA pelo
+              WhatsApp pago da clínica durante atendimento no balcão, telefone ou WhatsApp do
               tutor. A resposta volta para a equipe, que faz o encaminhamento.
             </p>
           </div>
@@ -122,13 +122,13 @@ export default function WhatsAppPage() {
       <section className="surface mt-6 rounded-lg p-5">
         <p className="text-sm font-medium text-river">Fluxo comercial correto</p>
         <h2 className="mt-1 text-xl font-semibold text-slate-950">
-          Tutor procura a clinica; equipe consulta a IA; equipe orienta o encaminhamento.
+          Tutor procura a clínica; equipe consulta a IA; equipe orienta o encaminhamento.
         </h2>
         <div className="mt-5 grid gap-4 md:grid-cols-4">
           {[
-            "Tutor chega, liga ou manda mensagem para a clinica.",
-            "Atendente ou veterinario consulta a IA especializada pelo WhatsApp contratado.",
-            "IA responde com apoio de triagem, limites clinicos e proximas perguntas.",
+            "Tutor chega, liga ou manda mensagem para a clínica.",
+            "Atendente ou veterinário consulta a IA especializada pelo WhatsApp contratado.",
+            "IA responde com apoio de triagem, limites clínicos e próximas perguntas.",
             "Equipe decide e orienta atendimento presencial, encaixe ou escalonamento.",
           ].map((item, index) => (
             <article className="rounded-lg border border-slate-200 bg-white p-4" key={item}>
@@ -196,13 +196,13 @@ export default function WhatsAppPage() {
           <div className="rounded-lg border border-slate-200 bg-white p-4">
             <p className="font-semibold text-slate-950">Estados recuperaveis</p>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              Separar aceito, rejeitado, duplicado, bloqueado por trial e pendente de midia.
+              Separar aceito, rejeitado, duplicado, bloqueado por trial e pendente de mídia.
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white p-4">
             <p className="font-semibold text-slate-950">Limite clinico</p>
             <p className="mt-1 text-sm leading-6 text-slate-600">
-              Encaminhar emergencias para atendimento presencial e bloquear diagnostico ou prescricao autonoma.
+              Encaminhar emergências para atendimento presencial e bloquear diagnóstico ou prescrição autônoma.
             </p>
           </div>
         </div>

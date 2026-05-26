@@ -54,6 +54,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "lucide-react": "^1.16.0",
     "next": "^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

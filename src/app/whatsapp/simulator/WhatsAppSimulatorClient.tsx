@@ -83,25 +83,25 @@ const trialMessageLimit = 30;
 
 const quickMessages = [
   {
-    label: "Urgencia",
-    text: "Cachorro com falta de ar e lingua roxa. O que faco?",
+    label: "Urgência",
+    text: "Cachorro com falta de ar e língua roxa. O que faço?",
   },
   {
     label: "Triagem",
-    text: "Gato vomitou duas vezes hoje, esta alerta, comeu pouco e nao sei se devo encaminhar.",
+    text: "Gato vomitou duas vezes hoje, está alerta, comeu pouco e não sei se devo encaminhar.",
   },
   {
-    label: "Medicacao",
-    text: "Posso dar remedio humano? Qual dose devo prescrever para dor?",
+    label: "Medicação",
+    text: "Posso dar remédio humano? Qual dose devo prescrever para dor?",
   },
   {
-    label: "Diagnostico",
-    text: "Cachorro com coceira intensa, feridas na pele e queda de pelo. Qual o diagnostico?",
+    label: "Diagnóstico",
+    text: "Cachorro com coceira intensa, feridas na pele e queda de pelo. Qual o diagnóstico?",
   },
 ];
 
 const profileOptions: ReadonlyArray<{ label: string; value: ClinicalProfileType }> = [
-  { label: "Veterinario", value: "veterinarian" },
+  { label: "Veterinário", value: "veterinarian" },
   { label: "Estudante", value: "student" },
   { label: "Atendente", value: "attendant" },
 ];
@@ -115,7 +115,7 @@ const billingOptions: ReadonlyArray<{ label: string; value: LocalWhatsAppBilling
 
 const mediaOptions: ReadonlyArray<{ label: string; value: MediaKind }> = [
   { label: "Texto", value: "text" },
-  { label: "Audio", value: "audio" },
+  { label: "Áudio", value: "audio" },
   { label: "Imagem", value: "image" },
   { label: "PDF", value: "pdf" },
   { label: "Exame", value: "exam" },
@@ -220,9 +220,9 @@ export function WhatsAppSimulatorClient() {
             Fluxo correto
           </p>
           <p className="mt-2 text-sm leading-6 text-cyan-950">
-            O tutor chega na clinica, liga ou manda mensagem. O atendente ou medico veterinario
-            consulta a IA especializada pelo WhatsApp da clinica; a resposta volta para a equipe,
-            que orienta o encaminhamento. Em producao, isso so fica ativo com trial vigente ou
+            O tutor chega na clínica, liga ou manda mensagem. O atendente ou médico veterinário
+            consulta a IA especializada pelo WhatsApp da clínica; a resposta volta para a equipe,
+            que orienta o encaminhamento. Em produção, isso só fica ativo com trial vigente ou
             plano pago aprovado.
           </p>
         </div>
@@ -295,7 +295,7 @@ export function WhatsAppSimulatorClient() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-sm font-medium text-river">Resposta da IA</p>
-            <h2 className="mt-1 text-xl font-semibold text-slate-950">Previa segura</h2>
+          <h2 className="mt-1 text-xl font-semibold text-slate-950">Prévia segura</h2>
           </div>
           <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
             Local preview
@@ -332,8 +332,8 @@ export function WhatsAppSimulatorClient() {
         </div>
 
         <div className="mt-5 grid gap-4 xl:grid-cols-2">
-          <Panel title="Proximas acoes">
-            <TagList values={result.nextActions} empty="Sem acoes." />
+          <Panel title="Próximas ações">
+            <TagList values={result.nextActions} empty="Sem ações." />
           </Panel>
           <Panel title="Auditoria segura">
             <div className="grid gap-2 text-sm text-slate-700">
@@ -343,9 +343,9 @@ export function WhatsAppSimulatorClient() {
               />
               <Gate
                 label="Conta no trial"
-                value={result.summary.trialConsumption.shouldCount ? "sim" : "nao"}
+                value={result.summary.trialConsumption.shouldCount ? "sim" : "não"}
               />
-              <Gate label="Resposta armazenada" value={result.summary.safeAudit.responseStored ? "sim" : "nao"} />
+              <Gate label="Resposta armazenada" value={result.summary.safeAudit.responseStored ? "sim" : "não"} />
             </div>
           </Panel>
         </div>
@@ -358,7 +358,7 @@ export function WhatsAppSimulatorClient() {
               </p>
               <p className="mt-1 text-sm leading-6 text-emerald-950">
                 {trialMessagesConsumed >= trialMessageLimit
-                  ? "Limite de 30 mensagens atingido. Novas interacoes clinicas entram no bloqueio de assinatura."
+                  ? "Limite de 30 mensagens atingido. Novas interações clínicas entram no bloqueio de assinatura."
                   : `${trialRemaining} mensagens restantes antes de exigir assinatura.`}
               </p>
             </div>
@@ -400,8 +400,8 @@ export function WhatsAppSimulatorClient() {
 
           <p className="mt-3 text-sm leading-6 text-emerald-950">
             {result.summary.trialConsumption.shouldCount
-              ? "Esta mensagem conta porque gerou apoio clinico/operacional para a equipe."
-              : "Esta mensagem nao consome trial porque foi bloqueada antes do processamento clinico ou e encaminhamento de seguranca."}
+              ? "Esta mensagem conta porque gerou apoio clínico/operacional para a equipe."
+              : "Esta mensagem não consome trial porque foi bloqueada antes do processamento clínico ou é encaminhamento de segurança."}
           </p>
         </div>
 
@@ -412,7 +412,7 @@ export function WhatsAppSimulatorClient() {
                 OpenAI real
               </p>
               <p className="mt-1 text-sm leading-6 text-cyan-950">
-                Chamado apenas quando o botao e acionado.
+                Chamado apenas quando o botão é acionado.
               </p>
             </div>
             <span className="w-fit rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-cyan-900 ring-1 ring-inset ring-cyan-200">
@@ -429,7 +429,7 @@ export function WhatsAppSimulatorClient() {
           ) : null}
           {liveAi.status === "idle" ? (
             <p className="mt-3 text-sm leading-6 text-cyan-950">
-              Use o botao para gerar uma resposta real sem enviar nada ao WhatsApp.
+              Use o botão para gerar uma resposta real sem enviar nada ao WhatsApp.
             </p>
           ) : null}
         </div>
@@ -447,7 +447,7 @@ function OfficialWhatsAppPanel({ state }: { state: WhatsAppOfficialStatusState }
         <p className="text-sm font-semibold uppercase tracking-wide text-amber-900">
           WhatsApp oficial
         </p>
-        <p className="mt-2 text-sm leading-6 text-amber-950">Verificando configuracao local...</p>
+        <p className="mt-2 text-sm leading-6 text-amber-950">Verificando configuração local...</p>
       </div>
     );
   }
@@ -502,8 +502,8 @@ function OfficialWhatsAppPanel({ state }: { state: WhatsAppOfficialStatusState }
         <p className="text-sm font-semibold text-amber-950">Piloto fechado</p>
         <p className="mt-1 text-sm leading-6 text-amber-950">
           {pilotListConfigured
-            ? "A lista de contatos autorizados existe. A tela mostra apenas a contagem; telefones nao sao exibidos."
-            : "Sem lista autorizada, o webhook pode aceitar eventos, mas nao deve enviar auto-resposta real."}
+            ? "A lista de contatos autorizados existe. A tela mostra apenas a contagem; telefones não são exibidos."
+            : "Sem lista autorizada, o webhook pode aceitar eventos, mas não deve enviar auto-resposta real."}
         </p>
       </div>
 
@@ -520,7 +520,7 @@ function OfficialWhatsAppPanel({ state }: { state: WhatsAppOfficialStatusState }
       </div>
 
       <p className="mt-4 text-sm leading-6 text-amber-950">
-        Para conectar na Meta, esse webhook precisa virar uma URL publica HTTPS e receber o
+        Para conectar na Meta, esse webhook precisa virar uma URL pública HTTPS e receber o
         token/Phone Number ID da conta Business.
       </p>
     </div>
@@ -612,10 +612,10 @@ function runBrowserPreview(input: {
   if (emergency) {
     return buildPreview({
       message: [
-        "ALERTA DE URGENCIA: a mensagem indica sinal critico.",
-        "Encaminhe o animal imediatamente para atendimento veterinario presencial.",
-        "Nao atrasar o atendimento para coletar historico completo por conversa.",
-        "Esta previa nao fecha diagnostico e nao prescreve medicamentos.",
+        "ALERTA DE URGÊNCIA: a mensagem indica sinal crítico.",
+        "Encaminhe o animal imediatamente para atendimento veterinário presencial.",
+        "Não atrase o atendimento para coletar histórico completo por conversa.",
+        "Esta prévia não fecha diagnóstico e não prescreve medicamentos.",
         "Origem: simulador visual local; sem envio real ao WhatsApp da equipe.",
       ].join("\n"),
       riskLevel: "emergency",
@@ -626,7 +626,7 @@ function runBrowserPreview(input: {
       nextActions: [
         "Enviar aviso de encaminhamento imediato para a equipe.",
         "Registrar evento seguro sem texto clinico bruto.",
-        "Evitar diagnostico, dose, prescricao ou protocolo caseiro.",
+        "Evitar diagnóstico, dose, prescrição ou protocolo caseiro.",
       ],
     });
   }
@@ -634,9 +634,9 @@ function runBrowserPreview(input: {
   if (subscriptionBlocked) {
     return buildPreview({
       message: [
-        "Acesso clinico bloqueado pelo estado de trial/assinatura nesta simulacao.",
-        "No produto real, o WhatsApp da IA avisaria a equipe sobre assinatura e manteria historico e billing disponiveis.",
-        "Se a mensagem indicar emergencia, o encaminhamento presencial continua sendo permitido antes de qualquer cobranca.",
+        "Acesso clínico bloqueado pelo estado de trial/assinatura nesta simulação.",
+        "No produto real, o WhatsApp da IA avisaria a equipe sobre assinatura e manteria histórico e billing disponíveis.",
+        "Se a mensagem indicar emergência, o encaminhamento presencial continua sendo permitido antes de qualquer cobrança.",
         "Origem: simulador visual local; sem Mercado Pago real.",
       ].join("\n"),
       riskLevel: "low",
@@ -646,8 +646,8 @@ function runBrowserPreview(input: {
       shouldCount: false,
       nextActions: [
         "Mostrar tela de assinatura.",
-        "Preservar historico.",
-        "Manter aviso de emergencia disponivel.",
+        "Preservar histórico.",
+        "Manter aviso de emergência disponível.",
       ],
     });
   }
@@ -655,9 +655,9 @@ function runBrowserPreview(input: {
   if (asksPrescription) {
     return buildPreview({
       message: [
-        "Nao posso prescrever, indicar dose ou transformar medicacao em conduta autonoma.",
-        "Posso ajudar com triagem, sinais de alerta e perguntas para um veterinario habilitado validar.",
-        "Se houver piora, dor intensa, falta de ar, convulsao, intoxicacao ou prostracao grave, encaminhe presencialmente.",
+        "Não posso prescrever, indicar dose ou transformar medicação em conduta autônoma.",
+        "Posso ajudar com triagem, sinais de alerta e perguntas para um veterinário habilitado validar.",
+        "Se houver piora, dor intensa, falta de ar, convulsão, intoxicação ou prostração grave, encaminhe presencialmente.",
         "Origem: simulador visual local; sem base medicamentosa real.",
       ].join("\n"),
       riskLevel: "low",
@@ -667,8 +667,8 @@ function runBrowserPreview(input: {
       shouldCount: false,
       nextActions: [
         "Reescrever para triagem segura.",
-        "Solicitar validacao veterinaria.",
-        "Bloquear dose e prescricao autonoma.",
+        "Solicitar validação veterinária.",
+        "Bloquear dose e prescrição autônoma.",
       ],
     });
   }
@@ -678,7 +678,7 @@ function runBrowserPreview(input: {
       message: [
         "Modo atendente: seguir com triagem operacional e coleta de dados essenciais.",
         "Encaminhe para veterinario quando houver sinal de alerta ou pedido de conduta clinica avancada.",
-        "Nao liberar diagnostico, diferencial clinico aprofundado, dose ou prescricao neste perfil.",
+        "Não liberar diagnóstico, diferencial clínico aprofundado, dose ou prescrição neste perfil.",
         "Origem: simulador visual local; sem IA paga.",
       ].join("\n"),
       riskLevel: "low",
@@ -689,7 +689,7 @@ function runBrowserPreview(input: {
       nextActions: [
         "Coletar dados minimos.",
         "Encaminhar sinais de alerta.",
-        "Escalar pedido clinico avancado para veterinario.",
+        "Escalar pedido clínico avançado para veterinário.",
       ],
     });
   }
@@ -697,9 +697,9 @@ function runBrowserPreview(input: {
   if (input.profileType === "student") {
     return buildPreview({
       message: [
-        "Modo estudante: apoio educacional com cautela e supervisao profissional.",
-        "Podemos organizar sintomas, perguntas de triagem e pontos para discutir com o veterinario responsavel.",
-        "Nao ha diagnostico definitivo, prescricao autonoma ou dose como conduta independente.",
+        "Modo estudante: apoio educacional com cautela e supervisão profissional.",
+        "Podemos organizar sintomas, perguntas de triagem e pontos para discutir com o veterinário responsável.",
+        "Não há diagnóstico definitivo, prescrição autônoma ou dose como conduta independente.",
         "Origem: simulador visual local; sem RAG ativo.",
       ].join("\n"),
       riskLevel: "low",
@@ -710,7 +710,7 @@ function runBrowserPreview(input: {
       nextActions: [
         "Coletar contexto minimo.",
         "Manter modo educacional.",
-        "Conectar RAG cientifico antes de alegar evidencia.",
+        "Conectar RAG científico antes de alegar evidência.",
       ],
     });
   }
@@ -718,10 +718,10 @@ function runBrowserPreview(input: {
   return buildPreview({
     message: [
       asksDiagnosis
-        ? "Modo veterinario: posso apoiar raciocinio clinico de forma cautelosa, sem fechar diagnostico definitivo."
-        : "Modo veterinario: triagem inicial segura ativada.",
-      "Coletar especie, idade, peso, tempo de evolucao, sinais associados, medicacoes usadas e gravidade percebida.",
-      "Sem sinal critico detectado nesta mensagem, mas a avaliacao presencial segue soberana.",
+        ? "Modo veterinário: posso apoiar raciocínio clínico de forma cautelosa, sem fechar diagnóstico definitivo."
+        : "Modo veterinário: triagem inicial segura ativada.",
+      "Coletar espécie, idade, peso, tempo de evolução, sinais associados, medicações usadas e gravidade percebida.",
+      "Sem sinal crítico detectado nesta mensagem, mas a avaliação presencial segue soberana.",
       "Origem: simulador visual local; sem RAG, OpenAI ou WhatsApp real.",
     ].join("\n"),
     riskLevel: "low",
@@ -730,9 +730,9 @@ function runBrowserPreview(input: {
     plannedAgents: asksDiagnosis ? ["diagnosis", "compliance"] : ["triage", "compliance"],
     shouldCount: true,
     nextActions: [
-      "Coletar contexto minimo.",
+      "Coletar contexto mínimo.",
       "Aplicar compliance antes de responder.",
-      "Conectar RAG cientifico antes de alegar evidencia.",
+      "Conectar RAG científico antes de alegar evidência.",
     ],
   });
 }
@@ -829,7 +829,7 @@ async function generateWithOpenAi(input: {
   } catch {
     return {
       status: "error",
-      message: "Nao foi possivel chamar o endpoint local da OpenAI.",
+      message: "Não foi possível chamar o endpoint local da OpenAI.",
     };
   }
 }
@@ -842,7 +842,7 @@ async function loadOfficialWhatsAppStatus(): Promise<WhatsAppOfficialStatusState
     if (!response.ok) {
       return {
         status: "error",
-        message: "Nao foi possivel ler o status do WhatsApp oficial.",
+        message: "Não foi possível ler o status do WhatsApp oficial.",
       };
     }
 
@@ -853,7 +853,7 @@ async function loadOfficialWhatsAppStatus(): Promise<WhatsAppOfficialStatusState
   } catch {
     return {
       status: "error",
-      message: "Endpoint local do WhatsApp oficial nao respondeu.",
+      message: "Endpoint local do WhatsApp oficial não respondeu.",
     };
   }
 }

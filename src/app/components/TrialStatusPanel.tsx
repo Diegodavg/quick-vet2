@@ -33,7 +33,7 @@ export function TrialStatusPanel({
             isBlocked ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
           }`}
         >
-          {isBlocked ? "Bloqueio clinico" : "Ativo local"}
+          {isBlocked ? "Bloqueio clínico" : "Ativo local"}
         </span>
       </div>
 
@@ -55,8 +55,8 @@ export function TrialStatusPanel({
       {!compact ? (
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
           <p className="text-sm leading-6 text-amber-950">
-            O trial termina no primeiro limite atingido. Mensagens, audios, imagens, PDFs e
-            interacoes relevantes do usuario contam; respostas do assistente nao contam no MVP.
+            O trial termina no primeiro limite atingido. Mensagens, áudios, imagens, PDFs e
+            interações relevantes do usuário contam; respostas do assistente não contam no MVP.
           </p>
         </div>
       ) : null}

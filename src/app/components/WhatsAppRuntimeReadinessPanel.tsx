@@ -34,7 +34,7 @@ export function WhatsAppRuntimeReadinessPanel() {
           </p>
         </div>
         <Badge tone={projection.status === "controlled_pilot_ready" ? "good" : "warn"}>
-          {projection.status === "controlled_pilot_ready" ? "Piloto ok" : "Acao pendente"}
+          {projection.status === "controlled_pilot_ready" ? "Piloto ok" : "Ação pendente"}
         </Badge>
       </div>
 

@@ -9,6 +9,7 @@ const publicDir = join(rootDir, "netlify-public");
 const publicNextDir = join(publicDir, "_next");
 
 const routeExports = [
+  ["index.html", "index.html"],
   ["admin.html", "admin/index.html"],
   ["billing.html", "billing/index.html"],
   ["dashboard.html", "dashboard/index.html"],

@@ -6,52 +6,52 @@ import { TrialStatusPanel } from "./TrialStatusPanel";
 const whatsappInputs = [
   {
     title: "Texto",
-    detail: "Atendente ou veterinario descreve sintomas, historico e duvida inicial para a IA especializada.",
+    detail: "Atendente ou veterinário descreve sintomas, histórico e dúvida inicial para a IA especializada.",
   },
   {
-    title: "Audio",
-    detail: "Entrada prevista para transcricao antes de chegar ao Coordenador AI.",
+    title: "Áudio",
+    detail: "Entrada prevista para transcrição antes de chegar ao Coordenador AI.",
   },
   {
-    title: "Imagem clinica",
-    detail: "Fotos podem apoiar descricao visual, sempre sem diagnostico apenas por imagem.",
+    title: "Imagem clínica",
+    detail: "Fotos podem apoiar descrição visual, sempre sem diagnóstico apenas por imagem.",
   },
   {
     title: "PDF e exames",
-    detail: "Laudos e arquivos entram com cautela diagnostica e trilha de auditoria.",
+    detail: "Laudos e arquivos entram com cautela diagnóstica e trilha de auditoria.",
   },
 ];
 
 const evidenceItems = [
-  "PubMed, PubMed Central e revisoes veterinarias confiaveis",
-  "Guidelines, consensos e literatura tecnica quando indexados",
-  "Base medicamentosa com alertas de especie, interacao e toxicidade",
-  "Documentos internos e historico autorizado, sempre separados da evidencia cientifica",
+  "PubMed, PubMed Central e revisões veterinárias confiáveis",
+  "Guidelines, consensos e literatura técnica quando indexados",
+  "Base medicamentosa com alertas de espécie, interação e toxicidade",
+  "Documentos internos e histórico autorizado, sempre separados da evidência científica",
 ];
 
 const safetyLimits = [
-  "A IA e apoio interno ao primeiro atendimento, nao atendimento autonomo ao tutor final.",
-  "Nao substitui consulta veterinaria presencial.",
-  "Nao emite diagnostico definitivo.",
-  "Nao prescreve de forma autonoma.",
-  "Casos graves sao encaminhados antes de onboarding, billing ou conversa normal.",
+  "A IA é apoio interno ao primeiro atendimento, não atendimento autônomo ao tutor final.",
+  "Não substitui consulta veterinária presencial.",
+  "Não emite diagnóstico definitivo.",
+  "Não prescreve de forma autônoma.",
+  "Casos graves são encaminhados antes de onboarding, billing ou conversa normal.",
 ];
 
 const accessProfiles = [
   {
-    title: "Veterinario",
+    title: "Veterinário",
     requirement: "CRMV aprovado",
-    access: "Acesso clinico completo, com cautela diagnostica e fontes quando houver RAG.",
+    access: "Acesso clínico completo, com cautela diagnóstica e fontes quando houver RAG.",
   },
   {
     title: "Estudante",
-    requirement: "RA, matricula ou comprovante",
-    access: "Uso educacional com alertas, limites e sem prescricao autonoma.",
+    requirement: "RA, matrícula ou comprovante",
+    access: "Uso educacional com alertas, limites e sem prescrição autônoma.",
   },
   {
     title: "Atendente",
-    requirement: "Vinculo com clinica, hospital ou pet shop",
-    access: "Triagem operacional e encaminhamento, sem recomendacoes clinicas avancadas.",
+    requirement: "Vínculo com clínica, hospital ou pet shop",
+    access: "Triagem operacional e encaminhamento, sem recomendações clínicas avançadas.",
   },
 ];
 
@@ -60,42 +60,42 @@ const plans = [
     name: "Trial",
     price: "7 dias",
     detail: "Ou 30 mensagens, o que vencer primeiro. Libera a equipe para consultar a IA pelo WhatsApp.",
-    cta: "Comecar agora",
+    cta: "Começar agora",
   },
   {
-    name: "Clinica",
+    name: "Clínica",
     price: "Mensal",
-    detail: "Assinatura mensal para manter o WhatsApp da IA ativo como apoio do atendente e do veterinario.",
+    detail: "Assinatura mensal para manter o WhatsApp da IA ativo como apoio do atendente e do veterinário.",
     cta: "Preparar cadastro",
   },
   {
     name: "Hospital",
     price: "Sob medida",
-    detail: "Maior volume, auditoria, controle administrativo e governanca reforcada.",
-    cta: "Mapear operacao",
+    detail: "Maior volume, auditoria, controle administrativo e governança reforçada.",
+    cta: "Mapear operação",
   },
 ];
 
 const faqs = [
   {
-    question: "O Quick Vet 2 substitui o medico veterinario?",
-    answer: "Nao. Ele apoia triagem, raciocinio e organizacao de informacoes, com limites claros.",
+    question: "O Quick Vet 2 substitui o médico veterinário?",
+    answer: "Não. Ele apoia triagem, raciocínio e organização de informações, com limites claros.",
   },
   {
     question: "O assistente pode indicar medicamentos?",
-    answer: "O sistema deve alertar riscos e exigir validacao profissional; nao prescreve sozinho.",
+    answer: "O sistema deve alertar riscos e exigir validação profissional; não prescreve sozinho.",
   },
   {
     question: "O que acontece quando o trial acaba?",
-    answer: "A equipe deixa de consultar a IA pelo WhatsApp ate o plano ser assinado, mas billing e historico continuam acessiveis.",
+    answer: "A equipe deixa de consultar a IA pelo WhatsApp até o plano ser assinado, mas billing e histórico continuam acessíveis.",
   },
   {
     question: "Quem fala com a IA pelo WhatsApp?",
-    answer: "O atendente, veterinario, estudante validado ou equipe designada pela clinica. O tutor final continua sendo atendido pela equipe.",
+    answer: "O atendente, veterinário, estudante validado ou equipe designada pela clínica. O tutor final continua sendo atendido pela equipe.",
   },
   {
     question: "Precisa pagar para liberar o WhatsApp da IA?",
-    answer: "Sim. Existe trial de 7 dias ou 30 mensagens; depois disso, o WhatsApp da IA so responde para a equipe com plano ativo.",
+    answer: "Sim. Existe trial de 7 dias ou 30 mensagens; depois disso, o WhatsApp da IA só responde para a equipe com plano ativo.",
   },
 ];
 
@@ -110,9 +110,9 @@ export function Phase2LandingSections() {
               O primeiro atendimento continua com a equipe. A IA entra como suporte.
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
-              O tutor chega no balcao, liga ou manda mensagem para a clinica. Quem consulta a IA
-              especializada e a equipe pelo WhatsApp contratado; a equipe entao decide o
-              encaminhamento e fala com o tutor pessoalmente ou pelo canal da clinica.
+              O tutor chega no balcão, liga ou manda mensagem para a clínica. Quem consulta a IA
+              especializada é a equipe pelo WhatsApp contratado; a equipe então decide o
+              encaminhamento e fala com o tutor pessoalmente ou pelo canal da clínica.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -129,13 +129,13 @@ export function Phase2LandingSections() {
       <section className="border-b border-slate-200 bg-white" id="evidencias">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[1fr_0.95fr]">
           <div>
-            <p className="text-sm font-semibold uppercase text-river">IA baseada em evidencias</p>
+            <p className="text-sm font-semibold uppercase text-river">IA baseada em evidências</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-              Resposta clinica precisa dizer de onde veio.
+              Resposta clínica precisa dizer de onde veio.
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
-              Quando RAG estiver conectado, respostas devem separar evidencia cientifica, base de
-              medicamentos, documento do usuario, caso pratico e inferencia do modelo.
+              Quando RAG estiver conectado, respostas devem separar evidência científica, base de
+              medicamentos, documento do usuário, caso prático e inferência do modelo.
             </p>
           </div>
           <div className="surface rounded-lg p-5">
@@ -153,14 +153,14 @@ export function Phase2LandingSections() {
       <section className="border-b border-slate-200 bg-field" id="seguranca">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
-            <p className="text-sm font-semibold uppercase text-river">Seguranca clinica</p>
+            <p className="text-sm font-semibold uppercase text-river">Segurança clínica</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-              O limite clinico aparece antes da promessa comercial.
+              O limite clínico aparece antes da promessa comercial.
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
-              A landing explicita que o produto e apoio profissional, nao diagnostico final nem
+              A landing explicita que o produto é apoio profissional, não diagnóstico final nem
               substituto de atendimento presencial. O WhatsApp da IA apoia o primeiro atendimento
-              feito por atendente ou medico veterinario.
+              feito por atendente ou médico veterinário.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -178,7 +178,7 @@ export function Phase2LandingSections() {
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase text-river">Perfis</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-              Cada usuario entra com um nivel de acesso diferente.
+              Cada usuário entra com um nível de acesso diferente.
             </h2>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -198,11 +198,11 @@ export function Phase2LandingSections() {
           <div>
             <p className="text-sm font-semibold uppercase text-river">Planos e trial</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-              Comece com limite claro e sem cobranca real nesta fase.
+              Comece com limite claro e sem cobrança real nesta fase.
             </h2>
             <p className="mt-4 leading-7 text-slate-600">
               O trial comercial previsto termina em 7 dias ou 30 mensagens. Depois disso, novas
-              consultas da equipe ao WhatsApp da IA devem ser bloqueadas ate assinatura aprovada.
+              consultas da equipe ao WhatsApp da IA devem ser bloqueadas até assinatura aprovada.
             </p>
             <div className="mt-6">
               <TrialStatusPanel />
@@ -238,8 +238,8 @@ export function Phase2LandingSections() {
             <p className="text-sm font-semibold uppercase text-river">FAQ</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">Perguntas antes do cadastro</h2>
             <p className="mt-4 leading-7 text-slate-600">
-              A comunicacao comercial deve reduzir ambiguidade antes de liberar qualquer recurso
-              clinico.
+              A comunicação comercial deve reduzir ambiguidade antes de liberar qualquer recurso
+              clínico.
             </p>
           </div>
           <div className="grid gap-4">
@@ -252,7 +252,7 @@ export function Phase2LandingSections() {
             <div className="rounded-lg border border-moss bg-moss p-5 text-white">
               <h3 className="text-xl font-semibold">Pronto para simular o cadastro?</h3>
               <p className="mt-3 text-sm leading-6 text-white/80">
-                O onboarding local mostra perfil, organizacao, validacao, consentimento e trial
+                O onboarding local mostra perfil, organização, validação, consentimento e trial
                 sem enviar dados para servidor.
               </p>
               <Link

@@ -52,11 +52,11 @@ const gateStatusStyles: Record<CommercialReadinessGateStatus, string> = {
 const betaRules = [
   {
     title: "Quem usa a IA",
-    detail: "Veterinario, atendente autorizado ou equipe designada da organizacao.",
+    detail: "Veterinário, atendente autorizado ou equipe designada da organização.",
   },
   {
-    title: "Quem nao usa direto",
-    detail: "Tutor nao recebe acesso livre ao WhatsApp da IA nesta oferta inicial.",
+    title: "Quem não usa direto",
+    detail: "Tutor não recebe acesso livre ao WhatsApp da IA nesta oferta inicial.",
   },
   {
     title: "Como vender agora",
@@ -88,13 +88,13 @@ export default function SalesReadinessPage() {
           value={snapshot.canSellClosedBeta ? "Pode vender" : "Bloqueado"}
         />
         <StatusCard
-          detail="Self-service com checkout automatico continua bloqueado ate auth, banco, trial real, billing real e aprovacoes."
-          title="Venda publica"
+          detail="Self-service com checkout automático continua bloqueado até auth, banco, trial real, billing real e aprovações."
+          title="Venda pública"
           tone={snapshot.canSellPublicSubscription ? "good" : "danger"}
           value={snapshot.canSellPublicSubscription ? "Liberada" : "Bloqueada"}
         />
         <StatusCard
-          detail="Relatorio provider-free permite pre-ativacao assistida, sem liberar producao clinica."
+          detail="Relatório provider-free permite pré-ativação assistida, sem liberar produção clínica."
           title="Go/no-go"
           tone={snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed ? "good" : "danger"}
           value={snapshot.launchGoNoGoReport.closedBetaManualSaleAllowed ? "Go beta" : "No-go"}
@@ -106,7 +106,7 @@ export default function SalesReadinessPage() {
           value={salesMotionLabels[snapshot.recommendedSalesMotion]}
         />
         <StatusCard
-          detail="Billing e historico seguem acessiveis quando a clinica esta bloqueada para nova IA clinica."
+          detail="Billing e histórico seguem acessíveis quando a clínica está bloqueada para nova IA clínica."
           title="Billing"
           tone={snapshot.billingAccessDecision.allowBillingAccess ? "good" : "warn"}
           value={snapshot.billingAccessDecision.allowBillingAccess ? "Acessivel" : "Revisar"}
@@ -148,14 +148,14 @@ export default function SalesReadinessPage() {
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <p className="text-sm font-medium text-river">Decisao atual</p>
+            <p className="text-sm font-medium text-river">Decisão atual</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">
               {snapshot.summary}
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
               Esta tela traduz o contrato comercial em uma resposta simples: pode vender beta
-              fechado manual para clinicas e equipes autorizadas, mas nao vender assinatura
-              publica automatica enquanto os bloqueios abaixo estiverem abertos.
+              fechado manual para clínicas e equipes autorizadas, mas não vender assinatura
+              pública automática enquanto os bloqueios abaixo estiverem abertos.
             </p>
           </div>
           <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
@@ -168,9 +168,9 @@ export default function SalesReadinessPage() {
             {snapshot.launchGoNoGoReport.decision}
           </p>
           <p className="mt-2 text-sm leading-6 text-emerald-900">
-            O relatorio libera somente venda manual assistida: venda publica,
-            trafego clinico real, checkout automatico, custo e credenciais reais seguem
-            bloqueados ate aprovacao.
+            O relatório libera somente venda manual assistida: venda pública,
+            tráfego clínico real, checkout automático, custo e credenciais reais seguem
+            bloqueados até aprovação.
           </p>
         </div>
 
@@ -188,7 +188,7 @@ export default function SalesReadinessPage() {
         <section className="surface rounded-lg p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-river">Gates de venda publica</p>
+              <p className="text-sm font-medium text-river">Gates de venda pública</p>
               <h2 className="mt-1 text-xl font-semibold text-slate-950">
                 O que ainda bloqueia assinatura self-service
               </h2>
@@ -207,8 +207,8 @@ export default function SalesReadinessPage() {
         </section>
 
         <section className="surface rounded-lg p-5">
-          <p className="text-sm font-medium text-river">Proximas acoes sem custo</p>
-          <h2 className="mt-1 text-xl font-semibold text-slate-950">Fila de execucao</h2>
+          <p className="text-sm font-medium text-river">Próximas ações sem custo</p>
+          <h2 className="mt-1 text-xl font-semibold text-slate-950">Fila de execução</h2>
           <div className="mt-5 grid gap-3">
             {snapshot.nextActions.map((action, index) => (
               <article className="rounded-lg border border-slate-200 bg-white p-4" key={action}>
@@ -225,7 +225,7 @@ export default function SalesReadinessPage() {
       <section className="surface mt-6 rounded-lg p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-river">Mapa de prontidao</p>
+            <p className="text-sm font-medium text-river">Mapa de prontidão</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-950">Gates comerciais</h2>
           </div>
           <span className="w-fit rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-800 ring-1 ring-inset ring-cyan-200">

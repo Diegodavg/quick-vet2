@@ -1,3 +1,5 @@
+import { AlertTriangle, CheckCircle2, CircleDot, Info, ShieldAlert } from "lucide-react";
+
 type StatusTone = "neutral" | "good" | "warn" | "danger" | "info";
 
 const toneStyles: Record<StatusTone, string> = {
@@ -8,12 +10,20 @@ const toneStyles: Record<StatusTone, string> = {
   info: "border-cyan-200 bg-cyan-50 text-cyan-950",
 };
 
-const dotStyles: Record<StatusTone, string> = {
-  neutral: "bg-slate-400",
-  good: "bg-emerald-500",
-  warn: "bg-amber-500",
-  danger: "bg-rose-500",
-  info: "bg-cyan-500",
+const iconStyles: Record<StatusTone, string> = {
+  neutral: "bg-slate-100 text-slate-600 ring-slate-200",
+  good: "bg-emerald-100 text-emerald-700 ring-emerald-200",
+  warn: "bg-amber-100 text-amber-800 ring-amber-200",
+  danger: "bg-rose-100 text-rose-800 ring-rose-200",
+  info: "bg-cyan-100 text-cyan-800 ring-cyan-200",
+};
+
+const toneIcons: Record<StatusTone, typeof CircleDot> = {
+  neutral: CircleDot,
+  good: CheckCircle2,
+  warn: AlertTriangle,
+  danger: ShieldAlert,
+  info: Info,
 };
 
 type StatusCardProps = {
@@ -29,13 +39,20 @@ export function StatusCard({
   detail,
   tone = "neutral",
 }: StatusCardProps) {
+  const Icon = toneIcons[tone];
+
   return (
-    <section className={`rounded-lg border p-5 ${toneStyles[tone]}`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-slate-600">{title}</p>
-        <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${dotStyles[tone]}`} />
+    <section className={`rounded-lg border p-5 shadow-soft ${toneStyles[tone]}`}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{title}</p>
+        <span
+          aria-hidden="true"
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${iconStyles[tone]}`}
+        >
+          <Icon className="h-4 w-4" />
+        </span>
       </div>
-      <p className="mt-3 text-2xl font-semibold mono-tabular">{value}</p>
+      <p className="mt-3 text-2xl font-semibold tracking-tight mono-tabular">{value}</p>
       <p className="mt-2 text-sm leading-6 text-slate-600">{detail}</p>
     </section>
   );

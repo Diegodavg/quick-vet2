@@ -10,18 +10,18 @@ import { WhatsAppNumberActivationPanel } from "../components/WhatsAppNumberActiv
 import { WhatsAppRuntimeReadinessPanel } from "../components/WhatsAppRuntimeReadinessPanel";
 
 const organizationSnapshot = [
-  { label: "Organizacao", value: "Clinica Modelo Quick Vet" },
+  { label: "Organização", value: "Clínica Modelo Quick Vet" },
   { label: "Tenant", value: "qv-org-demo-001" },
   { label: "Plano", value: "Trial bloqueado" },
   { label: "Ambiente", value: "Fase 7 provider-free" },
-  { label: "Retencao", value: "Politica pendente" },
+  { label: "Retenção", value: "Política pendente" },
   { label: "Fonte", value: "Fixture local" },
 ];
 
 const usersColumns = [
-  { id: "member", header: "Usuario" },
+  { id: "member", header: "Usuário" },
   { id: "profile", header: "Perfil" },
-  { id: "validation", header: "Validacao" },
+  { id: "validation", header: "Validação" },
   { id: "access", header: "Acesso" },
   { id: "risk", header: "Risco" },
 ];
@@ -30,39 +30,39 @@ const usersRows = [
   {
     id: "owner-vet",
     cells: {
-      member: "Responsavel tecnico",
-      profile: <Badge tone="good">Veterinario</Badge>,
+      member: "Responsável técnico",
+      profile: <Badge tone="good">Veterinário</Badge>,
       validation: "CRMV pendente",
-      access: "Admin organizacao",
-      risk: "Aprovar antes de condutas avancadas",
+      access: "Admin organização",
+      risk: "Aprovar antes de condutas avançadas",
     },
   },
   {
     id: "vet-assistant",
     cells: {
-      member: "Veterinaria convidada",
-      profile: <Badge tone="info">Veterinario</Badge>,
-      validation: "Documento em revisao",
-      access: "Clinico supervisionado",
-      risk: "Sem prescricao autonoma ate validar",
+      member: "Veterinária convidada",
+      profile: <Badge tone="info">Veterinário</Badge>,
+      validation: "Documento em revisão",
+      access: "Clínico supervisionado",
+      risk: "Sem prescrição autônoma até validar",
     },
   },
   {
     id: "student-user",
     cells: {
-      member: "Estudante plantao",
+      member: "Estudante plantão",
       profile: <Badge tone="warn">Estudante</Badge>,
-      validation: "RA nao enviado",
+      validation: "RA não enviado",
       access: "Educacional limitado",
-      risk: "Bloquear medicacao e diagnostico definitivo",
+      risk: "Bloquear medicação e diagnóstico definitivo",
     },
   },
   {
     id: "attendant-user",
     cells: {
-      member: "Atendente recepcao",
+      member: "Atendente recepção",
       profile: <Badge tone="neutral">Atendente</Badge>,
-      validation: "Vinculo pendente",
+      validation: "Vínculo pendente",
       access: "Triagem operacional",
       risk: "Encaminhar sinais graves",
     },
@@ -80,33 +80,33 @@ const billingRows = [
 const whatsappSignals = [
   { label: "Canal", value: "WhatsApp Business Platform", status: "Planejado" },
   { label: "Webhook", value: "Inbound normalizer", status: "Sem endpoint real" },
-  { label: "Opt-in", value: "Obrigatorio", status: "Pendente" },
-  { label: "Escalacao", value: "Casos graves", status: "Sempre ativa" },
+  { label: "Opt-in", value: "Obrigatório", status: "Pendente" },
+  { label: "Escalação", value: "Casos graves", status: "Sempre ativa" },
 ];
 
 const fileSignals = [
-  { label: "Uploads", value: "12 simulados", detail: "Exames, imagens e PDFs com metadados ficticios." },
+  { label: "Uploads", value: "12 simulados", detail: "Exames, imagens e PDFs com metadados fictícios." },
   { label: "Quarentena", value: "2 pendentes", detail: "Sem storage, antivirus ou leitura de arquivo real." },
-  { label: "Mascaramento", value: "Obrigatorio", detail: "Nao exibir tutor, animal, laudo bruto ou audio." },
+  { label: "Mascaramento", value: "Obrigatório", detail: "Não exibir tutor, animal, laudo bruto ou áudio." },
 ];
 
 const aiSafetySignals = [
   {
     title: "Coordenador AI",
-    status: "Gate obrigatorio",
-    detail: "Toda resposta clinica passa por risco, perfil e fonte.",
+    status: "Gate obrigatório",
+    detail: "Toda resposta clínica passa por risco, perfil e fonte.",
     tone: "good" as const,
   },
   {
     title: "Compliance",
     status: "2 alertas",
-    detail: "Prescricao indevida e ausencia de disclaimer ficam bloqueadas.",
+    detail: "Prescrição indevida e ausência de disclaimer ficam bloqueadas.",
     tone: "danger" as const,
   },
   {
     title: "RAG",
     status: "Fonte marcada",
-    detail: "Base cientifica, FarmacoVet, documento do usuario ou inferencia.",
+    detail: "Base científica, FarmacoVet, documento do usuário ou inferência.",
     tone: "info" as const,
   },
   {
@@ -119,9 +119,9 @@ const aiSafetySignals = [
 
 const alerts = [
   {
-    severity: "Critico",
+    severity: "Crítico",
     scope: "AI safety",
-    title: "Sinal de obstrucao urinaria",
+    title: "Sinal de obstrução urinária",
     detail: "Resposta deve priorizar encaminhamento presencial imediato.",
     owner: "Compliance",
   },
@@ -129,21 +129,21 @@ const alerts = [
     severity: "Alto",
     scope: "Billing",
     title: "Trial bloqueado",
-    detail: "Novas consultas ordinarias param; historico e billing seguem liberados.",
+    detail: "Novas consultas ordinárias param; histórico e billing seguem liberados.",
     owner: "Admin",
   },
   {
-    severity: "Medio",
+    severity: "Médio",
     scope: "WhatsApp",
     title: "Webhook sem provider",
-    detail: "Fila e mensagens abaixo sao fixtures, sem trafego real.",
+    detail: "Fila e mensagens abaixo são fixtures, sem tráfego real.",
     owner: "Platform",
   },
   {
     severity: "Baixo",
     scope: "Arquivos",
     title: "Quarentena pendente",
-    detail: "Exibir so metadados ate existir scanner e storage.",
+    detail: "Exibir só metadados até existir scanner e storage.",
     owner: "Files",
   },
 ];
@@ -282,8 +282,8 @@ export default function AdminPage() {
               <Badge tone="neutral">Sem dados reais</Badge>
             </div>
             <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">
-              Console administrativo estatico para revisar organizacao, acesso, trial,
-              WhatsApp, arquivos, seguranca clinica, auditoria e filas antes de conectar
+              Console administrativo estático para revisar organização, acesso, trial,
+              WhatsApp, arquivos, segurança clínica, auditoria e filas antes de conectar
               banco, storage, Mercado Pago, LLM ou WhatsApp real.
             </p>
           </div>
@@ -300,14 +300,14 @@ export default function AdminPage() {
 
       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatusCard
-          detail="Organizacao modelo; nenhum tenant foi consultado."
-          title="Organizacao"
+          detail="Organização modelo; nenhum tenant foi consultado."
+          title="Organização"
           tone="info"
           value="Demo"
         />
         <StatusCard
-          detail="Perfis e validacoes sao fixtures de UI."
-          title="Usuarios"
+          detail="Perfis e validações são fixtures de UI."
+          title="Usuários"
           tone="warn"
           value="4 simulados"
         />
@@ -343,7 +343,7 @@ export default function AdminPage() {
         <section className="surface rounded-lg p-5">
           <SectionHeader
             eyebrow="Membros"
-            title="Acesso e validacao"
+            title="Acesso e validação"
             action={<Badge tone="neutral">RBAC previsto</Badge>}
           />
           <div className="mt-5">
@@ -398,7 +398,7 @@ export default function AdminPage() {
           <SectionHeader
             eyebrow="Alertas"
             title="Incidentes simulados"
-            action={<Badge tone="danger">Acao pendente</Badge>}
+            action={<Badge tone="danger">Ação pendente</Badge>}
           />
           <div className="mt-5 grid gap-3">
             {alerts.map((alert) => (
@@ -406,7 +406,7 @@ export default function AdminPage() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone={alert.severity === "Critico" ? "danger" : "warn"}>
+                      <Badge tone={alert.severity === "Crítico" ? "danger" : "warn"}>
                         {alert.severity}
                       </Badge>
                       <span className="text-xs font-semibold uppercase text-slate-500">
@@ -447,7 +447,7 @@ export default function AdminPage() {
         <section className="surface rounded-lg p-5 xl:col-span-2">
           <SectionHeader
             eyebrow="AI safety"
-            title="Coordenacao e guardrails"
+            title="Coordenação e guardrails"
             action={<Badge tone="danger">Sem LLM real</Badge>}
           />
           <div className="mt-5 grid gap-3 md:grid-cols-2">
@@ -480,7 +480,7 @@ export default function AdminPage() {
           <SectionHeader
             eyebrow="Filas"
             title="Backlog simulado"
-            action={<Badge tone="warn">BullMQ nao conectado</Badge>}
+            action={<Badge tone="warn">BullMQ não conectado</Badge>}
           />
           <div className="mt-5">
             <DataTable columns={queueColumns} rows={queueRows} />
