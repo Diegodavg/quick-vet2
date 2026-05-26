@@ -33,6 +33,7 @@ describe("Netlify WhatsApp official status", () => {
     );
     const body = await readJsonRecord(response);
     const status = readNestedRecord(body, "status");
+    const accessBridge = readNestedRecord(body, "accessBridge");
 
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
@@ -41,6 +42,8 @@ describe("Netlify WhatsApp official status", () => {
     assert.equal(status.businessAccountIdConfigured, true);
     assert.equal(status.phoneNumberIdConfigured, true);
     assert.equal(status.productionReady, true);
+    assert.equal(accessBridge.providerProductionReady, true);
+    assert.equal(accessBridge.realCustomerReady, false);
     assert.equal(JSON.stringify(body).includes("synthetic-access-token"), false);
     assert.equal(JSON.stringify(body).includes("synthetic-app-secret"), false);
     assert.equal(JSON.stringify(body).includes("synthetic-phone-number-id"), false);
@@ -78,10 +81,13 @@ describe("Netlify WhatsApp official status", () => {
     const body = await readJsonRecord(response);
     const status = readNestedRecord(body, "status");
     const outbound = readNestedRecord(body, "outbound");
+    const accessBridge = readNestedRecord(body, "accessBridge");
 
     assert.equal(response.status, 200);
     assert.equal(status.sendEnabled, false);
     assert.equal(outbound.sendEnabled, false);
+    assert.equal(accessBridge.sendEnabled, false);
+    assert.equal(accessBridge.controlledPilotReady, false);
     assert.equal(JSON.stringify(body).includes("runtime-access-token"), false);
     assert.equal(JSON.stringify(body).includes("stale-build-access-token"), false);
   });

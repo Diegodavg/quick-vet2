@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { resolveOfficialRuntimeConfig } from "../_runtime";
+import {
+  buildDefaultWhatsAppRuntimeAccessBridge,
+  resolveOfficialWhatsAppRuntimeConfig,
+} from "../../../../../modules/whatsapp";
 import {
   enforceRateLimit,
   requireDemoEndpointAccess,
@@ -29,12 +32,16 @@ export async function GET(request: NextRequest) {
     return rateLimit.response;
   }
 
-  const config = resolveOfficialRuntimeConfig();
+  const config = resolveOfficialWhatsAppRuntimeConfig();
+  const runtimeBridge = buildDefaultWhatsAppRuntimeAccessBridge({
+    officialStatus: config.safeStatus,
+  });
 
   return NextResponse.json({
     ok: true,
     provider: "official_cloud_api",
     status: config.safeStatus,
+    accessBridge: runtimeBridge.safeSummary,
     webhook: {
       localUrl: new URL(WEBHOOK_PATH, request.nextUrl.origin).toString(),
       publicUrlConfigured: config.safeStatus.publicWebhookUrlConfigured,

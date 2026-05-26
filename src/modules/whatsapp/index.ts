@@ -232,3 +232,15 @@ export {
   buildDefaultWhatsAppTrialUsageRepositoryWriteRequest,
   evaluateWhatsAppTrialUsageRepositoryContract,
 } from "./trial-usage-repository-contract.js";
+
+export type {
+  WhatsAppRuntimeAccessBridge,
+  WhatsAppRuntimeAccessBridgeInput,
+  WhatsAppRuntimeAccessBridgeStatus,
+} from "./runtime-access-bridge.js";
+
+export {
+  WHATSAPP_RUNTIME_ACCESS_BRIDGE_VERSION,
+  buildDefaultWhatsAppRuntimeAccessBridge,
+  buildWhatsAppRuntimeAccessBridge,
+} from "./runtime-access-bridge.js";

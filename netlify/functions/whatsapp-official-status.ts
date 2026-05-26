@@ -1,4 +1,7 @@
-import { resolveOfficialWhatsAppRuntimeConfig } from "../../src/modules/whatsapp/index.js";
+import {
+  buildDefaultWhatsAppRuntimeAccessBridge,
+  resolveOfficialWhatsAppRuntimeConfig,
+} from "../../src/modules/whatsapp/index.js";
 
 type NetlifyGlobal = typeof globalThis & {
   readonly Netlify?: {
@@ -25,12 +28,16 @@ export default function whatsappOfficialStatus(request: Request) {
   }
 
   const runtimeConfig = resolveOfficialWhatsAppRuntimeConfig(readWhatsAppEnv());
+  const runtimeBridge = buildDefaultWhatsAppRuntimeAccessBridge({
+    officialStatus: runtimeConfig.safeStatus,
+  });
 
   return Response.json(
     {
       ok: true,
       provider: "official_cloud_api",
       status: runtimeConfig.safeStatus,
+      accessBridge: runtimeBridge.safeSummary,
       webhook: {
         callbackUrl: runtimeConfig.publicWebhookUrl,
         callbackUrlConfigured: runtimeConfig.safeStatus.publicWebhookUrlConfigured,
