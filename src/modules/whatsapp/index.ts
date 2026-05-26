@@ -163,3 +163,16 @@ export {
   buildOfficialWhatsAppCommercialGateReply,
   decideOfficialWhatsAppCommercialGate,
 } from "./official-commercial-gate.js";
+
+export type {
+  WhatsAppContactCandidate,
+  WhatsAppContactKind,
+  WhatsAppContactResolutionDecision,
+  WhatsAppContactResolutionInput,
+  WhatsAppContactResolutionStatus,
+} from "./contact-resolution.js";
+
+export {
+  WHATSAPP_CONTACT_RESOLUTION_VERSION,
+  resolveWhatsAppContact,
+} from "./contact-resolution.js";

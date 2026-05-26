@@ -1,4 +1,5 @@
 import type { BillingClinicalAccessDecision } from "../billing/index.js";
+import type { WhatsAppContactResolutionDecision } from "./contact-resolution.js";
 import type { OfficialWhatsAppPilotContactAccessDecision } from "./official-cloud-api.js";
 
 export const OFFICIAL_WHATSAPP_COMMERCIAL_GATE_VERSION =
@@ -27,6 +28,7 @@ export type OfficialWhatsAppTrialUsageInstruction =
 export interface OfficialWhatsAppCommercialGateInput {
   readonly replyable: boolean;
   readonly pilotContactAccess: OfficialWhatsAppPilotContactAccessDecision;
+  readonly contactResolution?: WhatsAppContactResolutionDecision;
   readonly billingAccess?: BillingClinicalAccessDecision;
   readonly requiresImmediateReferral: boolean;
 }
@@ -47,6 +49,9 @@ export interface OfficialWhatsAppCommercialGateDecision {
     readonly outcome: OfficialWhatsAppCommercialGateOutcome;
     readonly replyMode: OfficialWhatsAppCommercialGateReplyMode;
     readonly pilotContactAllowed: boolean;
+    readonly contactResolutionPresent: boolean;
+    readonly contactResolutionStatus?: WhatsAppContactResolutionDecision["status"];
+    readonly contactAuthorized?: boolean;
     readonly billingDecisionPresent: boolean;
     readonly billingAllowed?: boolean;
     readonly billingReason?: BillingClinicalAccessDecision["reason"];
@@ -76,7 +81,10 @@ export function decideOfficialWhatsAppCommercialGate(
     });
   }
 
-  if (!input.pilotContactAccess.allowed) {
+  const contactAuthorized =
+    input.contactResolution?.authorizedForWhatsApp ?? input.pilotContactAccess.allowed;
+
+  if (!contactAuthorized) {
     return buildDecision({
       input,
       outcome: "blocked_until_authorized_contact",
@@ -84,7 +92,8 @@ export function decideOfficialWhatsAppCommercialGate(
       canRunFullClinicalAi: false,
       replyMode: "none",
       trialUsageInstruction: "do_not_count_blocked_or_notice",
-      requiredActions: input.pilotContactAccess.requiredActions,
+      requiredActions:
+        input.contactResolution?.requiredActions ?? input.pilotContactAccess.requiredActions,
       limitations: [
         "The contact is not yet resolved to an authorized professional, clinic team member, active trial, paid subscription, or approved pilot.",
         "Do not send clinical content, RAG, files, medication guidance or billing details to unapproved contacts.",
@@ -202,6 +211,9 @@ function buildDecision(input: {
       outcome: input.outcome,
       replyMode: input.replyMode,
       pilotContactAllowed: input.input.pilotContactAccess.allowed,
+      contactResolutionPresent: Boolean(input.input.contactResolution),
+      contactResolutionStatus: input.input.contactResolution?.status,
+      contactAuthorized: input.input.contactResolution?.authorizedForWhatsApp,
       billingDecisionPresent: Boolean(input.input.billingAccess),
       billingAllowed: input.input.billingAccess?.allowed,
       billingReason: input.input.billingAccess?.reason,
