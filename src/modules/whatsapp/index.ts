@@ -201,3 +201,16 @@ export {
   WHATSAPP_TENANT_ACCESS_REPOSITORY_CONTRACT_VERSION,
   planWhatsAppTenantAccessRepositoryRead,
 } from "./tenant-access-repository-contract.js";
+
+export type {
+  WhatsAppTrialUsageContractDecision,
+  WhatsAppTrialUsageContractInput,
+  WhatsAppTrialUsageKind,
+  WhatsAppTrialUsagePersistenceInstruction,
+  WhatsAppTrialUsageStatus,
+} from "./trial-usage-contract.js";
+
+export {
+  WHATSAPP_TRIAL_USAGE_CONTRACT_VERSION,
+  decideWhatsAppTrialUsage,
+} from "./trial-usage-contract.js";
