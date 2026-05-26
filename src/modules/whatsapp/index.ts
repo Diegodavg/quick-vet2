@@ -248,6 +248,17 @@ export {
 } from "./trial-usage-in-memory-repository.js";
 
 export type {
+  WhatsAppAiReplyMode,
+  WhatsAppAiReplyRuntimeConfig,
+  WhatsAppAiReplyRuntimeSafeStatus,
+} from "./ai-reply-runtime.js";
+
+export {
+  WHATSAPP_AI_REPLY_RUNTIME_VERSION,
+  resolveWhatsAppAiReplyRuntimeConfig,
+} from "./ai-reply-runtime.js";
+
+export type {
   WhatsAppRuntimeAccessBridge,
   WhatsAppRuntimeAccessBridgeInput,
   WhatsAppRuntimeAccessBridgeStatus,

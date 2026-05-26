@@ -1,5 +1,6 @@
 import {
   buildDefaultWhatsAppRuntimeAccessBridge,
+  resolveWhatsAppAiReplyRuntimeConfig,
   resolveOfficialWhatsAppRuntimeConfig,
 } from "../../src/modules/whatsapp/index.js";
 
@@ -28,6 +29,7 @@ export default function whatsappOfficialStatus(request: Request) {
   }
 
   const runtimeConfig = resolveOfficialWhatsAppRuntimeConfig(readWhatsAppEnv());
+  const aiReplyConfig = resolveWhatsAppAiReplyRuntimeConfig(readAiReplyEnv());
   const runtimeBridge = buildDefaultWhatsAppRuntimeAccessBridge({
     officialStatus: runtimeConfig.safeStatus,
   });
@@ -38,6 +40,7 @@ export default function whatsappOfficialStatus(request: Request) {
       provider: "official_cloud_api",
       status: runtimeConfig.safeStatus,
       accessBridge: runtimeBridge.safeSummary,
+      aiReply: aiReplyConfig.safeStatus,
       webhook: {
         callbackUrl: runtimeConfig.publicWebhookUrl,
         callbackUrlConfigured: runtimeConfig.safeStatus.publicWebhookUrlConfigured,
@@ -61,6 +64,19 @@ export const config = {
   path: "/api/whatsapp/official/status",
   method: ["GET"],
 };
+
+function readAiReplyEnv(): Readonly<Record<string, string | undefined>> {
+  const keys = [
+    "OPENAI_API_KEY",
+    "OPENAI_MODEL",
+    "WHATSAPP_AI_COST_APPROVED",
+    "WHATSAPP_AI_REPLY_MODE",
+  ] as const;
+
+  return Object.fromEntries(
+    keys.map((key) => [key, readRuntimeEnv(key)]),
+  ) as Record<string, string | undefined>;
+}
 
 function readWhatsAppEnv(): Readonly<Record<string, string | undefined>> {
   const keys = [

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import {
   buildDefaultWhatsAppRuntimeAccessBridge,
+  resolveWhatsAppAiReplyRuntimeConfig,
   resolveOfficialWhatsAppRuntimeConfig,
 } from "../../../../../modules/whatsapp";
 import {
@@ -33,6 +34,7 @@ export async function GET(request: NextRequest) {
   }
 
   const config = resolveOfficialWhatsAppRuntimeConfig();
+  const aiReplyConfig = resolveWhatsAppAiReplyRuntimeConfig();
   const runtimeBridge = buildDefaultWhatsAppRuntimeAccessBridge({
     officialStatus: config.safeStatus,
   });
@@ -42,6 +44,7 @@ export async function GET(request: NextRequest) {
     provider: "official_cloud_api",
     status: config.safeStatus,
     accessBridge: runtimeBridge.safeSummary,
+    aiReply: aiReplyConfig.safeStatus,
     webhook: {
       localUrl: new URL(WEBHOOK_PATH, request.nextUrl.origin).toString(),
       publicUrlConfigured: config.safeStatus.publicWebhookUrlConfigured,

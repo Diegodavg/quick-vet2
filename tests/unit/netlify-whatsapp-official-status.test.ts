@@ -28,12 +28,15 @@ describe("Netlify WhatsApp official status", () => {
     process.env.WHATSAPP_PUBLIC_WEBHOOK_URL =
       "https://quick-vet-2.netlify.app/api/whatsapp/official/webhook";
     process.env.WHATSAPP_VERIFY_TOKEN = "synthetic-verify-token";
+    process.env.OPENAI_API_KEY = "synthetic-openai-key";
+    process.env.WHATSAPP_AI_REPLY_MODE = "openai";
     const response = await whatsappOfficialStatus(
       new Request("https://quick-vet-2.netlify.app/api/whatsapp/official/status"),
     );
     const body = await readJsonRecord(response);
     const status = readNestedRecord(body, "status");
     const accessBridge = readNestedRecord(body, "accessBridge");
+    const aiReply = readNestedRecord(body, "aiReply");
 
     assert.equal(response.status, 200);
     assert.equal(body.ok, true);
@@ -44,9 +47,13 @@ describe("Netlify WhatsApp official status", () => {
     assert.equal(status.productionReady, true);
     assert.equal(accessBridge.providerProductionReady, true);
     assert.equal(accessBridge.realCustomerReady, false);
+    assert.equal(aiReply.openAiKeyConfigured, true);
+    assert.equal(aiReply.openAiCostApproved, false);
+    assert.equal(aiReply.openAiReplyReady, false);
     assert.equal(JSON.stringify(body).includes("synthetic-access-token"), false);
     assert.equal(JSON.stringify(body).includes("synthetic-app-secret"), false);
     assert.equal(JSON.stringify(body).includes("synthetic-phone-number-id"), false);
+    assert.equal(JSON.stringify(body).includes("synthetic-openai-key"), false);
   });
 
   test("prefers current Netlify runtime env over stale process env", async () => {
@@ -82,12 +89,14 @@ describe("Netlify WhatsApp official status", () => {
     const status = readNestedRecord(body, "status");
     const outbound = readNestedRecord(body, "outbound");
     const accessBridge = readNestedRecord(body, "accessBridge");
+    const aiReply = readNestedRecord(body, "aiReply");
 
     assert.equal(response.status, 200);
     assert.equal(status.sendEnabled, false);
     assert.equal(outbound.sendEnabled, false);
     assert.equal(accessBridge.sendEnabled, false);
     assert.equal(accessBridge.controlledPilotReady, false);
+    assert.equal(aiReply.providerCallPerformed, false);
     assert.equal(JSON.stringify(body).includes("runtime-access-token"), false);
     assert.equal(JSON.stringify(body).includes("stale-build-access-token"), false);
   });
