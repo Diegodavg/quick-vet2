@@ -214,3 +214,21 @@ export {
   WHATSAPP_TRIAL_USAGE_CONTRACT_VERSION,
   decideWhatsAppTrialUsage,
 } from "./trial-usage-contract.js";
+
+export type {
+  WhatsAppTrialUsageRepositoryBlocker,
+  WhatsAppTrialUsageRepositoryBlockerCode,
+  WhatsAppTrialUsageRepositoryContractResult,
+  WhatsAppTrialUsageRepositoryDecision,
+  WhatsAppTrialUsageRepositoryEventCandidate,
+  WhatsAppTrialUsageRepositorySafeSummary,
+  WhatsAppTrialUsageRepositorySkipReason,
+  WhatsAppTrialUsageRepositoryWriteRequest,
+} from "./trial-usage-repository-contract.js";
+
+export {
+  WHATSAPP_TRIAL_USAGE_REPOSITORY_CONTRACT_BOUNDARY,
+  WHATSAPP_TRIAL_USAGE_REPOSITORY_CONTRACT_VERSION,
+  buildDefaultWhatsAppTrialUsageRepositoryWriteRequest,
+  evaluateWhatsAppTrialUsageRepositoryContract,
+} from "./trial-usage-repository-contract.js";
