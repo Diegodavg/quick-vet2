@@ -2,7 +2,7 @@
 
 ## Objective
 
-Create the first persistence model for Quick Vet 2 using Prisma and PostgreSQL, covering users, organizations, memberships, clinical profiles, trial usage, subscriptions, file metadata and audit logs.
+Create the first persistence model for QuickVet Pro using Prisma and PostgreSQL, covering users, organizations, memberships, clinical profiles, trial usage, subscriptions, file metadata and audit logs.
 
 This is a planning and contract feature. It does not connect to a database, run migrations, generate Prisma client or implement repository code.
 

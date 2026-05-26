@@ -7,7 +7,7 @@ until provider, budget, legal and clinical approvals.
 
 ## Objective
 
-Define the first safe, sellable scientific RAG source layer for Quick Vet 2
+Define the first safe, sellable scientific RAG source layer for QuickVet Pro
 without connecting APIs, downloading real documents, calling paid providers,
 creating embeddings or writing to a vector database.
 

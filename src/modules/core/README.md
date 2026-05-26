@@ -1,6 +1,6 @@
 # Core contracts
 
-Este modulo contem contratos de dominio e politicas puras para o Quick Vet 2.
+Este modulo contem contratos de dominio e politicas puras para o QuickVet Pro.
 
 Ele nao deve depender de framework, banco, API externa, fila, storage, provider de IA ou provedor de pagamento. A camada existe para ser reutilizada por auth, organizations, WhatsApp, billing, arquivos, auditoria e orquestracao de IA.
 

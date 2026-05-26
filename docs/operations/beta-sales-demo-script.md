@@ -9,14 +9,14 @@ Status: roteiro comercial provider-free para beta fechado assistido.
 ## Objetivo
 
 Dar ao vendedor, fundador ou suporte um roteiro simples para demonstrar o
-Quick Vet 2 sem prometer funcionalidades ainda bloqueadas.
+QuickVet Pro sem prometer funcionalidades ainda bloqueadas.
 
 Marcadores de limite: nao substitui consulta presencial; nao fecha diagnostico
 definitivo; nao prescreve sozinho; tutor nao conversa direto no modelo inicial.
 
 ## Abertura de 30 segundos
 
-"O Quick Vet 2 e um assistente de apoio ao primeiro atendimento para
+"O QuickVet Pro e um assistente de apoio ao primeiro atendimento para
 veterinarios e equipes designadas. Ele ajuda a equipe a organizar triagem,
 perguntas iniciais, sinais de alerta e consulta baseada em evidencia, mas nao
 substitui consulta presencial, nao fecha diagnostico definitivo e nao prescreve

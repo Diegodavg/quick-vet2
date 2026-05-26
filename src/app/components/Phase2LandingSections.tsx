@@ -78,7 +78,7 @@ const plans = [
 
 const faqs = [
   {
-    question: "O Quick Vet 2 substitui o médico veterinário?",
+    question: "O QuickVet Pro substitui o médico veterinário?",
     answer: "Não. Ele apoia triagem, raciocínio e organização de informações, com limites claros.",
   },
   {

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Definir a fronteira tecnica do adapter local/mock de autenticacao do Quick Vet 2. O adapter deve permitir desenvolvimento, testes e validacao de regras de dominio sem integrar provider real de auth nesta fase.
+Definir a fronteira tecnica do adapter local/mock de autenticacao do QuickVet Pro. O adapter deve permitir desenvolvimento, testes e validacao de regras de dominio sem integrar provider real de auth nesta fase.
 
 O adapter local nao e uma solucao de autenticacao de producao. Ele e uma ferramenta controlada para simular sessoes, usuarios, organizacoes, memberships e perfis clinicos falsos enquanto o dominio do produto amadurece.
 

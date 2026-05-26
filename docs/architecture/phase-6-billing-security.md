@@ -78,7 +78,7 @@ State names may be refined later, but the distinction between commercial status 
 
 ## Payment Data Boundary
 
-Quick Vet 2 must not store or log payment instruments.
+QuickVet Pro must not store or log payment instruments.
 
 Allowed persisted concepts in a future implementation:
 

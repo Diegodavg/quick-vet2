@@ -7,7 +7,7 @@ Ownership: `docs/operations/phase-1-9-execution.md`, `specs/features/precommit-r
 
 ## Objective
 
-Fase 1.9 coordinates a Pre-Commit Readiness and First Checkpoint round for Quick Vet 2.
+Fase 1.9 coordinates a Pre-Commit Readiness and First Checkpoint round for QuickVet Pro.
 
 The goal is to prepare the repository for a clean first checkpoint without implementing product behavior, connecting APIs, adding providers, installing dependencies, changing runtime code or creating a commit.
 

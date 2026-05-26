@@ -1,4 +1,4 @@
-# Quick Vet 2
+# QuickVet Pro
 
 SaaS de assistencia veterinaria baseada em inteligencia artificial, com atendimento principal via WhatsApp, app web administrativo, assinatura mensal, trial controlado e arquitetura multiagente com RAG, tools e governanca clinica.
 

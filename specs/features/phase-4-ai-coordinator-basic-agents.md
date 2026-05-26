@@ -2,7 +2,7 @@
 
 ## Goal
 
-Define the AI Coordinator and basic agent skeleton contracts for Quick Vet 2 without live LLMs, OpenAI, RAG, embeddings, real database, WhatsApp APIs, queues or Mercado Pago.
+Define the AI Coordinator and basic agent skeleton contracts for QuickVet Pro without live LLMs, OpenAI, RAG, embeddings, real database, WhatsApp APIs, queues or Mercado Pago.
 
 The feature prepares the contracts and routing rules needed to convert a normalized WhatsApp event into an internal response plan reviewed by compliance/safety.
 

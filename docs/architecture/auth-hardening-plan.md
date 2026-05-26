@@ -4,7 +4,7 @@ Date: 2026-05-19
 
 ## Purpose
 
-This plan defines how Quick Vet 2 should harden its local auth foundation before connecting Clerk or any other real auth provider.
+This plan defines how QuickVet Pro should harden its local auth foundation before connecting Clerk or any other real auth provider.
 
 The guiding rule is simple: `local_dev` is a deterministic development/test helper. It is not an authentication system and must never become a production fallback.
 

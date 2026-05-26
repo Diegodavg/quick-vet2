@@ -4,7 +4,7 @@ SALES_MVP_RUNTIME_SPEC_V1
 
 ## Objetivo
 
-Definir o minimo vendavel do Quick Vet 2 sem provider pago e sem depender de
+Definir o minimo vendavel do QuickVet Pro sem provider pago e sem depender de
 novas credenciais do usuario. Esta fatia permite vender um beta fechado com
 controle manual, regras claras de acesso por organizacao, trial documentado,
 bloqueio clinico seguro e estados provider-free para Mercado Pago.

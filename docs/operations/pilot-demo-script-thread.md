@@ -5,7 +5,7 @@ PILOT_DEMO_SCRIPT_THREAD_V1
 Data: 2026-05-25
 Trilha: L3 - Demo comercial segura
 Worker: Safe Demo Builder
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

@@ -9,7 +9,7 @@ dados reais.
 
 ## Objetivo
 
-Definir como acompanhar o primeiro piloto beta do Quick Vet 2 e como pausar o
+Definir como acompanhar o primeiro piloto beta do QuickVet Pro e como pausar o
 uso quando aparecer risco comercial, clinico, LGPD, WhatsApp, billing ou
 segredo. A regra operacional e `PAUSE_PILOT_FIRST`.
 

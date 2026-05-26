@@ -40,7 +40,7 @@ Status: review artifact only; does not approve production, real providers, real 
 
 Phase 8 should be treated as the production-readiness gate, not as a provider integration phase. The current repository contains provider-free contracts, policies and static planning artifacts across auth, organizations, WhatsApp, AI coordination, RAG/medication, billing, admin and audit. That direction is sound, but production must remain blocked until the hardening controls below are implemented, tested and signed off.
 
-The main safety position is: Quick Vet 2 can support veterinary triage, clinical reasoning and evidence lookup only when tenant isolation, clinical profile gates, commercial gates, output safety, citation integrity, log minimization and incident response are all enforced together. No single gate is enough by itself.
+The main safety position is: QuickVet Pro can support veterinary triage, clinical reasoning and evidence lookup only when tenant isolation, clinical profile gates, commercial gates, output safety, citation integrity, log minimization and incident response are all enforced together. No single gate is enough by itself.
 
 No real provider, database, queue, storage, Mercado Pago, WhatsApp, observability sink, LLM, embedding service or vector DB was connected or tested in this review.
 

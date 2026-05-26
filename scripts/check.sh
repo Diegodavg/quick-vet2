@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Quick Vet 2 foundation check"
+echo "QuickVet Pro foundation check"
 test -f AGENTS.md
 test -f README.md
 test -d docs

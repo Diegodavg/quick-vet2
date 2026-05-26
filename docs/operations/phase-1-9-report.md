@@ -2,7 +2,7 @@
 
 ## Objective
 
-Create a read-only first commit readiness layer for Quick Vet 2. The goal is to make the repository safer to stage and commit without creating a commit, inventing Git identity, installing dependencies or connecting providers.
+Create a read-only first commit readiness layer for QuickVet Pro. The goal is to make the repository safer to stage and commit without creating a commit, inventing Git identity, installing dependencies or connecting providers.
 
 This phase does not implement product behavior, run `git add`, run `git commit`, install dependencies, connect WhatsApp, configure Mercado Pago, run AI, create migrations or process real clinical data.
 

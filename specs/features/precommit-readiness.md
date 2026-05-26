@@ -2,7 +2,7 @@
 
 ## Summary
 
-Define how Quick Vet 2 prepares for its first formal repository checkpoint without implementing product behavior or connecting external services.
+Define how QuickVet Pro prepares for its first formal repository checkpoint without implementing product behavior or connecting external services.
 
 This is a governance and release-readiness feature. It does not stage files, create commits, configure Git identity, install dependencies, add runtime tests or change product code.
 

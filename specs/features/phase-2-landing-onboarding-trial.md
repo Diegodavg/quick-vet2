@@ -2,7 +2,7 @@
 
 ## Goal
 
-Implement the first local product experience for Quick Vet 2:
+Implement the first local product experience for QuickVet Pro:
 
 - commercial landing page;
 - onboarding for user and organization;

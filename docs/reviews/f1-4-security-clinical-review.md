@@ -6,7 +6,7 @@ Ownership: `docs/reviews/f1-4-security-clinical-review.md`, `tests/clinical-safe
 
 ## Scope
 
-This review covers the auth, organization role, membership, profile validation, and clinical access boundaries needed before Quick Vet 2 enables clinical features.
+This review covers the auth, organization role, membership, profile validation, and clinical access boundaries needed before QuickVet Pro enables clinical features.
 
 Reviewed context:
 

@@ -25,7 +25,7 @@ export default function HomePage() {
               <Stethoscope aria-hidden="true" className="h-5 w-5" />
             </span>
             <span>
-              <span className="block whitespace-nowrap font-semibold text-slate-950">Quick Vet 2</span>
+              <span className="block whitespace-nowrap font-semibold text-slate-950">QuickVet Pro</span>
               <span className="hidden text-xs text-slate-500 sm:block">Assistente veterinário com IA</span>
             </span>
           </Link>
@@ -70,7 +70,7 @@ export default function HomePage() {
               IA especializada para a equipe da clínica decidir melhor, mais rápido e com segurança.
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-white/75">
-              Quick Vet 2 organiza textos, áudios, imagens, PDFs e exames em um fluxo seguro para
+              QuickVet Pro organiza textos, áudios, imagens, PDFs e exames em um fluxo seguro para
               veterinários, atendentes autorizados, hospitais, clínicas e pet shops. O sistema apoia
               raciocínio e triagem, mas não substitui consulta presencial, não fecha diagnóstico
               definitivo e não prescreve de forma autônoma.
@@ -165,7 +165,7 @@ export default function HomePage() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-semibold text-slate-950">Quick Vet 2</p>
+            <p className="font-semibold text-slate-950">QuickVet Pro</p>
             <p className="mt-1 text-sm leading-6 text-slate-600">
               Apoio profissional ao primeiro atendimento veterinário, com limites clínicos claros.
             </p>

@@ -157,7 +157,7 @@ const BLOCKER_ACTIONS: Record<ProviderIdentityRepositoryBlockerCode, string> = {
   provider_subject_untrusted:
     "Accept provider subject only from server session, verified provider webhook, or internal identity link.",
   repository_interface_missing:
-    "Declare a provider-free internal identity repository interface before mapping provider subject to Quick Vet user.",
+    "Declare a provider-free internal identity repository interface before mapping provider subject to QuickVet Pro user.",
   provider_subject_hash_missing:
     "Lookup provider subjects through a reviewed hash or fingerprint, not by returning or logging the raw subject.",
   identity_link_missing:
@@ -169,7 +169,7 @@ const BLOCKER_ACTIONS: Record<ProviderIdentityRepositoryBlockerCode, string> = {
   identity_link_blocked:
     "Keep blocked provider identity links denied until reviewed and explicitly re-enabled.",
   internal_user_id_missing:
-    "A linked provider identity must resolve exactly one internal Quick Vet user id.",
+    "A linked provider identity must resolve exactly one internal QuickVet Pro user id.",
   active_organization_not_server_resolved:
     "Resolve active organization on the server from internal membership before tenant-scoped access.",
   active_membership_missing:
@@ -179,7 +179,7 @@ const BLOCKER_ACTIONS: Record<ProviderIdentityRepositoryBlockerCode, string> = {
   role_profile_boundary_missing:
     "Keep organization role separate from veterinarian, student, or attendant clinical profile validation.",
   clinical_profile_from_provider:
-    "Load clinical profile from Quick Vet internal state; the repository contract must not return provider clinical metadata.",
+    "Load clinical profile from QuickVet Pro internal state; the repository contract must not return provider clinical metadata.",
   raw_provider_subject_returned:
     "Do not return, persist, log, or expose raw provider subjects from the repository contract.",
   membership_returned:

@@ -9,7 +9,7 @@
 
 ## Landing
 
-- Landing page has a clear Quick Vet 2 value proposition.
+- Landing page has a clear QuickVet Pro value proposition.
 - Landing page explains that the assistant supports veterinary reasoning and triage.
 - Landing page states that it does not replace in-person veterinary care.
 - Landing page states that it does not issue definitive diagnosis.

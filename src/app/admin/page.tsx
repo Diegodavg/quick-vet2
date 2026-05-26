@@ -10,7 +10,7 @@ import { WhatsAppNumberActivationPanel } from "../components/WhatsAppNumberActiv
 import { WhatsAppRuntimeReadinessPanel } from "../components/WhatsAppRuntimeReadinessPanel";
 
 const organizationSnapshot = [
-  { label: "Organização", value: "Clínica Modelo Quick Vet" },
+  { label: "Organização", value: "Clínica Modelo QuickVet Pro" },
   { label: "Tenant", value: "qv-org-demo-001" },
   { label: "Plano", value: "Trial bloqueado" },
   { label: "Ambiente", value: "Fase 7 provider-free" },

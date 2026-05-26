@@ -5,7 +5,7 @@ NETLIFY_PUBLIC_RELEASE_CHECK_THREAD_V1
 Data: 2026-05-25
 Trilha: L4.8 - Release estatico Netlify provider-free
 Worker: Release Checker
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

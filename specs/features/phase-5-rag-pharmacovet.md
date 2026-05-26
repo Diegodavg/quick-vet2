@@ -2,7 +2,7 @@
 
 ## Goal
 
-Definir contratos e politicas para RAG cientifico e FarmacoVet futuro no Quick Vet 2, sem implementar providers reais.
+Definir contratos e politicas para RAG cientifico e FarmacoVet futuro no QuickVet Pro, sem implementar providers reais.
 
 A feature deve permitir que fases futuras adicionem recuperacao de evidencias e base medicamentosa com fonte, proveniencia, citacao obrigatoria, tenant isolation, classificacao de evidencia, limites por perfil e revisao de Compliance/Safety.
 

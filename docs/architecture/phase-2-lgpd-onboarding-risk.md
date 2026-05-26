@@ -41,7 +41,7 @@ Consent records must not include raw clinical text, uploaded document content, f
 
 ## Clinical Disclaimer Minimums
 
-Landing and onboarding must clearly state that Quick Vet 2:
+Landing and onboarding must clearly state that QuickVet Pro:
 
 - supports veterinary triage, reasoning and evidence lookup;
 - does not replace in-person veterinary consultation;

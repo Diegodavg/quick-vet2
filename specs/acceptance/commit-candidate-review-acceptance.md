@@ -5,7 +5,7 @@ Phase: F1.10.
 Owner: tester / release acceptance.
 Scope: release gate for the first commit candidate pack.
 
-This document defines the acceptance criteria for releasing the first Quick Vet 2 commit candidate. It does not authorize a commit by itself. The real commit remains a separate action that requires an explicit user request.
+This document defines the acceptance criteria for releasing the first QuickVet Pro commit candidate. It does not authorize a commit by itself. The real commit remains a separate action that requires an explicit user request.
 
 ## Out Of Scope For F1.10
 

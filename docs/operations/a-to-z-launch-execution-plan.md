@@ -4,7 +4,7 @@ Status date: 2026-05-25
 
 ## Goal
 
-Leave Quick Vet 2 as close as possible to a sellable veterinary AI SaaS while
+Leave QuickVet Pro as close as possible to a sellable veterinary AI SaaS while
 Meta phone verification is blocked. Work continues automatically on everything
 that does not require:
 

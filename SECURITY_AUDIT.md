@@ -1,4 +1,4 @@
-# SECURITY_AUDIT - Quick Vet 2
+# SECURITY_AUDIT - QuickVet Pro
 
 Data da auditoria: 2026-05-21  
 Escopo: reconhecimento, inventario de rotas, hardening minimo de endpoints demonstrativos e documentacao de riscos.

@@ -322,7 +322,7 @@ function compactOutput(value) {
 }
 
 function printHumanReport(currentReport) {
-  console.log("Quick Vet 2 commit candidate report");
+  console.log("QuickVet Pro commit candidate report");
   console.log(`Phase: ${currentReport.phase}`);
   console.log(`Generated at: ${currentReport.generatedAt}`);
   console.log(`Root: ${currentReport.root}`);

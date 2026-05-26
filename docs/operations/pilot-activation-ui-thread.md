@@ -5,7 +5,7 @@ PILOT_ACTIVATION_UI_THREAD_V1
 Data: 2026-05-25
 Trilha: L3 - Venda beta assistida
 Worker: Pilot UI Builder
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

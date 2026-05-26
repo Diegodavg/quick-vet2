@@ -1,4 +1,4 @@
-# Trilha UI/UX - Reforma Visual do Quick Vet 2
+# Trilha UI/UX - Reforma Visual do QuickVet Pro
 
 Data: 2026-05-26
 Owner operacional: UI/UX Builder
@@ -6,7 +6,7 @@ Reviewers: Product, Clinical Safety, Security/LGPD
 
 ## Objetivo
 
-Reformular a experiência visual do Quick Vet 2 para que o produto pareça moderno, confiável e compatível com uma plataforma SaaS de IA clínica veterinária.
+Reformular a experiência visual do QuickVet Pro para que o produto pareça moderno, confiável e compatível com uma plataforma SaaS de IA clínica veterinária.
 
 O redesenho deve deixar claro que:
 

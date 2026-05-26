@@ -1,7 +1,7 @@
 # Threat Model - Seguranca e LGPD
 
 Status: inicial, documentacao apenas.
-Escopo: Quick Vet 2 como SaaS de assistencia veterinaria por WhatsApp e app web.
+Escopo: QuickVet Pro como SaaS de assistencia veterinaria por WhatsApp e app web.
 Responsaveis conceituais: security-reviewer, clinical-safety-reviewer, architect.
 
 Este documento define ameacas iniciais, ativos sensiveis, fronteiras de confianca e controles esperados. Ele nao substitui parecer juridico, DPIA/RIPD formal, pentest ou validacao clinica independente antes de producao.

@@ -823,7 +823,7 @@ const BETA_EXPANSION_APPROVAL_FORBIDDEN_DATA = [
 ] as const;
 
 const SCIENTIFIC_EVIDENCE_ALLOWED_CLAIMS = [
-  "O Quick Vet 2 foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
+  "O QuickVet Pro foi desenhado para priorizar literatura veterinaria revisada por pares, guidelines e consensos.",
   "PubMed/MEDLINE, PubMed Central, WSAVA, AAHA e revistas veterinarias revisadas entram como familias planejadas de fonte.",
   "Toda resposta futura com RAG deve declarar origem, citacao e tipo de evidencia.",
   "Casos praticos, documentos do usuario e inferencia do modelo nao substituem evidencia cientifica.",

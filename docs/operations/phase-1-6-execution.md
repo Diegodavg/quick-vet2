@@ -7,7 +7,7 @@ Ownership: `docs/operations/phase-1-6-execution.md`, `docs/architecture/no-depen
 
 ## Objective
 
-Fase 1.6 plans a no-dependency scenario runner for Quick Vet 2 domain policies. The runner will execute JSON scenario files and compare their expected outcomes against small deterministic adapters while the full Node package toolchain is still not available.
+Fase 1.6 plans a no-dependency scenario runner for QuickVet Pro domain policies. The runner will execute JSON scenario files and compare their expected outcomes against small deterministic adapters while the full Node package toolchain is still not available.
 
 The goal is to turn the existing scenario files into a clearer executable safety net without pretending this replaces TypeScript unit tests, type checking, Next.js build, Prisma validation, browser QA, or future integration tests.
 

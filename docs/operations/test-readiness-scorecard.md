@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This scorecard tracks how close Quick Vet 2 is to real executable tests. It
+This scorecard tracks how close QuickVet Pro is to real executable tests. It
 separates static/no-dependency checks from provider-free unit tests, future
 integration tests, future e2e tests and future clinical/security validation.
 

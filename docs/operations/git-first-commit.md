@@ -2,14 +2,14 @@
 
 ## Purpose
 
-This document defines the safe sequence for the first Quick Vet 2 commit.
+This document defines the safe sequence for the first QuickVet Pro commit.
 
 The goal is to commit the foundation, documentation, contracts, UI shell, tests plans and operational guides without staging secrets, real patient data or machine-specific junk.
 
 ## Repository path
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 ```
 
 ## Step 1 - Check Git status

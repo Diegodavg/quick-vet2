@@ -5,7 +5,7 @@ PILOT_ACTIVATION_CONTRACT_THREAD_V1
 Data: 2026-05-25
 Trilha: L3 - Ativacao manual do primeiro piloto
 Worker: Commercial Activation Builder
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

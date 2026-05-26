@@ -2,7 +2,7 @@
 
 ## Objective
 
-Plan the WhatsApp ingestion layer for Quick Vet 2 without connecting real APIs, using credentials, configuring Mercado Pago, calling AI/RAG, or using a real database.
+Plan the WhatsApp ingestion layer for QuickVet Pro without connecting real APIs, using credentials, configuring Mercado Pago, calling AI/RAG, or using a real database.
 
 Phase 3 prepares the boundary for receiving provider events from WhatsApp, normalizing text, audio, image and PDF/document inputs, applying safety gates, handing media to the future files module, and producing audit-safe operational signals.
 
@@ -10,7 +10,7 @@ This phase remains architecture/planning only. It must not implement product beh
 
 ## Product and Clinical Boundary
 
-Quick Vet 2 supports veterinary reasoning, triage and evidence consultation. It does not replace in-person veterinary care, does not produce definitive diagnosis and does not prescribe autonomously.
+QuickVet Pro supports veterinary reasoning, triage and evidence consultation. It does not replace in-person veterinary care, does not produce definitive diagnosis and does not prescribe autonomously.
 
 WhatsApp ingestion must never bypass:
 

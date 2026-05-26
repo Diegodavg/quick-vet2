@@ -4,7 +4,7 @@ PROVIDER_INTEGRATION_HANDOFF_SPEC_V1
 
 ## Intent
 
-Define how Quick Vet 2 moves from local provider-free contracts to real
+Define how QuickVet Pro moves from local provider-free contracts to real
 providers without hiding cost, production, credential, privacy, clinical or
 legal decisions inside implementation work.
 

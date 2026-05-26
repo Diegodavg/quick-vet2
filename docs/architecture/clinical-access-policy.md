@@ -6,7 +6,7 @@ Thread: F1.5-A - Clinical Access Planner
 
 ## Purpose
 
-The clinical access policy is the central provider-free boundary that decides what kind of clinical support Quick Vet 2 may provide for a given request.
+The clinical access policy is the central provider-free boundary that decides what kind of clinical support QuickVet Pro may provide for a given request.
 
 It protects the product from a dangerous shortcut: treating login, organization membership, owner/admin role, or route permission as enough to provide advanced clinical guidance.
 
@@ -14,7 +14,7 @@ The policy must be evaluated before any AI clinical answer, RAG retrieval, medic
 
 ## Non-Negotiable Product Boundaries
 
-Quick Vet 2:
+QuickVet Pro:
 
 - supports veterinary reasoning, triage and evidence lookup;
 - does not replace in-person veterinary consultation;

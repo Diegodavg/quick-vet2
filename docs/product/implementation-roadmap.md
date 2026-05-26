@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Este documento transforma a fundacao de produto, arquitetura, specs e regras clinicas do Quick Vet 2 em um plano executavel por threads/agentes Codex.
+Este documento transforma a fundacao de produto, arquitetura, specs e regras clinicas do QuickVet Pro em um plano executavel por threads/agentes Codex.
 
 Escopo deste roadmap:
 

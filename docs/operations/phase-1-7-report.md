@@ -2,7 +2,7 @@
 
 ## Objective
 
-Create an auditable traceability layer for Quick Vet 2 that links critical requirements to specs, acceptance docs, scenarios, test plans, owner modules, risk categories, readiness status and risk controls.
+Create an auditable traceability layer for QuickVet Pro that links critical requirements to specs, acceptance docs, scenarios, test plans, owner modules, risk categories, readiness status and risk controls.
 
 This phase does not implement product behavior, connect providers, configure Mercado Pago, enable WhatsApp, run AI, create database migrations or process real clinical data.
 

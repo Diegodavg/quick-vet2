@@ -1,7 +1,7 @@
 # Registro de Riscos Clinicos
 
 Status: inicial, documentacao apenas.
-Escopo: riscos clinicos do assistente veterinario Quick Vet 2 em WhatsApp, app web, agentes, RAG, documentos, imagens e medicamentos.
+Escopo: riscos clinicos do assistente veterinario QuickVet Pro em WhatsApp, app web, agentes, RAG, documentos, imagens e medicamentos.
 Responsaveis conceituais: clinical-safety-reviewer, security-reviewer, architect.
 
 Este registro orienta design, testes e revisoes. Ele nao e protocolo medico-veterinario definitivo. Toda regra clinica deve ser validada por medico veterinario responsavel antes de producao.

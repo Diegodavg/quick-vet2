@@ -4,7 +4,7 @@ WHATSAPP_OFFICIAL_PILOT_ACCESS_THREAD_V1
 
 Data: 2026-05-25
 Trilha: WhatsApp oficial para piloto fechado
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Definir o que precisa estar pronto antes de introduzir persistencia real com Prisma/PostgreSQL no Quick Vet 2.
+Definir o que precisa estar pronto antes de introduzir persistencia real com Prisma/PostgreSQL no QuickVet Pro.
 
 Nesta fase, persistencia significa desenho de contratos, portas, transacoes e regras de isolamento. Nao significa conectar banco real, criar migrations, armazenar dados reais ou configurar ambiente de producao.
 

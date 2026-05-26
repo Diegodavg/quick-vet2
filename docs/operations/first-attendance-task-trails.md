@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Organizar as trilhas de execucao para transformar o Quick Vet 2 em apoio ao
+Organizar as trilhas de execucao para transformar o QuickVet Pro em apoio ao
 primeiro atendimento interno da equipe. O escopo operacional aqui parte do
 fluxo definido em `docs/product/first-attendance-flow.md`: tutor fala com a
 clinica; equipe consulta a IA pelo WhatsApp contratado; IA responde para a
@@ -36,7 +36,7 @@ equipe; equipe orienta, coleta dados, encaminha ou escala.
 
 Responsavel: Produto/Copy.
 
-Missao: deixar claro, em todas as superficies, que o Quick Vet 2 apoia a
+Missao: deixar claro, em todas as superficies, que o QuickVet Pro apoia a
 equipe no primeiro atendimento e nao conversa diretamente com o tutor final.
 
 Tarefas:

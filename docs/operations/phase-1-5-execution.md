@@ -7,7 +7,7 @@ Ownership: `docs/operations/phase-1-5-execution.md`, `docs/architecture/clinical
 
 ## Objective
 
-Fase 1.5 defines and prepares a pure clinical access policy before Quick Vet 2 implements AI clinical responses, WhatsApp clinical workflows, RAG answers, medication support, exam interpretation, image interpretation or production billing gates.
+Fase 1.5 defines and prepares a pure clinical access policy before QuickVet Pro implements AI clinical responses, WhatsApp clinical workflows, RAG answers, medication support, exam interpretation, image interpretation or production billing gates.
 
 The goal is to make one deterministic policy boundary answer this question:
 

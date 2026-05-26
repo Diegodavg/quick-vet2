@@ -9,7 +9,7 @@ Ownership: `docs/operations/phase-1-7-execution.md`, `specs/features/traceabilit
 
 Fase 1.7 coordinates a traceability round between product specs, clinical/security risks, scenario fixtures and future tests.
 
-The goal is to make every high-risk rule in Quick Vet 2 traceable from requirement to validation evidence before product implementation advances. This phase does not implement product behavior, does not connect APIs and does not change providers, runtime code, database schema or UI.
+The goal is to make every high-risk rule in QuickVet Pro traceable from requirement to validation evidence before product implementation advances. This phase does not implement product behavior, does not connect APIs and does not change providers, runtime code, database schema or UI.
 
 ## Why This Phase Exists
 

@@ -86,7 +86,7 @@ Status: Proposta.
 
 Decisao: preparar testes clinicos de seguranca, avaliacao de qualidade, hardening e readiness de producao por gates provider-free antes de qualquer release real, IA real, WhatsApp real, Mercado Pago real, banco real, observabilidade externa, dados reais ou provider real. A Fase 8 deve exigir safety eval gates para emergencia, diagnostico, prescricao, limites por perfil, source integrity, prompt injection, tenant isolation, LGPD/logs, billing/trial, observabilidade segura, rollback e aprovacoes externas. Golden scenarios, red-team, release readiness, rollback e incident response devem usar fixtures sinteticas e bloquear producao quando houver falha critica ou ausencia de aprovacao legal/DPO e clinica.
 
-Justificativa: antes de producao, o maior risco do Quick Vet 2 nao e apenas integrar providers, mas liberar um fluxo clinico que diagnostica, prescreve, ignora emergencia, vaza dados sensiveis, mistura tenants, aceita prompt injection, registra conteudo bruto ou nao consegue ser desligado com seguranca. Gates provider-free e aprovacao externa reduzem risco clinico, LGPD, seguranca, operacional e reputacional antes de conectar modelos, canais, pagamentos, banco, observabilidade ou dados reais.
+Justificativa: antes de producao, o maior risco do QuickVet Pro nao e apenas integrar providers, mas liberar um fluxo clinico que diagnostica, prescreve, ignora emergencia, vaza dados sensiveis, mistura tenants, aceita prompt injection, registra conteudo bruto ou nao consegue ser desligado com seguranca. Gates provider-free e aprovacao externa reduzem risco clinico, LGPD, seguranca, operacional e reputacional antes de conectar modelos, canais, pagamentos, banco, observabilidade ou dados reais.
 
 ## ADR-0012 - Literatura cientifica como base primaria do RAG clinico
 
@@ -936,7 +936,7 @@ prescricao autonoma. A decisao retorna apenas sumario seguro e metadados de
 controle, sem texto clinico bruto, dados pessoais, telefone, arquivo, prompt,
 provider payload ou segredo.
 
-Justificativa: o posicionamento comercial e clinico do Quick Vet 2 depende de
+Justificativa: o posicionamento comercial e clinico do QuickVet Pro depende de
 nao confundir suporte interno da equipe com atendimento automatizado ao tutor.
 Transformar esse fluxo em contrato testavel reduz risco juridico, clinico,
 LGPD, billing incorreto e drift de produto antes de WhatsApp real, IA real,
@@ -986,7 +986,7 @@ perfil clinico sao misturados, validacao de CRMV/RA/vinculo nao e exigida,
 leitura/escrita/RAG cross-tenant nao sao bloqueados, suporte/admin nao e
 tenant-scoped, auditoria nao e metadata-only ou log sensivel bruto e permitido.
 
-Justificativa: o proximo salto do Quick Vet 2 e sair de demo para piloto
+Justificativa: o proximo salto do QuickVet Pro e sair de demo para piloto
 controlado. Antes de integrar Clerk/Supabase/Auth.js, banco, WhatsApp real ou
 OpenAI real, a fronteira de auth precisa impedir que uma sessao valida vire
 permissao clinica, que um papel administrativo vire CRMV aprovado, ou que uma
@@ -1463,7 +1463,7 @@ aprovacao legal/clinica, custo, credencial, dado real ou producao retorna
 
 Justificativa: timelines de incidente sao uteis para suporte, seguranca e
 LGPD, mas sao um ponto natural de vazamento porque costumam juntar eventos de
-varios sistemas. No Quick Vet 2, a cronologia deve nascer como metadados
+varios sistemas. No QuickVet Pro, a cronologia deve nascer como metadados
 redigidos, hashes tenant-scoped e codigos seguros, sem busca real nem acesso a
 payloads, para preservar tenant isolation, LGPD e seguranca clinica antes de
 qualquer ferramenta operacional.
@@ -1945,7 +1945,7 @@ Status: Aceita para piloto controlado.
 
 Decisao: o snapshot comercial deve incluir
 `COMMERCIAL_PILOT_DAILY_OPS_PACKET_V1` para decidir se um cliente beta pode
-usar o Quick Vet 2 naquele dia. O pacote fica `ready_for_daily_pilot` somente
+usar o QuickVet Pro naquele dia. O pacote fica `ready_for_daily_pilot` somente
 quando primeiro uso assistido, suporte, canal, numero ativo, rotacao de
 credenciais e incidentes estiverem resolvidos. Caso contrario fica
 `blocked_until_daily_checks_ready` ou `paused_until_incident_review`.

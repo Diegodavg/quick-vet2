@@ -5,7 +5,7 @@ Status: provider-free helper implemented with audit, billing, quality, files, Wh
 
 ## Purpose
 
-Quick Vet 2 needs one central helper for redaction and metadata allow-listing
+QuickVet Pro needs one central helper for redaction and metadata allow-listing
 before any log, audit event, admin projection, support view, export manifest,
 queue payload, observability sink or quality report can store or display
 metadata.

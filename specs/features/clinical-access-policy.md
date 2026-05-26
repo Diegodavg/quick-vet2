@@ -6,7 +6,7 @@ Thread: F1.5-A - Clinical Access Planner
 
 ## Summary
 
-Quick Vet 2 needs a central clinical access policy that determines what clinical response mode is allowed for each request.
+QuickVet Pro needs a central clinical access policy that determines what clinical response mode is allowed for each request.
 
 The policy combines:
 

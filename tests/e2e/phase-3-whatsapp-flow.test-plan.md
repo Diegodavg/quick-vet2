@@ -6,7 +6,7 @@ Scope: end-to-end user and operator expectations for WhatsApp ingestion before r
 
 ## Goal
 
-Specify the future WhatsApp flow from synthetic inbound event to safe app-visible state without connecting a real provider. The E2E plan must prove that Quick Vet 2 can receive planned WhatsApp inputs, apply access gates, preserve clinical safety boundaries, and avoid sensitive logging before any production integration exists.
+Specify the future WhatsApp flow from synthetic inbound event to safe app-visible state without connecting a real provider. The E2E plan must prove that QuickVet Pro can receive planned WhatsApp inputs, apply access gates, preserve clinical safety boundaries, and avoid sensitive logging before any production integration exists.
 
 ## Provider Boundary
 

@@ -2,7 +2,7 @@
 
 ## Objective
 
-Plan the local implementation of Phase 2 for Quick Vet 2 without connecting real APIs or implementing external providers.
+Plan the local implementation of Phase 2 for QuickVet Pro without connecting real APIs or implementing external providers.
 
 Phase 2 prepares:
 
@@ -12,7 +12,7 @@ Phase 2 prepares:
 - free trial rules for 7 days or 30 consumed messages;
 - safe gates before WhatsApp, AI, Mercado Pago or production clinical features.
 
-This phase must preserve the product boundary: Quick Vet 2 supports veterinary reasoning, triage and evidence consultation, but does not replace in-person veterinary care, does not issue definitive diagnosis and does not prescribe autonomously.
+This phase must preserve the product boundary: QuickVet Pro supports veterinary reasoning, triage and evidence consultation, but does not replace in-person veterinary care, does not issue definitive diagnosis and does not prescribe autonomously.
 
 ## Non-Goals
 
@@ -34,7 +34,7 @@ Phase 2 must not:
 
 The first screen should be a commercial page for clinics, veterinary hospitals, pet shops, veterinarians and students. It should explain:
 
-- what Quick Vet 2 is;
+- what QuickVet Pro is;
 - value proposition for WhatsApp-first veterinary support;
 - evidence-based AI positioning;
 - clinical safety limits;

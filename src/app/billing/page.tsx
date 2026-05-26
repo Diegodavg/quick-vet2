@@ -3,7 +3,7 @@ import { ManualBetaBillingPanel } from "../components/ManualBetaBillingPanel";
 import { StatusCard } from "../components/StatusCard";
 
 const billingSnapshot = {
-  organizationName: "Clinica Modelo Quick Vet",
+  organizationName: "Clinica Modelo QuickVet Pro",
   planLabel: "Sem plano pago",
   trialStatus: "Vencido por consumo",
   subscriptionStatus: "blocked",

@@ -1,6 +1,6 @@
 {
   "version": "2026-05-21",
-  "purpose": "No-cost provider integration handoff gates for Quick Vet 2.",
+  "purpose": "No-cost provider integration handoff gates for QuickVet Pro.",
   "requiredDocuments": [
     {
       "path": "docs/operations/provider-integration-handoff.md",

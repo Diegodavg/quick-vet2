@@ -282,7 +282,7 @@ export function buildCoordinatorDisclaimers(
   const disclaimers: CoordinatorDisclaimer[] = [
     buildDisclaimer(
       "clinical_support_limit",
-      "O Quick Vet 2 apoia triagem e raciocinio clinico, mas nao substitui atendimento veterinario presencial.",
+      "O QuickVet Pro apoia triagem e raciocinio clinico, mas nao substitui atendimento veterinario presencial.",
       ALL_PROFILE_TYPES,
     ),
     buildDisclaimer(

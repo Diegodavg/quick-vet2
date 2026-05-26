@@ -40,7 +40,7 @@ export function decideFirstAttendanceSupport(
       ],
       requiredActions: [
         "Route the tutor to the clinic team before any AI consultation.",
-        "Keep Quick Vet 2 as an internal first-attendance support channel.",
+        "Keep QuickVet Pro as an internal first-attendance support channel.",
       ],
     };
   }

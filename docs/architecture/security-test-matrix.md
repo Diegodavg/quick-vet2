@@ -6,7 +6,7 @@ Status: documentation and test-planning matrix only
 
 ## Scope
 
-This matrix connects security and compliance risks to existing specs, acceptance criteria, scenario artifacts and allowed audit/log fields for Quick Vet 2.
+This matrix connects security and compliance risks to existing specs, acceptance criteria, scenario artifacts and allowed audit/log fields for QuickVet Pro.
 
 It does not implement product behavior, migrations, providers, Mercado Pago, WhatsApp, AI, RAG, storage or runnable integration tests. It is intended to guide future builders, reviewers and testers before product code is added.
 

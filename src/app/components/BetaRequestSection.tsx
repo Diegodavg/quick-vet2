@@ -36,7 +36,7 @@ export function BetaRequestSection() {
             Solicitar beta fechado, sem checkout público.
           </h2>
           <p className="mt-4 leading-7 text-slate-600">
-            Nesta fase, o Quick Vet 2 pode ser vendido como piloto assistido para clientes
+            Nesta fase, o QuickVet Pro pode ser vendido como piloto assistido para clientes
             selecionados. A ativação é manual, o pagamento é combinado fora do checkout
             automático, e a IA fica restrita ao veterinário ou equipe designada.
           </p>

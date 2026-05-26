@@ -4,7 +4,7 @@ Status: planned, no-dependency source policy, metadata adapter, retrieval rankin
 
 ## Goal
 
-Create a controlled scientific ingestion path so Quick Vet 2 can later retrieve
+Create a controlled scientific ingestion path so QuickVet Pro can later retrieve
 veterinary evidence from approved sources with citations, evidence strength and
 clinical-safety guardrails.
 

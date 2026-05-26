@@ -6,7 +6,7 @@ Data: 2026-05-25
 
 ## Objetivo
 
-Colocar o Quick Vet 2 em condicao de vender beta fechado com seguranca, sem
+Colocar o QuickVet Pro em condicao de vender beta fechado com seguranca, sem
 confundir beta operacional com produto publico pronto. Este runbook orienta
 venda, ativacao, suporte e comunicacao ate Mercado Pago recorrente, auth real,
 persistencia completa, IA real e RAG cientifico estarem aprovados.
@@ -15,7 +15,7 @@ persistencia completa, IA real e RAG cientifico estarem aprovados.
 
 Mensagem curta:
 
-Quick Vet 2 e um apoio via WhatsApp para veterinarios e equipe designada no
+QuickVet Pro e um apoio via WhatsApp para veterinarios e equipe designada no
 primeiro atendimento. A IA ajuda a organizar triagem, perguntas iniciais,
 alertas de risco e consulta de evidencias, mas nao substitui consulta
 veterinaria presencial, nao fecha diagnostico definitivo e nao prescreve de

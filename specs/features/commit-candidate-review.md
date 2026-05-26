@@ -2,7 +2,7 @@
 
 ## Summary
 
-Define how Quick Vet 2 prepares a Commit Candidate Review Pack before the first repository commit.
+Define how QuickVet Pro prepares a Commit Candidate Review Pack before the first repository commit.
 
 This feature is governance-only. It does not create a commit, stage files, configure Git identity, install dependencies, add product behavior or connect external APIs.
 

@@ -6,7 +6,7 @@ Data: 2026-05-25
 
 ## Decisao operacional
 
-O Quick Vet 2 pode ser preparado para venda em beta fechado com processo manual
+O QuickVet Pro pode ser preparado para venda em beta fechado com processo manual
 e clientes piloto selecionados. Ele ainda nao deve ser vendido como assinatura
 publica self-service ate os bloqueios de pagamento recorrente, autenticacao,
 persistencia, auditoria, revisao juridica/clinica e rotacao de segredos estarem

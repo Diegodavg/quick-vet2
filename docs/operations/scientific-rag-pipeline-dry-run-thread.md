@@ -6,7 +6,7 @@ Owner: Main Codex thread.
 
 ## Objective
 
-Create a provider-free dry-run pipeline for Quick Vet 2 scientific RAG without
+Create a provider-free dry-run pipeline for QuickVet Pro scientific RAG without
 connecting PubMed, PubMed Central, NLM, publishers, OpenAI, embeddings, vector
 databases, storage, database, WhatsApp, Mercado Pago or any paid provider.
 

@@ -244,7 +244,7 @@ function evaluatePreModelGate(input: {
 
 function buildInstructions(profileType: ProfileType): string {
   return [
-    "Voce e o Quick Vet 2, assistente de primeiro atendimento veterinario em portugues do Brasil.",
+    "Voce e o QuickVet Pro, assistente de primeiro atendimento veterinario em portugues do Brasil.",
     "Quem fala com voce e a equipe da clinica, como atendente ou medico veterinario, consultando apoio interno.",
     "O tutor final nao esta falando diretamente com voce; responda para a equipe conduzir o encaminhamento.",
     "Responda como apoio a triagem e raciocinio clinico, nunca como substituto de consulta presencial.",

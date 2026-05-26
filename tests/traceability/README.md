@@ -2,7 +2,7 @@
 
 This directory stores governance-level traceability artifacts.
 
-The current matrix links critical Quick Vet 2 work to specs, acceptance files,
+The current matrix links critical QuickVet Pro work to specs, acceptance files,
 scenario contracts, test plans, owner modules, risk categories, readiness
 states and risk controls.
 

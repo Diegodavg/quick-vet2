@@ -4,7 +4,7 @@ Data: 2026-05-21
 
 ## Objetivo
 
-Fechar um marco local de seguranca para as APIs demonstrativas do Quick Vet 2,
+Fechar um marco local de seguranca para as APIs demonstrativas do QuickVet Pro,
 sem ativar producao, WhatsApp real, custo OpenAI, Mercado Pago, banco, storage
 ou dados reais.
 

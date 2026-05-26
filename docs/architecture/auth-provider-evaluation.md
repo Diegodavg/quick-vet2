@@ -2,11 +2,11 @@
 
 ## Objetivo
 
-Avaliar as opcoes de autenticacao para o Quick Vet 2 antes de qualquer integracao real. A decisao precisa considerar SaaS B2B, organizacoes, membros, papeis, validacao profissional/institucional, LGPD, segregacao multi-tenant, velocidade de MVP e reversibilidade.
+Avaliar as opcoes de autenticacao para o QuickVet Pro antes de qualquer integracao real. A decisao precisa considerar SaaS B2B, organizacoes, membros, papeis, validacao profissional/institucional, LGPD, segregacao multi-tenant, velocidade de MVP e reversibilidade.
 
 Esta avaliacao e uma recomendacao provisoria. A thread F1.1-A nao tem ownership para atualizar `docs/architecture/decisions.md`, entao a decisao final deve ser registrada em ADR por uma thread com permissao explicita.
 
-## Requisitos do Quick Vet 2
+## Requisitos do QuickVet Pro
 
 1. Cadastro/login seguro.
 2. Organizacoes com membros e papeis.
@@ -49,7 +49,7 @@ Esta avaliacao e uma recomendacao provisoria. A thread F1.1-A nao tem ownership 
 - Se as organizacoes do provider forem tratadas como source of truth absoluto, o dominio pode ficar acoplado cedo demais.
 - Requer desenho cuidadoso quando usuario atua em varias organizacoes ou varias abas.
 
-### Fit para Quick Vet 2
+### Fit para QuickVet Pro
 
 Muito bom para MVP B2B quando velocidade e organizacoes prontas forem prioridade. A recomendacao so e segura se o Quick Vet mantiver no banco local a fonte de verdade para:
 
@@ -76,7 +76,7 @@ Muito bom para MVP B2B quando velocidade e organizacoes prontas forem prioridade
 - Se usar RLS direto, e preciso disciplina forte para nao duplicar regra entre banco e backend.
 - Pode acelerar banco/storage, mas nao entrega o fluxo B2B completo por si so.
 
-### Fit para Quick Vet 2
+### Fit para QuickVet Pro
 
 Bom se a prioridade for controle, custo e alinhamento com Supabase Vector/Storage. Exige mais implementacao para organizacoes, membership, convites e administracao de clinic/hospital.
 
@@ -96,7 +96,7 @@ Bom se a prioridade for controle, custo e alinhamento com Supabase Vector/Storag
 - MFA, convites, user management e hardening operacional exigem mais trabalho.
 - O risco de erro de seguranca e maior se a equipe acelerar sem revisao.
 
-### Fit para Quick Vet 2
+### Fit para QuickVet Pro
 
 Bom para controle maximo e custo, mas menos indicado para MVP rapido B2B com organizacoes, membros e papeis. Pode ser uma opcao posterior se o produto quiser reduzir dependencia externa e aceitar mais engenharia propria.
 

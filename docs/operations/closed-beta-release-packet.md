@@ -9,7 +9,7 @@ producao clinica continuam bloqueadas.
 
 ## Decisao
 
-O Quick Vet 2 pode ser apresentado e vendido como piloto assistido para
+O QuickVet Pro pode ser apresentado e vendido como piloto assistido para
 clinicas, hospitais, pet shops, veterinarios, estudantes supervisionados e
 equipes designadas, desde que o cliente aceite os limites do beta.
 
@@ -49,7 +49,7 @@ Nao vender como:
 
 ## Mensagem comercial segura
 
-"O Quick Vet 2 e um assistente de apoio ao primeiro atendimento para
+"O QuickVet Pro e um assistente de apoio ao primeiro atendimento para
 veterinarios e equipes designadas. Nesta etapa, o piloto e acompanhado, usa
 limites clinicos claros e nao substitui consulta presencial, diagnostico
 profissional ou prescricao veterinaria."

@@ -1,10 +1,10 @@
-# Quick Vet 2 Launch Readiness Blueprint
+# QuickVet Pro Launch Readiness Blueprint
 
 Atualizado em: 2026-05-26.
 
 ## Resumo executivo
 
-Quick Vet 2 ja tem fundacao tecnica forte, simulador de atendimento, webhook oficial do WhatsApp, auto-resposta controlada de piloto, gates de seguranca, trial local, documentacao, specs e testes.
+QuickVet Pro ja tem fundacao tecnica forte, simulador de atendimento, webhook oficial do WhatsApp, auto-resposta controlada de piloto, gates de seguranca, trial local, documentacao, specs e testes.
 
 Ainda nao esta pronto para venda publica ampla. Esta pronto para demonstracao e piloto controlado com contatos autorizados, desde que o ambiente publicado esteja com as variaveis corretas e o envio real esteja conscientemente habilitado.
 
@@ -68,7 +68,7 @@ O melhor caminho comercial agora e vender como piloto assistido/beta fechado, na
 
 Mensagem segura para cliente piloto:
 
-> Quick Vet 2 esta em piloto fechado para equipes veterinarias. O assistente apoia triagem e primeiro atendimento pelo WhatsApp da equipe, com limites clinicos claros, sem substituir consulta presencial, sem diagnostico definitivo e sem prescricao autonoma.
+> QuickVet Pro esta em piloto fechado para equipes veterinarias. O assistente apoia triagem e primeiro atendimento pelo WhatsApp da equipe, com limites clinicos claros, sem substituir consulta presencial, sem diagnostico definitivo e sem prescricao autonoma.
 
 ## Bloqueios que exigem Diego
 

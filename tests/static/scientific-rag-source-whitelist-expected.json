@@ -1,6 +1,6 @@
 {
   "version": "2026-05-25",
-  "scope": "Initial no-dependency scientific RAG source whitelist for Quick Vet 2.",
+  "scope": "Initial no-dependency scientific RAG source whitelist for QuickVet Pro.",
   "noDependency": true,
   "ingestionStatus": "planned_only",
   "externalProviderCallsAllowed": false,

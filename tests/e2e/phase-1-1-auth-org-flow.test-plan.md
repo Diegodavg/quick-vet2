@@ -76,7 +76,7 @@ Every E2E dashboard state should verify:
 
 Phase 1.1 should not implement clinical response generation, but E2E must still verify:
 
-- UI copy states that Quick Vet 2 is support only and does not replace in-person veterinary care.
+- UI copy states that QuickVet Pro is support only and does not replace in-person veterinary care.
 - No screen claims definitive diagnosis or autonomous prescription.
 - Blocked clinical routes do not call coordinator, agents, RAG, medication tools, WhatsApp processing, or LLM providers.
 - Student and attendant states show appropriate limitation language.

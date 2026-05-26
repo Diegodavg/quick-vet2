@@ -140,23 +140,23 @@ const SUPPORTED_REAL_AUTH_PROVIDERS = new Set<RealAuthProvider>([
 
 const BLOCKER_ACTIONS: Record<ProviderIdentityMappingBlockerCode, string> = {
   unsupported_provider:
-    "Use a supported real provider candidate before mapping provider identity to an internal Quick Vet user.",
+    "Use a supported real provider candidate before mapping provider identity to an internal QuickVet Pro user.",
   provider_subject_missing:
     "Resolve a stable provider subject server-side before attempting identity mapping.",
   provider_subject_untrusted:
     "Accept provider subject only from server session, verified provider webhook, or an internal identity link.",
   internal_user_link_missing:
-    "Map the provider subject to an internal Quick Vet user record through a reviewed repository before creating an auth candidate.",
+    "Map the provider subject to an internal QuickVet Pro user record through a reviewed repository before creating an auth candidate.",
   active_organization_not_server_resolved:
     "Resolve active organization on the server from internal membership before tenant-scoped access.",
   active_membership_missing:
     "Require an active internal membership before dashboard, WhatsApp, billing, files, audit, RAG, or clinical access.",
   rbac_mapping_missing:
-    "Map provider claims to internal Quick Vet permissions before protected route execution.",
+    "Map provider claims to internal QuickVet Pro permissions before protected route execution.",
   role_profile_boundary_missing:
     "Keep organization role separate from veterinarian, student, or attendant clinical profile validation.",
   clinical_profile_from_provider:
-    "Load CRMV, RA, attendant link, and clinical access mode from Quick Vet internal profile state.",
+    "Load CRMV, RA, attendant link, and clinical access mode from QuickVet Pro internal profile state.",
   user_editable_metadata_authoritative:
     "Do not trust user-editable provider metadata for identity, tenant, RBAC, billing, or clinical authorization.",
   provider_role_authoritative_for_clinical_access:

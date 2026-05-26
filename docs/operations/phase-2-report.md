@@ -33,7 +33,7 @@ Phase 2 created the first visible product layer and strengthened local policy co
 - CRMV, RA and institutional validation are modeled as statuses, not official verification.
 - Trial policy remains: 7 days or 30 consumed user-originated interactions, whichever comes first.
 - Assistant responses should not count against trial in the initial model.
-- Landing copy must present Quick Vet 2 as clinical support, not as diagnosis or autonomous prescription.
+- Landing copy must present QuickVet Pro as clinical support, not as diagnosis or autonomous prescription.
 - Trial alone must not unlock clinical access without profile and consent gates.
 - Attendant access remains operational triage/referral only; student access remains educational.
 - Emergency referral guidance must remain available regardless of onboarding, trial or billing state.

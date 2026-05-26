@@ -54,7 +54,7 @@ Passos:
 2. Clicar em `Iniciar teste gratuito`.
 3. Confirmar rota `/onboarding`.
 4. Usar navegacao do shell para abrir Dashboard, Billing, WhatsApp e Admin.
-5. Voltar para landing pelo logo Quick Vet 2.
+5. Voltar para landing pelo logo QuickVet Pro.
 
 Aceite:
 

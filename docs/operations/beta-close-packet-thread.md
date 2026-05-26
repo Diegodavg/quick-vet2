@@ -5,7 +5,7 @@ BETA_CLOSE_PACKET_THREAD_V1
 Data: 2026-05-25
 Trilha: L3 - Fechamento comercial beta
 Worker: Commercial Close Builder
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

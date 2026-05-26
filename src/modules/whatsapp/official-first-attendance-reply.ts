@@ -159,7 +159,7 @@ function buildReplyBody(input: {
   readonly complianceOutcome: ComplianceOutcome;
   readonly complianceMode: ComplianceEffectiveMode;
 }): string {
-  const header = "Quick Vet - Coordenador AI de primeiro atendimento";
+  const header = "QuickVet Pro - Coordenador AI de primeiro atendimento";
   const source =
     "Fonte: triagem deterministica e compliance clinico do piloto; sem RAG cientifico ou consulta medicamentosa nesta resposta.";
   const limits =
@@ -181,7 +181,7 @@ function buildReplyBody(input: {
     input.complianceMode === "immediate_referral_only"
   ) {
     return [
-      "ALERTA DE URGENCIA - Quick Vet",
+      "ALERTA DE URGENCIA - QuickVet Pro",
       "Ha sinal critico na mensagem. Priorize atendimento veterinario presencial imediato.",
       "Nao atrase o atendimento para conversar com a IA.",
       "Coleta rapida para a equipe: especie, idade, peso, inicio, possivel trauma/toxico, respiracao, consciencia, cor de mucosas e temperatura.",

@@ -149,7 +149,7 @@ const BLOCKER_ACTIONS: Record<RealAuthAdapterContractBlockerCode, string> = {
   membership_sync_missing:
     "Sync provider identity to an internal active membership before tenant access.",
   rbac_mapping_missing:
-    "Map provider roles or claims to Quick Vet organization permissions before route execution.",
+    "Map provider roles or claims to QuickVet Pro organization permissions before route execution.",
   role_profile_boundary_missing:
     "Keep organization role separate from veterinarian, student, or attendant clinical validation.",
   clinical_profile_boundary_missing:
@@ -184,10 +184,10 @@ export const AUTH_PROVIDER_CANDIDATES = [
     cautions: [
       "Vendor lock-in and pricing need owner approval before production use.",
       "Server-side authorization must use custom permissions or internal RBAC, not only UI system permissions.",
-      "Clinical profile validation still belongs to Quick Vet, not to Clerk roles.",
+      "Clinical profile validation still belongs to QuickVet Pro, not to Clerk roles.",
     ],
     requiredControls: [
-      "Map Clerk organization roles/permissions into Quick Vet OrganizationPermission.",
+      "Map Clerk organization roles/permissions into QuickVet Pro OrganizationPermission.",
       "Persist clinical validation, billing, trial, audit, and tenant state internally.",
       "Keep Clerk secrets server-side and redact provider payloads in audit metadata.",
     ],
@@ -212,7 +212,7 @@ export const AUTH_PROVIDER_CANDIDATES = [
       "Tenant isolation can align with internal Postgres/RLS design when implemented carefully.",
     ],
     cautions: [
-      "Organization membership, role hierarchy, and clinic invitations must be modeled by Quick Vet.",
+      "Organization membership, role hierarchy, and clinic invitations must be modeled by QuickVet Pro.",
       "Supabase user metadata must not be authoritative for authorization or clinical access.",
       "SSR package and auth conventions require re-verification before implementation.",
     ],
@@ -239,7 +239,7 @@ export const AUTH_PROVIDER_CANDIDATES = [
     strengths: [
       "Open-source and flexible when the team wants maximum control over auth flows.",
       "Database sessions can support server-side revocation and audit-friendly session records.",
-      "Keeps organization/RBAC logic fully internal to Quick Vet.",
+      "Keeps organization/RBAC logic fully internal to QuickVet Pro.",
     ],
     cautions: [
       "More implementation effort for organizations, invitations, RBAC, session operations, and support tooling.",

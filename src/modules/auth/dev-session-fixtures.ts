@@ -33,7 +33,7 @@ export const DEV_AUTH_SESSION_IDS = {
 export const DEV_AUTH_ORGANIZATIONS: readonly Organization[] = [
   {
     id: DEV_AUTH_ORGANIZATION_IDS.clinic,
-    name: "Quick Vet Demo Clinic",
+    name: "QuickVet Pro Demo Clinic",
     kind: "veterinary_clinic",
     status: "active",
     createdAt: DEV_AUTH_FIXTURE_NOW,
@@ -42,7 +42,7 @@ export const DEV_AUTH_ORGANIZATIONS: readonly Organization[] = [
   },
   {
     id: DEV_AUTH_ORGANIZATION_IDS.hospital,
-    name: "Quick Vet Demo Hospital",
+    name: "QuickVet Pro Demo Hospital",
     kind: "veterinary_hospital",
     status: "active",
     createdAt: DEV_AUTH_FIXTURE_NOW,
@@ -137,7 +137,7 @@ export const DEV_AUTH_CLINICAL_PROFILES = {
     accessMode: "educational",
     student: {
       registrationId: "RA-DEV-001",
-      institutionName: "Quick Vet Demo University",
+      institutionName: "QuickVet Pro Demo University",
     },
     submittedAt: DEV_AUTH_FIXTURE_NOW,
   },

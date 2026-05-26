@@ -6,7 +6,7 @@ Owner: Main Codex thread.
 
 ## Objective
 
-Create the first executable source registry contract for Quick Vet 2 scientific
+Create the first executable source registry contract for QuickVet Pro scientific
 RAG without connecting PubMed, PubMed Central, publishers, OpenAI, embeddings,
 vector databases, storage, database, WhatsApp, Mercado Pago or any paid
 provider.

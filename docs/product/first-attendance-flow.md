@@ -2,14 +2,14 @@
 
 ## Objetivo
 
-Definir o fluxo correto do Quick Vet 2 como apoio interno ao primeiro
+Definir o fluxo correto do QuickVet Pro como apoio interno ao primeiro
 atendimento de clinicas, hospitais veterinarios e pet shops. A IA especializada
 responde para a equipe da organizacao pelo WhatsApp contratado, nao diretamente
 para o tutor.
 
 ## Posicionamento do produto
 
-Quick Vet 2 nao e um bot autonomo para tutor final. O produto apoia a equipe
+QuickVet Pro nao e um bot autonomo para tutor final. O produto apoia a equipe
 quando o tutor chega presencialmente, liga para a recepcao ou envia mensagem
 para a clinica. A equipe consulta a IA durante o atendimento, interpreta a
 resposta dentro do proprio papel profissional e decide a proxima acao segura.
@@ -27,12 +27,12 @@ O valor central do MVP e reduzir atrito no primeiro atendimento:
 
 | Ator | Papel no fluxo |
 | --- | --- |
-| Tutor | Chega na unidade, liga ou manda mensagem para a clinica. Nao conversa diretamente com a IA do Quick Vet 2. |
+| Tutor | Chega na unidade, liga ou manda mensagem para a clinica. Nao conversa diretamente com a IA do QuickVet Pro. |
 | Atendente | Coleta dados, consulta a IA para triagem operacional e encaminha para veterinario quando houver risco ou pedido clinico avancado. |
 | Medico veterinario | Consulta a IA para apoio ao raciocinio, evidencias e organizacao clinica, sem receber diagnostico definitivo automatico. |
 | Estudante | Usa modo educacional, com limites mais estritos e sem prescricao autonoma. |
 | Administrador/owner | Contrata plano, acompanha consumo, gerencia membros, perfis e WhatsApp da organizacao. |
-| Quick Vet 2 IA | Responde internamente para a equipe, com guardrails clinicos, RAG quando disponivel e limites por perfil. |
+| QuickVet Pro IA | Responde internamente para a equipe, com guardrails clinicos, RAG quando disponivel e limites por perfil. |
 
 ## Canais de entrada do tutor
 
@@ -42,7 +42,7 @@ O tutor pode iniciar o atendimento por tres caminhos:
 2. Por ligacao telefonica recebida pela equipe.
 3. Por mensagem enviada para o canal de atendimento da organizacao.
 
-Em todos os casos, a interface com o Quick Vet 2 continua sendo da equipe. O
+Em todos os casos, a interface com o QuickVet Pro continua sendo da equipe. O
 tutor nao recebe uma resposta direta gerada pela IA, salvo se a equipe decidir
 usar trechos revisados manualmente na propria comunicacao.
 
@@ -52,7 +52,7 @@ usar trechos revisados manualmente na propria comunicacao.
 | --- | --- | --- |
 | 1. Entrada do atendimento | Tutor e equipe | Tutor relata demanda inicial por balcao, telefone ou mensagem. |
 | 2. Registro minimo | Atendente ou veterinario | Equipe registra especie, idade aproximada, sinais, duracao, contexto e urgencia percebida. |
-| 3. Consulta ao Quick Vet 2 | Atendente, estudante ou veterinario | Profissional autorizado envia pergunta pelo WhatsApp contratado do plano/trial. |
+| 3. Consulta ao QuickVet Pro | Atendente, estudante ou veterinario | Profissional autorizado envia pergunta pelo WhatsApp contratado do plano/trial. |
 | 4. Gates de acesso | Sistema | Organizacao, perfil, validacao, trial/assinatura e seguranca clinica sao checados antes da IA. |
 | 5. Resposta segura da IA | AI Coordinator e Compliance | IA devolve triagem, perguntas adicionais, sinais de alerta, fontes ou limites, conforme perfil. |
 | 6. Acao da equipe | Equipe da organizacao | Equipe orienta tutor, coleta mais dados, encaminha presencialmente ou escala para veterinario. |
@@ -127,7 +127,7 @@ responder com limites, sem inventar dados.
 | Estado | Descricao | Proxima acao |
 | --- | --- | --- |
 | `intake_started` | Atendimento iniciado pela equipe. | Coletar dados minimos. |
-| `ai_query_requested` | Equipe pediu apoio ao Quick Vet 2. | Rodar gates de acesso e safety. |
+| `ai_query_requested` | Equipe pediu apoio ao QuickVet Pro. | Rodar gates de acesso e safety. |
 | `blocked_by_trial_or_billing` | Trial acabou ou assinatura nao esta ativa. | Mostrar aviso de regularizacao e preservar historico. |
 | `emergency_referral_only` | Sinal grave detectado. | Orientar atendimento veterinario presencial imediato e escalar. |
 | `triage_response_ready` | Resposta segura para atendente/estudante. | Equipe decide coleta adicional, encaminhamento ou veterinario. |

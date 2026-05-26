@@ -2,7 +2,7 @@
 
 ## Objetivo da Fase 1
 
-Criar a fundacao SaaS do Quick Vet 2: estrutura tecnica, decisoes iniciais, contratos de dominio, auth skeleton, organizacoes, usuarios, perfis, permissoes, auditoria minima e dashboard shell.
+Criar a fundacao SaaS do QuickVet Pro: estrutura tecnica, decisoes iniciais, contratos de dominio, auth skeleton, organizacoes, usuarios, perfis, permissoes, auditoria minima e dashboard shell.
 
 Fase 1 nao implementa:
 

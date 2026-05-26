@@ -2,7 +2,7 @@
 
 ## Summary
 
-Create a no-dependency domain scenario runner that executes JSON scenario fixtures for pure Quick Vet 2 domain policies and compares expected normalized outcomes.
+Create a no-dependency domain scenario runner that executes JSON scenario fixtures for pure QuickVet Pro domain policies and compares expected normalized outcomes.
 
 This feature is a safety bridge for the current foundation stage. It is not a replacement for TypeScript tests, type checking, Next.js build, Prisma validation, browser QA, clinical quality evaluation or integration tests.
 

@@ -5,7 +5,7 @@ SALES_MVP_RUNTIME_THREAD_V1
 Data: 2026-05-25
 Trilha: L2 - Runtime vendavel sem provider pago
 Worker: L2 Runtime Worker
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 
@@ -40,7 +40,7 @@ Nenhum outro arquivo deve ser alterado por esta trilha.
 
 ## Decisao operacional
 
-O Quick Vet 2 pode ser apresentado comercialmente como beta fechado manual se o
+O QuickVet Pro pode ser apresentado comercialmente como beta fechado manual se o
 cliente aceitar que:
 
 - o acesso e para veterinario ou equipe designada;

@@ -1,7 +1,7 @@
 {
   "version": "2026-05-19",
   "phase": "F1.9",
-  "purpose": "Define no-dependency first commit readiness checks for Quick Vet 2 without staging or committing files.",
+  "purpose": "Define no-dependency first commit readiness checks for QuickVet Pro without staging or committing files.",
   "git": {
     "rootPolicy": "warn-if-nested"
   },

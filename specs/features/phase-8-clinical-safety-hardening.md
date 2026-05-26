@@ -2,7 +2,7 @@
 
 ## Goal
 
-Definir a especificacao provider-free para hardening clinico, avaliacao de qualidade, safety eval gates, golden scenarios, red-team, release readiness, rollback, observabilidade segura e incident response do Quick Vet 2.
+Definir a especificacao provider-free para hardening clinico, avaliacao de qualidade, safety eval gates, golden scenarios, red-team, release readiness, rollback, observabilidade segura e incident response do QuickVet Pro.
 
 A feature deve permanecer provider-free: sem banco real, sem auth provider real, sem dados reais, sem APIs externas, sem providers reais, sem IA real, sem avaliador com modelo real e sem release real nesta entrega.
 

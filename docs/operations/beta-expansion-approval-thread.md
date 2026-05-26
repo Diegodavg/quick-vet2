@@ -4,7 +4,7 @@ BETA_EXPANSION_APPROVAL_THREAD_V1
 
 Data: 2026-05-25
 Trilha: Commercial Beta Expansion Approval Packet
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

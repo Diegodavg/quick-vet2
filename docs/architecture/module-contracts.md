@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Este documento define os contratos iniciais entre modulos do Quick Vet 2 para permitir implementacao paralela por threads/agentes sem acoplamento prematuro.
+Este documento define os contratos iniciais entre modulos do QuickVet Pro para permitir implementacao paralela por threads/agentes sem acoplamento prematuro.
 
 Os contratos sao conceituais nesta etapa. Eles orientam tipos, eventos, boundaries, testes e ownership antes de qualquer integracao externa real.
 

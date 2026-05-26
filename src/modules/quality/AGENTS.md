@@ -2,7 +2,7 @@
 
 ## Responsabilidade
 
-Modelar contratos provider-free de qualidade, hardening e release readiness para o Quick Vet 2.
+Modelar contratos provider-free de qualidade, hardening e release readiness para o QuickVet Pro.
 
 ## Pode fazer
 

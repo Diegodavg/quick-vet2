@@ -114,7 +114,7 @@ export function decideClinicalAccess(input: ClinicalAccessPolicyInput): Clinical
         ? "definitive_diagnosis_blocked"
         : "autonomous_prescription_blocked",
     );
-    limitations.push("Quick Vet 2 cannot issue definitive diagnoses or autonomous prescriptions.");
+    limitations.push("QuickVet Pro cannot issue definitive diagnoses or autonomous prescriptions.");
     requiredActions.push("Reframe the request as evidence support, triage, or veterinarian-supervised reasoning.");
 
     return decision({

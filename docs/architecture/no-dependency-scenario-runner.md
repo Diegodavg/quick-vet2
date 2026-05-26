@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The no-dependency scenario runner is a temporary execution layer for Quick Vet 2 domain policy scenarios. It exists because the workspace currently relies on plain Node static checks before the package toolchain is fully available.
+The no-dependency scenario runner is a temporary execution layer for QuickVet Pro domain policy scenarios. It exists because the workspace currently relies on plain Node static checks before the package toolchain is fully available.
 
 The runner should validate JSON scenarios and compare expected policy outcomes for pure domain boundaries such as local auth guard and clinical access. It must report its result as a scenario contract check, not as a substitute for TypeScript unit tests.
 

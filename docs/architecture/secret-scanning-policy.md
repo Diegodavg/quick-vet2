@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Esta politica define a varredura obrigatoria de segredos e dados sensiveis antes do primeiro commit do Quick Vet 2. Ela tambem deve ser reutilizada antes de pull requests, releases e importacoes grandes de arquivos.
+Esta politica define a varredura obrigatoria de segredos e dados sensiveis antes do primeiro commit do QuickVet Pro. Ela tambem deve ser reutilizada antes de pull requests, releases e importacoes grandes de arquivos.
 
 O objetivo e impedir que credenciais, dumps, dados clinicos reais, midias de pacientes ou documentos sensiveis entrem no historico Git.
 

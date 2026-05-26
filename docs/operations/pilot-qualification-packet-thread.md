@@ -5,7 +5,7 @@ PILOT_QUALIFICATION_PACKET_THREAD_V1
 Data: 2026-05-25
 Trilha: L3 - Qualificacao comercial do piloto
 Worker: Commercial Qualification Builder
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

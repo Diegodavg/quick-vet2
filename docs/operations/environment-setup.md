@@ -2,12 +2,12 @@
 
 ## Purpose
 
-This document explains how to make the local Quick Vet 2 workspace runnable without connecting real providers or installing production credentials.
+This document explains how to make the local QuickVet Pro workspace runnable without connecting real providers or installing production credentials.
 
 All commands assume this project path:
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 ```
 
 ## Required local tools
@@ -74,7 +74,7 @@ npm is available
 The current project uses `package.json` scripts and does not include a lockfile yet. Use npm for the first install unless a future ADR chooses another package manager.
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 npm install
 ```
 

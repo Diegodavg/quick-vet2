@@ -2,7 +2,7 @@
 
 ## Goal
 
-Definir contratos e politicas para dashboard administrativo, gestao da clinica, usuarios, roles, audit logs, operational logs, filtros, suporte interno e exportacao futura no Quick Vet 2.
+Definir contratos e politicas para dashboard administrativo, gestao da clinica, usuarios, roles, audit logs, operational logs, filtros, suporte interno e exportacao futura no QuickVet Pro.
 
 A feature deve permanecer provider-free: sem banco real, sem auth provider real,
 sem dados reais, sem APIs externas, sem providers reais e sem runtime

@@ -7,7 +7,7 @@ Ownership: `docs/operations/phase-1-8-execution.md`, `specs/features/tooling-and
 
 ## Objective
 
-Fase 1.8 coordinates a tooling readiness round for Quick Vet 2.
+Fase 1.8 coordinates a tooling readiness round for QuickVet Pro.
 
 The goal is to prepare the bridge between the current governance/static foundation and future executable TypeScript tests, without implementing product behavior, connecting APIs, adding providers or changing runtime code.
 

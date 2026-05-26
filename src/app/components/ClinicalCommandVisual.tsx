@@ -42,7 +42,7 @@ export function ClinicalCommandVisual() {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/56">
                 Central de primeiro atendimento
               </p>
-              <p className="mt-1 text-lg font-semibold">Quick Vet AI Workspace</p>
+              <p className="mt-1 text-lg font-semibold">QuickVet Pro AI Workspace</p>
             </div>
           </div>
           <span className="hidden items-center gap-2 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-xs font-semibold text-emerald-100 sm:flex">

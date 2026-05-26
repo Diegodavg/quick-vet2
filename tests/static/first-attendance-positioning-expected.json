@@ -1,6 +1,6 @@
 {
   "version": "2026-05-21",
-  "purpose": "Static guardrail for Quick Vet 2 first-attendance positioning across UI and product docs.",
+  "purpose": "Static guardrail for QuickVet Pro first-attendance positioning across UI and product docs.",
   "corpora": [
     {
       "id": "ui",

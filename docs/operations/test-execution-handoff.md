@@ -4,7 +4,7 @@ Date: 2026-05-19
 
 ## Purpose
 
-This handoff tells future tester agents how to move Quick Vet 2 from static foundation checks to executable tests without connecting real providers or using sensitive data.
+This handoff tells future tester agents how to move QuickVet Pro from static foundation checks to executable tests without connecting real providers or using sensitive data.
 
 The immediate focus is auth, organizations, profile validation, and production guard behavior for the local auth adapter.
 

@@ -68,7 +68,7 @@ This phase is focused on environment readiness, Git hygiene, dependency installa
 Run these from:
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 ```
 
 Check current tools:

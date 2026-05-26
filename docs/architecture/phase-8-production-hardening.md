@@ -6,7 +6,7 @@ Status: provider-free production hardening architecture; documentation only.
 
 ## Purpose
 
-This document defines the Phase 8 production hardening posture for Quick Vet 2 before any real production provider or real clinical data is connected.
+This document defines the Phase 8 production hardening posture for QuickVet Pro before any real production provider or real clinical data is connected.
 
 Phase 8 is a release gate. It consolidates security, LGPD, clinical safety, tenant isolation, billing gates, WhatsApp/media/PDF handling, RAG/citation integrity, observability, incident response, rollback and backup requirements from earlier phases.
 

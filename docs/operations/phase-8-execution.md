@@ -2,13 +2,13 @@
 
 ## Objective
 
-Preparar a Fase 8 do Quick Vet 2 para testes clinicos de seguranca, avaliacao de qualidade, hardening e preparacao provider-free para producao.
+Preparar a Fase 8 do QuickVet Pro para testes clinicos de seguranca, avaliacao de qualidade, hardening e preparacao provider-free para producao.
 
 Esta fase e de arquitetura e planejamento. Ela define gates, cenarios, criterios de aceite, riscos operacionais e dependencias de aprovacao antes de qualquer release real com IA, WhatsApp, Mercado Pago, banco real, storage real, observabilidade externa ou dados reais.
 
 ## Product and Clinical Boundary
 
-Quick Vet 2 apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
+QuickVet Pro apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
 
 A Fase 8 deve endurecer estes limites antes de producao:
 

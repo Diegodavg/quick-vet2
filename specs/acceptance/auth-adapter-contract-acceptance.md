@@ -6,7 +6,7 @@ Scope: acceptance criteria for the auth provider adapter contract and local auth
 
 ## Purpose
 
-The auth adapter contract must let Quick Vet 2 develop auth, organization, profile validation, and access policy behavior without coupling clinical or billing modules to Clerk, Supabase Auth, Auth.js, or any provider SDK.
+The auth adapter contract must let QuickVet Pro develop auth, organization, profile validation, and access policy behavior without coupling clinical or billing modules to Clerk, Supabase Auth, Auth.js, or any provider SDK.
 
 The adapter may authenticate an identity boundary, but it must not become the source of truth for clinical access, tenant data, trial, billing, audit, file access, WhatsApp access, RAG, or AI tools.
 

@@ -1,6 +1,6 @@
 {
   "version": "2026-05-25",
-  "purpose": "Closed beta launch readiness gates for Quick Vet 2.",
+  "purpose": "Closed beta launch readiness gates for QuickVet Pro.",
   "requiredDocuments": [
     {
       "path": "docs/operations/closed-beta-release-packet.md",

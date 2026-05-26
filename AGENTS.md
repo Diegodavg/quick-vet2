@@ -1,8 +1,8 @@
-# AGENTS.md - Quick Vet 2
+# AGENTS.md - QuickVet Pro
 
 ## Contexto do produto
 
-Quick Vet 2 sera um SaaS de assistencia veterinaria baseada em IA. O atendimento principal sera via WhatsApp, com app web para cadastro, organizacoes, assinatura, billing, historico, uploads, auditoria e administracao.
+QuickVet Pro sera um SaaS de assistencia veterinaria baseada em IA. O atendimento principal sera via WhatsApp, com app web para cadastro, organizacoes, assinatura, billing, historico, uploads, auditoria e administracao.
 
 O sistema apoia raciocinio clinico, triagem e consulta de evidencias. Ele nao substitui consulta veterinaria presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
 

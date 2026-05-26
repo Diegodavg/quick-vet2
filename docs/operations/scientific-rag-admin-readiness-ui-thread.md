@@ -6,7 +6,7 @@ Owner: Main Codex thread.
 
 ## Objective
 
-Create a static admin UI fixture for Quick Vet 2 scientific RAG readiness using
+Create a static admin UI fixture for QuickVet Pro scientific RAG readiness using
 only synthetic data typed by the provider-free admin readiness projection.
 
 This milestone makes the admin surface more visible for demo and sales review

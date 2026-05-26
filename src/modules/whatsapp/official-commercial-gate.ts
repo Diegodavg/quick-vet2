@@ -171,7 +171,7 @@ export function buildOfficialWhatsAppCommercialGateReply(
 ): string | undefined {
   if (decision.replyMode === "billing_notice") {
     return [
-      "Quick Vet - acesso ao assistente pausado",
+      "QuickVet Pro - acesso ao assistente pausado",
       "O atendimento clinico pelo WhatsApp esta bloqueado ate o trial ou a assinatura estarem ativos.",
       "Historico e tela de assinatura continuam disponiveis. A liberacao ocorre apos confirmacao do pagamento ou reativacao do acesso.",
       "Se houver falta de ar, convulsao, trauma, sangramento intenso, intoxicacao, perda de consciencia, dor intensa, obstrucao urinaria, parto complicado ou prostracao grave, encaminhe imediatamente para atendimento veterinario presencial.",

@@ -1,4 +1,4 @@
-# Relatorio executivo de seguranca - Quick Vet 2
+# Relatorio executivo de seguranca - QuickVet Pro
 
 Data: 2026-05-21
 
@@ -12,7 +12,7 @@ camadas provider-free. A postura atual e boa para desenvolvimento local,
 simulador, contratos, testes e preparacao comercial, mas ainda nao e liberacao
 de producao.
 
-O ponto mais importante: Quick Vet 2 deve ser usado pela equipe da clinica,
+O ponto mais importante: QuickVet Pro deve ser usado pela equipe da clinica,
 hospital veterinario ou pet shop como apoio ao primeiro atendimento. O tutor nao
 deve conversar diretamente com a IA da plataforma.
 

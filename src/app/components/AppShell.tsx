@@ -42,7 +42,7 @@ export function AppShell({ active, title, eyebrow, children }: AppShellProps) {
             <Stethoscope aria-hidden="true" className="h-5 w-5" />
           </span>
           <span>
-            <span className="block text-base font-semibold text-white">Quick Vet 2</span>
+            <span className="block text-base font-semibold text-white">QuickVet Pro</span>
             <span className="block text-xs text-white/60">Workspace clínico com IA</span>
           </span>
         </Link>

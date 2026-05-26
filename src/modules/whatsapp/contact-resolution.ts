@@ -158,7 +158,7 @@ export function resolveWhatsAppContact(
         "Route tutor-facing communication through the clinic team; do not expose the AI assistant as direct tutor care.",
       ],
       limitations: [
-        "Quick Vet WhatsApp is for veterinarians and authorized clinic team, not direct tutor self-service.",
+        "QuickVet Pro WhatsApp is for veterinarians and authorized clinic team, not direct tutor self-service.",
       ],
     });
   }

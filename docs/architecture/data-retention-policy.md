@@ -1,7 +1,7 @@
 # Politica Inicial de Retencao de Dados
 
 Status: inicial, documentacao apenas.
-Escopo: dados tratados pelo Quick Vet 2 em app web, WhatsApp, IA, RAG, billing, arquivos, logs e auditoria.
+Escopo: dados tratados pelo QuickVet Pro em app web, WhatsApp, IA, RAG, billing, arquivos, logs e auditoria.
 Responsaveis conceituais: security-reviewer, clinical-safety-reviewer, architect, docs-writer.
 
 Esta politica e uma proposta inicial para MVP. Ela deve ser revisada por juridico, encarregado/DPO, lideranca clinica e clientes piloto antes de qualquer tratamento em producao.

@@ -6,7 +6,7 @@ Scope: WhatsApp ingestion contracts for text, audio, image, PDF/document, status
 
 ## Goal
 
-Prove that Quick Vet 2 can specify the WhatsApp ingestion boundary without using real provider APIs, credentials, Mercado Pago, AI/RAG, database, queue, or storage.
+Prove that QuickVet Pro can specify the WhatsApp ingestion boundary without using real provider APIs, credentials, Mercado Pago, AI/RAG, database, queue, or storage.
 
 The integration contract must show that inbound events are authenticated, normalized, idempotent, checked against access gates, and logged with minimized metadata before any future clinical processing. It must also keep clinical safety boundaries intact: support and triage only, no definitive diagnosis, no autonomous prescription, and immediate in-person referral for emergency signs.
 

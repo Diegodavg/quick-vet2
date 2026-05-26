@@ -2,7 +2,7 @@
 
 ## Summary
 
-Define the readiness path for converting Quick Vet 2 static checks, scenario contracts and traceability artifacts into executable runtime tests.
+Define the readiness path for converting QuickVet Pro static checks, scenario contracts and traceability artifacts into executable runtime tests.
 
 This is a planning and governance feature. It does not add dependencies, configure package tooling, implement product behavior or connect external services.
 
@@ -18,7 +18,7 @@ This is a planning and governance feature. It does not add dependencies, configu
 
 ## Problem
 
-Quick Vet 2 has a strong documentation and static validation foundation, but executable TypeScript tests are not yet ready because local tooling is incomplete.
+QuickVet Pro has a strong documentation and static validation foundation, but executable TypeScript tests are not yet ready because local tooling is incomplete.
 
 The project needs a bridge that prevents two common mistakes:
 

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Permitir que o Quick Vet 2 opere como SaaS multi-tenant, onde clinicas, hospitais veterinarios, pet shops e grupos profissionais sejam representados por organizacoes isoladas, com membros, papeis, perfis e auditoria.
+Permitir que o QuickVet Pro opere como SaaS multi-tenant, onde clinicas, hospitais veterinarios, pet shops e grupos profissionais sejam representados por organizacoes isoladas, com membros, papeis, perfis e auditoria.
 
 ## Escopo da Fase 1.1
 

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Definir contratos e politicas para billing, trial e assinatura recorrente Mercado Pago futura no Quick Vet 2, sem implementar providers reais, credenciais, checkout, webhooks reais ou cobranca.
+Definir contratos e politicas para billing, trial e assinatura recorrente Mercado Pago futura no QuickVet Pro, sem implementar providers reais, credenciais, checkout, webhooks reais ou cobranca.
 
 A feature deve permitir que fases futuras adicionem Mercado Pago com seguranca, idempotencia, reconciliacao, gate de acesso clinico, preservacao de historico e logs sem dados de pagamento.
 

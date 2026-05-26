@@ -2,13 +2,13 @@
 
 ## Objective
 
-Preparar a Fase 7 de dashboard administrativo, logs, auditoria e gestao da clinica para Quick Vet 2 em modo provider-free.
+Preparar a Fase 7 de dashboard administrativo, logs, auditoria e gestao da clinica para QuickVet Pro em modo provider-free.
 
 Esta fase define a experiencia administrativa futura sem banco real, sem auth provider real, sem dados reais, sem APIs externas, sem storage real, sem filas reais e sem integracao com providers. O resultado esperado e um plano operacional para orientar implementacoes futuras de admin dashboard, organizacoes, usuarios, roles, audit logs, filtros, exportacao futura, suporte interno e isolamento por tenant.
 
 ## Product and Clinical Boundary
 
-Quick Vet 2 apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
+QuickVet Pro apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
 
 A area administrativa nao pode virar atalho para acessar conteudo clinico bruto, deliberacao interna de agentes, prompts completos, documentos, imagens, audios, laudos ou mensagens WhatsApp completas. Historico clinico administrativo deve ser representado por metadados minimizados, status, contadores, eventos, flags e referencias internas autorizadas.
 

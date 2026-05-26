@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Quick Vet 2",
+  title: "QuickVet Pro",
   description:
     "SaaS de assistência veterinária com IA, WhatsApp, trial, billing e governança clínica.",
 };

@@ -7,7 +7,7 @@ Data: 2026-05-25
 ## Objetivo
 
 Ativar uma clinica, hospital, pet shop ou profissional em piloto controlado do
-Quick Vet 2 sem depender de automacao completa de producao.
+QuickVet Pro sem depender de automacao completa de producao.
 
 ## Principio central
 
@@ -109,7 +109,7 @@ Responsavel: support-lead.
 
 Treinar em 20 minutos:
 
-- finalidade do Quick Vet 2;
+- finalidade do QuickVet Pro;
 - limites clinicos;
 - como fazer perguntas boas;
 - como anexar exame, foto ou PDF quando liberado;

@@ -6,7 +6,7 @@ Status: policy draft for future implementation
 
 ## Scope
 
-This document defines the audit invariants for Quick Vet 2 persistence and
+This document defines the audit invariants for QuickVet Pro persistence and
 service layers. Current post-phase slices may add provider-free contracts and
 unit tests, but this policy still does not create migrations, providers,
 production audit storage or real audit data.

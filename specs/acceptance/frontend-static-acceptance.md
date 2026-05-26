@@ -26,7 +26,7 @@ Nao cobre:
 
 ## Aceite de landing
 
-- Deve comunicar Quick Vet 2 como assistencia veterinaria com IA e WhatsApp.
+- Deve comunicar QuickVet Pro como assistencia veterinaria com IA e WhatsApp.
 - Deve conter CTA para iniciar teste gratuito.
 - Deve conter acesso ao app basico.
 - Deve citar trial de 7 dias ou 30 mensagens.
@@ -107,7 +107,7 @@ Nao cobre:
 
 ## Aceite clinico
 
-- O frontend deve preservar a mensagem de que Quick Vet 2 e apoio, nao substituto de consulta presencial.
+- O frontend deve preservar a mensagem de que QuickVet Pro e apoio, nao substituto de consulta presencial.
 - O frontend nao deve emitir diagnostico definitivo.
 - O frontend nao deve sugerir prescricao autonoma.
 - O frontend deve encaminhar casos graves para atendimento presencial imediato quando mencionar risco clinico.

@@ -1,4 +1,4 @@
-// Quick Vet 2 preliminary Prisma schema.
+// QuickVet Pro preliminary Prisma schema.
 // Status: planning artifact only. Do not run migrations or generate a client
 // from this schema until the persistence ADR and implementation plan are approved.
 

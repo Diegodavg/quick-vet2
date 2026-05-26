@@ -5,7 +5,7 @@ BETA_REQUEST_UI_THREAD_V1
 Data: 2026-05-25
 Trilha: L3 - Landing vendavel sem provider
 Worker: Landing CTA Builder
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

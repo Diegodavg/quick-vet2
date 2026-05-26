@@ -1,7 +1,7 @@
 {
   "version": "2026-05-19",
   "phase": "F1.7",
-  "purpose": "Trace critical Quick Vet 2 features from product risk to spec, acceptance criteria, scenarios or test plans, owner module and implementation readiness.",
+  "purpose": "Trace critical QuickVet Pro features from product risk to spec, acceptance criteria, scenarios or test plans, owner module and implementation readiness.",
   "notes": [
     "This matrix is a governance artifact only.",
     "It does not connect to providers, databases, WhatsApp, Mercado Pago, storage, auth services, AI, embeddings or vector stores.",

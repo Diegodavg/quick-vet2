@@ -2,7 +2,7 @@
 
 ## Objective
 
-Plan the provider-free AI Coordinator and basic agents for Quick Vet 2 without calling real LLMs, OpenAI, RAG, embeddings, vector databases, PostgreSQL, Redis/BullMQ, WhatsApp APIs, Mercado Pago, storage providers or any live external system.
+Plan the provider-free AI Coordinator and basic agents for QuickVet Pro without calling real LLMs, OpenAI, RAG, embeddings, vector databases, PostgreSQL, Redis/BullMQ, WhatsApp APIs, Mercado Pago, storage providers or any live external system.
 
 Phase 4 defines the orchestration lifecycle from a normalized WhatsApp event to an internal response plan. It also defines pure contracts for triage, diagnosis-support and compliance/safety agents.
 
@@ -10,7 +10,7 @@ This phase remains architecture/planning only. It must not implement product beh
 
 ## Product and Clinical Boundary
 
-Quick Vet 2 supports veterinary reasoning, triage and evidence consultation. It does not replace in-person veterinary care, does not produce definitive diagnosis and does not prescribe autonomously.
+QuickVet Pro supports veterinary reasoning, triage and evidence consultation. It does not replace in-person veterinary care, does not produce definitive diagnosis and does not prescribe autonomously.
 
 The Phase 4 coordinator must preserve these boundaries:
 

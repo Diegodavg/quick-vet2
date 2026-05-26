@@ -7,7 +7,7 @@ Ownership: `docs/operations/phase-1-10-execution.md`, `specs/features/commit-can
 
 ## Objective
 
-Fase 1.10 coordinates a Commit Candidate Review Pack for Quick Vet 2.
+Fase 1.10 coordinates a Commit Candidate Review Pack for QuickVet Pro.
 
 The goal is to prepare a clean, reviewable package for the first commit candidate without creating a commit, staging files, configuring Git identity, installing dependencies, connecting APIs or implementing product behavior.
 

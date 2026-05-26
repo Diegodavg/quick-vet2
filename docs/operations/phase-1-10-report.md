@@ -2,7 +2,7 @@
 
 ## Objective
 
-Prepare a manual review pack for the first Quick Vet 2 commit. The pack summarizes repository readiness, pending files, sensitive marker review, acceptance criteria and remaining blockers.
+Prepare a manual review pack for the first QuickVet Pro commit. The pack summarizes repository readiness, pending files, sensitive marker review, acceptance criteria and remaining blockers.
 
 This phase does not run `git add`, does not run `git commit`, does not configure Git identity, does not install dependencies, does not connect providers and does not implement product behavior.
 

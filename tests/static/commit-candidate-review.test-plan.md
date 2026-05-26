@@ -9,7 +9,7 @@ This plan defines how to review the first commit candidate pack. It mixes comman
 
 ## Pre-Conditions
 
-- Work from `C:\Users\jihan\OneDrive\Documents\QUICK VET 2`.
+- Work from `C:\Users\jihan\OneDrive\Documents\QUICKVET PRO`.
 - Do not implement product behavior.
 - Do not connect WhatsApp, Mercado Pago, AI, RAG, storage, database, auth provider or external APIs.
 - Do not install dependencies as part of this test unless the user explicitly authorizes environment setup.
@@ -22,7 +22,7 @@ This plan defines how to review the first commit candidate pack. It mixes comman
 Preferred commands when local Node/npm are available:
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 git status --short --untracked-files=all
 git branch --show-current
 git diff --check

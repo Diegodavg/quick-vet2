@@ -1,12 +1,12 @@
 # Commercial UI Builder task thread
 
 Data: 2026-05-25
-Workspace: `C:\Users\jihan\OneDrive\Documents\QUICK VET 2`
+Workspace: `C:\Users\jihan\OneDrive\Documents\QUICKVET PRO`
 Agente: Commercial UI Builder
 
 ## Escopo recebido
 
-- Melhorar a landing publica para venda beta fechada de Quick Vet 2.
+- Melhorar a landing publica para venda beta fechada de QuickVet Pro.
 - Incluir CTA claro, planos piloto, limites clinicos, WhatsApp oficial e aviso de que assinatura automatica Mercado Pago ainda esta em implantacao.
 - Nao usar scripts externos.
 - Nao tocar em `src/modules/billing` nem `tests/unit/billing/trial`.

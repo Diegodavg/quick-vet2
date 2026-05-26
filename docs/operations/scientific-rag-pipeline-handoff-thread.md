@@ -6,7 +6,7 @@ Owner: Main Codex thread.
 
 ## Objective
 
-Create a safe handoff projection for Quick Vet 2 scientific RAG pipeline
+Create a safe handoff projection for QuickVet Pro scientific RAG pipeline
 results without exposing raw clinical content, user prompts, lookup values,
 article bodies, source references, provider payloads, secrets or executable
 actions.

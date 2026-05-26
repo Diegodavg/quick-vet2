@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Permitir que o Quick Vet 2 rode desenvolvimento, telas locais, policies e testes de auth/organization/profile sem integrar provider real de autenticacao.
+Permitir que o QuickVet Pro rode desenvolvimento, telas locais, policies e testes de auth/organization/profile sem integrar provider real de autenticacao.
 
 O local auth adapter deve ser uma camada mockada e controlada para ambientes de desenvolvimento e teste. Ele nao deve ser usado como autenticacao de producao.
 

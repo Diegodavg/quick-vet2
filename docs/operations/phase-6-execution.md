@@ -2,13 +2,13 @@
 
 ## Objective
 
-Preparar a Fase 6 de billing, trial e Mercado Pago para Quick Vet 2 sem implementar provider real, sem credenciais, sem checkout real, sem webhooks reais e sem cobranca.
+Preparar a Fase 6 de billing, trial e Mercado Pago para QuickVet Pro sem implementar provider real, sem credenciais, sem checkout real, sem webhooks reais e sem cobranca.
 
 Esta fase define o desenho operacional para assinatura recorrente futura, trial de 7 dias ou 30 mensagens, gate de acesso clinico, bloqueio apos fim do trial, preservacao de historico, tela de billing sempre acessivel, webhooks idempotentes, tratamento de eventos fora de ordem e auditoria sem dados de pagamento.
 
 ## Product and Clinical Boundary
 
-Quick Vet 2 apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta veterinaria presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
+QuickVet Pro apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta veterinaria presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
 
 Billing nao pode contornar seguranca clinica. O gate financeiro deve ser aplicado antes de novas interacoes clinicas, WhatsApp, Coordenador AI, RAG e FarmacoVet futuro. Mesmo quando a organizacao estiver bloqueada, a aplicacao deve preservar historico e permitir acesso a billing para regularizacao.
 

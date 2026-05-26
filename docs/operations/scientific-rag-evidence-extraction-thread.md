@@ -6,7 +6,7 @@ Owner: Main Codex thread.
 
 ## Objective
 
-Create the first evidence extraction contract for Quick Vet 2 scientific RAG
+Create the first evidence extraction contract for QuickVet Pro scientific RAG
 without connecting PubMed, PubMed Central, NLM, publishers, OpenAI, embeddings,
 vector databases, storage, database, WhatsApp, Mercado Pago or any paid
 provider.

@@ -5,7 +5,7 @@ SCIENTIFIC_RAG_ADMIN_SOURCES_UI_THREAD_V1
 Data: 2026-05-25
 Trilha: L1.8 - Fontes cientificas visiveis no admin
 Worker: RAG UI Worker
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 

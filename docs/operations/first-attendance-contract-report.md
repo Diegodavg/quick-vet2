@@ -5,7 +5,7 @@ Data: 2026-05-21
 ## Objetivo
 
 Registrar o marco tecnico "contrato de apoio ao primeiro atendimento" como
-acordo operacional minimo para acelerar o Quick Vet 2 sem depender de
+acordo operacional minimo para acelerar o QuickVet Pro sem depender de
 credenciais, custos ou integracoes reais.
 
 O contrato define que o produto apoia a equipe da clinica, hospital veterinario

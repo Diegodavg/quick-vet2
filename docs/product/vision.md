@@ -1,6 +1,6 @@
 # Visao do Produto
 
-Quick Vet 2 e um assistente veterinario de primeiro atendimento, operado principalmente por WhatsApp, para apoiar profissionais e equipes de clinicas, hospitais veterinarios, pet shops e estudantes.
+QuickVet Pro e um assistente veterinario de primeiro atendimento, operado principalmente por WhatsApp, para apoiar profissionais e equipes de clinicas, hospitais veterinarios, pet shops e estudantes.
 
 ## Proposta de valor
 

@@ -2,13 +2,13 @@
 
 ## Objective
 
-Preparar a Fase 5 de RAG cientifico e FarmacoVet para Quick Vet 2 sem implementar providers reais, sem chamar LLMs reais, sem embeddings reais, sem vector DB real, sem banco medicamentoso real e sem enviar respostas clinicas a usuarios.
+Preparar a Fase 5 de RAG cientifico e FarmacoVet para QuickVet Pro sem implementar providers reais, sem chamar LLMs reais, sem embeddings reais, sem vector DB real, sem banco medicamentoso real e sem enviar respostas clinicas a usuarios.
 
 Esta fase define contratos, regras de fonte/proveniencia, citacao obrigatoria, classificacao de evidencia, limites por tenant/documentos, politica futura de base medicamentosa e limites por perfil.
 
 ## Product and Clinical Boundary
 
-Quick Vet 2 apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta veterinaria presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
+QuickVet Pro apoia raciocinio veterinario, triagem e consulta de evidencias. O sistema nao substitui consulta veterinaria presencial, nao emite diagnostico definitivo e nao prescreve de forma autonoma.
 
 A Fase 5 deve preservar estes limites:
 

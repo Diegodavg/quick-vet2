@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This runbook defines the safe local setup path for Quick Vet 2 before the first release checkpoint.
+This runbook defines the safe local setup path for QuickVet Pro before the first release checkpoint.
 
 It covers Git identity, Node/npm readiness, dependency installation, local checks and secret hygiene. It must not connect real providers, create production credentials or run a commit.
 
@@ -30,7 +30,7 @@ Not allowed in this runbook:
 All commands assume PowerShell and this workspace:
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 ```
 
 ## 1. Configure Git identity

@@ -1,7 +1,7 @@
 # Tenant Isolation Policy
 
 Status: inicial, documentacao apenas.
-Escopo: isolamento multi-tenant para Quick Vet 2.
+Escopo: isolamento multi-tenant para QuickVet Pro.
 Responsavel conceitual: security-reviewer.
 
 Esta politica define como dados de clinicas, hospitais, pet shops, profissionais, estudantes, atendentes, conversas, arquivos, billing, auditoria, RAG e configuracoes devem ser isolados por organizacao.
@@ -12,7 +12,7 @@ Garantir que uma organizacao nunca acesse, liste, busque, processe, exporte, aud
 
 ## Definicoes
 
-- Tenant: organizacao cadastrada no Quick Vet 2.
+- Tenant: organizacao cadastrada no QuickVet Pro.
 - Organization ID: identificador interno e opaco do tenant.
 - Active organization: organizacao escolhida pelo usuario autenticado para a sessao/operacao atual.
 - Membership: relacao entre usuario e organizacao, com role, status e datas.

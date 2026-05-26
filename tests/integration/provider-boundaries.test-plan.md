@@ -5,7 +5,7 @@ Status: planning artifact for foundation, Phase 1 and Phase 2. No runnable produ
 
 ## Purpose
 
-Define integration-level coverage for boundaries between Quick Vet 2 and external or infrastructure providers. The goal is to prove that provider events are normalized, idempotent, auditable and safe before they reach clinical AI or billing decisions.
+Define integration-level coverage for boundaries between QuickVet Pro and external or infrastructure providers. The goal is to prove that provider events are normalized, idempotent, auditable and safe before they reach clinical AI or billing decisions.
 
 ## Boundaries In Scope
 

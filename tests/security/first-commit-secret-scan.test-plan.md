@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Definir os casos de validacao para garantir que o primeiro commit do Quick Vet 2 nao contenha segredos, dados clinicos reais, midias sensiveis, dumps ou credenciais de provedores.
+Definir os casos de validacao para garantir que o primeiro commit do QuickVet Pro nao contenha segredos, dados clinicos reais, midias sensiveis, dumps ou credenciais de provedores.
 
 Este plano ainda nao implementa testes automatizados. Ele deve orientar uma futura suite executavel e a revisao manual antes do primeiro commit.
 

@@ -1,7 +1,7 @@
 {
   "version": "2026-05-19",
   "phase": "F1.8",
-  "purpose": "Define no-dependency environment readiness checks for local Quick Vet 2 development.",
+  "purpose": "Define no-dependency environment readiness checks for local QuickVet Pro development.",
   "minimumNodeMajor": 20,
   "gitIdentity": {
     "requiredFields": [

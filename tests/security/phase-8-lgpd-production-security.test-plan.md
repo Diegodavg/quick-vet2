@@ -6,7 +6,7 @@ Status: test plan only; not executable yet.
 
 ## Purpose
 
-Define provider-free tests required before Quick Vet 2 can move from documentation and contracts toward production hardening implementation.
+Define provider-free tests required before QuickVet Pro can move from documentation and contracts toward production hardening implementation.
 
 These scenarios use synthetic data only. They must not call real auth, database, Prisma, PostgreSQL, Redis, queues, storage, WhatsApp, Mercado Pago, OpenAI, embeddings, vector DB, observability, support desk tooling, external APIs or real provider webhooks.
 

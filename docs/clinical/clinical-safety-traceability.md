@@ -9,7 +9,7 @@ This document is a control artifact. It does not approve clinical AI responses, 
 
 ## Purpose
 
-Quick Vet 2 must prove that clinical safety rules are traceable before clinical features are enabled. This matrix links:
+QuickVet Pro must prove that clinical safety rules are traceable before clinical features are enabled. This matrix links:
 
 - emergency signs that require immediate in-person veterinary care;
 - user profile boundaries for veterinarian, student, attendant, owner/admin and unknown sender;

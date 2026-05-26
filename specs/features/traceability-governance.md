@@ -2,7 +2,7 @@
 
 ## Summary
 
-Create a governance layer that links Quick Vet 2 specs, acceptance criteria, risks, scenarios and tests.
+Create a governance layer that links QuickVet Pro specs, acceptance criteria, risks, scenarios and tests.
 
 This is an implementation-planning feature. It defines how future work proves coverage for clinical safety, LGPD, auth, trial, billing, tenancy, WhatsApp intake and AI agent boundaries. It does not implement product functionality or connect external services.
 
@@ -17,7 +17,7 @@ This is an implementation-planning feature. It defines how future work proves co
 
 ## Problem
 
-Quick Vet 2 has many important requirements across product docs, architecture docs, clinical policies, prompts, specs, scenario fixtures and static checks.
+QuickVet Pro has many important requirements across product docs, architecture docs, clinical policies, prompts, specs, scenario fixtures and static checks.
 
 Without a traceability model, a feature can look documented while missing the risk it was supposed to reduce, or a test can exist without proving a clinical or compliance boundary. The project needs a lightweight governance contract before implementation continues.
 

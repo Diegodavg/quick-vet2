@@ -6,7 +6,7 @@ Owner: Main Codex thread.
 
 ## Objective
 
-Create a provider-free admin readiness projection for Quick Vet 2 scientific
+Create a provider-free admin readiness projection for QuickVet Pro scientific
 RAG. This projection consumes only the safe pipeline handoff and defines what a
 future admin/readiness UI may display before any live provider, endpoint,
 database or real clinical data is connected.

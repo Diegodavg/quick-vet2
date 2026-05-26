@@ -6,7 +6,7 @@ Data: 2026-05-25
 
 ## Escopo
 
-Este aceite define quando o Quick Vet 2 pode ser considerado pronto para beta
+Este aceite define quando o QuickVet Pro pode ser considerado pronto para beta
 fechado comercial e quando continua bloqueado para venda publica self-service.
 
 ## Estados de aceite

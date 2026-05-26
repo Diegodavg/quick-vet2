@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This checklist defines the release-review gate for the first Quick Vet 2 commit.
+This checklist defines the release-review gate for the first QuickVet Pro commit.
 
 The first commit should capture the foundation, governance, specs, runbooks, static checks and non-production scaffolding only. It must not include secrets, real provider connections, real clinical data or unfinished production behavior.
 
@@ -19,7 +19,7 @@ Do not execute the commit as part of this checklist unless the user explicitly a
 Commands:
 
 ```powershell
-cd "C:\Users\jihan\OneDrive\Documents\QUICK VET 2"
+cd "C:\Users\jihan\OneDrive\Documents\QUICKVET PRO"
 git status --short --untracked-files=all
 git branch --show-current
 ```

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Define the WhatsApp ingestion architecture for Quick Vet 2 without live provider APIs, credentials, Mercado Pago, AI/RAG, real database or production media processing.
+Define the WhatsApp ingestion architecture for QuickVet Pro without live provider APIs, credentials, Mercado Pago, AI/RAG, real database or production media processing.
 
 The feature prepares the contracts and rules needed to safely receive future WhatsApp events for:
 
@@ -27,7 +27,7 @@ Emergency escalation must remain available as a safety requirement in future cli
 The system must model a provider boundary with two separate concepts:
 
 - provider envelope: raw provider-specific payload and headers;
-- normalized inbound event: provider-neutral representation used by Quick Vet 2 modules.
+- normalized inbound event: provider-neutral representation used by QuickVet Pro modules.
 
 The provider boundary must:
 

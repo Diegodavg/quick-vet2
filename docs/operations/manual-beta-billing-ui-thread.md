@@ -5,7 +5,7 @@ MANUAL_BETA_BILLING_UI_THREAD_V1
 Data: 2026-05-25
 Trilha: L2.8 - Billing manual de beta provider-free
 Worker: Billing UI Worker
-Workspace: C:\Users\jihan\OneDrive\Documents\QUICK VET 2
+Workspace: C:\Users\jihan\OneDrive\Documents\QUICKVET PRO
 
 ## Objetivo
 
@@ -26,7 +26,7 @@ boleto, captura de cartao, provider real ou liberacao clinica insegura.
 
 ## Decisao operacional
 
-O Quick Vet 2 pode orientar beta pago manual antes do Mercado Pago real quando:
+O QuickVet Pro pode orientar beta pago manual antes do Mercado Pago real quando:
 
 - o usuario aprovou qualquer custo antes da cobranca (`ASK_BEFORE_COST`);
 - a cobranca ocorre fora do app e por processo operacional aprovado;

@@ -4,7 +4,7 @@ Status: preliminary planning artifact.
 Owner: persistence/data model thread F1.2-C.
 Scope: users, organizations, memberships, clinical profiles, trial usage, subscriptions, file metadata and audit logs.
 
-This document describes the first persistence boundary for Quick Vet 2. It supports a multi-tenant veterinary AI SaaS without connecting to a database, creating migrations or generating a Prisma client in this step.
+This document describes the first persistence boundary for QuickVet Pro. It supports a multi-tenant veterinary AI SaaS without connecting to a database, creating migrations or generating a Prisma client in this step.
 
 ## Goals
 
