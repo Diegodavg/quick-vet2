@@ -176,3 +176,14 @@ export {
   WHATSAPP_CONTACT_RESOLUTION_VERSION,
   resolveWhatsAppContact,
 } from "./contact-resolution.js";
+
+export type {
+  WhatsAppAccessPacket,
+  WhatsAppAccessPacketInput,
+  WhatsAppAccessPacketStatus,
+} from "./access-packet.js";
+
+export {
+  WHATSAPP_ACCESS_PACKET_VERSION,
+  buildWhatsAppAccessPacket,
+} from "./access-packet.js";
