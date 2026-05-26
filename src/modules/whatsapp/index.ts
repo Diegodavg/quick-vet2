@@ -234,6 +234,20 @@ export {
 } from "./trial-usage-repository-contract.js";
 
 export type {
+  WhatsAppTrialUsageInMemoryAppendResult,
+  WhatsAppTrialUsageInMemoryEvent,
+  WhatsAppTrialUsageInMemoryRepository,
+  WhatsAppTrialUsageInMemoryRepositorySafeSummary,
+  WhatsAppTrialUsageInMemoryRepositoryStatus,
+  WhatsAppTrialUsageInMemoryState,
+} from "./trial-usage-in-memory-repository.js";
+
+export {
+  WHATSAPP_TRIAL_USAGE_IN_MEMORY_REPOSITORY_VERSION,
+  createWhatsAppTrialUsageInMemoryRepository,
+} from "./trial-usage-in-memory-repository.js";
+
+export type {
   WhatsAppRuntimeAccessBridge,
   WhatsAppRuntimeAccessBridgeInput,
   WhatsAppRuntimeAccessBridgeStatus,
