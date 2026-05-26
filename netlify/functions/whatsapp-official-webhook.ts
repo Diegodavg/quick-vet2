@@ -1,6 +1,8 @@
 import {
+  buildOfficialWhatsAppCommercialGateReply,
   buildOfficialWhatsAppFirstAttendanceReply,
   decideOfficialWhatsAppPilotContactAccess,
+  decideOfficialWhatsAppCommercialGate,
   normalizeOfficialWhatsAppChallenge,
   resolveOfficialWhatsAppRuntimeConfig,
   sendOfficialWhatsAppTextMessage,
@@ -164,24 +166,31 @@ async function maybeSendPilotAutoReply(input: {
     contactPhone: candidate.to,
     allowedContacts: input.runtimeConfig.pilotAllowedContacts,
   });
-
-  if (!pilotAccess.allowed) {
-    return {
-      attempted: false,
-      reason: pilotAccess.reason,
-      pilotAccess: pilotAccess.safeLog,
-      requiredActions: pilotAccess.requiredActions,
-    };
-  }
-
   const reply = buildOfficialWhatsAppFirstAttendanceReply({
     messageType: candidate.type,
     text: candidate.text,
     actorProfile: "attendant",
   });
+  const commercialGate = decideOfficialWhatsAppCommercialGate({
+    replyable: true,
+    pilotContactAccess: pilotAccess,
+    requiresImmediateReferral: reply.safeSummary.requiresImmediateReferral,
+  });
+
+  if (!commercialGate.canSendWhatsAppReply) {
+    return {
+      attempted: false,
+      reason: commercialGate.outcome,
+      pilotAccess: pilotAccess.safeLog,
+      commercialGate: commercialGate.safeSummary,
+      requiredActions: commercialGate.requiredActions,
+    };
+  }
+
+  const commercialGateReply = buildOfficialWhatsAppCommercialGateReply(commercialGate);
   const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
     to: candidate.to,
-    body: reply.body,
+    body: commercialGateReply ?? reply.body,
   });
 
   if (!result.ok) {
@@ -192,6 +201,7 @@ async function maybeSendPilotAutoReply(input: {
       status: result.status,
       error: result.error,
       retryable: result.retryable,
+      commercialGate: commercialGate.safeSummary,
       reply: reply.safeSummary,
     };
   }
@@ -202,6 +212,7 @@ async function maybeSendPilotAutoReply(input: {
     provider: "official_cloud_api",
     status: result.status,
     providerMessageIdPresent: Boolean(result.providerMessageId),
+    commercialGate: commercialGate.safeSummary,
     reply: reply.safeSummary,
   };
 }

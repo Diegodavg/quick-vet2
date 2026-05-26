@@ -189,6 +189,7 @@ describe("Netlify WhatsApp official webhook", () => {
     assert.equal(autoReply.attempted, true);
     assert.equal(autoReply.sent, true);
     assert.equal(autoReply.providerMessageIdPresent, true);
+    assert.equal(readNestedRecord(autoReply, "commercialGate").outcome, "emergency_referral_only");
     assert.ok(capturedRequest);
     assert.equal(
       capturedRequest.url,
@@ -257,7 +258,8 @@ describe("Netlify WhatsApp official webhook", () => {
 
     assert.equal(response.status, 200);
     assert.equal(autoReply.attempted, false);
-    assert.equal(autoReply.reason, "pilot_contact_not_allowed");
+    assert.equal(autoReply.reason, "blocked_until_authorized_contact");
+    assert.equal(readNestedRecord(autoReply, "commercialGate").pilotContactAllowed, false);
     assert.equal(fetchCalled, false);
     assert.equal(JSON.stringify(body).includes("5511999999999"), false);
     assert.equal(JSON.stringify(body).includes("teste quick vet"), false);

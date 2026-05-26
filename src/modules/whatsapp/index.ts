@@ -149,3 +149,17 @@ export {
   OFFICIAL_WHATSAPP_FIRST_ATTENDANCE_REPLY_VERSION,
   buildOfficialWhatsAppFirstAttendanceReply,
 } from "./official-first-attendance-reply.js";
+
+export type {
+  OfficialWhatsAppCommercialGateDecision,
+  OfficialWhatsAppCommercialGateInput,
+  OfficialWhatsAppCommercialGateOutcome,
+  OfficialWhatsAppCommercialGateReplyMode,
+  OfficialWhatsAppTrialUsageInstruction,
+} from "./official-commercial-gate.js";
+
+export {
+  OFFICIAL_WHATSAPP_COMMERCIAL_GATE_VERSION,
+  buildOfficialWhatsAppCommercialGateReply,
+  decideOfficialWhatsAppCommercialGate,
+} from "./official-commercial-gate.js";
