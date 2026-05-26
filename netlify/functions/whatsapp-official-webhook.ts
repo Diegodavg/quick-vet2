@@ -217,10 +217,10 @@ function readWhatsAppEnv(): Readonly<Record<string, string | undefined>> {
 }
 
 function readRuntimeEnv(key: string): string | undefined {
-  const netlifyEnv = (globalThis as NetlifyGlobal).Netlify?.env?.get?.(key);
+  const netlifyEnv = (globalThis as NetlifyGlobal).Netlify?.env?.get?.(key)?.trim();
   const processEnv = process.env[key]?.trim();
 
-  return processEnv || netlifyEnv;
+  return netlifyEnv || processEnv;
 }
 
 async function readLimitedTextBody(

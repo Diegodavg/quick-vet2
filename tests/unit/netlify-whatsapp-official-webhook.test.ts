@@ -6,14 +6,24 @@ import whatsappOfficialWebhook from "../../netlify/functions/whatsapp-official-w
 
 const ORIGINAL_ENV = { ...process.env };
 const ORIGINAL_FETCH = globalThis.fetch;
+const ORIGINAL_NETLIFY = (globalThis as NetlifyEnvTestGlobal).Netlify;
 const VERIFY_TOKEN = "synthetic-verify-token";
 const APP_SECRET = "synthetic-app-secret";
 const ACCESS_TOKEN = "synthetic-access-token";
 const PHONE_NUMBER_ID = "synthetic-phone-number-id";
 
+type NetlifyEnvTestGlobal = typeof globalThis & {
+  Netlify?: {
+    env?: {
+      get?: (key: string) => string | undefined;
+    };
+  };
+};
+
 afterEach(() => {
   process.env = { ...ORIGINAL_ENV };
   globalThis.fetch = ORIGINAL_FETCH;
+  (globalThis as NetlifyEnvTestGlobal).Netlify = ORIGINAL_NETLIFY;
 });
 
 describe("Netlify WhatsApp official webhook", () => {
@@ -251,6 +261,77 @@ describe("Netlify WhatsApp official webhook", () => {
     assert.equal(fetchCalled, false);
     assert.equal(JSON.stringify(body).includes("5511999999999"), false);
     assert.equal(JSON.stringify(body).includes("teste quick vet"), false);
+  });
+
+  test("uses current Netlify runtime env for the send gate over stale build env", async () => {
+    process.env.WHATSAPP_ACCESS_TOKEN = ACCESS_TOKEN;
+    process.env.WHATSAPP_APP_SECRET = APP_SECRET;
+    process.env.WHATSAPP_PHONE_NUMBER_ID = PHONE_NUMBER_ID;
+    process.env.WHATSAPP_PILOT_ALLOWED_CONTACTS = "5511999999999";
+    process.env.WHATSAPP_SEND_ENABLED = "true";
+
+    const runtimeEnv = new Map<string, string>([
+      ["WHATSAPP_ACCESS_TOKEN", ACCESS_TOKEN],
+      ["WHATSAPP_APP_SECRET", APP_SECRET],
+      ["WHATSAPP_PHONE_NUMBER_ID", PHONE_NUMBER_ID],
+      ["WHATSAPP_PILOT_ALLOWED_CONTACTS", "5511999999999"],
+      ["WHATSAPP_SEND_ENABLED", "false"],
+    ]);
+    (globalThis as NetlifyEnvTestGlobal).Netlify = {
+      env: {
+        get: (key: string) => runtimeEnv.get(key),
+      },
+    };
+
+    let fetchCalled = false;
+    globalThis.fetch = async () => {
+      fetchCalled = true;
+
+      return Response.json({}, { status: 200 });
+    };
+
+    const payload = JSON.stringify({
+      object: "whatsapp_business_account",
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                messages: [
+                  {
+                    from: "5511999999999",
+                    id: "wamid.synthetic",
+                    type: "text",
+                    text: {
+                      body: "teste quick vet",
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    const signature = `sha256=${createHmac("sha256", APP_SECRET)
+      .update(payload, "utf8")
+      .digest("hex")}`;
+    const response = await whatsappOfficialWebhook(
+      new Request("https://quick-vet-2.netlify.app/api/whatsapp/official/webhook", {
+        method: "POST",
+        headers: {
+          "x-hub-signature-256": signature,
+        },
+        body: payload,
+      }),
+    );
+    const body = await readJsonRecord(response);
+    const autoReply = readNestedRecord(body, "autoReply");
+
+    assert.equal(response.status, 200);
+    assert.equal(autoReply.attempted, false);
+    assert.equal(autoReply.reason, "send_disabled_cost_gate");
+    assert.equal(fetchCalled, false);
   });
 });
 

@@ -4,9 +4,19 @@ import { afterEach, describe, test } from "node:test";
 import whatsappOfficialStatus from "../../netlify/functions/whatsapp-official-status.js";
 
 const ORIGINAL_ENV = { ...process.env };
+const ORIGINAL_NETLIFY = (globalThis as NetlifyEnvTestGlobal).Netlify;
+
+type NetlifyEnvTestGlobal = typeof globalThis & {
+  Netlify?: {
+    env?: {
+      get?: (key: string) => string | undefined;
+    };
+  };
+};
 
 afterEach(() => {
   process.env = { ...ORIGINAL_ENV };
+  (globalThis as NetlifyEnvTestGlobal).Netlify = ORIGINAL_NETLIFY;
 });
 
 describe("Netlify WhatsApp official status", () => {
@@ -34,6 +44,46 @@ describe("Netlify WhatsApp official status", () => {
     assert.equal(JSON.stringify(body).includes("synthetic-access-token"), false);
     assert.equal(JSON.stringify(body).includes("synthetic-app-secret"), false);
     assert.equal(JSON.stringify(body).includes("synthetic-phone-number-id"), false);
+  });
+
+  test("prefers current Netlify runtime env over stale process env", async () => {
+    process.env.WHATSAPP_ACCESS_TOKEN = "stale-build-access-token";
+    process.env.WHATSAPP_APP_SECRET = "stale-build-app-secret";
+    process.env.WHATSAPP_PHONE_NUMBER_ID = "stale-build-phone-number-id";
+    process.env.WHATSAPP_PUBLIC_WEBHOOK_URL =
+      "https://quick-vet-2.netlify.app/api/whatsapp/official/webhook";
+    process.env.WHATSAPP_SEND_ENABLED = "true";
+    process.env.WHATSAPP_VERIFY_TOKEN = "stale-build-verify-token";
+
+    const runtimeEnv = new Map<string, string>([
+      ["WHATSAPP_ACCESS_TOKEN", "runtime-access-token"],
+      ["WHATSAPP_APP_SECRET", "runtime-app-secret"],
+      ["WHATSAPP_PHONE_NUMBER_ID", "runtime-phone-number-id"],
+      [
+        "WHATSAPP_PUBLIC_WEBHOOK_URL",
+        "https://quick-vet-2.netlify.app/api/whatsapp/official/webhook",
+      ],
+      ["WHATSAPP_SEND_ENABLED", "false"],
+      ["WHATSAPP_VERIFY_TOKEN", "runtime-verify-token"],
+    ]);
+    (globalThis as NetlifyEnvTestGlobal).Netlify = {
+      env: {
+        get: (key: string) => runtimeEnv.get(key),
+      },
+    };
+
+    const response = await whatsappOfficialStatus(
+      new Request("https://quick-vet-2.netlify.app/api/whatsapp/official/status"),
+    );
+    const body = await readJsonRecord(response);
+    const status = readNestedRecord(body, "status");
+    const outbound = readNestedRecord(body, "outbound");
+
+    assert.equal(response.status, 200);
+    assert.equal(status.sendEnabled, false);
+    assert.equal(outbound.sendEnabled, false);
+    assert.equal(JSON.stringify(body).includes("runtime-access-token"), false);
+    assert.equal(JSON.stringify(body).includes("stale-build-access-token"), false);
   });
 
   test("rejects non-GET requests", async () => {
