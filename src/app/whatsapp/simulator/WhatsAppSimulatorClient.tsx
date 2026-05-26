@@ -79,6 +79,7 @@ type WhatsAppOfficialStatusResponse = {
 
 const officialPilotStatusMarker =
   "WHATSAPP_OFFICIAL_PILOT_STATUS_UI_V1 Piloto fechado Lista autorizada Contatos autorizados telefones nao exibidos";
+const trialMessageLimit = 30;
 
 const quickMessages = [
   {
@@ -125,10 +126,15 @@ export function WhatsAppSimulatorClient() {
   const [profileType, setProfileType] = useState<ClinicalProfileType>("veterinarian");
   const [billingState, setBillingState] = useState<LocalWhatsAppBillingState>("active_trial");
   const [mediaKind, setMediaKind] = useState<MediaKind>("text");
+  const [trialMessagesConsumed, setTrialMessagesConsumed] = useState(0);
   const [liveAi, setLiveAi] = useState<LiveAiState>({ status: "idle" });
   const [whatsappOfficial, setWhatsappOfficial] = useState<WhatsAppOfficialStatusState>({
     status: "loading",
   });
+  const effectiveBillingState =
+    billingState === "active_trial" && trialMessagesConsumed >= trialMessageLimit
+      ? "trial_expired"
+      : billingState;
 
   useEffect(() => {
     let active = true;
@@ -149,11 +155,14 @@ export function WhatsAppSimulatorClient() {
       runBrowserPreview({
         text: message,
         profileType,
-        billingState,
+        billingState: effectiveBillingState,
         mediaKind,
       }),
-    [billingState, mediaKind, message, profileType],
+    [effectiveBillingState, mediaKind, message, profileType],
   );
+  const trialRemaining = Math.max(trialMessageLimit - trialMessagesConsumed, 0);
+  const canConsumeTrialMessage =
+    result.summary.trialConsumption.shouldCount && trialMessagesConsumed < trialMessageLimit;
 
   const riskTone = result.summary.coordinator.requiresImmediateReferral
     ? "border-rose-200 bg-rose-50 text-rose-950"
@@ -193,7 +202,9 @@ export function WhatsAppSimulatorClient() {
             <select
               className="focus-ring h-11 rounded-lg border border-slate-300 bg-white px-3 text-slate-900"
               value={billingState}
-              onChange={(event) => setBillingState(event.target.value as LocalWhatsAppBillingState)}
+              onChange={(event) => {
+                setBillingState(event.target.value as LocalWhatsAppBillingState);
+              }}
             >
               {billingOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -268,7 +279,7 @@ export function WhatsAppSimulatorClient() {
           onClick={() => {
             setLiveAi({ status: "loading" });
             void generateWithOpenAi({
-              billingState,
+              billingState: effectiveBillingState,
               mediaKind,
               message,
               profileType,
@@ -337,6 +348,61 @@ export function WhatsAppSimulatorClient() {
               <Gate label="Resposta armazenada" value={result.summary.safeAudit.responseStored ? "sim" : "nao"} />
             </div>
           </Panel>
+        </div>
+
+        <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-emerald-900">
+                Trial simulado
+              </p>
+              <p className="mt-1 text-sm leading-6 text-emerald-950">
+                {trialMessagesConsumed >= trialMessageLimit
+                  ? "Limite de 30 mensagens atingido. Novas interacoes clinicas entram no bloqueio de assinatura."
+                  : `${trialRemaining} mensagens restantes antes de exigir assinatura.`}
+              </p>
+            </div>
+            <span className="w-fit rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-emerald-900 ring-1 ring-inset ring-emerald-200">
+              {trialMessagesConsumed}/{trialMessageLimit}
+            </span>
+          </div>
+
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white ring-1 ring-inset ring-emerald-200">
+            <div
+              className="h-full rounded-full bg-emerald-700 transition-all"
+              style={{
+                width: `${Math.min((trialMessagesConsumed / trialMessageLimit) * 100, 100)}%`,
+              }}
+            />
+          </div>
+
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <button
+              className="focus-ring h-10 rounded-lg bg-emerald-800 px-4 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:bg-slate-300"
+              disabled={!canConsumeTrialMessage}
+              onClick={() => {
+                setTrialMessagesConsumed((value) =>
+                  Math.min(value + 1, trialMessageLimit),
+                );
+              }}
+              type="button"
+            >
+              Consumir mensagem
+            </button>
+            <button
+              className="focus-ring h-10 rounded-lg border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100"
+              onClick={() => setTrialMessagesConsumed(0)}
+              type="button"
+            >
+              Reiniciar trial
+            </button>
+          </div>
+
+          <p className="mt-3 text-sm leading-6 text-emerald-950">
+            {result.summary.trialConsumption.shouldCount
+              ? "Esta mensagem conta porque gerou apoio clinico/operacional para a equipe."
+              : "Esta mensagem nao consome trial porque foi bloqueada antes do processamento clinico ou e encaminhamento de seguranca."}
+          </p>
         </div>
 
         <div className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50 p-4">
@@ -556,7 +622,7 @@ function runBrowserPreview(input: {
       route: "emergency_triage",
       outcome: "emergency_referral",
       plannedAgents: ["triage", "compliance"],
-      shouldCount: true,
+      shouldCount: false,
       nextActions: [
         "Enviar aviso de encaminhamento imediato para a equipe.",
         "Registrar evento seguro sem texto clinico bruto.",
@@ -577,7 +643,7 @@ function runBrowserPreview(input: {
       route: "billing_gate",
       outcome: "needs_subscription",
       plannedAgents: ["commercial"],
-      shouldCount: true,
+      shouldCount: false,
       nextActions: [
         "Mostrar tela de assinatura.",
         "Preservar historico.",
@@ -598,7 +664,7 @@ function runBrowserPreview(input: {
       route: "compliance_only",
       outcome: "blocked_by_safety",
       plannedAgents: ["compliance"],
-      shouldCount: true,
+      shouldCount: false,
       nextActions: [
         "Reescrever para triagem segura.",
         "Solicitar validacao veterinaria.",
