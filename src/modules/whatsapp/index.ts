@@ -187,3 +187,17 @@ export {
   WHATSAPP_ACCESS_PACKET_VERSION,
   buildWhatsAppAccessPacket,
 } from "./access-packet.js";
+
+export type {
+  WhatsAppTenantAccessLookupKind,
+  WhatsAppTenantAccessRepositoryLookup,
+  WhatsAppTenantAccessRepositoryOutputContract,
+  WhatsAppTenantAccessRepositoryPlan,
+  WhatsAppTenantAccessRepositoryReadRequest,
+  WhatsAppTenantAccessRepositoryStatus,
+} from "./tenant-access-repository-contract.js";
+
+export {
+  WHATSAPP_TENANT_ACCESS_REPOSITORY_CONTRACT_VERSION,
+  planWhatsAppTenantAccessRepositoryRead,
+} from "./tenant-access-repository-contract.js";
