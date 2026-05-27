@@ -59,18 +59,46 @@ O app usa rotas internas para redirecionar sem expor token:
 Essas rotas leem apenas os ids dos planos no ambiente de producao e redirecionam
 para o checkout de assinatura do Mercado Pago.
 
+## Ponte n8n publicada
+
+Em 2026-05-27 foi criado no n8n o workflow ativo
+`QuickVet Pro - Mercado Pago libera WhatsApp`.
+
+Webhook de producao para configurar no Mercado Pago:
+
+`https://assistencia-vet-n8n-vet.exusjw.easypanel.host/webhook/quickvet-mercado-pago-approved`
+
+Teste executado:
+
+- payload simulado com telefone e plano;
+- n8n respondeu HTTP 200;
+- execucao n8n mais recente terminou como `success`;
+- app QuickVet ativou o contato como pagante sem registrar telefone bruto.
+
 ## Proxima acao externa
 
 Para liberar automaticamente a IA apos pagamento, ainda falta configurar o
-webhook assinado do Mercado Pago:
+webhook de producao do Mercado Pago para chamar o n8n:
 
-- endpoint seguro para webhooks;
-- validacao de assinatura;
-- idempotencia;
+- URL do webhook no Mercado Pago;
+- eventos de assinatura/pagamento aprovados;
+- validacao de assinatura quando o payload oficial estiver confirmado;
 - vinculo entre assinatura aprovada e contato WhatsApp pagante.
 
-Sem isso, o checkout pode vender, mas a liberacao automatica do WhatsApp ainda
-nao deve ser considerada completa.
+Sem o telefone do comprador no evento ou em uma base de associacao previa, o
+checkout pode vender, mas a liberacao automatica do WhatsApp ainda fica
+incompleta.
+
+## Ponte pronta para n8n
+
+O app ja expoe a rota interna segura para o n8n ativar um contato pagante:
+
+- `POST https://quick-vet-2.netlify.app/api/automation/paid-contact`;
+- header `x-quickvet-automation-secret`;
+- body com `contactPhone`, `plan`, `providerSubscriptionId` e `activatedAt`.
+
+Essa rota grava apenas hashes no armazenamento do app e passa a liberar o
+WhatsApp daquele contato como `paid_contact`.
 
 ## Riscos
 

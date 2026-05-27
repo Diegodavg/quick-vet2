@@ -1,6 +1,7 @@
 # VPS Hostinger + EasyPanel + n8n Automation
 
-Status: decisao inicial aprovada para camada de automacoes.
+Status: decisao inicial aprovada para camada de automacoes; ponte MVP n8n ->
+QuickVet Pro criada e testada em 2026-05-27.
 
 ## Decisao
 
@@ -20,7 +21,8 @@ processos.
 
 ## Fluxos bons para n8n
 
-- receber evento aprovado do Mercado Pago e chamar endpoint seguro do app;
+- receber evento aprovado do Mercado Pago e chamar endpoint seguro do app:
+  `POST https://quick-vet-2.netlify.app/api/automation/paid-contact`;
 - avisar admin quando houver pagamento aprovado, recusado ou pendente;
 - monitorar saude do WhatsApp oficial;
 - disparar checklist de onboarding;
@@ -79,3 +81,79 @@ processos.
 - evento aprovado do Mercado Pago chega ao app;
 - app decide liberacao, nao o n8n sozinho;
 - falha de n8n nao derruba WhatsApp nem landing.
+
+## Payload app para liberar pagante
+
+O workflow n8n deve chamar:
+
+`POST https://quick-vet-2.netlify.app/api/automation/paid-contact`
+
+Headers:
+
+- `Content-Type: application/json`;
+- `x-quickvet-automation-secret: <QUICKVET_AUTOMATION_SECRET>`.
+
+Body minimo:
+
+```json
+{
+  "contactPhone": "5544999091148",
+  "plan": "pro",
+  "providerSubscriptionId": "preapproval-id-do-mercado-pago",
+  "activatedAt": "2026-05-27T12:00:00.000Z"
+}
+```
+
+Resposta esperada:
+
+```json
+{
+  "ok": true,
+  "status": "paid_contact_activated",
+  "rawContactLogged": false
+}
+```
+
+O app grava apenas hash do contato e hash da assinatura, nunca telefone bruto ou
+payload completo do Mercado Pago.
+
+## Workflow MVP publicado
+
+Workflow criado no n8n:
+
+- nome: `QuickVet Pro - Mercado Pago libera WhatsApp`;
+- id interno n8n: `I28I5SHlSbnMDBEu`;
+- status: publicado/ativo;
+- webhook de producao:
+  `https://assistencia-vet-n8n-vet.exusjw.easypanel.host/webhook/quickvet-mercado-pago-approved`.
+
+Sequencia atual:
+
+1. `Webhook Mercado Pago QuickVet` recebe `POST` do Mercado Pago.
+2. `Normalizar evento Mercado Pago` extrai telefone, plano, id de assinatura e
+   data de ativacao.
+3. `Liberar WhatsApp pago no QuickVet` chama o endpoint seguro do app com
+   header interno.
+4. `Responder Mercado Pago 200` confirma recebimento para evitar retry
+   desnecessario.
+
+Smoke test executado:
+
+- evento simulado com `metadata.contactPhone` e `metadata.plan`;
+- n8n retornou HTTP 200;
+- execucao n8n `19` terminou com status `success`;
+- app QuickVet ativou o contato como `paid_contact`;
+- resposta do app confirmou `rawContactLogged: false`.
+
+## Limitacao comercial importante
+
+O workflow depende de o evento do Mercado Pago trazer um telefone WhatsApp
+associavel ao assinante, preferencialmente em `metadata.contactPhone`,
+`metadata.whatsapp`, `metadata.phone` ou `external_reference` contendo apenas
+telefone normalizado.
+
+Enquanto o checkout publico for apenas o redirect generico para um
+`preapproval_plan`, o Mercado Pago pode nao enviar esse telefone no evento. Para
+venda automatica completa, o app precisa coletar o WhatsApp do comprador antes
+do checkout e criar uma assinatura/preapproval com referencia segura ao contato,
+ou registrar essa associacao em uma base propria antes de redirecionar.

@@ -11,9 +11,22 @@ import {
 } from "./free-trial-gate.js";
 
 const STORE_NAME = "quickvet-whatsapp-trials";
+const PAID_CONTACT_STORE_NAME = "quickvet-whatsapp-paid-contacts";
 const FALLBACK_SALT = "quickvet-whatsapp-trial-v1-fallback-salt";
 
 const localTrialStore = new Map<string, WhatsAppFreeTrialRecord>();
+const localPaidContactStore = new Map<string, WhatsAppPaidContactRecord>();
+
+export type WhatsAppPaidContactPlanCode = "starter_monthly" | "pro_monthly";
+
+export interface WhatsAppPaidContactRecord {
+  readonly contactHash: string;
+  readonly planCode: WhatsAppPaidContactPlanCode;
+  readonly activatedAt: ISODateTimeString;
+  readonly provider: "mercado_pago" | "manual";
+  readonly providerSubscriptionHash?: string;
+  readonly source: "n8n_webhook" | "manual_admin";
+}
 
 export type WhatsAppMvpAccessDecision =
   | {
@@ -47,7 +60,7 @@ export async function resolveAndConsumeWhatsAppMvpAccess(input: {
     salt: input.trialStoreSalt,
   });
 
-  if (input.paidContacts.includes(normalizedContact)) {
+  if (input.paidContacts.includes(normalizedContact) || await isPaidContactStored(contactHash)) {
     return {
       allowed: true,
       source: "paid_contact",
@@ -87,6 +100,57 @@ export function parsePaidContacts(value: string | undefined): readonly string[] 
     .filter(Boolean);
 }
 
+export async function activateWhatsAppPaidContact(input: {
+  readonly contactPhone: string;
+  readonly planCode: WhatsAppPaidContactPlanCode;
+  readonly activatedAt: ISODateTimeString;
+  readonly provider?: WhatsAppPaidContactRecord["provider"];
+  readonly providerSubscriptionId?: string;
+  readonly source?: WhatsAppPaidContactRecord["source"];
+  readonly trialStoreSalt?: string;
+}): Promise<WhatsAppPaidContactRecord> {
+  const normalizedContact = normalizePhone(input.contactPhone);
+  const contactHash = buildContactHash({
+    contactPhone: normalizedContact,
+    salt: input.trialStoreSalt,
+  });
+  const provider = input.provider ?? "mercado_pago";
+  const record: WhatsAppPaidContactRecord = {
+    contactHash,
+    planCode: input.planCode,
+    activatedAt: input.activatedAt,
+    provider,
+    providerSubscriptionHash: input.providerSubscriptionId
+      ? buildProviderSubscriptionHash({
+          provider,
+          providerSubscriptionId: input.providerSubscriptionId,
+          salt: input.trialStoreSalt,
+        })
+      : undefined,
+    source: input.source ?? "n8n_webhook",
+  };
+
+  await writePaidContactRecord(contactHash, record);
+
+  return record;
+}
+
+export function parseWhatsAppPaidContactPlanCode(
+  value: string | undefined,
+): WhatsAppPaidContactPlanCode | undefined {
+  const normalized = value?.trim().toLowerCase();
+
+  if (normalized === "starter" || normalized === "starter_monthly") {
+    return "starter_monthly";
+  }
+
+  if (normalized === "pro" || normalized === "pro_monthly") {
+    return "pro_monthly";
+  }
+
+  return undefined;
+}
+
 function normalizePhone(value: string): string {
   return value.replace(/\D/g, "");
 }
@@ -99,6 +163,18 @@ function buildContactHash(input: {
 
   return createHash("sha256")
     .update(`${salt}:${input.contactPhone}`, "utf8")
+    .digest("hex");
+}
+
+function buildProviderSubscriptionHash(input: {
+  readonly provider: WhatsAppPaidContactRecord["provider"];
+  readonly providerSubscriptionId: string;
+  readonly salt?: string;
+}): string {
+  const salt = input.salt?.trim() || process.env.WHATSAPP_TRIAL_STORE_SALT?.trim() || FALLBACK_SALT;
+
+  return createHash("sha256")
+    .update(`${salt}:${input.provider}:subscription:${input.providerSubscriptionId.trim()}`, "utf8")
     .digest("hex");
 }
 
@@ -154,8 +230,47 @@ function getTrialStore() {
   });
 }
 
+function getPaidContactStore() {
+  return getStore({
+    name: PAID_CONTACT_STORE_NAME,
+    consistency: "strong",
+  });
+}
+
 function isNetlifyBlobsConfigured(): boolean {
   return Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT);
+}
+
+async function isPaidContactStored(contactHash: string): Promise<boolean> {
+  const record = await readPaidContactRecord(contactHash);
+
+  return record !== undefined;
+}
+
+async function readPaidContactRecord(
+  contactHash: string,
+): Promise<WhatsAppPaidContactRecord | undefined> {
+  if (isNetlifyBlobsConfigured()) {
+    const store = getPaidContactStore();
+    const record = await store.get(`contact/${contactHash}.json`, { type: "json" });
+
+    return isPaidContactRecord(record) ? record : undefined;
+  }
+
+  return localPaidContactStore.get(contactHash);
+}
+
+async function writePaidContactRecord(
+  contactHash: string,
+  record: WhatsAppPaidContactRecord,
+): Promise<void> {
+  if (isNetlifyBlobsConfigured()) {
+    const store = getPaidContactStore();
+    await store.setJSON(`contact/${contactHash}.json`, record);
+    return;
+  }
+
+  localPaidContactStore.set(contactHash, record);
 }
 
 function isTrialRecord(value: unknown): value is WhatsAppFreeTrialRecord {
@@ -168,6 +283,20 @@ function isTrialRecord(value: unknown): value is WhatsAppFreeTrialRecord {
     typeof value.startedAt === "string" &&
     typeof value.expiresAt === "string" &&
     typeof value.countedMessages === "number"
+  );
+}
+
+function isPaidContactRecord(value: unknown): value is WhatsAppPaidContactRecord {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.contactHash === "string" &&
+    typeof value.planCode === "string" &&
+    typeof value.activatedAt === "string" &&
+    typeof value.provider === "string" &&
+    typeof value.source === "string"
   );
 }
 

@@ -274,10 +274,14 @@ export {
 
 export type {
   WhatsAppMvpAccessDecision,
+  WhatsAppPaidContactPlanCode,
+  WhatsAppPaidContactRecord,
 } from "./mvp-trial-store.js";
 
 export {
+  activateWhatsAppPaidContact,
   parsePaidContacts,
+  parseWhatsAppPaidContactPlanCode,
   resolveAndConsumeWhatsAppMvpAccess,
 } from "./mvp-trial-store.js";
 

@@ -4,9 +4,12 @@ import assert from "node:assert/strict";
 import type { ISODateTimeString } from "../../src/modules/core/types.js";
 import {
   WHATSAPP_FREE_TRIAL_LIMITS,
+  activateWhatsAppPaidContact,
   consumeWhatsAppFreeTrial,
   createWhatsAppFreeTrialRecord,
   evaluateWhatsAppFreeTrial,
+  parseWhatsAppPaidContactPlanCode,
+  resolveAndConsumeWhatsAppMvpAccess,
 } from "../../src/modules/whatsapp/index.js";
 
 const NOW = "2026-05-27T12:00:00.000Z" as ISODateTimeString;
@@ -65,5 +68,39 @@ describe("WhatsApp free trial gate", () => {
 
     assert.equal(decision.allowed, false);
     assert.equal(decision.status, "expired_by_days");
+  });
+
+  test("activates a paid contact without exposing raw phone", async () => {
+    const record = await activateWhatsAppPaidContact({
+      contactPhone: "+55 44 99909-1148",
+      planCode: "pro_monthly",
+      activatedAt: NOW,
+      providerSubscriptionId: "preapproval-subscription-fixture",
+      trialStoreSalt: "unit-test-paid-contact-salt",
+    });
+
+    assert.equal(record.planCode, "pro_monthly");
+    assert.equal(record.provider, "mercado_pago");
+    assert.equal(record.source, "n8n_webhook");
+    assert.equal(record.contactHash.includes("999091148"), false);
+    assert.equal(record.providerSubscriptionHash?.includes("preapproval-subscription-fixture"), false);
+
+    const access = await resolveAndConsumeWhatsAppMvpAccess({
+      contactPhone: "5544999091148",
+      now: NOW,
+      paidContacts: [],
+      trialStoreSalt: "unit-test-paid-contact-salt",
+    });
+
+    assert.equal(access.allowed, true);
+    assert.equal(access.source, "paid_contact");
+  });
+
+  test("normalizes paid contact plan codes for n8n payloads", () => {
+    assert.equal(parseWhatsAppPaidContactPlanCode("starter"), "starter_monthly");
+    assert.equal(parseWhatsAppPaidContactPlanCode("starter_monthly"), "starter_monthly");
+    assert.equal(parseWhatsAppPaidContactPlanCode("pro"), "pro_monthly");
+    assert.equal(parseWhatsAppPaidContactPlanCode("pro_monthly"), "pro_monthly");
+    assert.equal(parseWhatsAppPaidContactPlanCode("enterprise"), undefined);
   });
 });
