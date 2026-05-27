@@ -1,4 +1,5 @@
-import { CreditCard, MessageCircle, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CreditCard, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { AppShell } from "../../components/AppShell";
 import { StatusCard } from "../../components/StatusCard";
@@ -8,16 +9,19 @@ const planRows = [
     label: "Starter",
     value: "R$ 39,90/mês",
     detail: "1 contato autorizado, trial grátis e apoio pelo WhatsApp da IA.",
+    href: "/api/billing/checkout?plan=starter",
   },
   {
     label: "Pro",
     value: "R$ 59,90/mês",
     detail: "Até 5 usuários da organização, histórico, consumo e billing.",
+    href: "/api/billing/checkout?plan=pro",
   },
   {
     label: "Trial",
     value: "7 dias ou 30 mensagens",
     detail: "O primeiro limite atingido bloqueia novas respostas comuns da IA.",
+    href: undefined,
   },
 ];
 
@@ -68,6 +72,15 @@ export default function AppBillingPage() {
               <p className="text-sm font-medium text-slate-500">{row.label}</p>
               <h3 className="mt-1 text-lg font-semibold text-slate-950">{row.value}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">{row.detail}</p>
+              {row.href ? (
+                <Link
+                  className="focus-ring mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-night px-4 text-sm font-semibold text-white"
+                  href={row.href}
+                >
+                  Assinar
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              ) : null}
             </article>
           ))}
         </div>

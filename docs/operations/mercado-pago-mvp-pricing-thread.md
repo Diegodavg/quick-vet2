@@ -1,7 +1,7 @@
 # Mercado Pago MVP Pricing Thread
 
-Status: planos comerciais definidos; criacao real no Mercado Pago depende de
-credencial da conta.
+Status: planos comerciais criados no Mercado Pago e variaveis configuradas no
+Netlify.
 
 ## Planos aprovados
 
@@ -49,16 +49,28 @@ Pro:
 }
 ```
 
+## Checkout no app
+
+O app usa rotas internas para redirecionar sem expor token:
+
+- `/api/billing/checkout?plan=starter`;
+- `/api/billing/checkout?plan=pro`.
+
+Essas rotas leem apenas os ids dos planos no ambiente de producao e redirecionam
+para o checkout de assinatura do Mercado Pago.
+
 ## Proxima acao externa
 
-Para criar os planos reais na conta Mercado Pago, configurar uma credencial de
-producao fora do git:
+Para liberar automaticamente a IA apos pagamento, ainda falta configurar o
+webhook assinado do Mercado Pago:
 
-- `MERCADO_PAGO_ACCESS_TOKEN`;
-- depois salvar os ids criados como `MERCADO_PAGO_STARTER_PLAN_ID` e
-  `MERCADO_PAGO_PRO_PLAN_ID`.
+- endpoint seguro para webhooks;
+- validacao de assinatura;
+- idempotencia;
+- vinculo entre assinatura aprovada e contato WhatsApp pagante.
 
-Sem esses valores, o app nao deve afirmar que checkout recorrente esta ativo.
+Sem isso, o checkout pode vender, mas a liberacao automatica do WhatsApp ainda
+nao deve ser considerada completa.
 
 ## Riscos
 

@@ -26,6 +26,7 @@ import {
 import {
   buildMercadoPagoPreapprovalPlanPayload,
   buildMercadoPagoProviderEvent,
+  resolveMercadoPagoCheckoutRedirect,
 } from "../../src/modules/billing/mercado-pago-contracts.js";
 import type {
   BillingAuditSafeMetadata,
@@ -87,6 +88,43 @@ describe("trial and billing policies", () => {
     assert.equal(proPayload.reason, "QuickVet Pro - assinatura mensal");
     assert.equal(proPayload.auto_recurring.transaction_amount, 59.9);
     assert.equal(proPayload.auto_recurring.currency_id, "BRL");
+  });
+
+  test("resolves Mercado Pago checkout redirects without exposing access tokens", () => {
+    const starterDecision = resolveMercadoPagoCheckoutRedirect({
+      planSlug: "starter",
+      starterPlanId: "starter-plan-id",
+      proPlanId: "pro-plan-id",
+    });
+    const missingDecision = resolveMercadoPagoCheckoutRedirect({
+      planSlug: "pro",
+      starterPlanId: "starter-plan-id",
+    });
+    const unsupportedDecision = resolveMercadoPagoCheckoutRedirect({
+      planSlug: "enterprise",
+      starterPlanId: "starter-plan-id",
+      proPlanId: "pro-plan-id",
+    });
+
+    assert.equal(starterDecision.ok, true);
+    assert.equal(starterDecision.status, "ready");
+    assert.equal(starterDecision.planCode, "starter_monthly");
+    assert.equal(
+      starterDecision.redirectUrl,
+      "https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=starter-plan-id",
+    );
+    assert.deepEqual(starterDecision.missingConfig, []);
+    assert.equal(starterDecision.safeMetadata.plan_id_configured, true);
+
+    assert.equal(missingDecision.ok, false);
+    assert.equal(missingDecision.status, "missing_plan_id");
+    assert.deepEqual(missingDecision.missingConfig, ["MERCADO_PAGO_PRO_PLAN_ID"]);
+    assert.equal(missingDecision.safeMetadata.plan_id_configured, false);
+
+    assert.equal(unsupportedDecision.ok, false);
+    assert.equal(unsupportedDecision.status, "unsupported_plan");
+    assert.equal(unsupportedDecision.safeMetadata.plan_supported, false);
+    assert.equal(JSON.stringify(starterDecision).includes("APP_USR"), false);
   });
 
   test("expires trial by the first reached limit: days or counted messages", () => {

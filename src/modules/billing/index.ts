@@ -61,6 +61,9 @@ export {
 } from "./billing-policy.js";
 
 export type {
+  MercadoPagoCheckoutPlanSlug,
+  MercadoPagoCheckoutRedirectDecision,
+  MercadoPagoCheckoutRedirectStatus,
   MercadoPagoContractPaymentStatus,
   MercadoPagoPreapprovalPlanPayload,
   MercadoPagoWebhookContractInput,
@@ -74,4 +77,5 @@ export {
   buildMercadoPagoWebhookEnvelope,
   inferMercadoPagoEventAction,
   isMercadoPagoPaymentApprovedEvent,
+  resolveMercadoPagoCheckoutRedirect,
 } from "./mercado-pago-contracts.js";

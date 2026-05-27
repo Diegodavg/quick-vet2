@@ -9,6 +9,7 @@ const plans = [
     price: "R$ 39,90",
     detail: "Para profissional ou equipe pequena validar o apoio da IA pelo WhatsApp.",
     highlighted: false,
+    checkoutHref: "/api/billing/checkout?plan=starter",
     items: [
       "Teste grátis: 7 dias ou 30 mensagens",
       "1 contato autorizado no WhatsApp",
@@ -21,6 +22,7 @@ const plans = [
     price: "R$ 59,90",
     detail: "Para clínica, hospital ou pet shop com equipe designada usando a IA no balcão.",
     highlighted: true,
+    checkoutHref: "/api/billing/checkout?plan=pro",
     items: [
       "Teste grátis: 7 dias ou 30 mensagens",
       "Até 5 usuários da organização",
@@ -98,9 +100,9 @@ export default function PrecosPage() {
                     ? "focus-ring mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-moss"
                     : "focus-ring mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-night px-5 text-sm font-semibold text-white"
                 }
-                href="/entrar"
+                href={plan.checkoutHref}
               >
-                Começar teste grátis
+                Assinar {plan.name}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </article>

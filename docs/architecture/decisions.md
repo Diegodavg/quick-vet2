@@ -1959,3 +1959,23 @@ Justificativa: vender beta nao basta; o piloto precisa de uma rotina diaria de
 go/no-go. O pacote reduz improviso operacional e cria um criterio simples para
 "pode usar hoje" sem conectar CRM, suporte externo, observability ou dados
 reais.
+
+## ADR-0085 - Hostinger VPS, EasyPanel and n8n automation layer
+
+Status: Aceita para implantacao operacional.
+
+Decisao: usar VPS Hostinger com EasyPanel para hospedar n8n como camada de
+automacoes operacionais. O n8n pode coordenar notificacoes, conciliacao de
+pagamentos, checklist de onboarding, monitoramento do WhatsApp e rotinas de
+RAG. O app QuickVet Pro continua responsavel por regras de trial, billing,
+acesso, seguranca clinica, webhooks criticos e respostas ao WhatsApp.
+
+O n8n nao deve ser fonte final de liberacao clinica nem guardar payload clinico
+bruto, dados completos de pagamento, segredos, documentos, imagens ou audio.
+Workflows devem transportar ids, status e referencias seguras, chamando
+endpoints do app para decisoes server-side.
+
+Justificativa: Hostinger VPS + EasyPanel acelera automacoes sem prender o MVP a
+rotinas manuais, enquanto mantem o nucleo clinico/comercial protegido dentro do
+app. Essa divisao permite vender e operar mais rapido sem transformar n8n em
+backend clinico inseguro.

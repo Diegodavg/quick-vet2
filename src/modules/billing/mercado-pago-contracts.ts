@@ -8,6 +8,8 @@ import {
   createBillingReferenceAuditMetadata,
   createProviderEventId,
   createProviderSubscriptionId,
+  QUICKVET_PRO_PLAN_CODE,
+  QUICKVET_STARTER_PLAN_CODE,
 } from "./billing-policy.js";
 import type {
   BillingCurrency,
@@ -42,6 +44,23 @@ export interface MercadoPagoPreapprovalPlanPayload {
     readonly currency_id: BillingCurrency;
   };
   readonly back_url: string;
+}
+
+export type MercadoPagoCheckoutPlanSlug = "starter" | "pro";
+
+export type MercadoPagoCheckoutRedirectStatus =
+  | "ready"
+  | "unsupported_plan"
+  | "missing_plan_id";
+
+export interface MercadoPagoCheckoutRedirectDecision {
+  readonly ok: boolean;
+  readonly status: MercadoPagoCheckoutRedirectStatus;
+  readonly planSlug?: MercadoPagoCheckoutPlanSlug;
+  readonly planCode?: BillingPlanCode;
+  readonly redirectUrl?: string;
+  readonly missingConfig?: readonly string[];
+  readonly safeMetadata: Readonly<Record<string, string | boolean | number | null>>;
 }
 
 export type MercadoPagoContractPaymentStatus =
@@ -98,6 +117,67 @@ export function buildMercadoPagoPreapprovalPlanPayload(input: {
       currency_id: input.plan.currency,
     },
     back_url: input.backUrl,
+  };
+}
+
+export function resolveMercadoPagoCheckoutRedirect(input: {
+  readonly planSlug: string | null | undefined;
+  readonly starterPlanId?: string;
+  readonly proPlanId?: string;
+}): MercadoPagoCheckoutRedirectDecision {
+  const planSlug = normalizeCheckoutPlanSlug(input.planSlug);
+
+  if (!planSlug) {
+    return {
+      ok: false,
+      status: "unsupported_plan",
+      missingConfig: [],
+      safeMetadata: {
+        status: "unsupported_plan",
+        plan_supported: false,
+        plan_id_configured: false,
+      },
+    };
+  }
+
+  const planId = planSlug === "starter" ? input.starterPlanId?.trim() : input.proPlanId?.trim();
+  const planCode = planSlug === "starter" ? QUICKVET_STARTER_PLAN_CODE : QUICKVET_PRO_PLAN_CODE;
+  const missingConfig =
+    planId && planId.length > 0
+      ? []
+      : [planSlug === "starter" ? "MERCADO_PAGO_STARTER_PLAN_ID" : "MERCADO_PAGO_PRO_PLAN_ID"];
+
+  if (missingConfig.length > 0) {
+    return {
+      ok: false,
+      status: "missing_plan_id",
+      planSlug,
+      planCode,
+      missingConfig,
+      safeMetadata: {
+        status: "missing_plan_id",
+        plan_supported: true,
+        plan_slug: planSlug,
+        plan_id_configured: false,
+      },
+    };
+  }
+
+  const readyPlanId = planId as string;
+
+  return {
+    ok: true,
+    status: "ready",
+    planSlug,
+    planCode,
+    redirectUrl: buildMercadoPagoCheckoutUrl(readyPlanId),
+    missingConfig,
+    safeMetadata: {
+      status: "ready",
+      plan_supported: true,
+      plan_slug: planSlug,
+      plan_id_configured: true,
+    },
   };
 }
 
@@ -279,4 +359,20 @@ function buildMercadoPagoPlanReason(productName: string, planName: string): stri
   }
 
   return `${safeProductName} ${safePlanName}`;
+}
+
+function normalizeCheckoutPlanSlug(
+  value: string | null | undefined,
+): MercadoPagoCheckoutPlanSlug | undefined {
+  const normalized = value?.trim().toLowerCase();
+
+  if (normalized === "starter" || normalized === "pro") {
+    return normalized;
+  }
+
+  return undefined;
+}
+
+function buildMercadoPagoCheckoutUrl(planId: string): string {
+  return `https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=${encodeURIComponent(planId)}`;
 }
