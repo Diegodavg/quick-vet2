@@ -1,17 +1,18 @@
 {
-  "version": "2026-05-25",
+  "version": "2026-05-26",
   "purpose": "Static local release gate for the Netlify publish directory before any external deploy.",
   "publishDirectory": "netlify-public",
   "requiredFiles": [
     {
       "path": "netlify-public/index.html",
       "markers": [
-        "IA especializada para a equipe",
-        "Teste gratis",
-        "/onboarding",
+        "IA veterinária pelo WhatsApp",
+        "Iniciar teste gratuito",
+        "/precos",
+        "/entrar",
         "Termos",
         "Privacidade",
-        "Aviso clinico"
+        "Aviso clínico"
       ]
     },
     {
@@ -57,55 +58,92 @@
   ],
   "requiredStaticRoutes": [
     {
-      "path": "netlify-public/dashboard/index.html",
+      "path": "netlify-public/como-funciona/index.html",
       "markers": [
-        "Dashboard",
-        "Beta fechado"
+        "Como funciona",
+        "Tutor procura a clínica",
+        "Ver planos"
       ]
     },
     {
-      "path": "netlify-public/billing/index.html",
+      "path": "netlify-public/precos/index.html",
       "markers": [
-        "Billing e trial",
-        "MANUAL_BETA_BILLING_UI_V1",
-        "sem checkout real"
+        "Planos",
+        "Piloto assistido",
+        "Sem checkout público"
       ]
     },
     {
-      "path": "netlify-public/sales/index.html",
+      "path": "netlify-public/seguranca-clinica/index.html",
       "markers": [
-        "Venda e beta fechado",
-        "SALES_READINESS_UI_V1",
-        "canSellClosedBeta",
-        "sem checkout real"
+        "Segurança clínica",
+        "Casos graves",
+        "obstrução urinária"
       ]
     },
     {
-      "path": "netlify-public/onboarding/index.html",
+      "path": "netlify-public/entrar/index.html",
+      "markers": [
+        "Acesso do cliente",
+        "Ver app do cliente",
+        "Equipe designada"
+      ]
+    },
+    {
+      "path": "netlify-public/app/dashboard/index.html",
+      "markers": [
+        "Painel do QuickVet Pro",
+        "Fluxo correto",
+        "WhatsApp"
+      ]
+    },
+    {
+      "path": "netlify-public/app/whatsapp/index.html",
+      "markers": [
+        "WhatsApp da IA",
+        "O WhatsApp é um apoio",
+        "Casos graves"
+      ]
+    },
+    {
+      "path": "netlify-public/app/billing/index.html",
+      "markers": [
+        "Plano e consumo",
+        "7 dias ou 30 mensagens",
+        "Nada de provider"
+      ]
+    },
+    {
+      "path": "netlify-public/app/onboarding/index.html",
       "markers": [
         "CRMV",
         "Consentimento"
       ]
     },
     {
-      "path": "netlify-public/admin/index.html",
+      "path": "netlify-public/interno/comercial/index.html",
+      "markers": [
+        "Venda e beta fechado",
+        "SALES_READINESS_UI_V1",
+        "sem checkout real"
+      ]
+    },
+    {
+      "path": "netlify-public/interno/admin/index.html",
       "markers": [
         "Admin e auditoria",
-        "SCIENTIFIC_RAG_SOURCES_UI_V1",
-        "PubMed/MEDLINE",
-        "WSAVA Guidelines"
+        "SCIENTIFIC_RAG_SOURCES_UI_V1"
       ]
     },
     {
-      "path": "netlify-public/whatsapp/index.html",
+      "path": "netlify-public/interno/seguranca/index.html",
       "markers": [
-        "WhatsApp",
-        "trial",
-        "provider"
+        "Segurança e prontidão",
+        "Aprovação externa"
       ]
     },
     {
-      "path": "netlify-public/whatsapp/simulator/index.html",
+      "path": "netlify-public/laboratorio/whatsapp/index.html",
       "markers": [
         "simulador",
         "OpenAI",
