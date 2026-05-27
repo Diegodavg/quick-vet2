@@ -56,5 +56,13 @@ export async function GET(request: NextRequest) {
       realSendCostGate:
         "Envio real pelo WhatsApp oficial fica bloqueado ate WHATSAPP_SEND_ENABLED=true.",
     },
+    trial: {
+      enabled: true,
+      maxDays: 7,
+      maxCountedMessages: 30,
+      store: "netlify_blobs",
+      paidContactsConfigured: Boolean(process.env.WHATSAPP_PAID_CONTACTS?.trim()),
+      trialStoreSaltConfigured: Boolean(process.env.WHATSAPP_TRIAL_STORE_SALT?.trim()),
+    },
   });
 }

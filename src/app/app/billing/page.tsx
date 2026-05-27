@@ -2,44 +2,56 @@ import { AppShell } from "../../components/AppShell";
 import { StatusCard } from "../../components/StatusCard";
 
 const planRows = [
-  { label: "Trial", value: "7 dias ou 30 mensagens", detail: "O primeiro limite atingido encerra o teste." },
-  { label: "Acesso", value: "Equipe da clínica", detail: "Plano libera o WhatsApp da IA para profissionais autorizados." },
-  { label: "Histórico", value: "Preservado", detail: "Bloqueio de trial não apaga histórico nem acesso ao billing." },
+  {
+    label: "Trial",
+    value: "7 dias ou 30 mensagens",
+    detail: "O primeiro limite atingido bloqueia novas respostas comuns da IA.",
+  },
+  {
+    label: "Gratis",
+    value: "Automatico",
+    detail: "O contato autorizado comeca o trial no primeiro uso pelo WhatsApp.",
+  },
+  {
+    label: "Pagante",
+    value: "Lista ativa",
+    detail: "Contato em plano ativo ignora o trial e continua recebendo resposta.",
+  },
 ];
 
 export default function AppBillingPage() {
   return (
-    <AppShell active="billing" eyebrow="App da clínica" title="Plano e consumo">
+    <AppShell active="billing" eyebrow="App da clinica" title="Plano e consumo">
       <section className="grid gap-4 md:grid-cols-3">
         <StatusCard
-          detail="Controle comercial previsto para o piloto assistido."
+          detail="Contagem real por contato autorizado no WhatsApp."
           title="Trial"
           tone="good"
           value="7d / 30"
         />
         <StatusCard
-          detail="Assinatura recorrente será ativada depois do fluxo de pagamento aprovado."
+          detail="Gateway deve gravar os pagantes ativos para liberar a IA."
           title="Plano"
           tone="warn"
-          value="Manual"
+          value="Gateway"
         />
         <StatusCard
-          detail="Novas consultas clínicas ficam bloqueadas quando trial ou plano vencem."
+          detail="Trial vencido envia aviso e nao roda resposta clinica comum."
           title="Bloqueio"
           tone="danger"
-          value="Automático"
+          value="Automatico"
         />
       </section>
 
       <section className="surface mt-6 rounded-lg p-5">
         <p className="text-sm font-medium text-river">Assinatura</p>
         <h2 className="mt-2 text-2xl font-semibold text-slate-950">
-          O cliente vê plano, consumo e próxima ação. Nada de provider ou debug.
+          O cliente ve plano, consumo e proxima acao. O WhatsApp bloqueia automaticamente.
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-          A cobrança automática via Mercado Pago ainda deve passar por configuração e aprovação.
-          Enquanto isso, a experiência do cliente fica simples: saber se pode usar, quanto já usou
-          e o que precisa fazer para continuar.
+          O WhatsApp ja tem gate de acesso: trial gratis por contato, bloqueio automatico e caminho
+          para liberar contatos pagantes. A proxima camada e o Mercado Pago gravar o status pagante
+          automaticamente.
         </p>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           {planRows.map((row) => (

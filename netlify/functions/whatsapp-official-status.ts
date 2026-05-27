@@ -50,6 +50,14 @@ export default function whatsappOfficialStatus(request: Request) {
         realSendCostGate:
           "Envio real pelo WhatsApp oficial fica bloqueado ate WHATSAPP_SEND_ENABLED=true.",
       },
+      trial: {
+        enabled: true,
+        maxDays: 7,
+        maxCountedMessages: 30,
+        store: "netlify_blobs",
+        paidContactsConfigured: Boolean(readRuntimeEnv("WHATSAPP_PAID_CONTACTS")),
+        trialStoreSaltConfigured: Boolean(readRuntimeEnv("WHATSAPP_TRIAL_STORE_SALT")),
+      },
     },
     {
       status: 200,

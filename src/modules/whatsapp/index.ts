@@ -259,6 +259,29 @@ export {
 } from "./ai-reply-runtime.js";
 
 export type {
+  WhatsAppFreeTrialDecision,
+  WhatsAppFreeTrialRecord,
+  WhatsAppFreeTrialStatus,
+} from "./free-trial-gate.js";
+
+export {
+  WHATSAPP_FREE_TRIAL_GATE_VERSION,
+  WHATSAPP_FREE_TRIAL_LIMITS,
+  consumeWhatsAppFreeTrial,
+  createWhatsAppFreeTrialRecord,
+  evaluateWhatsAppFreeTrial,
+} from "./free-trial-gate.js";
+
+export type {
+  WhatsAppMvpAccessDecision,
+} from "./mvp-trial-store.js";
+
+export {
+  parsePaidContacts,
+  resolveAndConsumeWhatsAppMvpAccess,
+} from "./mvp-trial-store.js";
+
+export type {
   WhatsAppRuntimeAccessBridge,
   WhatsAppRuntimeAccessBridgeInput,
   WhatsAppRuntimeAccessBridgeStatus,

@@ -4,10 +4,13 @@ import {
   decideOfficialWhatsAppPilotContactAccess,
   decideOfficialWhatsAppCommercialGate,
   normalizeOfficialWhatsAppChallenge,
+  parsePaidContacts,
   resolveOfficialWhatsAppRuntimeConfig,
+  resolveAndConsumeWhatsAppMvpAccess,
   sendOfficialWhatsAppTextMessage,
   verifyOfficialWhatsAppSignature,
 } from "../../src/modules/whatsapp/index.js";
+import type { ISODateTimeString } from "../../src/modules/core/types.js";
 
 const MAX_WEBHOOK_BYTES = 256 * 1024;
 
@@ -128,7 +131,7 @@ async function handleWebhookPost(request: Request): Promise<Response> {
       autoReply,
       warnings: [
         "Payload aceito sem armazenar texto clinico bruto nesta etapa.",
-        "Resposta automatica de piloto usa triagem segura sem RAG, banco, trial real ou multiagente completo.",
+        "Resposta automatica usa triagem segura, contato autorizado e gate de trial gratis de 7 dias ou 30 mensagens.",
       ],
     },
     200,
@@ -187,22 +190,79 @@ async function maybeSendPilotAutoReply(input: {
     };
   }
 
+  if (reply.safeSummary.requiresImmediateReferral) {
+    const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
+      to: candidate.to,
+      body: reply.body,
+    });
+
+    return buildSendResult({
+      result,
+      commercialGate,
+      reply,
+      accessSource: "emergency_referral",
+      trial: undefined,
+    });
+  }
+
+  const access = await resolveAndConsumeWhatsAppMvpAccess({
+    contactPhone: candidate.to,
+    now: new Date().toISOString() as ISODateTimeString,
+    paidContacts: parsePaidContacts(readRuntimeEnv("WHATSAPP_PAID_CONTACTS")),
+    trialStoreSalt: readRuntimeEnv("WHATSAPP_TRIAL_STORE_SALT"),
+  });
+
+  if (!access.allowed) {
+    const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
+      to: candidate.to,
+      body: buildTrialExpiredReply(access.trial.status),
+    });
+
+    return buildSendResult({
+      result,
+      commercialGate,
+      reply,
+      accessSource: "free_trial_expired",
+      trial: access.trial,
+    });
+  }
+
   const commercialGateReply = buildOfficialWhatsAppCommercialGateReply(commercialGate);
   const result = await sendOfficialWhatsAppTextMessage(input.runtimeConfig, {
     to: candidate.to,
-    body: commercialGateReply ?? reply.body,
+    body: appendAccessFooter(commercialGateReply ?? reply.body, access),
   });
 
-  if (!result.ok) {
+  return buildSendResult({
+    result,
+    commercialGate,
+    reply,
+    accessSource: access.source,
+    trial: access.trial,
+  });
+}
+
+function buildSendResult(input: {
+  readonly result: Awaited<ReturnType<typeof sendOfficialWhatsAppTextMessage>>;
+  readonly commercialGate: ReturnType<typeof decideOfficialWhatsAppCommercialGate>;
+  readonly reply: ReturnType<typeof buildOfficialWhatsAppFirstAttendanceReply>;
+  readonly accessSource: "paid_contact" | "free_trial" | "free_trial_expired" | "emergency_referral";
+  readonly trial:
+    | Awaited<ReturnType<typeof resolveAndConsumeWhatsAppMvpAccess>>["trial"]
+    | undefined;
+}) {
+  if (!input.result.ok) {
     return {
       attempted: true,
       sent: false,
       provider: "official_cloud_api",
-      status: result.status,
-      error: result.error,
-      retryable: result.retryable,
-      commercialGate: commercialGate.safeSummary,
-      reply: reply.safeSummary,
+      status: input.result.status,
+      error: input.result.error,
+      retryable: input.result.retryable,
+      accessSource: input.accessSource,
+      trial: input.trial?.safeSummary,
+      commercialGate: input.commercialGate.safeSummary,
+      reply: input.reply.safeSummary,
     };
   }
 
@@ -210,11 +270,50 @@ async function maybeSendPilotAutoReply(input: {
     attempted: true,
     sent: true,
     provider: "official_cloud_api",
-    status: result.status,
-    providerMessageIdPresent: Boolean(result.providerMessageId),
-    commercialGate: commercialGate.safeSummary,
-    reply: reply.safeSummary,
+    status: input.result.status,
+    providerMessageIdPresent: Boolean(input.result.providerMessageId),
+    accessSource: input.accessSource,
+    trial: input.trial?.safeSummary,
+    commercialGate: input.commercialGate.safeSummary,
+    reply: input.reply.safeSummary,
   };
+}
+
+function appendAccessFooter(
+  body: string,
+  access: Awaited<ReturnType<typeof resolveAndConsumeWhatsAppMvpAccess>>,
+): string {
+  if (access.source === "paid_contact") {
+    return `${body}\nAcesso: plano ativo.`;
+  }
+
+  return [
+    body,
+    `Acesso: trial gratis ativo - ${access.trial.countedMessages}/30 mensagens usadas; expira em ${formatDatePtBr(access.trial.expiresAt)}.`,
+  ].join("\n");
+}
+
+function buildTrialExpiredReply(status: "expired_by_days" | "expired_by_messages" | "active"): string {
+  const reason =
+    status === "expired_by_days"
+      ? "os 7 dias gratuitos terminaram"
+      : "as 30 mensagens gratuitas foram consumidas";
+
+  return [
+    "QuickVet Pro - trial gratuito encerrado",
+    `O acesso da IA esta pausado porque ${reason}.`,
+    "Para continuar usando o assistente pelo WhatsApp, ative uma assinatura no painel do QuickVet Pro.",
+    "Historico e tela de assinatura permanecem disponiveis.",
+    "Se houver falta de ar, convulsao, trauma, sangramento intenso, intoxicacao, perda de consciencia, dor intensa, obstrucao urinaria, parto complicado ou prostracao grave, encaminhe imediatamente para atendimento veterinario presencial.",
+  ].join("\n");
+}
+
+function formatDatePtBr(value: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(value));
 }
 
 function readWhatsAppEnv(): Readonly<Record<string, string | undefined>> {

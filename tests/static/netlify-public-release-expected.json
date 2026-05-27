@@ -101,8 +101,9 @@
       "path": "netlify-public/app/whatsapp/index.html",
       "markers": [
         "WhatsApp da IA",
-        "O WhatsApp é um apoio",
-        "Casos graves"
+        "O WhatsApp e um apoio",
+        "Trial gratis",
+        "Casos graves nao esperam IA"
       ]
     },
     {
@@ -110,7 +111,7 @@
       "markers": [
         "Plano e consumo",
         "7 dias ou 30 mensagens",
-        "Nada de provider"
+        "bloqueio automatico"
       ]
     },
     {
@@ -163,11 +164,31 @@
     "service-account.json"
   ],
   "forbiddenMarkers": [
-    ["sk", "-proj-"],
-    ["OPENAI", "_API", "_KEY="],
-    ["META", "_APP", "_SECRET="],
-    ["WHATSAPP", "_ACCESS", "_TOKEN="],
-    ["MERCADO", "_PAGO", "_ACCESS", "_TOKEN="],
+    [
+      "sk",
+      "-proj-"
+    ],
+    [
+      "OPENAI",
+      "_API",
+      "_KEY="
+    ],
+    [
+      "META",
+      "_APP",
+      "_SECRET="
+    ],
+    [
+      "WHATSAPP",
+      "_ACCESS",
+      "_TOKEN="
+    ],
+    [
+      "MERCADO",
+      "_PAGO",
+      "_ACCESS",
+      "_TOKEN="
+    ],
     "PRIVATE KEY",
     "diagnostico definitivo liberado",
     "prescricao autonoma liberada",
