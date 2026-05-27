@@ -10,7 +10,9 @@ import {
 import type { ISODateTimeString, OrganizationId } from "../../src/modules/core/types.js";
 import {
   PROVIDER_FREE_BILLING_BOUNDARY,
+  QUICKVET_STARTER_PLAN_CODE,
   applyBillingProviderEvent,
+  INITIAL_BILLING_PLANS,
   buildBillingIdempotencyKey,
   createBillingAuditSafeMetadata,
   createBillingTrialSnapshot,
@@ -21,7 +23,10 @@ import {
   isBillingProviderEventStale,
   isSubscriptionBlockingClinicalAccess,
 } from "../../src/modules/billing/billing-policy.js";
-import { buildMercadoPagoProviderEvent } from "../../src/modules/billing/mercado-pago-contracts.js";
+import {
+  buildMercadoPagoPreapprovalPlanPayload,
+  buildMercadoPagoProviderEvent,
+} from "../../src/modules/billing/mercado-pago-contracts.js";
 import type {
   BillingAuditSafeMetadata,
   BillingPlanCode,
@@ -30,13 +35,60 @@ import type {
 } from "../../src/modules/billing/types.js";
 
 const ORGANIZATION_ID = "org_synthetic_trial_billing" as OrganizationId;
-const PLAN_CODE = "professional_monthly" as BillingPlanCode;
+const PLAN_CODE = QUICKVET_STARTER_PLAN_CODE as BillingPlanCode;
 const STARTED_AT = "2026-05-01T12:00:00.000Z" as ISODateTimeString;
 const BEFORE_DAY_LIMIT = "2026-05-02T12:00:00.000Z" as ISODateTimeString;
 const AFTER_DAY_LIMIT = "2026-05-08T12:00:00.000Z" as ISODateTimeString;
 const EVENT_AT = "2026-05-03T15:00:00.000Z" as ISODateTimeString;
 
 describe("trial and billing policies", () => {
+  test("defines QuickVet MVP plans as Starter and Pro monthly prices", () => {
+    const starter = INITIAL_BILLING_PLANS.find((plan) => plan.code === "starter_monthly");
+    const pro = INITIAL_BILLING_PLANS.find((plan) => plan.code === "pro_monthly");
+
+    assert.ok(starter);
+    assert.ok(pro);
+    assert.equal(INITIAL_BILLING_PLANS.length, 2);
+    assert.equal(starter.displayName, "Starter");
+    assert.equal(starter.amountCents, 3990);
+    assert.equal(starter.currency, "BRL");
+    assert.equal(starter.interval, "monthly");
+    assert.equal(starter.active, true);
+    assert.equal(pro.displayName, "Pro");
+    assert.equal(pro.amountCents, 5990);
+    assert.equal(pro.currency, "BRL");
+    assert.equal(pro.interval, "monthly");
+    assert.equal(pro.active, true);
+  });
+
+  test("builds Mercado Pago preapproval plan payloads for Starter and Pro", () => {
+    const backUrl = "https://quick-vet-2.netlify.app/app/billing";
+    const [starter, pro] = INITIAL_BILLING_PLANS;
+
+    assert.ok(starter);
+    assert.ok(pro);
+
+    const starterPayload = buildMercadoPagoPreapprovalPlanPayload({
+      plan: starter,
+      backUrl,
+    });
+    const proPayload = buildMercadoPagoPreapprovalPlanPayload({
+      plan: pro,
+      backUrl,
+    });
+
+    assert.equal(starterPayload.reason, "QuickVet Pro Starter - assinatura mensal");
+    assert.equal(starterPayload.auto_recurring.frequency, 1);
+    assert.equal(starterPayload.auto_recurring.frequency_type, "months");
+    assert.equal(starterPayload.auto_recurring.transaction_amount, 39.9);
+    assert.equal(starterPayload.auto_recurring.currency_id, "BRL");
+    assert.equal(starterPayload.back_url, backUrl);
+
+    assert.equal(proPayload.reason, "QuickVet Pro - assinatura mensal");
+    assert.equal(proPayload.auto_recurring.transaction_amount, 59.9);
+    assert.equal(proPayload.auto_recurring.currency_id, "BRL");
+  });
+
   test("expires trial by the first reached limit: days or counted messages", () => {
     const expiredByDays = evaluateTrial(
       {

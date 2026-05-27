@@ -11,6 +11,7 @@ import {
 } from "./billing-policy.js";
 import type {
   BillingCurrency,
+  BillingPlan,
   BillingPlanCode,
   BillingProvider,
   BillingProviderEvent,
@@ -31,6 +32,17 @@ export const MERCADO_PAGO_CONTRACT_BOUNDARY = {
   rawWebhookStorageAllowed: false,
   deterministicContractsOnly: true,
 } as const;
+
+export interface MercadoPagoPreapprovalPlanPayload {
+  readonly reason: string;
+  readonly auto_recurring: {
+    readonly frequency: 1;
+    readonly frequency_type: "months";
+    readonly transaction_amount: number;
+    readonly currency_id: BillingCurrency;
+  };
+  readonly back_url: string;
+}
 
 export type MercadoPagoContractPaymentStatus =
   | "approved"
@@ -62,6 +74,31 @@ export interface MercadoPagoWebhookContractInput {
   readonly signaturePresent?: boolean;
   readonly deliveryAttempt?: number;
   readonly safeMetadata?: Readonly<Record<string, unknown>>;
+}
+
+export function buildMercadoPagoPreapprovalPlanPayload(input: {
+  readonly plan: BillingPlan;
+  readonly backUrl: string;
+  readonly productName?: string;
+}): MercadoPagoPreapprovalPlanPayload {
+  if (input.plan.provider !== MERCADO_PAGO_BILLING_PROVIDER) {
+    throw new Error("unsupported_billing_provider_for_mercado_pago_plan");
+  }
+
+  if (input.plan.interval !== "monthly") {
+    throw new Error("unsupported_billing_interval_for_mercado_pago_plan");
+  }
+
+  return {
+    reason: `${buildMercadoPagoPlanReason(input.productName ?? "QuickVet Pro", input.plan.displayName)} - assinatura mensal`,
+    auto_recurring: {
+      frequency: 1,
+      frequency_type: "months",
+      transaction_amount: centsToMercadoPagoAmount(input.plan.amountCents),
+      currency_id: input.plan.currency,
+    },
+    back_url: input.backUrl,
+  };
 }
 
 export function buildMercadoPagoWebhookEnvelope(
@@ -223,4 +260,23 @@ function isRejectedPaymentStatus(status: string): boolean {
     status === "refunded" ||
     status === "charged_back"
   );
+}
+
+function centsToMercadoPagoAmount(amountCents: number): number {
+  if (!Number.isFinite(amountCents) || amountCents <= 0) {
+    throw new Error("invalid_mercado_pago_plan_amount");
+  }
+
+  return Number((Math.round(amountCents) / 100).toFixed(2));
+}
+
+function buildMercadoPagoPlanReason(productName: string, planName: string): string {
+  const safeProductName = productName.trim();
+  const safePlanName = planName.trim();
+
+  if (safeProductName.toLowerCase().endsWith(safePlanName.toLowerCase())) {
+    return safeProductName;
+  }
+
+  return `${safeProductName} ${safePlanName}`;
 }

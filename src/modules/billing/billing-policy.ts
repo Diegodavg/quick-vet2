@@ -33,6 +33,9 @@ export const DEFAULT_BILLING_TRIAL_LIMITS: BillingTrialLimits = {
   maxCountedMessages: 30,
 };
 
+export const QUICKVET_STARTER_PLAN_CODE = "starter_monthly" as BillingPlanCode;
+export const QUICKVET_PRO_PLAN_CODE = "pro_monthly" as BillingPlanCode;
+
 export const BILLING_BLOCKING_SUBSCRIPTION_STATUSES: readonly BillingSubscriptionStatus[] = [
   "pending_subscription",
   "past_due",
@@ -97,12 +100,12 @@ const BILLING_SAFE_METADATA_PROFILE = {
 
 export const INITIAL_BILLING_PLANS: readonly BillingPlan[] = [
   {
-    code: "professional_monthly" as BillingPlanCode,
-    displayName: "Profissional",
+    code: QUICKVET_STARTER_PLAN_CODE,
+    displayName: "Starter",
     provider: "mercado_pago",
     interval: "monthly",
     currency: "BRL",
-    amountCents: 0,
+    amountCents: 3990,
     limits: {
       maxOrganizationMembers: 1,
       includedClinicalInteractions: 30,
@@ -117,24 +120,24 @@ export const INITIAL_BILLING_PLANS: readonly BillingPlan[] = [
       "audit_history",
       "billing_management",
     ],
-    active: false,
+    active: true,
     auditSafeMetadata: {
-      pricing_status: "pending_commercial_decision",
-      contract_mode: "provider_free",
+      pricing_status: "approved_mvp_price",
+      contract_mode: "mercado_pago_ready_contract",
     },
   },
   {
-    code: "clinic_monthly" as BillingPlanCode,
-    displayName: "Clinica",
+    code: QUICKVET_PRO_PLAN_CODE,
+    displayName: "Pro",
     provider: "mercado_pago",
     interval: "monthly",
     currency: "BRL",
-    amountCents: 0,
+    amountCents: 5990,
     limits: {
-      maxOrganizationMembers: 8,
-      includedClinicalInteractions: 300,
-      includedFileUploads: 100,
-      storageMb: 4096,
+      maxOrganizationMembers: 5,
+      includedClinicalInteractions: 120,
+      includedFileUploads: 50,
+      storageMb: 2048,
     },
     features: [
       "whatsapp_clinical_intake",
@@ -145,38 +148,10 @@ export const INITIAL_BILLING_PLANS: readonly BillingPlan[] = [
       "multi_user_organization",
       "billing_management",
     ],
-    active: false,
+    active: true,
     auditSafeMetadata: {
-      pricing_status: "pending_commercial_decision",
-      contract_mode: "provider_free",
-    },
-  },
-  {
-    code: "hospital_monthly" as BillingPlanCode,
-    displayName: "Hospital",
-    provider: "mercado_pago",
-    interval: "monthly",
-    currency: "BRL",
-    amountCents: 0,
-    limits: {
-      maxOrganizationMembers: 30,
-      includedClinicalInteractions: 1500,
-      includedFileUploads: 500,
-      storageMb: 20480,
-    },
-    features: [
-      "whatsapp_clinical_intake",
-      "clinical_triage",
-      "rag_evidence_support",
-      "file_uploads",
-      "audit_history",
-      "multi_user_organization",
-      "billing_management",
-    ],
-    active: false,
-    auditSafeMetadata: {
-      pricing_status: "pending_commercial_decision",
-      contract_mode: "provider_free",
+      pricing_status: "approved_mvp_price",
+      contract_mode: "mercado_pago_ready_contract",
     },
   },
 ];

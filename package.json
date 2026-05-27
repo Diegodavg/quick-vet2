@@ -44,6 +44,7 @@
     "check:scientific-rag": "node scripts/check-scientific-rag-sources.mjs",
     "check:sales-mvp": "node scripts/check-sales-mvp-runtime.mjs",
     "check:beta-launch": "node scripts/check-beta-launch-readiness.mjs",
+    "billing:create-mercado-pago-plans": "node scripts/create-mercado-pago-plans.mjs --confirm",
     "report:commit-candidate": "node scripts/report-commit-candidate.mjs",
     "report:commit-candidate:json": "node scripts/report-commit-candidate.mjs --json",
     "scenarios": "node scripts/run-domain-scenarios.mjs",

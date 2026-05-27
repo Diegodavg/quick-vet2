@@ -2,6 +2,7 @@ import type { ISODateTimeString, OrganizationId } from "../core/types.js";
 import {
   createBillingTrialSnapshot,
   decideBillingClinicalAccess,
+  QUICKVET_STARTER_PLAN_CODE,
 } from "../billing/billing-policy.js";
 import type { BillingPlanCode } from "../billing/types.js";
 import {
@@ -40,7 +41,7 @@ import type {
 } from "./types.js";
 
 const DEFAULT_ORGANIZATION_ID = "org_quick_vet_beta_demo" as OrganizationId;
-const DEFAULT_PLAN_CODE = "professional_monthly" as BillingPlanCode;
+const DEFAULT_PLAN_CODE = QUICKVET_STARTER_PLAN_CODE as BillingPlanCode;
 const DEFAULT_TRIAL_STARTED_AT = "2026-05-20T12:00:00.000Z" as ISODateTimeString;
 const DEFAULT_NOW = "2026-05-25T12:00:00.000Z" as ISODateTimeString;
 
@@ -1466,7 +1467,7 @@ export function buildDefaultCommercialReadinessSnapshot(): CommercialReadinessSn
       planCode: DEFAULT_PLAN_CODE,
       status: "canceled",
       currency: "BRL",
-      amountCents: 0,
+      amountCents: 3990,
     },
     trial,
     now: DEFAULT_NOW,

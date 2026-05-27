@@ -29,8 +29,9 @@ Status: implemented for the official WhatsApp Netlify Function.
 
 Criar a camada Mercado Pago:
 
-1. checkout recorrente.
-2. webhook assinado.
-3. registro de pagamento aprovado.
-4. liberacao automatica do contato em `paid`.
-5. painel simples para ver ativo, trial, bloqueado e pago.
+1. planos Starter R$ 39,90 e Pro R$ 59,90.
+2. checkout recorrente.
+3. webhook assinado.
+4. registro de pagamento aprovado.
+5. liberacao automatica do contato em `paid`.
+6. painel simples para ver ativo, trial, bloqueado e pago.

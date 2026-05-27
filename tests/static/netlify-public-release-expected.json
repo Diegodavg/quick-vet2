@@ -69,8 +69,9 @@
       "path": "netlify-public/precos/index.html",
       "markers": [
         "Planos",
-        "Piloto assistido",
-        "Sem checkout público"
+        "Starter",
+        "R$ 39,90",
+        "R$ 59,90"
       ]
     },
     {
@@ -110,8 +111,11 @@
       "path": "netlify-public/app/billing/index.html",
       "markers": [
         "Plano e consumo",
+        "Starter",
+        "R$ 39,90",
+        "R$ 59,90",
         "7 dias ou 30 mensagens",
-        "bloqueio automatico"
+        "Bloqueio"
       ]
     },
     {

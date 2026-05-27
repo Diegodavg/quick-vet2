@@ -40,6 +40,8 @@ export {
   DEFAULT_BILLING_TRIAL_LIMITS,
   INITIAL_BILLING_PLANS,
   PROVIDER_FREE_BILLING_BOUNDARY,
+  QUICKVET_PRO_PLAN_CODE,
+  QUICKVET_STARTER_PLAN_CODE,
   applyBillingProviderEvent,
   buildBillingIdempotencyKey,
   createBillingAuditSafeMetadata,
@@ -60,12 +62,14 @@ export {
 
 export type {
   MercadoPagoContractPaymentStatus,
+  MercadoPagoPreapprovalPlanPayload,
   MercadoPagoWebhookContractInput,
 } from "./mercado-pago-contracts.js";
 
 export {
   MERCADO_PAGO_BILLING_PROVIDER,
   MERCADO_PAGO_CONTRACT_BOUNDARY,
+  buildMercadoPagoPreapprovalPlanPayload,
   buildMercadoPagoProviderEvent,
   buildMercadoPagoWebhookEnvelope,
   inferMercadoPagoEventAction,

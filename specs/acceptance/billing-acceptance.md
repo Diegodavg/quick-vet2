@@ -10,6 +10,11 @@
 - Pagamento recusado mantem ou aplica bloqueio conforme estado.
 - Tela de billing fica acessivel para usuario bloqueado.
 - Dados sensiveis de pagamento nao aparecem em logs.
+- Planos comerciais MVP existem como Starter R$ 39,90 e Pro R$ 59,90.
+- Payloads Mercado Pago de assinatura mensal usam `preapproval_plan`, BRL,
+  frequencia mensal e valores 39.90/59.90.
+- Trial gratis continua sendo 7 dias ou 30 mensagens, controlado pelo
+  QuickVet Pro.
 
 ## Cobranca manual de beta
 

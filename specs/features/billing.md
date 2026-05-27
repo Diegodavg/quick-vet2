@@ -3,12 +3,22 @@
 ## Objetivo
 
 Gerenciar planos, assinatura recorrente futura, status financeiro e
-bloqueio/liberacao de acesso comercial sem credenciais, checkout real,
-webhooks reais ou cobranca nesta fatia.
+bloqueio/liberacao de acesso comercial. A decisao comercial MVP define dois
+planos mensais: Starter por R$ 39,90 e Pro por R$ 59,90.
 
-Esta spec prepara a fatia vendavel provider-free: o produto consegue explicar
-trial, assinatura, bloqueio e regularizacao futura de Mercado Pago, mas ainda
-nao cobra e nao promete checkout ativo.
+Esta spec prepara a fatia vendavel: o produto consegue explicar trial,
+assinatura, bloqueio e regularizacao futura de Mercado Pago. O checkout real
+depende de credencial Mercado Pago, webhook assinado e persistencia segura.
+
+## Planos MVP
+
+| Plano | Preco mensal | Codigo interno | Limite inicial |
+| --- | ---: | --- | --- |
+| Starter | R$ 39,90 | `starter_monthly` | 1 contato autorizado |
+| Pro | R$ 59,90 | `pro_monthly` | ate 5 usuarios da organizacao |
+
+Ambos incluem teste gratuito de 7 dias ou 30 mensagens, o que terminar
+primeiro. O trial e controlado pelo QuickVet Pro, nao pelo Mercado Pago.
 
 ## Regras
 
@@ -57,11 +67,11 @@ nao cobra e nao promete checkout ativo.
 ## Checkout pendente Mercado Pago
 
 `pending_subscription` representa checkout ou preapproval pendente no contrato
-comercial, mas nao uma integracao real. Nesta fatia:
+comercial. Enquanto a credencial real nao estiver configurada:
 
 - nao ha checkout real, preference, link de pagamento, QR code, Pix, boleto,
   assinatura, cobranca ou chamada externa;
-- nao ha credenciais, access token, webhook secret ou sandbox Mercado Pago;
+- nao ha access token, webhook secret ou sandbox Mercado Pago ativo;
 - status pendente nao libera acesso clinico;
 - owner/admin pode ver billing, motivo do bloqueio e proximo passo comercial;
 - evento aprovado futuro deve ser idempotente antes de mudar para `active`;
@@ -178,13 +188,15 @@ Proibido:
 ## Criterio de pronto desta fatia
 
 - Estados e transicoes acima documentados.
-- Trial e billing permanecem provider-free.
+- Planos Starter e Pro definidos no dominio, UI e contrato Mercado Pago.
+- Trial e billing permanecem seguros quando Mercado Pago estiver ausente.
 - `pending_subscription` documentado como pendente e bloqueante para clinica.
 - Billing/recovery continua acessivel em estados bloqueados.
 - Historico autorizado permanece read-only quando aplicavel.
 - Eventos futuros de Mercado Pago exigem idempotencia e reconciliacao.
 - Logs e auditoria usam apenas metadata segura.
+- Payload de `preapproval_plan` mensal preparado para Starter e Pro.
 - Testes unitarios puros cobrem trial, bloqueios, assinatura ativa,
-  duplicidade e checkout pendente quando codigo de contrato existir.
-- Nenhuma UI, rota, provider, credencial, banco, fila, storage ou cobranca real
-  e adicionada por esta fatia.
+  duplicidade, checkout pendente e precos definidos.
+- Nenhuma credencial, banco, fila, storage ou cobranca real e adicionada sem
+  autorizacao operacional e token Mercado Pago.
