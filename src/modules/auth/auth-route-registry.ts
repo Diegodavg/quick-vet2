@@ -7,11 +7,29 @@ export type AuthRouteRegistryPath =
   | "/sales"
   | "/onboarding"
   | "/billing"
+  | "/como-funciona"
+  | "/entrar"
+  | "/precos"
+  | "/seguranca-clinica"
   | "/whatsapp"
   | "/whatsapp/simulator"
   | "/security"
   | "/admin"
+  | "/app/billing"
+  | "/app/dashboard"
+  | "/app/onboarding"
+  | "/app/whatsapp"
+  | "/assinar"
+  | "/assinar/pro"
+  | "/assinar/starter"
+  | "/interno/admin"
+  | "/interno/comercial"
+  | "/interno/seguranca"
+  | "/laboratorio/whatsapp"
   | "/api/ai/whatsapp-preview"
+  | "/api/automation/paid-contact"
+  | "/api/billing/checkout"
+  | "/api/billing/precheckout"
   | "/api/commercial/readiness"
   | "/api/whatsapp/official/send-test"
   | "/api/whatsapp/official/status"
@@ -64,6 +82,48 @@ export const AUTH_ROUTE_REGISTRY = [
     path: "/",
     surface: "landing",
     description: "Public commercial landing page.",
+  }),
+  publicEntry({
+    id: "public-how-it-works",
+    path: "/como-funciona",
+    surface: "landing",
+    description: "Public explanation page for WhatsApp first-attendance workflow.",
+  }),
+  publicEntry({
+    id: "public-login",
+    path: "/entrar",
+    surface: "landing",
+    description: "Public sign-in placeholder page before real auth provider is installed.",
+  }),
+  publicEntry({
+    id: "public-pricing",
+    path: "/precos",
+    surface: "landing",
+    description: "Public pricing page with Starter and Pro subscription CTAs.",
+  }),
+  publicEntry({
+    id: "public-clinical-safety",
+    path: "/seguranca-clinica",
+    surface: "landing",
+    description: "Public clinical safety and responsibility page.",
+  }),
+  publicEntry({
+    id: "subscription-start",
+    path: "/assinar",
+    surface: "landing",
+    description: "Public subscription plan selection before Mercado Pago checkout.",
+  }),
+  publicEntry({
+    id: "subscription-pro",
+    path: "/assinar/pro",
+    surface: "landing",
+    description: "Public Pro precheckout page collecting consent and authorized WhatsApp.",
+  }),
+  publicEntry({
+    id: "subscription-starter",
+    path: "/assinar/starter",
+    surface: "landing",
+    description: "Public Starter precheckout page collecting consent and authorized WhatsApp.",
   }),
   protectedEntry({
     id: "dashboard",
@@ -130,12 +190,93 @@ export const AUTH_ROUTE_REGISTRY = [
     description: "Administrative scaffold for members, audit, and operations.",
   }),
   protectedEntry({
+    id: "app-dashboard",
+    path: "/app/dashboard",
+    kind: "app",
+    surface: "app_page",
+    requiredPermission: "organization.read",
+    description: "Customer app dashboard route alias for clinic status and next actions.",
+  }),
+  protectedEntry({
+    id: "app-billing",
+    path: "/app/billing",
+    kind: "billing",
+    surface: "app_page",
+    requiredPermission: "billing.manage",
+    description: "Customer app billing route alias with plan, consumption, and payment recovery.",
+  }),
+  protectedEntry({
+    id: "app-onboarding",
+    path: "/app/onboarding",
+    kind: "app",
+    surface: "app_page",
+    requiredPermission: "organization.read",
+    description: "Customer app onboarding route alias after organization context exists.",
+  }),
+  protectedEntry({
+    id: "app-whatsapp",
+    path: "/app/whatsapp",
+    kind: "whatsapp",
+    surface: "app_page",
+    requiredPermission: "whatsapp.configure",
+    description: "Customer app WhatsApp route alias for provider status and configuration.",
+  }),
+  protectedEntry({
+    id: "internal-admin",
+    path: "/interno/admin",
+    kind: "admin",
+    surface: "admin_page",
+    requiredPermission: "admin.manage",
+    description: "Internal admin route alias for operations review.",
+  }),
+  protectedEntry({
+    id: "internal-commercial",
+    path: "/interno/comercial",
+    kind: "billing",
+    surface: "app_page",
+    requiredPermission: "billing.read",
+    description: "Internal commercial route alias for sales readiness.",
+  }),
+  protectedEntry({
+    id: "internal-security",
+    path: "/interno/seguranca",
+    kind: "app",
+    surface: "app_page",
+    requiredPermission: "audit.read",
+    description: "Internal security route alias for safety and compliance status.",
+  }),
+  protectedEntry({
+    id: "lab-whatsapp",
+    path: "/laboratorio/whatsapp",
+    kind: "whatsapp",
+    surface: "app_page",
+    requiredPermission: "whatsapp.configure",
+    description: "Internal WhatsApp laboratory scaffold for controlled tests.",
+  }),
+  protectedEntry({
     id: "api-ai-whatsapp-preview",
     path: "/api/ai/whatsapp-preview",
     kind: "api",
     surface: "demo_api",
     requiredPermission: "clinical.triage",
     description: "Local AI preview API scaffold; no real clinical data allowed.",
+  }),
+  providerWebhookEntry({
+    id: "api-automation-paid-contact",
+    path: "/api/automation/paid-contact",
+    description: "Internal automation endpoint for n8n billing activation with shared secret.",
+  }),
+  publicEntry({
+    id: "api-billing-checkout",
+    path: "/api/billing/checkout",
+    surface: "demo_api",
+    description: "Public legacy billing redirect that sends users to precheckout instead of direct checkout.",
+  }),
+  publicEntry({
+    id: "api-billing-precheckout",
+    path: "/api/billing/precheckout",
+    surface: "demo_api",
+    description: "Public billing precheckout endpoint; stores only hashes before Mercado Pago redirect.",
   }),
   protectedEntry({
     id: "api-commercial-readiness",

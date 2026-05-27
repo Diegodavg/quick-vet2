@@ -5,6 +5,8 @@ import type { ISODateTimeString } from "../../src/modules/core/types.js";
 import {
   WHATSAPP_FREE_TRIAL_LIMITS,
   activateWhatsAppPaidContact,
+  activateWhatsAppPaidContactHash,
+  buildWhatsAppMvpContactHash,
   consumeWhatsAppFreeTrial,
   createWhatsAppFreeTrialRecord,
   evaluateWhatsAppFreeTrial,
@@ -102,5 +104,30 @@ describe("WhatsApp free trial gate", () => {
     assert.equal(parseWhatsAppPaidContactPlanCode("pro"), "pro_monthly");
     assert.equal(parseWhatsAppPaidContactPlanCode("pro_monthly"), "pro_monthly");
     assert.equal(parseWhatsAppPaidContactPlanCode("enterprise"), undefined);
+  });
+
+  test("activates a paid contact from a stored checkout contact hash", async () => {
+    const contactHash = buildWhatsAppMvpContactHash({
+      contactPhone: "5544999091148",
+      salt: "unit-test-checkout-hash-salt",
+    });
+    const record = await activateWhatsAppPaidContactHash({
+      contactHash,
+      planCode: "starter_monthly",
+      activatedAt: NOW,
+      providerSubscriptionId: "preapproval-checkout-fixture",
+      source: "checkout_intent",
+      trialStoreSalt: "unit-test-checkout-hash-salt",
+    });
+    const access = await resolveAndConsumeWhatsAppMvpAccess({
+      contactPhone: "5544999091148",
+      now: NOW,
+      paidContacts: [],
+      trialStoreSalt: "unit-test-checkout-hash-salt",
+    });
+
+    assert.equal(record.source, "checkout_intent");
+    assert.equal(access.allowed, true);
+    assert.equal(access.source, "paid_contact");
   });
 });

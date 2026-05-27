@@ -9,13 +9,13 @@ const planRows = [
     label: "Starter",
     value: "R$ 39,90/mês",
     detail: "1 contato autorizado, trial grátis e apoio pelo WhatsApp da IA.",
-    href: "/api/billing/checkout?plan=starter",
+    href: "/assinar/starter",
   },
   {
     label: "Pro",
     value: "R$ 59,90/mês",
     detail: "Até 5 usuários da organização, histórico, consumo e billing.",
-    href: "/api/billing/checkout?plan=pro",
+    href: "/assinar/pro",
   },
   {
     label: "Trial",
@@ -57,12 +57,12 @@ export default function AppBillingPage() {
               O pagamento vai liberar ou bloquear a IA no WhatsApp.
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-              O WhatsApp já bloqueia o trial vencido. A próxima etapa é conectar o Mercado Pago para
-              registrar pagamento aprovado e marcar o contato como pagante automaticamente.
+              O WhatsApp já bloqueia o trial vencido. O checkout agora cadastra o WhatsApp antes do
+              pagamento para liberar o contato correto quando o Mercado Pago aprovar a assinatura.
             </p>
           </div>
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            Mercado Pago preparado, aguardando credencial da conta.
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+            Mercado Pago conectado ao pré-checkout seguro.
           </div>
         </div>
 

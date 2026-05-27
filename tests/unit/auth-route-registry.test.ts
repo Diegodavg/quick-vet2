@@ -47,10 +47,14 @@ describe("auth route registry", () => {
     const humanPublicRoutes = publicRoutes.filter((entry) => entry.humanSessionRequired === false);
     const webhookRoute = getAuthRouteRegistryEntry("/api/whatsapp/official/webhook");
 
-    assert.equal(publicRoutes.length, 2);
+    assert.equal(publicRoutes.length, 12);
     assert.equal(humanPublicRoutes.some((entry) => entry.path === "/"), true);
+    assert.equal(humanPublicRoutes.some((entry) => entry.path === "/assinar/pro"), true);
+    assert.equal(humanPublicRoutes.some((entry) => entry.path === "/api/billing/precheckout"), true);
     assert.equal(getAuthRouteRegistryEntry("/").requiredPermission, undefined);
     assert.equal(getAuthRouteRegistryEntry("/").requireActiveOrganization, false);
+    assert.equal(getAuthRouteRegistryEntry("/api/billing/precheckout").requiredPermission, undefined);
+    assert.equal(getAuthRouteRegistryEntry("/api/billing/precheckout").surface, "demo_api");
     assert.equal(webhookRoute.surface, "provider_webhook");
     assert.equal(webhookRoute.protected, false);
     assert.equal(webhookRoute.humanSessionRequired, false);
@@ -86,13 +90,19 @@ describe("auth route registry", () => {
     assert.equal(onboardingRoute.requireActiveOrganization, false);
     assert.equal(onboardingRoute.humanSessionRequired, true);
     assert.equal(getAuthRouteRegistryEntry("/billing").requiredPermission, "billing.manage");
+    assert.equal(getAuthRouteRegistryEntry("/app/billing").requiredPermission, "billing.manage");
+    assert.equal(getAuthRouteRegistryEntry("/app/dashboard").requiredPermission, "organization.read");
     assert.equal(getAuthRouteRegistryEntry("/sales").requiredPermission, "billing.read");
     assert.equal(getAuthRouteRegistryEntry("/whatsapp").requiredPermission, "whatsapp.configure");
+    assert.equal(getAuthRouteRegistryEntry("/laboratorio/whatsapp").requiredPermission, "whatsapp.configure");
     assert.equal(getAuthRouteRegistryEntry("/security").requiredPermission, "audit.read");
+    assert.equal(getAuthRouteRegistryEntry("/interno/seguranca").requiredPermission, "audit.read");
     assert.equal(getAuthRouteRegistryEntry("/admin").requiredPermission, "admin.manage");
+    assert.equal(getAuthRouteRegistryEntry("/interno/admin").requiredPermission, "admin.manage");
     assert.equal(getAuthRouteRegistryEntry("/api/ai/whatsapp-preview").requiredPermission, "clinical.triage");
     assert.equal(getAuthRouteRegistryEntry("/api/commercial/readiness").requiredPermission, "organization.read");
     assert.equal(getAuthRouteRegistryEntry("/api/whatsapp/official/webhook").surface, "provider_webhook");
+    assert.equal(getAuthRouteRegistryEntry("/api/automation/paid-contact").surface, "provider_webhook");
   });
 
   test("exposes a safe aggregate summary without route ids or tenant ids", () => {
@@ -100,12 +110,12 @@ describe("auth route registry", () => {
     const serialized = JSON.stringify(summary);
 
     assert.equal(summary.totalRoutes, expectedPaths().length);
-    assert.equal(summary.publicRoutes, 2);
-    assert.equal(summary.protectedRoutes, expectedPaths().length - 2);
-    assert.equal(summary.humanSessionRoutes, expectedPaths().length - 2);
-    assert.equal(summary.providerWebhookRoutes, 1);
-    assert.equal(summary.tenantScopedRoutes, expectedPaths().length - 3);
-    assert.equal(summary.tenantMappingRoutes, expectedPaths().length - 2);
+    assert.equal(summary.publicRoutes, 12);
+    assert.equal(summary.protectedRoutes, expectedPaths().length - 12);
+    assert.equal(summary.humanSessionRoutes, expectedPaths().length - 12);
+    assert.equal(summary.providerWebhookRoutes, 2);
+    assert.equal(summary.tenantScopedRoutes, 19);
+    assert.equal(summary.tenantMappingRoutes, 21);
     assert.equal(summary.middlewareInstalled, false);
     assert.equal(summary.realDataAllowed, false);
     assert.equal(summary.providerFree, true);
@@ -191,11 +201,29 @@ function expectedPaths(): readonly AuthRouteRegistryPath[] {
     "/sales",
     "/onboarding",
     "/billing",
+    "/como-funciona",
+    "/entrar",
+    "/precos",
+    "/seguranca-clinica",
     "/whatsapp",
     "/whatsapp/simulator",
     "/security",
     "/admin",
+    "/app/billing",
+    "/app/dashboard",
+    "/app/onboarding",
+    "/app/whatsapp",
+    "/assinar",
+    "/assinar/pro",
+    "/assinar/starter",
+    "/interno/admin",
+    "/interno/comercial",
+    "/interno/seguranca",
+    "/laboratorio/whatsapp",
     "/api/ai/whatsapp-preview",
+    "/api/automation/paid-contact",
+    "/api/billing/checkout",
+    "/api/billing/precheckout",
     "/api/commercial/readiness",
     "/api/whatsapp/official/send-test",
     "/api/whatsapp/official/status",

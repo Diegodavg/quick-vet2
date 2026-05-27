@@ -9,7 +9,7 @@ const plans = [
     price: "R$ 39,90",
     detail: "Para profissional ou equipe pequena validar o apoio da IA pelo WhatsApp.",
     highlighted: false,
-    checkoutHref: "/api/billing/checkout?plan=starter",
+    checkoutHref: "/assinar/starter",
     items: [
       "Teste grátis: 7 dias ou 30 mensagens",
       "1 contato autorizado no WhatsApp",
@@ -22,7 +22,7 @@ const plans = [
     price: "R$ 59,90",
     detail: "Para clínica, hospital ou pet shop com equipe designada usando a IA no balcão.",
     highlighted: true,
-    checkoutHref: "/api/billing/checkout?plan=pro",
+    checkoutHref: "/assinar/pro",
     items: [
       "Teste grátis: 7 dias ou 30 mensagens",
       "Até 5 usuários da organização",
@@ -124,8 +124,8 @@ export default function PrecosPage() {
             <ShieldCheck aria-hidden="true" className="h-6 w-6 text-moss" />
             <h2 className="mt-4 text-xl font-semibold text-slate-950">Pagamento libera o acesso da IA</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              O bloqueio por trial já está ativo. A próxima camada conecta o Mercado Pago para
-              liberar automaticamente o contato pagante e bloquear inadimplentes.
+              O bloqueio por trial já está ativo. O checkout vincula o WhatsApp do comprador ao
+              pagamento para liberar automaticamente o contato pagante.
             </p>
           </article>
         </div>

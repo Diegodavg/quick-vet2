@@ -25,7 +25,7 @@ export interface WhatsAppPaidContactRecord {
   readonly activatedAt: ISODateTimeString;
   readonly provider: "mercado_pago" | "manual";
   readonly providerSubscriptionHash?: string;
-  readonly source: "n8n_webhook" | "manual_admin";
+  readonly source: "n8n_webhook" | "checkout_intent" | "manual_admin";
 }
 
 export type WhatsAppMvpAccessDecision =
@@ -114,9 +114,30 @@ export async function activateWhatsAppPaidContact(input: {
     contactPhone: normalizedContact,
     salt: input.trialStoreSalt,
   });
+
+  return activateWhatsAppPaidContactHash({
+    contactHash,
+    planCode: input.planCode,
+    activatedAt: input.activatedAt,
+    provider: input.provider,
+    providerSubscriptionId: input.providerSubscriptionId,
+    source: input.source,
+    trialStoreSalt: input.trialStoreSalt,
+  });
+}
+
+export async function activateWhatsAppPaidContactHash(input: {
+  readonly contactHash: string;
+  readonly planCode: WhatsAppPaidContactPlanCode;
+  readonly activatedAt: ISODateTimeString;
+  readonly provider?: WhatsAppPaidContactRecord["provider"];
+  readonly providerSubscriptionId?: string;
+  readonly source?: WhatsAppPaidContactRecord["source"];
+  readonly trialStoreSalt?: string;
+}): Promise<WhatsAppPaidContactRecord> {
   const provider = input.provider ?? "mercado_pago";
   const record: WhatsAppPaidContactRecord = {
-    contactHash,
+    contactHash: input.contactHash,
     planCode: input.planCode,
     activatedAt: input.activatedAt,
     provider,
@@ -130,7 +151,7 @@ export async function activateWhatsAppPaidContact(input: {
     source: input.source ?? "n8n_webhook",
   };
 
-  await writePaidContactRecord(contactHash, record);
+  await writePaidContactRecord(input.contactHash, record);
 
   return record;
 }
@@ -155,15 +176,23 @@ function normalizePhone(value: string): string {
   return value.replace(/\D/g, "");
 }
 
-function buildContactHash(input: {
+export function buildWhatsAppMvpContactHash(input: {
   readonly contactPhone: string;
   readonly salt?: string;
 }): string {
   const salt = input.salt?.trim() || process.env.WHATSAPP_TRIAL_STORE_SALT?.trim() || FALLBACK_SALT;
+  const normalizedContact = normalizePhone(input.contactPhone);
 
   return createHash("sha256")
-    .update(`${salt}:${input.contactPhone}`, "utf8")
+    .update(`${salt}:${normalizedContact}`, "utf8")
     .digest("hex");
+}
+
+function buildContactHash(input: {
+  readonly contactPhone: string;
+  readonly salt?: string;
+}): string {
+  return buildWhatsAppMvpContactHash(input);
 }
 
 function buildProviderSubscriptionHash(input: {

@@ -1,23 +1,17 @@
-import { resolveMercadoPagoCheckoutRedirect } from "../../../../modules/billing/index.js";
+import { normalizeCheckoutPlanSlug } from "../../../../modules/billing/index.js";
 
 export function GET(request: Request) {
   const requestUrl = new URL(request.url);
-  const decision = resolveMercadoPagoCheckoutRedirect({
-    planSlug: requestUrl.searchParams.get("plan"),
-    starterPlanId: readRuntimeEnv("MERCADO_PAGO_STARTER_PLAN_ID"),
-    proPlanId: readRuntimeEnv("MERCADO_PAGO_PRO_PLAN_ID"),
-  });
+  const planSlug = normalizeCheckoutPlanSlug(requestUrl.searchParams.get("plan"));
 
-  if (!decision.ok || !decision.redirectUrl) {
+  if (!planSlug) {
     return Response.json(
       {
         ok: false,
-        status: decision.status,
-        missingConfig: decision.missingConfig ?? [],
-        safeMetadata: decision.safeMetadata,
+        status: "unsupported_plan",
       },
       {
-        status: decision.status === "unsupported_plan" ? 400 : 503,
+        status: 400,
         headers: {
           "Cache-Control": "no-store",
         },
@@ -25,9 +19,5 @@ export function GET(request: Request) {
     );
   }
 
-  return Response.redirect(decision.redirectUrl, 302);
-}
-
-function readRuntimeEnv(key: string): string | undefined {
-  return process.env[key]?.trim();
+  return Response.redirect(new URL(`/assinar/${planSlug}`, requestUrl.origin), 302);
 }

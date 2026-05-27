@@ -46,7 +46,28 @@ export interface MercadoPagoPreapprovalPlanPayload {
   readonly back_url: string;
 }
 
+export interface MercadoPagoPendingPreapprovalPayload {
+  readonly reason: string;
+  readonly preapproval_plan_id?: string;
+  readonly external_reference: string;
+  readonly payer_email: string;
+  readonly auto_recurring: {
+    readonly frequency: 1;
+    readonly frequency_type: "months";
+    readonly transaction_amount: number;
+    readonly currency_id: BillingCurrency;
+  };
+  readonly back_url: string;
+  readonly status: "pending";
+}
+
 export type MercadoPagoCheckoutPlanSlug = "starter" | "pro";
+
+export type MercadoPagoAccessTokenStatus =
+  | "missing"
+  | "production_access_token"
+  | "test_access_token"
+  | "unexpected_shape";
 
 export type MercadoPagoCheckoutRedirectStatus =
   | "ready"
@@ -120,6 +141,40 @@ export function buildMercadoPagoPreapprovalPlanPayload(input: {
   };
 }
 
+export function buildMercadoPagoPendingPreapprovalPayload(input: {
+  readonly plan: BillingPlan;
+  readonly payerEmail: string;
+  readonly externalReference: string;
+  readonly backUrl: string;
+  readonly preapprovalPlanId?: string;
+  readonly productName?: string;
+}): MercadoPagoPendingPreapprovalPayload {
+  if (input.plan.provider !== MERCADO_PAGO_BILLING_PROVIDER) {
+    throw new Error("unsupported_billing_provider_for_mercado_pago_preapproval");
+  }
+
+  if (input.plan.interval !== "monthly") {
+    throw new Error("unsupported_billing_interval_for_mercado_pago_preapproval");
+  }
+
+  return {
+    reason: `${buildMercadoPagoPlanReason(input.productName ?? "QuickVet Pro", input.plan.displayName)} - assinatura mensal`,
+    ...(input.preapprovalPlanId?.trim()
+      ? { preapproval_plan_id: input.preapprovalPlanId.trim() }
+      : {}),
+    external_reference: input.externalReference,
+    payer_email: input.payerEmail.trim().toLowerCase(),
+    auto_recurring: {
+      frequency: 1,
+      frequency_type: "months",
+      transaction_amount: centsToMercadoPagoAmount(input.plan.amountCents),
+      currency_id: input.plan.currency,
+    },
+    back_url: input.backUrl,
+    status: "pending",
+  };
+}
+
 export function resolveMercadoPagoCheckoutRedirect(input: {
   readonly planSlug: string | null | undefined;
   readonly starterPlanId?: string;
@@ -179,6 +234,24 @@ export function resolveMercadoPagoCheckoutRedirect(input: {
       plan_id_configured: true,
     },
   };
+}
+
+export function classifyMercadoPagoAccessToken(value: string | null | undefined): MercadoPagoAccessTokenStatus {
+  const normalized = value?.trim();
+
+  if (!normalized) {
+    return "missing";
+  }
+
+  if (normalized.startsWith("APP_USR-")) {
+    return "production_access_token";
+  }
+
+  if (normalized.startsWith("TEST-")) {
+    return "test_access_token";
+  }
+
+  return "unexpected_shape";
 }
 
 export function buildMercadoPagoWebhookEnvelope(
@@ -361,7 +434,7 @@ function buildMercadoPagoPlanReason(productName: string, planName: string): stri
   return `${safeProductName} ${safePlanName}`;
 }
 
-function normalizeCheckoutPlanSlug(
+export function normalizeCheckoutPlanSlug(
   value: string | null | undefined,
 ): MercadoPagoCheckoutPlanSlug | undefined {
   const normalized = value?.trim().toLowerCase();

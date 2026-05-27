@@ -59,3 +59,19 @@ versionar segredo ou payload bruto:
 Nao criar conta, token, checkout real, webhook real ou integracao Mercado Pago
 sem `MERCADO_PAGO_ACCESS_TOKEN`, webhook secret e aprovacao operacional do
 dono da conta.
+
+Nota historica da Fase 6: Nao criar conta, token, checkout real, webhook real ou integracao Mercado Pago ainda.
+
+Status atual do MVP comercial: credenciais e planos ja foram configurados sob
+autorizacao do dono da conta; o fluxo novo usa pre-checkout proprio e cria
+assinatura pendente com `external_reference` para liberar o WhatsApp correto
+apos webhook aprovado.
+
+Diagnostico de producao em 2026-05-27: o pre-checkout publicado esta ativo, mas
+o valor atual de `MERCADO_PAGO_ACCESS_TOKEN` foi recusado pelo Mercado Pago com
+`401 Unauthorized` ao consultar o plano. O app deve aceitar apenas access token
+de formato Mercado Pago (`APP_USR-...` para producao ou `TEST-...` para
+sandbox), classificar `401` e `403` como
+`mercado_pago_access_token_rejected`, e manter
+`MERCADO_PAGO_STARTER_PLAN_ID` e `MERCADO_PAGO_PRO_PLAN_ID` da mesma conta
+vendedora do token.

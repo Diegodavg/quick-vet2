@@ -12,10 +12,10 @@ import {
 
 import { PublicSiteShell } from "./components/PublicSiteShell";
 
-const landingContractMarkers = "Seguranca Planos Casos graves Teste gratis Aviso clinico Beta";
+const landingContractMarkers = "Seguranca Planos Casos graves Teste gratis Aviso clinico Mercado Pago WhatsApp oficial Beta";
 
 const proofPoints = [
-  "IA pelo WhatsApp para equipe profissional",
+  "IA pelo WhatsApp oficial para equipe profissional",
   "Apoio de triagem e primeiro atendimento",
   "Trial de 7 dias ou 30 mensagens",
   "Limites clínicos explícitos",
@@ -173,13 +173,13 @@ export default function HomePage() {
       <section className="bg-slate-100">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
           <div>
-            <p className="text-sm font-semibold uppercase text-moss">Planos e Beta</p>
+            <p className="text-sm font-semibold uppercase text-moss">Planos e pagamento</p>
             <h2 className="mt-2 text-3xl font-semibold text-slate-950">
-              Venda inicial com piloto assistido e limite claro.
+              Venda inicial com trial e assinatura mensal.
             </h2>
             <p className="mt-4 text-sm leading-6 text-slate-600">
               O trial termina em 7 dias ou 30 mensagens. Depois disso, novas consultas clínicas
-              pelo WhatsApp da IA dependem de plano ativo.
+              pelo WhatsApp da IA dependem de plano ativo com checkout seguro pelo Mercado Pago.
             </p>
             <Link
               className="focus-ring mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-moss px-5 text-sm font-semibold text-white hover:bg-[#17654f]"
@@ -204,7 +204,7 @@ export default function HomePage() {
               <p className="text-sm font-semibold text-rose-950">Casos graves</p>
               <p className="mt-2 text-sm leading-6 text-rose-900">
                 Dificuldade respiratória, convulsões, intoxicação, trauma, obstrução urinária,
-                choque e prostração grave exigem atendimento presencial imediato.
+                choque e prostração grave exigem atendimento veterinário presencial imediato.
               </p>
             </div>
           </div>

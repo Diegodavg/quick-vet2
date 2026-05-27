@@ -51,13 +51,19 @@ Pro:
 
 ## Checkout no app
 
-O app usa rotas internas para redirecionar sem expor token:
+O app usa um pre-checkout proprio antes de enviar o comprador ao Mercado Pago:
 
-- `/api/billing/checkout?plan=starter`;
-- `/api/billing/checkout?plan=pro`.
+- `/assinar/starter`;
+- `/assinar/pro`;
+- `POST /api/billing/precheckout`.
 
-Essas rotas leem apenas os ids dos planos no ambiente de producao e redirecionam
-para o checkout de assinatura do Mercado Pago.
+Esse passo coleta nome do responsavel, e-mail de cobranca, WhatsApp autorizado e
+aceite de termos. O app cria um `checkoutIntentId`, salva apenas hashes de
+contato/e-mail/nome e cria uma assinatura pendente no Mercado Pago usando o
+`preapproval_plan_id` do plano e `external_reference = checkoutIntentId`.
+
+A rota antiga `/api/billing/checkout?plan=...` passa a redirecionar para
+`/assinar/...`, evitando checkout sem WhatsApp previamente vinculado.
 
 ## Ponte n8n publicada
 
@@ -77,17 +83,16 @@ Teste executado:
 
 ## Proxima acao externa
 
-Para liberar automaticamente a IA apos pagamento, ainda falta configurar o
-webhook de producao do Mercado Pago para chamar o n8n:
+Para liberar automaticamente a IA apos pagamento, configurar no Mercado Pago o
+webhook de producao chamando o n8n:
 
 - URL do webhook no Mercado Pago;
 - eventos de assinatura/pagamento aprovados;
-- validacao de assinatura quando o payload oficial estiver confirmado;
-- vinculo entre assinatura aprovada e contato WhatsApp pagante.
+- validacao de assinatura quando o payload oficial estiver confirmado.
 
-Sem o telefone do comprador no evento ou em uma base de associacao previa, o
-checkout pode vender, mas a liberacao automatica do WhatsApp ainda fica
-incompleta.
+O vinculo com o WhatsApp agora nao depende de telefone dentro do webhook do
+Mercado Pago: o n8n pode enviar `providerSubscriptionId`, e o app resolve o
+`checkoutIntentId` por hash interno antes de liberar o contato.
 
 ## Ponte pronta para n8n
 
@@ -95,7 +100,11 @@ O app ja expoe a rota interna segura para o n8n ativar um contato pagante:
 
 - `POST https://quick-vet-2.netlify.app/api/automation/paid-contact`;
 - header `x-quickvet-automation-secret`;
-- body com `contactPhone`, `plan`, `providerSubscriptionId` e `activatedAt`.
+- body com `providerSubscriptionId` e `activatedAt`.
+
+Tambem continua aceitando `contactPhone` para operacao manual assistida, mas o
+fluxo comercial recomendado e usar `providerSubscriptionId` ou
+`checkoutIntentId` para evitar trafegar telefone bruto pelo n8n.
 
 Essa rota grava apenas hashes no armazenamento do app e passa a liberar o
 WhatsApp daquele contato como `paid_contact`.
@@ -104,6 +113,7 @@ WhatsApp daquele contato como `paid_contact`.
 
 - Criar plano com token errado pode vincular a assinatura a outra conta.
 - Usar trial do Mercado Pago pode quebrar a regra de 30 mensagens.
-- Checkout sem webhook assinado nao pode liberar WhatsApp automaticamente.
+- Checkout sem webhook assinado pode sofrer chamada falsa se o segredo interno
+  vazar; manter segredo forte e rotacionavel.
 - Pagamento aprovado precisa virar contato pagante sem expor telefone bruto em
   logs.

@@ -280,6 +280,8 @@ export type {
 
 export {
   activateWhatsAppPaidContact,
+  activateWhatsAppPaidContactHash,
+  buildWhatsAppMvpContactHash,
   parsePaidContacts,
   parseWhatsAppPaidContactPlanCode,
   resolveAndConsumeWhatsAppMvpAccess,

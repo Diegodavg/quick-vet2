@@ -24,8 +24,15 @@ import {
   isSubscriptionBlockingClinicalAccess,
 } from "../../src/modules/billing/billing-policy.js";
 import {
+  createBillingCheckoutIntent,
+  linkBillingCheckoutIntentToProviderSubscription,
+  resolveBillingCheckoutIntentForActivation,
+} from "../../src/modules/billing/checkout-intent.js";
+import {
+  buildMercadoPagoPendingPreapprovalPayload,
   buildMercadoPagoPreapprovalPlanPayload,
   buildMercadoPagoProviderEvent,
+  classifyMercadoPagoAccessToken,
   resolveMercadoPagoCheckoutRedirect,
 } from "../../src/modules/billing/mercado-pago-contracts.js";
 import type {
@@ -90,6 +97,60 @@ describe("trial and billing policies", () => {
     assert.equal(proPayload.auto_recurring.currency_id, "BRL");
   });
 
+  test("builds a dynamic pending Mercado Pago preapproval with external reference", () => {
+    const pro = INITIAL_BILLING_PLANS.find((plan) => plan.code === "pro_monthly");
+
+    assert.ok(pro);
+
+    const payload = buildMercadoPagoPendingPreapprovalPayload({
+      plan: pro,
+      payerEmail: "Cliente@Clinica.com.br",
+      externalReference: "qv_checkout_intent_fixture",
+      backUrl: "https://quick-vet-2.netlify.app/app/billing",
+      preapprovalPlanId: "preapproval-plan-pro-fixture",
+    });
+
+    assert.equal(payload.reason, "QuickVet Pro - assinatura mensal");
+    assert.equal(payload.preapproval_plan_id, "preapproval-plan-pro-fixture");
+    assert.equal(payload.external_reference, "qv_checkout_intent_fixture");
+    assert.equal(payload.payer_email, "cliente@clinica.com.br");
+    assert.equal(payload.status, "pending");
+    assert.equal(payload.auto_recurring.transaction_amount, 59.9);
+    assert.equal(JSON.stringify(payload).includes("APP_USR"), false);
+  });
+
+  test("stores checkout intent as hashes and resolves it by provider subscription", async () => {
+    const intent = await createBillingCheckoutIntent({
+      planSlug: "pro",
+      contactPhone: "+55 44 99909-1148",
+      payerEmail: "cliente@clinica.com.br",
+      customerName: "Clinica Modelo",
+      createdAt: EVENT_AT,
+      salt: "unit-test-checkout-intent-salt",
+    });
+
+    assert.equal(intent.planCode, "pro_monthly");
+    assert.equal(intent.contactLast4, "1148");
+    assert.equal(intent.contactHash.includes("999091148"), false);
+    assert.equal(intent.payerEmailHash.includes("cliente"), false);
+    assert.equal(intent.customerNameHash.includes("Clinica"), false);
+
+    const linked = await linkBillingCheckoutIntentToProviderSubscription({
+      intentId: intent.intentId,
+      providerSubscriptionId: "preapproval-provider-id-fixture",
+      linkedAt: EVENT_AT,
+      salt: "unit-test-checkout-intent-salt",
+    });
+    const resolved = await resolveBillingCheckoutIntentForActivation({
+      providerSubscriptionId: "preapproval-provider-id-fixture",
+      salt: "unit-test-checkout-intent-salt",
+    });
+
+    assert.equal(linked?.status, "provider_subscription_created");
+    assert.equal(resolved?.intentId, intent.intentId);
+    assert.equal(resolved?.contactHash, intent.contactHash);
+  });
+
   test("resolves Mercado Pago checkout redirects without exposing access tokens", () => {
     const starterDecision = resolveMercadoPagoCheckoutRedirect({
       planSlug: "starter",
@@ -125,6 +186,14 @@ describe("trial and billing policies", () => {
     assert.equal(unsupportedDecision.status, "unsupported_plan");
     assert.equal(unsupportedDecision.safeMetadata.plan_supported, false);
     assert.equal(JSON.stringify(starterDecision).includes("APP_USR"), false);
+  });
+
+  test("classifies Mercado Pago access token shape before live preapproval calls", () => {
+    assert.equal(classifyMercadoPagoAccessToken(undefined), "missing");
+    assert.equal(classifyMercadoPagoAccessToken(""), "missing");
+    assert.equal(classifyMercadoPagoAccessToken("APP_USR-synthetic-production-token"), "production_access_token");
+    assert.equal(classifyMercadoPagoAccessToken("TEST-synthetic-sandbox-token"), "test_access_token");
+    assert.equal(classifyMercadoPagoAccessToken("public-key-or-short-token"), "unexpected_shape");
   });
 
   test("expires trial by the first reached limit: days or counted messages", () => {

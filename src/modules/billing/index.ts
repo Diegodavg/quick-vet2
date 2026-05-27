@@ -61,10 +61,12 @@ export {
 } from "./billing-policy.js";
 
 export type {
+  MercadoPagoAccessTokenStatus,
   MercadoPagoCheckoutPlanSlug,
   MercadoPagoCheckoutRedirectDecision,
   MercadoPagoCheckoutRedirectStatus,
   MercadoPagoContractPaymentStatus,
+  MercadoPagoPendingPreapprovalPayload,
   MercadoPagoPreapprovalPlanPayload,
   MercadoPagoWebhookContractInput,
 } from "./mercado-pago-contracts.js";
@@ -72,10 +74,27 @@ export type {
 export {
   MERCADO_PAGO_BILLING_PROVIDER,
   MERCADO_PAGO_CONTRACT_BOUNDARY,
+  buildMercadoPagoPendingPreapprovalPayload,
   buildMercadoPagoPreapprovalPlanPayload,
   buildMercadoPagoProviderEvent,
   buildMercadoPagoWebhookEnvelope,
+  classifyMercadoPagoAccessToken,
   inferMercadoPagoEventAction,
   isMercadoPagoPaymentApprovedEvent,
+  normalizeCheckoutPlanSlug,
   resolveMercadoPagoCheckoutRedirect,
 } from "./mercado-pago-contracts.js";
+
+export type {
+  BillingCheckoutIntentActivationLookup,
+  BillingCheckoutIntentRecord,
+  BillingCheckoutIntentStatus,
+} from "./checkout-intent.js";
+
+export {
+  createBillingCheckoutIntent,
+  linkBillingCheckoutIntentToProviderSubscription,
+  markBillingCheckoutIntentActivated,
+  resolveBillingCheckoutIntentForActivation,
+  resolveBillingCheckoutPlan,
+} from "./checkout-intent.js";

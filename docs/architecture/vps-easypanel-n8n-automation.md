@@ -97,8 +97,6 @@ Body minimo:
 
 ```json
 {
-  "contactPhone": "5544999091148",
-  "plan": "pro",
   "providerSubscriptionId": "preapproval-id-do-mercado-pago",
   "activatedAt": "2026-05-27T12:00:00.000Z"
 }
@@ -116,6 +114,11 @@ Resposta esperada:
 
 O app grava apenas hash do contato e hash da assinatura, nunca telefone bruto ou
 payload completo do Mercado Pago.
+
+Para operacao manual assistida, a rota ainda aceita `contactPhone` e `plan`.
+Para venda automatica, preferir `providerSubscriptionId`: o app resolve o
+`checkoutIntentId` criado antes do pagamento e libera o hash do WhatsApp sem
+trafegar telefone bruto pelo n8n.
 
 ## Workflow MVP publicado
 
@@ -145,15 +148,17 @@ Smoke test executado:
 - app QuickVet ativou o contato como `paid_contact`;
 - resposta do app confirmou `rawContactLogged: false`.
 
-## Limitacao comercial importante
+## Pre-checkout comercial
 
-O workflow depende de o evento do Mercado Pago trazer um telefone WhatsApp
-associavel ao assinante, preferencialmente em `metadata.contactPhone`,
-`metadata.whatsapp`, `metadata.phone` ou `external_reference` contendo apenas
-telefone normalizado.
+O checkout publico agora deve começar em `/assinar/starter` ou `/assinar/pro`.
+Essas paginas coletam WhatsApp, nome, e-mail e aceite antes do pagamento. O app
+cria uma assinatura pendente no Mercado Pago com `external_reference` apontando
+para um `checkoutIntentId` interno.
 
-Enquanto o checkout publico for apenas o redirect generico para um
-`preapproval_plan`, o Mercado Pago pode nao enviar esse telefone no evento. Para
-venda automatica completa, o app precisa coletar o WhatsApp do comprador antes
-do checkout e criar uma assinatura/preapproval com referencia segura ao contato,
-ou registrar essa associacao em uma base propria antes de redirecionar.
+Quando o Mercado Pago aprovar, o n8n chama o endpoint do app com o
+`providerSubscriptionId`. O app encontra o intent correspondente e ativa o
+contato pagante sem depender de telefone no payload do Mercado Pago.
+
+Risco residual: manter assinatura/validacao do webhook e segredo interno fortes,
+pois o n8n e um orquestrador operacional, nao a fonte final da decisao de
+liberacao.

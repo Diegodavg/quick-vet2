@@ -1985,3 +1985,28 @@ Escopo desta rodada:
 - Status exibe apenas configurado/contagem da lista.
 - Nenhum telefone real, segredo, payload de provider, texto clinico real,
   billing, banco, fila, RAG, IA real ou atendimento aberto e ativado.
+
+## Rodada 67 - Precheckout Billing Intent
+
+Objetivo: habilitar venda assistida/self-service inicial sem perder o vinculo
+entre pagamento Mercado Pago e WhatsApp que deve ser liberado para usar a IA.
+
+| Thread | Agente designado | Responsabilidade | Area de escrita |
+| --- | --- | --- | --- |
+| UX Comercial | UI/UX Builder | Criar paginas `/assinar` e formularios por plano. | `src/app/assinar/**`, `src/app/precos/page.tsx`, `src/app/app/billing/page.tsx` |
+| Billing Runtime | Billing Builder | Criar intent com hashes e preapproval pendente Mercado Pago. | `src/modules/billing/**`, `src/app/api/billing/precheckout/**`, `netlify/functions/billing-precheckout.ts` |
+| Automacao n8n | Integration Builder | Permitir ativacao por `providerSubscriptionId` sem telefone bruto. | `src/app/api/automation/paid-contact/**`, `netlify/functions/automation-paid-contact.ts` |
+| Security Reviewer | Security Reviewer | Minimizar PII e impedir checkout legado sem WhatsApp vinculado. | `docs/operations/precheckout-billing-intent-thread.md`, `.env.example` |
+| Tester | Tester | Rodar unit, typecheck, lint, build e release checks. | `tests/unit/**`, `scripts/**` |
+
+Escopo desta rodada:
+
+- Planos Starter R$ 39,90 e Pro R$ 59,90 entram em fluxo com pre-checkout.
+- O app coleta WhatsApp, nome, e-mail e aceite antes de redirecionar para
+  Mercado Pago.
+- O intent salva apenas hashes e usa `external_reference` para conciliacao.
+- n8n pode liberar WhatsApp usando `providerSubscriptionId` do evento aprovado.
+- A rota antiga `/api/billing/checkout?plan=...` redireciona para o
+  pre-checkout.
+- Ainda exige confirmacao do webhook real do Mercado Pago e teste controlado de
+  assinatura antes de declarar venda publica ampla.
