@@ -19,7 +19,7 @@ export function PublicSiteShell({ active = "home", children }: PublicSiteShellPr
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-[0_10px_30px_rgba(15,23,42,0.06)] backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
           <Link className="focus-ring flex items-center gap-3 rounded-lg" href="/">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A3161] text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-moss text-white">
               <Stethoscope aria-hidden="true" className="h-5 w-5" />
             </span>
             <span>
@@ -35,7 +35,7 @@ export function PublicSiteShell({ active = "home", children }: PublicSiteShellPr
           <nav className="hidden items-center gap-5 text-sm font-semibold text-slate-600 md:flex" aria-label="Site">
             {navigation.map((item) => (
               <Link
-                className={active === item.id ? "text-[#0A3161]" : "hover:text-slate-950"}
+                className={active === item.id ? "text-moss" : "hover:text-slate-950"}
                 href={item.href}
                 key={item.id}
               >
@@ -53,7 +53,7 @@ export function PublicSiteShell({ active = "home", children }: PublicSiteShellPr
               Entrar
             </Link>
             <Link
-              className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#B31942] px-4 text-sm font-semibold text-white shadow-soft hover:bg-[#971434]"
+              className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-moss px-4 text-sm font-semibold text-white shadow-soft hover:bg-[#17654f]"
               href="/precos"
             >
               Solicitar piloto
@@ -69,7 +69,7 @@ export function PublicSiteShell({ active = "home", children }: PublicSiteShellPr
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 md:grid-cols-[1fr_auto] md:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#0A3161]" />
+              <ShieldCheck aria-hidden="true" className="h-4 w-4 text-moss" />
               <p className="font-semibold text-slate-950">QuickVet Pro</p>
             </div>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">

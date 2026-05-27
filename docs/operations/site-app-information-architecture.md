@@ -23,7 +23,7 @@ Essa divisao evita que a landing page pareca dashboard, que o dashboard pareca p
 
 ## Direcao visual
 
-- Site publico: visual comercial, com azul profundo, cinza claro e vermelho de acao inspirado na bandeira dos EUA.
+- Site publico: visual comercial na paleta verde QuickVet Pro, com verde escuro, moss, river e cinza claro.
 - App do cliente: interface utilitaria, clara, mais operacional e com menos elementos de marketing.
 - Area interna: manter conteudo tecnico visivel apenas para operacao.
 - Laboratorio: pode continuar com linguagem tecnica, mas fora da navegacao principal do cliente.
