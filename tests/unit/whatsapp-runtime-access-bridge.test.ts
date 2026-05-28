@@ -228,8 +228,8 @@ function readyOfficialStatus(input: {
   readonly sendEnabled: boolean;
 }): OfficialWhatsAppRuntimeSafeStatus {
   return resolveOfficialWhatsAppRuntimeConfig({
-    WHATSAPP_ACCESS_TOKEN: "synthetic-access-token",
-    WHATSAPP_APP_SECRET: "synthetic-app-secret",
+    WHATSAPP_ACCESS_TOKEN: "test-access-token",
+    WHATSAPP_APP_SECRET: "test-app-secret",
     WHATSAPP_BUSINESS_ACCOUNT_ID: "synthetic-business-account-id",
     WHATSAPP_PHONE_NUMBER_ID: "synthetic-phone-number-id",
     WHATSAPP_PUBLIC_WEBHOOK_URL:

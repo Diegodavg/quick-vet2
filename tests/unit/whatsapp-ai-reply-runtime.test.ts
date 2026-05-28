@@ -24,7 +24,7 @@ describe("WhatsApp AI reply runtime", () => {
       WHATSAPP_AI_COST_APPROVED: "true",
     });
     const missingCostApproval = resolveWhatsAppAiReplyRuntimeConfig({
-      OPENAI_API_KEY: "synthetic-openai-key",
+      OPENAI_API_KEY: "test-openai-key",
       WHATSAPP_AI_REPLY_MODE: "openai",
     });
 
@@ -35,12 +35,12 @@ describe("WhatsApp AI reply runtime", () => {
     assert.deepEqual(missingCostApproval.safeStatus.missingConfig, [
       "WHATSAPP_AI_COST_APPROVED",
     ]);
-    assert.equal(JSON.stringify(missingCostApproval.safeStatus).includes("synthetic-openai-key"), false);
+    assert.equal(JSON.stringify(missingCostApproval.safeStatus).includes("test-openai-key"), false);
   });
 
   test("marks OpenAI reply ready only after explicit cost gate approval", () => {
     const config = resolveWhatsAppAiReplyRuntimeConfig({
-      OPENAI_API_KEY: "synthetic-openai-key",
+      OPENAI_API_KEY: "test-openai-key",
       OPENAI_MODEL: "gpt-4.1-mini",
       WHATSAPP_AI_COST_APPROVED: "true",
       WHATSAPP_AI_REPLY_MODE: "openai",

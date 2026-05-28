@@ -20,7 +20,7 @@ definitivo ou prescricao autonoma.
   promessa indevida.
 - Billing: billing-specialist confirma trial, preco sob aprovacao e ausencia de
   checkout real.
-- WhatsApp: whatsapp-specialist confirma canal oficial ativo ou simulador aceito.
+- Canal WhatsApp - whatsapp-specialist confirma canal oficial ativo ou simulador aceito.
 - Suporte: support-lead agenda primeiro uso assistido e revisao.
 - Seguranca: security-reviewer verifica segredos, logs e dados sensiveis.
 - Seguranca clinica: clinical-safety-reviewer valida limites, emergencia e

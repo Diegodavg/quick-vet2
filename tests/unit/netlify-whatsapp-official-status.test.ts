@@ -21,14 +21,14 @@ afterEach(() => {
 
 describe("Netlify WhatsApp official status", () => {
   test("returns safe configured booleans without exposing secrets", async () => {
-    process.env.WHATSAPP_ACCESS_TOKEN = "synthetic-access-token";
-    process.env.WHATSAPP_APP_SECRET = "synthetic-app-secret";
+    process.env.WHATSAPP_ACCESS_TOKEN = "test-access-token";
+    process.env.WHATSAPP_APP_SECRET = "test-app-secret";
     process.env.WHATSAPP_BUSINESS_ACCOUNT_ID = "synthetic-waba-id";
     process.env.WHATSAPP_PHONE_NUMBER_ID = "synthetic-phone-number-id";
     process.env.WHATSAPP_PUBLIC_WEBHOOK_URL =
       "https://quick-vet-2.netlify.app/api/whatsapp/official/webhook";
     process.env.WHATSAPP_VERIFY_TOKEN = "synthetic-verify-token";
-    process.env.OPENAI_API_KEY = "synthetic-openai-key";
+    process.env.OPENAI_API_KEY = "test-openai-key";
     process.env.WHATSAPP_AI_REPLY_MODE = "openai";
     const response = await whatsappOfficialStatus(
       new Request("https://quick-vet-2.netlify.app/api/whatsapp/official/status"),
@@ -57,8 +57,8 @@ describe("Netlify WhatsApp official status", () => {
   });
 
   test("prefers current Netlify runtime env over stale process env", async () => {
-    process.env.WHATSAPP_ACCESS_TOKEN = "stale-build-access-token";
-    process.env.WHATSAPP_APP_SECRET = "stale-build-app-secret";
+    process.env.WHATSAPP_ACCESS_TOKEN = "test-stale-build-access-token";
+    process.env.WHATSAPP_APP_SECRET = "test-stale-build-app-secret";
     process.env.WHATSAPP_PHONE_NUMBER_ID = "stale-build-phone-number-id";
     process.env.WHATSAPP_PUBLIC_WEBHOOK_URL =
       "https://quick-vet-2.netlify.app/api/whatsapp/official/webhook";
